@@ -130,7 +130,7 @@ Confirm the exact workspace/parent/page IDs and live connector API version; newe
 
 **Tool sequence**:
 1. `NOTION_LIST_USERS` - List all workspace users [Optional]
-2. `NOTION_GET_ABOUT_ME` - Get current authenticated user [Optional]
+2. `NOTION_WHO_AM_I` - Verify the connected workspace and owner. For a particular workspace user, call `NOTION_GET_ABOUT_USER` with a known `user_id` [Optional]
 3. `NOTION_CREATE_COMMENT` - Add a comment to a page [Optional]
 4. `NOTION_FETCH_COMMENTS` - List comments on a page [Optional]
 

@@ -30,7 +30,7 @@ import os
 
 from collect_lineage import LOOKBACK_DAYS, collect
 from push_lineage import DEFAULT_BATCH_SIZE, push
-from _safe_paths import safe_output_json_path
+from _safe_paths import parse_public_args, safe_output_json_path
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
@@ -40,10 +40,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Collect and push Databricks lineage to Monte Carlo")
     parser.add_argument("--host", default=os.getenv("DATABRICKS_HOST"))           # ← SUBSTITUTE
     parser.add_argument("--http-path", default=os.getenv("DATABRICKS_HTTP_PATH")) # ← SUBSTITUTE
-    parser.add_argument("--token", choices=[], default=os.getenv("DATABRICKS_TOKEN"))         # ← SUBSTITUTE
+    parser.set_defaults(token=os.getenv("DATABRICKS_TOKEN"))
     parser.add_argument("--resource-uuid", default=os.getenv("MCD_RESOURCE_UUID"))
     parser.add_argument("--key-id", default=os.getenv("MCD_INGEST_ID"))
-    parser.add_argument("--key-token", choices=[], default=os.getenv("MCD_INGEST_TOKEN"))
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument("--lookback-days", type=int, default=LOOKBACK_DAYS)
     parser.add_argument(
         "--column-lineage", action="store_true",
@@ -51,7 +51,7 @@ def main() -> None:
     )
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--manifest", default="manifest_lineage.json")
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     required = ["host", "http_path", "token", "resource_uuid", "key_id", "key_token"]
     missing = [k for k in required if getattr(args, k) is None]

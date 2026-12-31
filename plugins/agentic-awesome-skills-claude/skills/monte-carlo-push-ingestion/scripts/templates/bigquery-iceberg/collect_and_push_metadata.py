@@ -16,7 +16,7 @@ import os
 
 from collect_metadata import _require_bq_identifier, collect
 from push_metadata import push
-from _safe_paths import safe_output_json_path
+from _safe_paths import parse_public_args, safe_output_json_path
 
 
 def main() -> None:
@@ -37,11 +37,11 @@ def main() -> None:
     # Push args
     parser.add_argument("--resource-uuid", default=os.getenv("MCD_RESOURCE_UUID"))
     parser.add_argument("--key-id", default=os.getenv("MCD_INGEST_ID"))
-    parser.add_argument("--key-token", choices=[], default=os.getenv("MCD_INGEST_TOKEN"))
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument("--batch-size", type=int, default=500)
     parser.add_argument("--push-result-file", default="metadata_push_result.json")
 
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     if not args.project_id:
         parser.error("--project-id or BIGQUERY_PROJECT_ID env var is required")

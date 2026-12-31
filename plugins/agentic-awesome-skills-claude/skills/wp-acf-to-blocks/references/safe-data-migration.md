@@ -2,7 +2,7 @@
 
 ## Establish the source of truth
 
-On a staging copy, export the database to a private path and test restoring it. Inventory field definitions, post IDs/types, active templates (including saved Site Editor overrides), publication status, passwords, translations and the component's placement. Include posts with missing values, intentionally empty fields, zero, duplicate meta rows, nested layouts and deleted attachments.
+On a staging copy, export the database to a private path and test restoring it. Inventory field definitions, post IDs/types, active templates (including saved Site Editor overrides), publication status, password protection status (yes/no only, omit all secret values), translations and the component's placement. Include posts with missing values, intentionally empty fields, zero, duplicate meta rows, nested layouts and deleted attachments.
 
 A typical ACF page has a value row such as `hero_title` and a reference row such as `_hero_title` containing `field_…`. Keep both. Repeater storage can include a parent count and keys such as `faq_0_question`. Flexible Content can include an ordered list of layout slugs with indexed subfields. Confirm the site's actual schema. An ACF return value may already contain formatting, objects or attachment URLs absent from storage. Record raw source rows and compare them after migration.
 

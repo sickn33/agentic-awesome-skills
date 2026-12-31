@@ -217,12 +217,12 @@ hf jobs run hf.co/spaces/lhoestq/duckdb duckdb -c "SELECT 'Hello!'"
 
 The `uv-scripts` organization provides ready-to-use UV scripts stored as datasets on Hugging Face Hub:
 
-```python
-# Discover available UV script collections
-dataset_search({"author": "uv-scripts", "sort": "downloads", "limit": 20})
+Use the connected server’s advertised MCP schema. Example calls in pseudocode:
 
-# Explore a specific collection
-hub_repo_details(["uv-scripts/classification"], repo_type="dataset", include_readme=True)
+```
+hf_fs(operations=[{"cmd":"search","args":["hf://datasets/uv-scripts","--sort","downloads","--limit","20"]}])
+hub_repo_details(repo_ids=["uv-scripts/classification"], repo_type="dataset")
+hf_fs(operations=[{"cmd":"cat","args":["hf://datasets/uv-scripts/classification/README.md"]}])
 ```
 
 **Popular collections:** OCR, classification, synthetic-data, vLLM, dataset-creation

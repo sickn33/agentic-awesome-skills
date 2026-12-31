@@ -43,7 +43,7 @@ Before writing, confirm site, collection, locale and target visibility. Creating
 4. `WEBFLOW_LIST_COLLECTION_ITEMS` - List existing items with filtering and pagination [Optional]
 5. `WEBFLOW_GET_COLLECTION_ITEM` - Get a specific item's full details [Optional]
 6. `WEBFLOW_CREATE_COLLECTION_ITEM` - Create a new item with field data [Required for creation]
-7. `WEBFLOW_UPDATE_COLLECTION_ITEM` - Update an existing item's fields [Required for updates]
+7. `WEBFLOW_UPDATE_COLLECTION_ITEM_V2` - Update an existing item's fields [Required for updates]
 8. `WEBFLOW_DELETE_COLLECTION_ITEM` - Permanently remove an item [Optional]
 9. `WEBFLOW_PUBLISH_SITE` - Publish changes to make them live [Optional]
 
@@ -54,11 +54,12 @@ Before writing, confirm site, collection, locale and target visibility. Creating
 - `field_data.slug`: URL-friendly identifier (lowercase, hyphens, no spaces)
 - `is_draft`: Boolean to create as draft (default false)
 
-**Key parameters for UPDATE_COLLECTION_ITEM**:
+**Key parameters for `WEBFLOW_UPDATE_COLLECTION_ITEM_V2`**:
 - `collection_id`: Collection identifier
 - `item_id`: 24-character hex MongoDB ObjectId of the existing item
-- `fields`: Object with field slug keys and new values
-- `live`: Boolean to publish changes immediately (default false)
+- `fieldData`: Include the current `name` and `slug` unless changing them is approved. Use schema field slugs for the other changes.
+- `isDraft` and `isArchived`: Read and preserve both values explicitly. Omitted flags default to false and can change the item’s state.
+- `cmsLocaleId`: Confirm the intended locale on localized sites.
 
 **Field value types**:
 - Text/Email/Link/Date: string
@@ -73,10 +74,10 @@ Before writing, confirm site, collection, locale and target visibility. Creating
 - Field keys must use the exact field `slug` from the collection schema, NOT display names
 - Always call `GET_COLLECTION` first to retrieve the schema and identify correct field slugs
 - `CREATE_COLLECTION_ITEM` requires `name` and `slug` in `field_data`
-- `UPDATE_COLLECTION_ITEM` cannot create new items; it requires a valid existing `item_id`
+- `WEBFLOW_UPDATE_COLLECTION_ITEM_V2` requires an existing `item_id`. Read the item first and confirm its current status and locale.
 - `item_id` must be a 24-character hexadecimal MongoDB ObjectId
 - Slug must be lowercase alphanumeric with hyphens: `^[a-z0-9]+(?:-[a-z0-9]+)*$`
-- CMS items are staged; use `PUBLISH_SITE` or set `live: true` to push to production
+- The update stages changes. Confirm the publication scope separately before using a publish operation.
 
 ### 2. Manage Sites and Publishing
 
@@ -187,7 +188,7 @@ Typical CMS content creation flow:
 2. Get collection_id from LIST_COLLECTIONS
 3. Get field schema from GET_COLLECTION (to learn field slugs)
 4. Create/update items using correct field slugs
-5. Publish site to make changes live
+5. Publish only after confirming the target domains and all staged changes in scope.
 
 ## Known Pitfalls
 
@@ -231,7 +232,7 @@ Typical CMS content creation flow:
 | List collection items | `WEBFLOW_LIST_COLLECTION_ITEMS` | `collection_id`, `limit`, `offset` |
 | Get collection item | `WEBFLOW_GET_COLLECTION_ITEM` | `collection_id`, `item_id` |
 | Create collection item | `WEBFLOW_CREATE_COLLECTION_ITEM` | `collection_id`, `field_data` |
-| Update collection item | `WEBFLOW_UPDATE_COLLECTION_ITEM` | `collection_id`, `item_id`, `fields` |
+| Update collection item | `WEBFLOW_UPDATE_COLLECTION_ITEM_V2` | `collection_id`, `item_id`, `fieldData`, `isDraft`, `isArchived` |
 | Delete collection item | `WEBFLOW_DELETE_COLLECTION_ITEM` | `collection_id`, `item_id` |
 | List pages | `WEBFLOW_LIST_PAGES` | `site_id`, `limit`, `offset` |
 | Get page | `WEBFLOW_GET_PAGE` | `page_id` |

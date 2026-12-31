@@ -1,6 +1,6 @@
 ---
 name: tiktok-shop-creator-research
-description: "Find TikTok Shop creators and affiliates by niche, with followers, engagement and the products in their public Shop showcase, units sold and ratings. US shop only."
+description: "Requires a paid Apify Actor published by the skill author. Find TikTok Shop creators and affiliates by niche, with followers, engagement and the products in their public Shop showcase, units sold and ratings. US shop only."
 category: marketing
 risk: critical
 source: self

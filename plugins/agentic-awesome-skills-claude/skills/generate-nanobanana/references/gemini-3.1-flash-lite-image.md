@@ -56,6 +56,9 @@ interaction = client.interactions.create(
 ```
 
 ### REST API (`curl`)
+
+Use curl 8.3+ with environment credentials, internal header expansion and tracing disabled.
+
 ```bash
 mkdir -p generations
 cat > generations/lite_image_request.json << 'EOF'
@@ -74,7 +77,7 @@ EOF
 
 curl --fail-with-body -sS --max-time 120 -X POST \
   "https://generativelanguage.googleapis.com/v1beta/interactions" \
-  -H "x-goog-api-key: $GEMINI_API_KEY" \
+  --variable %GEMINI_API_KEY --expand-header 'x-goog-api-key: {{GEMINI_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d @generations/lite_image_request.json > generations/lite_image_response.json
 ```

@@ -49,7 +49,7 @@ export class TelegramBotClient {
     } as any);
 
     const info = await this.bot.telegram.getWebhookInfo();
-    console.log('Webhook registered:', info.url);
+    console.log('Webhook matches requested endpoint:', info.url === `${normalizedWebhookUrl}/webhook`);
 
     app.listen(port, () => {
       console.log(`Express server listening on port ${port}`);

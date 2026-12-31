@@ -40,7 +40,7 @@ Create a [tipo] for [marca] with text "[texto exato]" in [estilo fonte].
 Design should be [estilo], with [esquema de cores].
 ```
 
-**Limite para Imagen: 25 caracteres, ate 3 frases distintas.**
+Use frases curtas e confira cada palavra na imagem final.
 **Para texto complexo: use gemini-pro-image.**
 
 ## Tecnicas de Humanizacao

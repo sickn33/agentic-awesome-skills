@@ -100,15 +100,13 @@ Automate Reddit operations through Composio's Reddit toolkit via Rube MCP.
 **When to use**: User wants to view top or trending content from a subreddit
 
 **Tool sequence**:
-1. `REDDIT_GET_R_TOP` - Get top posts from a subreddit [Required]
-2. `REDDIT_GET` - Get posts from a subreddit endpoint [Alternative]
-3. `REDDIT_RETRIEVE_REDDIT_POST` - Get full details for a specific post [Optional]
+1. `REDDIT_RETRIEVE_REDDIT_POST` - Request a subreddit listing with `sort="top"` and the requested `time_filter`.
+2. Read posts from `data.children[].data`. Pass `data.after` as `after` for the next page when present.
 
 **Key parameters**:
 - `subreddit`: Subreddit name
 - `time_filter`: Time range for top posts ('hour', 'day', 'week', 'month', 'year', 'all')
-- `limit`: Number of posts to retrieve
-- `post_id`: Specific post ID for full details
+- `max_results`: Number of posts to retrieve (1–100 for a bounded request).
 
 **Pitfalls**:
 - Top posts with time_filter='all' returns all-time top content
@@ -159,7 +157,7 @@ t5_ = Subreddit
 ### Pagination
 
 - Reddit uses cursor-based pagination with 'after' and 'before' tokens
-- Set `limit` for items per page (max 100)
+- Check the page-size field for each tool. The subreddit listing takes `max_results`.
 - Check response for `after` token
 - Pass `after` value in subsequent requests to get next page
 
@@ -208,9 +206,8 @@ t5_ = Subreddit
 | Edit comment/post | REDDIT_EDIT_REDDIT_COMMENT_OR_POST | thing_id, body |
 | Delete comment | REDDIT_DELETE_REDDIT_COMMENT | thing_id |
 | Delete post | REDDIT_DELETE_REDDIT_POST | thing_id |
-| Get top posts | REDDIT_GET_R_TOP | subreddit, time_filter, limit |
+| Get top posts | REDDIT_RETRIEVE_REDDIT_POST | subreddit, sort="top", time_filter, max_results |
 | Browse subreddit | REDDIT_GET | subreddit |
-| Get post details | REDDIT_RETRIEVE_REDDIT_POST | post_id |
 | Get specific comment | REDDIT_RETRIEVE_SPECIFIC_COMMENT | comment_id |
 | List post flairs | REDDIT_LIST_SUBREDDIT_POST_FLAIRS | subreddit |
 | Get user flair | REDDIT_GET_USER_FLAIR | subreddit |

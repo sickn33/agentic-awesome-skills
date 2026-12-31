@@ -214,8 +214,9 @@ the FAQ section is conditional, not padded.
 
 **Schema.** Hub: `ItemList`. Spokes: the type that matches the entity:
 `SoftwareApplication`, `Product`, `LocalBusiness`/`Place`, `DefinedTerm` for glossary,
-`FAQPage` only where the FAQ is real (and note: FAQ rich results are restricted to
-authoritative sites, so its remaining value is LLM parseability, which is reason enough).
+and `FAQPage` for genuine, visible questions with publisher-provided answers.
+[Google stopped showing FAQ rich results on May 7, 2026](https://developers.google.com/search/updates#faq-deprecation).
+Do not promise an increase in AI citations from this markup.
 Never `HowTo` (removed by Google, Sept 2023).
 
 **GEO layer checklist per page:** answer-first block; at least one citable stat or

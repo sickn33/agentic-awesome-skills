@@ -40,7 +40,7 @@ Resolve the exact workspace/store and target IDs. Reading data does not authoriz
 **When to use**: User wants to create, search, update, or list Linear issues
 
 **Tool sequence**:
-1. `LINEAR_GET_ALL_LINEAR_TEAMS` - Get team IDs [Prerequisite]
+1. `LINEAR_LIST_LINEAR_TEAMS` - Get team IDs [Prerequisite]
 2. `LINEAR_LIST_LINEAR_STATES` - Get workflow states for a team [Prerequisite]
 3. `LINEAR_CREATE_LINEAR_ISSUE` - Create a new issue [Optional]
 4. `LINEAR_SEARCH_ISSUES` / `LINEAR_LIST_LINEAR_ISSUES` - Find issues [Optional]
@@ -84,7 +84,7 @@ Resolve the exact workspace/store and target IDs. Reading data does not authoriz
 **When to use**: User wants to work with Linear cycles (sprints)
 
 **Tool sequence**:
-1. `LINEAR_GET_ALL_LINEAR_TEAMS` - Get team ID [Prerequisite]
+1. `LINEAR_LIST_LINEAR_TEAMS` - Get team ID [Prerequisite]
 2. `LINEAR_GET_CYCLES_BY_TEAM_ID` / `LINEAR_LIST_LINEAR_CYCLES` - List cycles [Required]
 
 **Key parameters**:
@@ -134,7 +134,7 @@ Resolve the exact workspace/store and target IDs. Reading data does not authoriz
 
 **Team name -> Team ID**:
 ```
-1. Call LINEAR_GET_ALL_LINEAR_TEAMS
+1. Call LINEAR_LIST_LINEAR_TEAMS. While more teams are available, pass page_info.endCursor as after.
 2. Find team by name in response
 3. Extract id field
 ```
@@ -166,7 +166,7 @@ Resolve the exact workspace/store and target IDs. Reading data does not authoriz
 
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
-| List teams | LINEAR_GET_ALL_LINEAR_TEAMS | (none) |
+| List teams | LINEAR_LIST_LINEAR_TEAMS | first, after |
 | Create issue | LINEAR_CREATE_LINEAR_ISSUE | team_id, title, description |
 | Search issues | LINEAR_SEARCH_ISSUES | query |
 | List issues | LINEAR_LIST_LINEAR_ISSUES | team_id, filters |

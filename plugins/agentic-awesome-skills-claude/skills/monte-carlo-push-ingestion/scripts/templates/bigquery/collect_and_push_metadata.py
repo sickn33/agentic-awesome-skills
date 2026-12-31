@@ -22,7 +22,7 @@ import os
 
 from collect_metadata import collect
 from push_metadata import push, _BATCH_SIZE
-from _safe_paths import safe_output_json_path
+from _safe_paths import parse_public_args, safe_output_json_path
 
 
 def main() -> None:
@@ -30,7 +30,7 @@ def main() -> None:
     parser.add_argument("--project-id", default=os.getenv("BIGQUERY_PROJECT_ID"))  # ← SUBSTITUTE
     parser.add_argument("--resource-uuid", default=os.getenv("MCD_RESOURCE_UUID"))
     parser.add_argument("--key-id", default=os.getenv("MCD_INGEST_ID"))
-    parser.add_argument("--key-token", choices=[], default=os.getenv("MCD_INGEST_TOKEN"))
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument("--output-file", default="metadata_output.json")
     parser.add_argument("--push-result-file", default="metadata_push_result.json")
     parser.add_argument(
@@ -39,7 +39,7 @@ def main() -> None:
         default=_BATCH_SIZE,
         help=f"Max assets per push batch (default: {_BATCH_SIZE})",
     )
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     missing = [k for k, v in vars(args).items() if v is None and k not in ("output_file", "push_result_file", "batch_size")]
     if missing:

@@ -46,11 +46,13 @@ Confirm the start URL, the goal and the fields the user wants back. Write the go
 
 ### 2. Start a run
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 Use the asynchronous endpoint. It returns a `run_id` at once, and the run can be cancelled; runs started with the synchronous `/v1/automation/run` cannot.
 
 ```bash
 curl --fail-with-body --silent --show-error --max-time 60 -X POST https://agent.tinyfish.ai/v1/automation/run-async \
-  -H "X-API-Key: $TINYFISH_API_KEY" \
+  --variable %TINYFISH_API_KEY --expand-header 'X-API-Key: {{TINYFISH_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://quotes.toscrape.com/js/",
@@ -84,7 +86,7 @@ Optional fields: `agent_config.max_duration_seconds` (300 or more) bounds wall-c
 RUN_ID="<run_id from step 2>"
 for _ in $(seq 1 60); do
   RUN=$(curl --fail-with-body --silent --show-error --max-time 30 \
-    "https://agent.tinyfish.ai/v1/runs/$RUN_ID" -H "X-API-Key: $TINYFISH_API_KEY")
+    "https://agent.tinyfish.ai/v1/runs/$RUN_ID" --variable %TINYFISH_API_KEY --expand-header 'X-API-Key: {{TINYFISH_API_KEY}}')
   STATUS=$(printf '%s' "$RUN" | jq -r '.status')
   case "$STATUS" in COMPLETED|FAILED|CANCELLED) break ;; esac
   sleep 10

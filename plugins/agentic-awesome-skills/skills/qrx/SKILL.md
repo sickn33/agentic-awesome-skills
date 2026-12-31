@@ -116,9 +116,11 @@ REST fallback when the MCP server is not connected:
 
 Create `QRX_REQUEST_ID` once (for example with `uuidgen`) and retain it with the identical payload for every uncertain retry; do not regenerate it on rerun. Read the API key from a non-echoed local input or existing secret environment.
 
+Use curl 8.3+ with environment credentials, internal header expansion and tracing disabled.
+
 ```bash
 curl -sS -X POST "https://qrx.codes/v1/codes?wait=45" \
-  -H "Authorization: Bearer $QRX_API_KEY" \
+  --variable %QRX_API_KEY --expand-header 'Authorization: Bearer {{QRX_API_KEY}}' \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $QRX_REQUEST_ID" \
   -d '{"prompt":"a lighthouse on a cliff at sunset, watercolour, navy and coral","destination":"https://example.com/menu"}'

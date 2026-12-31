@@ -79,22 +79,29 @@ reliable async execution in Node.js/TypeScript applications.
 
 ### Basic Queue Setup
 
-Production-ready BullMQ queue with proper configuration
+Separate request-bound producers from long-running workers.
 
 **When to use**: Starting any new queue implementation
 
-import { Queue, Worker, QueueEvents } from 'bullmq';
+import { Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
 
-// Shared connection for all queues
-const connection = new IORedis(process.env.REDIS_URL, {
-  maxRetriesPerRequest: null,  // Required for BullMQ
-  enableReadyCheck: false,
+const redisUrl = process.env.REDIS_URL;
+if (!redisUrl) throw new Error('REDIS_URL is required');
+
+// Fail HTTP submissions promptly when Redis is unavailable.
+const producerConnection = new IORedis(redisUrl, {
+  maxRetriesPerRequest: 1,
+  enableOfflineQueue: false,
+});
+// Allow blocking workers to wait through an outage.
+const workerConnection = new IORedis(redisUrl, {
+  maxRetriesPerRequest: null,
 });
 
 // Create queue with sensible defaults
 const emailQueue = new Queue('emails', {
-  connection,
+  connection: producerConnection,
   defaultJobOptions: {
     attempts: 3,
     backoff: {
@@ -106,11 +113,14 @@ const emailQueue = new Queue('emails', {
   },
 });
 
+// Wait for Redis before accepting HTTP traffic.
+await emailQueue.waitUntilReady();
+
 // Worker with concurrency limit
 const worker = new Worker('emails', async (job) => {
   await sendEmail(job.data);
 }, {
-  connection,
+  connection: workerConnection,
   concurrency: 5,
   limiter: {
     max: 100,
@@ -158,7 +168,7 @@ Complex multi-step job processing with parent-child relationships
 
 import { FlowProducer } from 'bullmq';
 
-const flowProducer = new FlowProducer({ connection });
+const flowProducer = new FlowProducer({ connection: producerConnection });
 
 // Parent waits for all children to complete
 await flowProducer.add({
@@ -193,14 +203,13 @@ Properly close workers without losing jobs
 const shutdown = async () => {
   console.log('Shutting down gracefully...');
 
-  // Stop accepting new jobs
+  // Stop accepting HTTP submissions first, then pause the worker.
   await worker.pause();
 
-  // Wait for current jobs to finish (with timeout)
+  // Allow active jobs to finish before closing the shared clients.
   await worker.close();
-
-  // Close queue connection
-  await queue.close();
+  await Promise.all([emailQueue.close(), flowProducer.close()]);
+  await Promise.all([workerConnection.quit(), producerConnection.quit()]);
 
   process.exit(0);
 };
@@ -233,13 +242,13 @@ app.use('/admin/queues', serverAdapter.getRouter());
 
 ## Validation Checks
 
-### Redis connection missing maxRetriesPerRequest
+### Worker connection has a finite request retry limit
 
 Severity: ERROR
 
-BullMQ requires maxRetriesPerRequest null for proper reconnection handling
+Check externally supplied ioredis clients passed to `Worker`. BullMQ sets the worker retry policy itself when given plain connection options.
 
-Message: BullMQ queue/worker created without maxRetriesPerRequest: null on Redis connection. This will cause workers to stop on Redis connection issues.
+Message: Set `maxRetriesPerRequest: null` on a manually created worker client. Use a separate client with bounded retries for HTTP producers. With the offline queue disabled, wait for readiness before serving traffic and handle rejected submissions.
 
 ### No stalled job event handler
 

@@ -934,6 +934,25 @@
       "runtime_files": []
     },
     {
+      "id": "aemon-video-transcripts",
+      "path": "skills/aemon-video-transcripts",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "affectui",
       "path": "skills/affectui",
       "targets": {
@@ -1075,6 +1094,25 @@
     {
       "id": "agent-framework-azure-ai-py",
       "path": "skills/agent-framework-azure-ai-py",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "agent-hall",
+      "path": "skills/agent-hall",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -1702,6 +1740,31 @@
       "blocked_reasons": {
         "codex": [],
         "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "agentcost-local",
+      "path": "skills/agentcost-local",
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ],
+      "blocked_reasons": {
+        "codex": [
+          "target_specific_home_path"
+        ],
+        "claude": [
+          "target_specific_home_path"
+        ]
       },
       "runtime_files": []
     },
@@ -5218,6 +5281,25 @@
       "runtime_files": []
     },
     {
+      "id": "appcanto-app-revenue",
+      "path": "skills/appcanto-app-revenue",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "appdeploy",
       "path": "skills/appdeploy",
       "targets": {
@@ -5457,6 +5539,25 @@
     {
       "id": "architecture-decision-records",
       "path": "skills/architecture-decision-records",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "architecture-diagram-svg",
+      "path": "skills/architecture-diagram-svg",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -5970,6 +6071,25 @@
     {
       "id": "astra-video-rough-cut-budget-guard",
       "path": "skills/astra-video-rough-cut-budget-guard",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "astradesk-inspect",
+      "path": "skills/astradesk-inspect",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -9655,6 +9775,25 @@
     {
       "id": "azure-web-pubsub-ts",
       "path": "skills/azure-web-pubsub-ts",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "b2b-domain-lead-enrichment",
+      "path": "skills/b2b-domain-lead-enrichment",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -15637,6 +15776,25 @@
       "runtime_files": []
     },
     {
+      "id": "chargebackdesk-stripe-disputes",
+      "path": "skills/chargebackdesk-stripe-disputes",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "chart-animation",
       "path": "skills/chart-animation",
       "targets": {
@@ -15848,6 +16006,25 @@
     {
       "id": "chrome-extension-developer",
       "path": "skills/chrome-extension-developer",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "chronovm-microvm-swarms",
+      "path": "skills/chronovm-microvm-swarms",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -19291,6 +19468,25 @@
       "runtime_files": []
     },
     {
+      "id": "contractor-license-check",
+      "path": "skills/contractor-license-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "conversation-memory",
       "path": "skills/conversation-memory",
       "targets": {
@@ -21646,6 +21842,25 @@
     {
       "id": "decision-navigator",
       "path": "skills/decision-navigator",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "deckc",
+      "path": "skills/deckc",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -29096,6 +29311,25 @@
       "runtime_files": []
     },
     {
+      "id": "fish-audio-colab",
+      "path": "skills/fish-audio-colab",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "fitness-analyzer",
       "path": "skills/fitness-analyzer",
       "targets": {
@@ -29634,8 +29868,46 @@
       "runtime_files": []
     },
     {
+      "id": "fp-budget-context-and-kv-cache",
+      "path": "skills/fp-budget-context-and-kv-cache",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "fp-data-transforms",
       "path": "skills/fp-data-transforms",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "fp-detect-evaluation-leakage",
+      "path": "skills/fp-detect-evaluation-leakage",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -29750,6 +30022,25 @@
     {
       "id": "fp-react",
       "path": "skills/fp-react",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "fp-recover-idempotent-effects",
+      "path": "skills/fp-recover-idempotent-effects",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -31955,6 +32246,25 @@
     {
       "id": "get-seen-in-replies",
       "path": "skills/get-seen-in-replies",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "getapi-pricing",
+      "path": "skills/getapi-pricing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -38597,6 +38907,25 @@
       "runtime_files": []
     },
     {
+      "id": "interview-before-writing",
+      "path": "skills/interview-before-writing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "interview-coach",
       "path": "skills/interview-coach",
       "targets": {
@@ -39418,6 +39747,25 @@
       "runtime_files": []
     },
     {
+      "id": "job-market-trends",
+      "path": "skills/job-market-trends",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "jobgpt",
       "path": "skills/jobgpt",
       "targets": {
@@ -39477,6 +39825,25 @@
     {
       "id": "joinguard",
       "path": "skills/joinguard",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "jops-for-jenkins",
+      "path": "skills/jops-for-jenkins",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -42618,6 +42985,25 @@
       "runtime_files": []
     },
     {
+      "id": "llm-bill-reconciliation",
+      "path": "skills/llm-bill-reconciliation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "llm-caching",
       "path": "skills/llm-caching",
       "targets": {
@@ -43523,6 +43909,25 @@
     {
       "id": "loop-library",
       "path": "skills/loop-library",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "loopling",
+      "path": "skills/loopling",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -45167,6 +45572,25 @@
       "runtime_files": []
     },
     {
+      "id": "marsedge-perp-arbitrage",
+      "path": "skills/marsedge-perp-arbitrage",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "martllm-media",
       "path": "skills/martllm-media",
       "targets": {
@@ -45511,6 +45935,44 @@
     {
       "id": "mcp-server-security",
       "path": "skills/mcp-server-security",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "mcp-token-budget-audit",
+      "path": "skills/mcp-token-budget-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "mcp-token-cost-audit",
+      "path": "skills/mcp-token-cost-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -47699,6 +48161,25 @@
       "runtime_files": []
     },
     {
+      "id": "multi-tenant-sql-audit",
+      "path": "skills/multi-tenant-sql-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "musetalk",
       "path": "skills/musetalk",
       "targets": {
@@ -48100,6 +48581,25 @@
     {
       "id": "native-data-fetching",
       "path": "skills/native-data-fetching",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "neolit-world",
+      "path": "skills/neolit-world",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -51451,6 +51951,25 @@
     {
       "id": "outlook-calendar-automation",
       "path": "skills/outlook-calendar-automation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "outprinted",
+      "path": "skills/outprinted",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -55596,6 +56115,25 @@
       "runtime_files": []
     },
     {
+      "id": "provecheck",
+      "path": "skills/provecheck",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "proxyverge-mcp",
       "path": "skills/proxyverge-mcp",
       "targets": {
@@ -56605,6 +57143,25 @@
     {
       "id": "rankinpublic-submit",
       "path": "skills/rankinpublic-submit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rattle-maraca",
+      "path": "skills/rattle-maraca",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -57829,6 +58386,25 @@
       "runtime_files": []
     },
     {
+      "id": "reify-deterministic-3d",
+      "path": "skills/reify-deterministic-3d",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "release-gate",
       "path": "skills/release-gate",
       "targets": {
@@ -58249,6 +58825,25 @@
     {
       "id": "render-reel",
       "path": "skills/render-reel",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "renderzy-video",
+      "path": "skills/renderzy-video",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -60337,6 +60932,25 @@
       "runtime_files": []
     },
     {
+      "id": "s-h-3-step-negotiation",
+      "path": "skills/s-h-3-step-negotiation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "s3-multipart-checksum-audit",
       "path": "skills/s3-multipart-checksum-audit",
       "targets": {
@@ -61080,6 +61694,25 @@
     {
       "id": "score-eval",
       "path": "skills/score-eval",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "scout-buyers",
+      "path": "skills/scout-buyers",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -63771,6 +64404,25 @@
       "runtime_files": []
     },
     {
+      "id": "show-mom",
+      "path": "skills/show-mom",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "show-the-change",
       "path": "skills/show-the-change",
       "targets": {
@@ -65576,6 +66228,25 @@
       "runtime_files": []
     },
     {
+      "id": "sql-safety-and-tuning",
+      "path": "skills/sql-safety-and-tuning",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "sql-sentinel",
       "path": "skills/sql-sentinel",
       "targets": {
@@ -66700,6 +67371,25 @@
     {
       "id": "supabase-production",
       "path": "skills/supabase-production",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "supabird-social-posting",
+      "path": "skills/supabird-social-posting",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -70389,6 +71079,25 @@
     {
       "id": "treg",
       "path": "skills/treg",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "trelis-streaming-tts-voice-clone",
+      "path": "skills/trelis-streaming-tts-voice-clone",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -76364,6 +77073,25 @@
       "runtime_files": []
     },
     {
+      "id": "xanguard",
+      "path": "skills/xanguard",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "xarray-coordinate-alignment",
       "path": "skills/xarray-coordinate-alignment",
       "targets": {
@@ -77334,14 +78062,14 @@
     }
   ],
   "summary": {
-    "total_skills": 4039,
+    "total_skills": 4077,
     "supported": {
-      "codex": 3937,
-      "claude": 3963
+      "codex": 3974,
+      "claude": 4000
     },
     "blocked": {
-      "codex": 102,
-      "claude": 76
+      "codex": 103,
+      "claude": 77
     },
     "manual_setup": 24
   }

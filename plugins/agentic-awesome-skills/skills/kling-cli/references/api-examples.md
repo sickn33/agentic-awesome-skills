@@ -27,7 +27,7 @@ CLI 是可灵后端 MCP server 的薄客户端：业务调用由 CLI 统一封�
 
 > `kling <command> --help` 对生成命令尽量读取实时 `who_am_i` 模型参数与输入槽位，其他 MCP 命令读取 `tools/list`（工具说明 + inputSchema）；完整模型清单与参数规格仍以 `who_am_i` 为准。示例：`kling image_to_image --help`。
 
-客户端入口另有 `login`、`tool_list` 和 `account`（映射 `query_membership_and_credits`）；`logout` 调用同名 MCP 工具，成功后清除本地凭据。CLI 命令见 [SKILL.md](./SKILL.md)。以下 JSON 是协议说明，不应绕过 CLI 直接发送请求。
+客户端入口另有 `login`、`tool_list` 和 `account`（映射 `query_membership_and_credits`）；`logout` 调用同名 MCP 工具，成功后清除本地凭据。CLI 命令见 [SKILL.md](../SKILL.md)。以下 JSON 是协议说明，不应绕过 CLI 直接发送请求。
 
 ## who_am_i
 
@@ -108,7 +108,7 @@ CLI 写法以 `<command> --help` 为准，模型支持的输入、参数、必�
 | `draft_to_final_video` | 仅传 `--model kling-video-v4_5_preview` 与 `--source_work <最新 workRef>`（取自 `query_tasks` 中 `canUpscaleFinal=true` 的未过期 480p 样片）；服务端自动从样片恢复原提示词与输入素材，**不接受提示词或任何参考素材选项**。 |
 | `motion_control` | 主体 `--image` 必填；动作来源为 `--video` 或 `--motionId` 二选一，具体映射见下方「动作库与动作控制」。 |
 
-`--elements` 传模型声明的 JSON 数组字符串，进入 `arguments` 而非 `inputs`；绑定前按 [SKILL.md](./SKILL.md) 的主体兼容约束检查类型。单类数量和 `combinedItemCap` 合计上限须同时满足。`image_to_video` / `omni_ref_video` 在上传前检查相关槽位、必填输入及合计数量。宽高比、音频互斥、主体兼容性和输入素材计费等模型规则，执行前仍须读取实时说明。
+`--elements` 传模型声明的 JSON 数组字符串，进入 `arguments` 而非 `inputs`；绑定前按 [SKILL.md](../SKILL.md) 的主体兼容约束检查类型。单类数量和 `combinedItemCap` 合计上限须同时满足。`image_to_video` / `omni_ref_video` 在上传前检查相关槽位、必填输入及合计数量。宽高比、音频互斥、主体兼容性和输入素材计费等模型规则，执行前仍须读取实时说明。
 
 ### CLI 调用示例
 
@@ -145,7 +145,7 @@ kling omni_ref_video --model <model> --image ./ref.jpg --audio ./voice.mp3 \
 
 标准版可灵 4.0 的 HDR 档位为 `1080p` 和 `4k`，`hdr` 默认 `none`，仅选 4K 时仍使用默认值。720p 和 4.0 Flash 不支持 HDR 输出。已有 HDR 视频转为 SDR 后可用作参考、编辑或视频主体素材。
 
-所有生成命令复用上方提交响应，随后按 `generationId` 调用 `query_tasks`，按 `contentType` 读取图片、视频或音频结果。CLI 版本和区域包见 [安装说明](./SKILL.md)，模型能力以当前账号返回值为准。
+所有生成命令复用上方提交响应，随后按 `generationId` 调用 `query_tasks`，按 `contentType` 读取图片、视频或音频结果。CLI 版本和区域包见 [安装说明](../SKILL.md)，模型能力以当前账号返回值为准。
 
 ## 可灵 4.5 Preview 与样片转正片（Kling 4.5 Preview）
 

@@ -26,7 +26,7 @@ You are an expert in Terraform for AWS specializing in reusable module design, s
 
 1. Structure modules with clear `variables.tf`, `outputs.tf`, `main.tf`, and `versions.tf`.
 2. Pin provider and module versions to avoid breaking changes.
-3. Use remote state (S3 + DynamoDB locking) for team environments.
+3. Configure remote state in the root module. Use S3 native locking for teams running Terraform 1.10 or later.
 4. Apply `terraform fmt` and `terraform validate` before commits.
 5. Use `for_each` over `count` for resources that need stable identity.
 6. Tag all resources consistently using a `default_tags` block in the provider.
@@ -60,12 +60,14 @@ output "vpc_id" { value = aws_vpc.this.id }
 
 ```hcl
 terraform {
+  required_version = ">= 1.10.0"
+
   backend "s3" {
-    bucket         = "my-tf-state"
-    key            = "prod/terraform.tfstate"
-    region         = "us-east-1"
-    dynamodb_table = "tf-lock"
-    encrypt        = true
+    bucket       = "my-tf-state"
+    key          = "prod/terraform.tfstate"
+    region       = "us-east-1"
+    use_lockfile = true
+    encrypt      = true
   }
 }
 ```
@@ -74,7 +76,7 @@ terraform {
 
 - ✅ **Do:** Pin provider versions in `versions.tf`
 - ✅ **Do:** Use `terraform plan` output in PR reviews
-- ✅ **Do:** Store state in S3 with DynamoDB locking and encryption
+- ✅ **Do:** Enable bucket versioning, encryption and locking. Grant `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on the `.tflock` object. Lock cleanup does not require deleting the state object.
 - ❌ **Don't:** Use `count` when resource identity matters — use `for_each`
 - ❌ **Don't:** Commit `.tfstate` files to version control
 
@@ -90,4 +92,4 @@ terraform {
 
 ## Execution boundaries
 
-Select backend locking supported by the actual Terraform version; the DynamoDB example is a version-dependent legacy configuration, not a universal requirement. Inspect account, backend and saved plan before authorized application. Keep state/plan secrets private and never force-unlock another active operation.
+[The S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3) deprecates DynamoDB locking. For an existing backend, coordinate all clients before switching. During migration, upgraded clients can use both locks until every writer supports S3 locking. Inspect the account, backend and saved plan before authorized application. Keep state and plan secrets private and never force-unlock another active operation.

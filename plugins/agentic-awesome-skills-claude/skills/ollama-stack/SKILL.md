@@ -37,7 +37,7 @@ Pin reviewed container images and model revisions before use; table sizes/VRAM a
 ## Prerequisites
 
 - 8 GB+ RAM (16 GB+ recommended for 7B+ models)
-- For GPU acceleration: NVIDIA GPU with 6 GB+ VRAM, or Apple Silicon Mac
+- For GPU acceleration, check [Ollama hardware support](https://docs.ollama.com/gpu) for your OS and driver. Options include NVIDIA, supported AMD GPUs via ROCm, and Apple Silicon via Metal. Memory needs depend on the model and context size.
 - Docker (for containerized deployment)
 - 20 GB+ disk for model storage
 
@@ -274,6 +274,10 @@ export OLLAMA_FLASH_ATTENTION=1       # Faster attention
 export CUDA_VISIBLE_DEVICES=0,1       # Multi-GPU
 ```
 
+### AMD
+
+On Linux or Windows, check the exact GPU and driver against the ROCm support list. The NVIDIA Compose configuration above uses a different runtime. For a supported Linux container host, follow the [ROCm container instructions](https://docs.ollama.com/docker#amd-gpu). Run `ollama ps` while a model is loaded and check the PROCESSOR column for GPU offload.
+
 ### Apple Silicon
 
 ```bash
@@ -369,7 +373,7 @@ server {
 |-------|---------|
 | Model too slow | Use smaller quantization (`q4_K_M`), enable flash attention |
 | Out of memory | Reduce `num_ctx`, use smaller model, set `OLLAMA_MAX_LOADED_MODELS=1` |
-| GPU not detected | Check `nvidia-smi`, reinstall CUDA drivers, verify Docker GPU runtime |
+| GPU not detected | Check `ollama ps` with a loaded model, then verify the platform-specific driver and container GPU access. Use `nvidia-smi` for NVIDIA only. |
 | Connection refused | Check `OLLAMA_HOST` setting, verify firewall rules |
 | Model download fails | Check disk space, registry identity, connectivity and certificate trust; repair trusted CA configuration instead of disabling TLS verification |
 

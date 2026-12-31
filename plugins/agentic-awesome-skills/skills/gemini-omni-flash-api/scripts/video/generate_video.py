@@ -38,12 +38,6 @@ def safe_user_path(path_value, base_dir="."):
         raise ValueError(f"Path escapes allowed directory: {path_value}") from exc
     return resolved_path
 
-def get_api_key(args):
-    """Retrieves API key from command args or environment."""
-    if args.api_key:
-        return args.api_key
-    return os.environ.get("GEMINI_API_KEY")
-
 FILE_ID_RE = re.compile(r'^[A-Za-z0-9_-]+$')
 
 
@@ -370,20 +364,21 @@ def main():
     parser.add_argument("--output", help="Local output file path for single generation (default: media/output.mp4)")
     parser.add_argument("--strip-audio", "-a", action="store_true", help="Completely strip/disable audio stream from the input video(s) before uploading so Gemini Omni Flash can regenerate new audio from scratch")
     parser.add_argument("--previous-interaction-id", help="Optional Interaction ID of a previous generation for turn-by-turn editing")
-    parser.add_argument("--api-key", help="Gemini API Key (overrides env)")
 
     # Parallel batch configuration options
     parser.add_argument("--batch", help="Path to a JSON file containing an array of generation jobs")
     parser.add_argument("--prompts-file", help="Path to a text file containing one prompt per line to run in parallel")
     parser.add_argument("--concurrency", type=int, default=3, help="Maximum number of concurrent executions (default: 3)")
 
+    if any(arg.partition("=")[0] == "--api-key" for arg in sys.argv[1:]):
+        parser.error("Set GEMINI_API_KEY in the environment.")
     args = parser.parse_args()
     if not 1 <= args.concurrency <= 16:
         parser.error("--concurrency must be between 1 and 16")
 
-    api_key = get_api_key(args)
+    api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        print("Error: API key is not set. Use --api-key or set GEMINI_API_KEY environment variable.", file=sys.stderr)
+        print("Error: Set GEMINI_API_KEY in the environment.", file=sys.stderr)
         sys.exit(1)
 
     # 1. Handle Batch JSON execution

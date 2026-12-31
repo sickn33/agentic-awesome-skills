@@ -28,7 +28,7 @@ with Image.open(input_path) as image:
     image.load()
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-3-pro-image-preview",  # verify current availability
+        model="gemini-3-pro-image",  # verify current availability
         contents=["Add a wizard hat to this cat; preserve its pose.", image],
         config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
     )

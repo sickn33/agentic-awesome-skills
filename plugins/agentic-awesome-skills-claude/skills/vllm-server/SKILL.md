@@ -211,7 +211,7 @@ curl http://localhost:8000/metrics  # Prometheus metrics
 | Issue | Cause | Fix |
 |-------|-------|-----|
 | `CUDA out of memory` | Model too large for VRAM | Add `--quantization awq` or reduce `--gpu-memory-utilization` |
-| Slow cold start | Model not cached | Pre-pull with `huggingface-cli download <model>` |
+| Slow cold start | Model not cached | Pre-pull with `hf download <model-id>` using the Hugging Face Hub CLI in the serving environment and the same cache as vLLM |
 | Low throughput | Too few concurrent requests | Increase `--max-num-seqs` |
 | KV cache full errors | Context length too long | Set `--max-model-len` lower |
 | `tokenizer error` | Tokenizer mismatch | Use `--tokenizer` to specify correct tokenizer |

@@ -19,24 +19,7 @@ If this is not relevant, load Remotion Best Practices instead.
 
 ## Searching the docs
 
-Use the Algolia search API to find relevant documentation pages:
-
-```
-POST https://plsduol1ca-dsn.algolia.net/1/indexes/*/queries?x-algolia-api-key=3e42dbd4f895fe93ff5cf40d860c4a85&x-algolia-application-id=PLSDUOL1CA
-Content-Type: application/x-www-form-urlencoded
-
-{
-  "requests": [
-    {
-      "query": "<your search query>",
-      "indexName": "remotion",
-      "params": "attributesToRetrieve=[\"hierarchy.lvl0\",\"hierarchy.lvl1\",\"hierarchy.lvl2\",\"url\"]&hitsPerPage=10"
-    }
-  ]
-}
-```
-
-Each hit contains a `url` field pointing to the documentation page.
+Use the search box at <https://www.remotion.dev/docs/> with public API names or concepts. If interactive search is unavailable, follow the documentation links from that page. Keep project details private. Only fetch HTTPS pages under the official documentation path.
 
 ## Fetching a page as Markdown
 
@@ -50,7 +33,7 @@ https://www.remotion.dev/docs/lambda/rendermediaonlambda.md
 
 ## Workflow
 
-1. Search Algolia for the concept or API you need.
+1. Search the official documentation for the concept or API you need.
 2. Pick the most relevant URL(s) from the results.
 3. Fetch each URL with the `.md` suffix.
 4. Implement using the current documentation rather than memorized API knowledge.

@@ -37,7 +37,7 @@
 
 ### Speech_to_speech
 
-- OpenAI Realtime API - When: Lowest latency, most natural conversation Note: gpt-4o-realtime-preview, native voice, sub-500ms
+- OpenAI Realtime API for native speech-to-speech. Use the GA protocol with an available model such as `gpt-realtime-1.5`. Measure end-of-turn to first audible response on the target network.
 - Pipecat - When: Open-source voice orchestration Note: Daily-backed, enterprise-grade, modular
 
 ### Speech_to_text

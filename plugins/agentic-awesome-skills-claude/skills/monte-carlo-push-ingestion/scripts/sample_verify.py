@@ -318,7 +318,7 @@ def verify_query_logs(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify Monte Carlo push-ingested data via GraphQL")
     parser.add_argument("--key-id",    default=os.environ.get("MCD_ID"))
-    parser.add_argument("--key-token", choices=[], default=os.environ.get("MCD_TOKEN"))
+    parser.set_defaults(key_token=os.getenv("MCD_TOKEN"))
     parser.add_argument("--resource-uuid", default=os.environ.get("MCD_RESOURCE_UUID"), required=False)
     parser.add_argument("--full-table-id", help="e.g. analytics:public.orders")
     parser.add_argument("--mcon", help="Use MCON directly instead of resolving from fullTableId")
@@ -330,10 +330,12 @@ def main() -> None:
     parser.add_argument("--expected-fields", nargs="*", default=[])
     parser.add_argument("--expected-sources", nargs="*", default=[], help="Source MCONs for lineage check")
     parser.add_argument("--lookback-hours", type=int, default=24, help="For query log check (default: 24)")
+    if any(arg.partition("=")[0] == "--key-token" for arg in sys.argv[1:]):
+        parser.error("Set MCD_TOKEN in the environment.")
     args = parser.parse_args()
 
     if not args.key_id or not args.key_token:
-        print("ERROR: Provide --key-id/--key-token or set MCD_ID/MCD_TOKEN", file=sys.stderr)
+        print("ERROR: Set MCD_ID and MCD_TOKEN", file=sys.stderr)
         sys.exit(1)
 
     if not 1 <= args.lookback_hours <= 744:

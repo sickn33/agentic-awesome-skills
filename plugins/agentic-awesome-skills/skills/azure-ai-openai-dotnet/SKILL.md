@@ -11,7 +11,7 @@ license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azur
 
 # Azure.AI.OpenAI (.NET)
 
-Client library for Azure OpenAI Service providing access to OpenAI models including GPT-4, GPT-4o, embeddings, DALL-E, and Whisper.
+Client library for Azure OpenAI Service providing access to OpenAI models including GPT-4, GPT-4o, embeddings, GPT Image, and Whisper.
 
 ## Installation
 
@@ -288,23 +288,25 @@ foreach (OpenAIEmbedding emb in embeddings)
 }
 ```
 
-## Image Generation (DALL-E)
+## Image Generation (GPT Image)
+
+Set `AZURE_OPENAI_IMAGE_DEPLOYMENT` to the deployment name from your Azure resource. Verify that the deployment and SDK support [GPT Image](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/dall-e) and the requested size. Check the estimated cost before calling the service.
 
 ```csharp
 using OpenAI.Images;
 
-ImageClient imageClient = azureClient.GetImageClient("dall-e-3");
+string deployment = Environment.GetEnvironmentVariable("AZURE_OPENAI_IMAGE_DEPLOYMENT")
+    ?? throw new InvalidOperationException("Set the image deployment name.");
+ImageClient imageClient = azureClient.GetImageClient(deployment);
 
 GeneratedImage image = await imageClient.GenerateImageAsync(
-    "A futuristic city skyline at sunset",
-    new ImageGenerationOptions
-    {
-        Size = GeneratedImageSize.W1024xH1024,
-        Quality = GeneratedImageQuality.High,
-        Style = GeneratedImageStyle.Vivid
-    });
+    "A vivid watercolor of a futuristic city skyline at sunset",
+    new ImageGenerationOptions { Size = GeneratedImageSize.W1024xH1024 });
 
-Console.WriteLine($"Image URL: {image.ImageUri}");
+// GPT Image returns encoded image data. The SDK decodes it into ImageBytes.
+BinaryData bytes = image.ImageBytes
+    ?? throw new InvalidOperationException("No image data returned.");
+Console.WriteLine($"Received {bytes.ToMemory().Length} image bytes.");
 ```
 
 ## Audio (Whisper)
@@ -391,7 +393,7 @@ if (completion.FinishReason == ChatFinishReason.ToolCalls)
 | `AzureOpenAIClient` | Top-level client for Azure OpenAI |
 | `ChatClient` | Chat completions |
 | `EmbeddingClient` | Text embeddings |
-| `ImageClient` | Image generation (DALL-E) |
+| `ImageClient` | Image generation (GPT Image) |
 | `AudioClient` | Audio transcription/TTS |
 | `ChatCompletion` | Chat response |
 | `ChatCompletionOptions` | Request configuration |

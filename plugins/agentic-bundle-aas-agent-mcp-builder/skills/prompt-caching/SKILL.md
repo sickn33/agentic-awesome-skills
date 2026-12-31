@@ -55,7 +55,7 @@ const client = new Anthropic();
 // Cache the stable parts of your prompt
 async function queryWithCaching(userQuery: string) {
     const response = await client.messages.create({
-        model: "claude-sonnet-4-20250514",
+        model: "claude-sonnet-4-6",
         max_tokens: 1024,
         system: [
             {
@@ -173,7 +173,7 @@ class CAGSystem {
     async query(userQuery: string): Promise<string> {
         // Use cached context directly in prompt
         const response = await client.messages.create({
-            model: "claude-sonnet-4-20250514",
+            model: "claude-sonnet-4-6",
             max_tokens: 1024,
             system: [
                 {

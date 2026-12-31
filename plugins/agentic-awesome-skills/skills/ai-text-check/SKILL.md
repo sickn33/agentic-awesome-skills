@@ -43,9 +43,11 @@ Get the text from the user's message or read the file they name. If the user has
 
 ### 2. Perform the check
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 ```bash
 jq -n --arg text "$TEXT" '{text: $text}' | curl -sS -X POST https://api.assetfeed.com/api/v1/ai-detector/checks \
-  -H "Authorization: Bearer $ASSETFEED_API_KEY" \
+  --variable %ASSETFEED_API_KEY --expand-header 'Authorization: Bearer {{ASSETFEED_API_KEY}}' \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d @-
