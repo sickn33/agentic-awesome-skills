@@ -42,13 +42,13 @@ Do NOT trigger this skill when:
 
 - Network access to `https://scout.renlab.ai/mcp` (Streamable HTTP MCP) or `https://scout.renlab.ai/api/v1/*` (REST).
 - **Zero-key MCP sandbox (works immediately):** Add the remote Streamable HTTP endpoint `https://scout.renlab.ai/mcp` in your client's built-in MCP server manager (for example, `claude mcp add --transport http scout https://scout.renlab.ai/mcp`). Do not read or edit existing client MCP configuration files directly from inside this skill.
-- **Optional free API key (5-buyer panels & 15–300 buyer full studies):** Obtain a key from `https://scout.renlab.ai/agents` and configure the HTTP header `Authorization: Bearer <SCOUT_API_KEY>` in your MCP client's remote-server header settings (for example, `claude mcp add --transport http --header "Authorization: Bearer ${SCOUT_API_KEY}" scout https://scout.renlab.ai/mcp`), or pass `-H "Authorization: Bearer ${SCOUT_API_KEY}"` on direct REST calls. Never hardcode keys in committed files.
+- **Optional free API key (5-buyer panels & 15–300 buyer full studies):** Obtain a key from `https://scout.renlab.ai/agents` and configure bearer authentication in your MCP client's remote-server settings, or supply a standard HTTP `Authorization: Bearer` header on REST requests. Never commit API keys to source control.
 
 ## How It Works
 
 ### 1. Confirm scope and sanitize inputs
 
-Verify with the user what public URL, copy snippet, or non-sensitive UI diff excerpt is being evaluated. Never send `.env` files, secrets, auth tokens, or proprietary backend logic to the remote endpoint — restrict diff payloads to public-facing UI, pricing, or marketing copy changes.
+Verify with the user what public URL, copy snippet, or public-facing UI diff excerpt is being evaluated. Restrict diff payloads strictly to public-facing UI, pricing, or marketing copy changes, and exclude private configuration, credentials, or internal backend logic.
 
 ### 2. Run the appropriate SCOUT tool
 
@@ -62,7 +62,7 @@ Use the attached `scout` MCP server tools (preferred):
 
 **Direct HTTPS REST fallback when MCP is not attached** (per `https://scout.renlab.ai/openapi.json`):
 
-- **Roast URL or draft text:** `POST https://scout.renlab.ai/api/v1/roast` with JSON `{"url": "https://example.com/pricing"}` or `{"prompt": "draft copy..."}` (add `Authorization: Bearer ${SCOUT_API_KEY}` when using a full key).
+- **Roast URL or draft text:** `POST https://scout.renlab.ai/api/v1/roast` with JSON `{"url": "https://example.com/pricing"}` or `{"prompt": "draft copy..."}` (include an optional HTTP Bearer token when using a full key).
 - **A/B showdown:** `POST https://scout.renlab.ai/api/v1/ab` with JSON `{"option_a": "...", "option_b": "..."}`.
 - **Pre-deploy diff audit:** `POST https://scout.renlab.ai/api/v1/audit-diff` with JSON `{"diff": "..."}` or `{"before": "...", "after": "..."}`.
 
