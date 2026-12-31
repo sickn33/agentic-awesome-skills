@@ -6,13 +6,18 @@ import collections
 import difflib
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
+DEFAULT_BUDGET = 1400
+ADAPTATIONS = ("mirror", "adapted", "hardened", "derived", "unverified")
+SKILL_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*")
+DIGEST = re.compile(r"[a-f0-9]{64}")
 SHA = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[a-z0-9][a-z0-9-]*/[a-z0-9_.-]+")
 FIELDS = {"repositoryId", "upstreamPath", "upstreamTree", "licensePath", "licenseHash",
@@ -31,6 +36,47 @@ RISK = {
 }
 
 
+def public_url(url):
+    # Validate syntax only. Never resolve a ledger or search result host locally.
+    if (not isinstance(url, str) or len(url) > 512 or not url.startswith("https://")
+            or not url.isascii() or re.search(r'[\s\x00-\x1f\x7f\\<>"\x60]', url)
+            or re.search(r"%(?![0-9a-fA-F]{2})", url)):
+        return False
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+        if parts.port == 0 or parts.netloc.endswith(":") or "@" in parts.netloc:
+            return False
+    except ValueError:
+        return False
+    # DNS labels and an alphabetic TLD exclude numeric and hex IP spellings.
+    labels = host.split(".")
+    return (len(host) <= 253 and len(labels) >= 2
+            and not host.endswith((".localhost", ".local", ".internal", ".localdomain", ".home.arpa"))
+            and bool(re.fullmatch(r"[a-z]{2,63}|xn--[a-z0-9-]+", labels[-1]))
+            and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                    for label in labels))
+
+
+def validate_non_upstream(non_upstream, imports):
+    if not isinstance(non_upstream, dict):
+        raise ValueError("Invalid nonUpstream map")
+    for sid, row in non_upstream.items():
+        # One grandfathered catalog ID predates the hyphen naming convention.
+        if not isinstance(sid, str) or (not SKILL_ID.fullmatch(sid) and sid != "android_ui_verification"):
+            raise ValueError("Invalid nonUpstream skill ID")
+        if imports.get(sid, {}).get("monitor") is not None:
+            raise ValueError(f"{sid}: already monitored")
+        if (not isinstance(row, dict) or set(row) - {"kind", "metadataHash", "reason"}
+                or row.get("kind") not in ("self", "personal", "original", "alias", "no-upstream")
+                or not isinstance(row.get("metadataHash"), str) or not DIGEST.fullmatch(row["metadataHash"])):
+            raise ValueError(f"{sid}: invalid nonUpstream classification")
+        if "reason" in row:
+            reason = row["reason"]
+            if not isinstance(reason, str) or not reason.strip() or len(reason) > 240 or not reason.isprintable():
+                raise ValueError(f"{sid}: invalid reason")
+
+
 def validate_tracking(sid, row):
     t = row.get("monitor")
     if "monitor" not in row:
@@ -41,9 +87,26 @@ def validate_tracking(sid, row):
                 or not isinstance(t["sha256"], str) or not re.fullmatch("[0-9a-f]{64}", t["sha256"])):
             raise ValueError(f"{sid}: invalid hosted document")
         return
+    if not isinstance(t, dict):
+        raise ValueError(f"{sid}: invalid monitor fields")
+    if ("metadataHash" in t or "evidence" in t) and (t.get("evidence") not in ("import-history", "attribution",
+            "author-repository", "content-match") or not isinstance(t.get("metadataHash"), str)
+            or not DIGEST.fullmatch(t["metadataHash"])):
+        raise ValueError(f"{sid}: invalid provenance")
+    if t.get("watch") == "web":
+        required = {"watch", "url", "trackingMode", "adaptationType"}
+        digest = t.get("contentHash")
+        if (not isinstance(sid, str) or not SKILL_ID.fullmatch(sid)
+                or not isinstance(row.get("source"), str) or not row["source"].strip()
+                or not required <= set(t) <= required | {"contentHash", "evidence", "metadataHash"}
+                or not public_url(t["url"]) or t["trackingMode"] != "weekly"
+                or t["adaptationType"] not in ADAPTATIONS
+                or (digest is not None and (not isinstance(digest, str) or not DIGEST.fullmatch(digest)))):
+            raise ValueError(f"{sid}: invalid web document")
+        return
     optional = {"observedFrom", "canonicalRepo", "entry", "watch", "evidence", "metadataHash",
                 "formerPath", "formerCommit", "followPath"}
-    if not isinstance(t, dict) or not FIELDS <= set(t) <= FIELDS | optional:
+    if not FIELDS <= set(t) <= FIELDS | optional:
         raise ValueError(f"{sid}: invalid monitor fields")
     if not re.fullmatch(r"[a-z0-9-]+(?:/[a-z0-9-]+)*", sid):
         raise ValueError("Invalid skill path")
@@ -53,10 +116,6 @@ def validate_tracking(sid, row):
     for repo in (source, t.get("canonicalRepo", row["source"])):
         if not isinstance(repo, str) or len(repo) > 140 or not REPO.fullmatch(repo) or repo.split("/")[1] in (".", ".."):
             raise ValueError(f"{sid}: invalid repository")
-    if ("metadataHash" in t or "evidence" in t) and (t.get("evidence") not in ("import-history", "attribution",
-            "author-repository", "content-match") or not isinstance(t.get("metadataHash"), str)
-            or not re.fullmatch("[a-f0-9]{64}", t["metadataHash"])):
-        raise ValueError(f"{sid}: invalid provenance")
     watch = t.get("watch", "skill")
     if watch not in ("skill", "repository", "project", "availability"):
         raise ValueError(f"{sid}: invalid watch")
@@ -84,7 +143,7 @@ def validate_tracking(sid, row):
     pin = t.get("observedFrom", row.get("upstreamCommit"))
     if (pin is not None or watch != "availability") and (not isinstance(pin, str) or not SHA.fullmatch(pin)):
         raise ValueError(f"{sid}: invalid baseline")
-    if t["adaptationType"] not in ("mirror", "adapted", "hardened", "derived", "unverified"):
+    if t["adaptationType"] not in ADAPTATIONS:
         raise ValueError(f"{sid}: invalid adaptation type")
     if t["trackingMode"] != "weekly":
         raise ValueError(f"{sid}: invalid cadence")
@@ -105,7 +164,7 @@ class Unavailable(Exception):
 
 
 class Github:
-    def __init__(self, budget=850):
+    def __init__(self, budget=DEFAULT_BUDGET):
         self.budget = budget
         self.calls = 0
 
@@ -273,6 +332,13 @@ def fingerprint(*values):
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
 
 
+def add_compare_url(item):
+    repo, pin, head = item["repo"], item.get("pin"), item.get("head")
+    if (pin and head and pin != head and REPO.fullmatch(repo)
+            and SHA.fullmatch(pin) and SHA.fullmatch(head)):
+        item["compareUrl"] = f"https://github.com/{repo}/compare/{pin}...{head}"
+
+
 def inspect_path(api, repo, item, current, previous):
     path, lic = item["path"], item["licensePath"]
     prefix = "" if path == "." else path + "/"
@@ -329,11 +395,15 @@ def inspect_path(api, repo, item, current, previous):
 
 def compare_trees(records, api):
     hosted = {}
+    web = {}
     groups = collections.defaultdict(dict)
     for sid, row in sorted(records.items()):
         validate_tracking(sid, row)
         t = row.get("monitor")
         if not t:
+            continue
+        if t.get("watch") == "web":
+            web[sid] = row
             continue
         if t.get("watch") == "hosted":
             hosted[sid] = row
@@ -358,7 +428,15 @@ def compare_trees(records, api):
                                "adopted": row["upstreamCommit"], "observationOnly": "observedFrom" in t}
         if "formerPath" in t:
             item["skills"][sid].update(formerPath=t["formerPath"], formerCommit=t["formerCommit"])
-    if not groups and not hosted:
+    for sid, row in web.items():
+        t = row["monitor"]
+        url, base = t["url"], t.get("contentHash")
+        yield dict(key=f"web:{sid}:{url}", repo="Web documents", watch="web", path=url,
+                   pin=None, head=None, status="web_pending", flags=[], files=[], baseDigest=base,
+                   observedDigest=None, fingerprint=fingerprint(url, base, "web_pending"),
+                   skills={sid: dict(adaptation=t["adaptationType"], changes=row["changes"],
+                                     adopted=row.get("upstreamCommit"), observationOnly=base is None)})
+    if not groups and not hosted and not web:
         raise ValueError("Empty monitor scope")
     for sid, row in hosted.items():
         key = HOSTED[sid]
@@ -373,6 +451,8 @@ def compare_trees(records, api):
                    observedDigest=digest, fingerprint=fingerprint(key, base, digest, status),
                    skills={sid: dict(adaptation="unverified", changes=row["changes"],
                                      adopted=None, observationOnly=True)})
+    if not groups:
+        return
     heads, errors, objects = api.snapshots(groups)
     for repo, group in sorted(groups.items()):
         previous = {}
@@ -381,6 +461,7 @@ def compare_trees(records, api):
         current = None
         for item in group.values():
             item.update(repo=repo, head=head, root=root)
+            add_compare_url(item)
             try:
                 if repo in errors:
                     raise Unavailable(errors[repo])
@@ -439,7 +520,7 @@ def scan(records, api):
                 item["flags"].append("text not inspected")
     for item in items:
         item["flags"] = sorted(set(item["flags"]))
-        if item["watch"] != "hosted":
+        if item["watch"] not in ("hosted", "web"):
             item["fingerprint"] = fingerprint(
                 item["key"], item["identity"], item.get("observedTree"), item.get("observedLicense"),
                 item["status"], item["flags"], *([item["restored"]] if item.get("restored") else []))
@@ -447,6 +528,8 @@ def scan(records, api):
 
 
 def priority(item):
+    if item["status"] in ("web_pending", "baseline", "noise_filtered"):
+        return 3
     if item.get("restored") or item["status"] in ("unknown", "missing", "changed") or any(
             x.startswith(("license", "notice", "code", "text not")) for x in item["flags"]):
         return 0
@@ -455,7 +538,7 @@ def priority(item):
     return 3 if item["status"] == "unchanged" else 2
 
 
-def make_report(items, state, scope, calls, now):
+def make_report(items, state, scope, calls, now, github_budget=DEFAULT_BUDGET):
     counts = collections.Counter()
     seen = state.setdefault("seen", {})
     dismissed = state.get("dismissed", {})
@@ -467,14 +550,14 @@ def make_report(items, state, scope, calls, now):
         item["dismissed"] = dismissed.get(key) == mark and item["priority"] > 0
         seen[key] = mark
     items.sort(key=lambda i: (i["priority"], not i["new"], i["repo"], i["path"]))
-    metrics = dict(time=now, scope=scope, requests=calls, skills=sum(counts.values()),
+    metrics = dict(time=now, scope=scope, requests=calls, githubBudget=github_budget, skills=sum(counts.values()),
                    attention=sum(i["priority"] == 0 for i in items),
-                   repositories=len({i["repo"] for i in items if i["watch"] != "hosted"}), paths=len(items),
+                   repositories=len({i["repo"] for i in items if i["watch"] not in ("hosted", "web")}), paths=len(items),
                    status=dict(counts), newFindings=sum(i["new"] and i["priority"] < 3
                                                        and not i["dismissed"] for i in items))
     metrics["coverage"] = dict(collections.Counter(
         "observed" if skill["observationOnly"] else "pinned" if skill["adopted"] else "unverified"
-        for item in items if item["watch"] in ("skill", "hosted") for skill in item["skills"].values()))
+        for item in items if item["watch"] in ("skill", "hosted", "web") for skill in item["skills"].values()))
     metrics["textNotInspected"] = sum(len(i["skills"]) for i in items if "text not inspected" in i["flags"])
     metrics["scopeByKind"] = dict(collections.Counter(
         item["watch"] for item in items for _ in item["skills"]))
@@ -496,7 +579,7 @@ def markdown(report):
     for code, label in (("unknown", "Not verified"), ("missing", "Path missing"),
                         ("changed", "Tree changed, details incomplete"), ("project", "Project activity only"),
                         ("document", "Skill document changed"), ("support", "Support files only"),
-                        ("unchanged", "Same tree")):
+                        ("web_pending", "Awaiting web check"), ("unchanged", "Same tree")):
         lines.append(f'| {label} | {counts.get(code, 0)} |')
     lines += ['', f'**{m["newFindings"]} new or changed findings** since the previous observation.',
               'Tracked notices are checked separately, including on unchanged trees. '
@@ -519,6 +602,8 @@ def markdown(report):
                 links += f' · [observed]({url}/tree/{i["head"]}/{path})'
                 if i["flags"] and any(f.startswith("license") for f in i["flags"]):
                     links += f' · [license]({url}/blob/{i["head"]}/{quote(i["licensePath"])})'
+            if i.get("compareUrl"):
+                links += f' · [compare]({i["compareUrl"]})'
             tag = 'dismissed' if i["dismissed"] else ('new' if i["new"] else 'seen')
             names = ", ".join(f'`{sid}`' for sid in i["skills"])
             labels = ', '.join([i["watch"], i["status"], *i["flags"]])
@@ -538,7 +623,7 @@ def write_atomic(path, text):
     Path(f.name).replace(path)
 
 
-def inventory(records, root):
+def inventory(records, root, non_upstream=None):
     # The Actions checkout is sparse. Inspect tracked paths without reading skill bodies.
     raw = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", "HEAD", "--", "skills/"],
                                   cwd=root, timeout=60)
@@ -546,8 +631,15 @@ def inventory(records, root):
     if not live:
         raise ValueError("Empty catalog")
     enrolled = {sid for sid in live if records.get(sid, {}).get("monitor")}
-    return {"catalog": len(live), "enrolled": len(enrolled),
-            "untracked": sorted(live - enrolled), "retired": sorted(records.keys() - live)}
+    result: dict[str, object] = dict(catalog=len(live), enrolled=len(enrolled),
+                                     untracked=sorted(live - enrolled), retired=sorted(records.keys() - live))
+    if non_upstream is not None:
+        native = live.intersection(non_upstream)
+        result.update(native=len(native), accounted=len(enrolled | native),
+                      untracked=sorted(live - enrolled - native),
+                      retiredNonUpstream=sorted(non_upstream.keys() - live),
+                      nativeByKind=dict(collections.Counter(non_upstream[k]["kind"] for k in sorted(native))))
+    return result
 
 
 def main():
@@ -555,20 +647,26 @@ def main():
     parser.add_argument("--scope", choices=["weekly"], default="weekly")
     parser.add_argument("--output", type=Path, required=True, help="Local report directory")
     parser.add_argument("--state", type=Path, required=True, help="Local observation history")
+    parser.add_argument("--github-budget", type=int, default=os.getenv("GITHUB_MONITOR_BUDGET") or str(DEFAULT_BUDGET))
     args = parser.parse_args()
+    if args.github_budget < 0:
+        parser.error("--github-budget must be nonnegative")
     root = Path(__file__).resolve().parents[2]
     ledger = json.loads((root / "data/source-credits.json").read_text(encoding="utf-8"))
     state = json.loads(args.state.read_text()) if args.state.exists() else {}
-    coverage = inventory(ledger["imports"], root)
+    native = ledger.get("nonUpstream", {})
+    validate_non_upstream(native, ledger["imports"])
+    coverage = inventory(ledger["imports"], root, native)
     active = {sid: row for sid, row in ledger["imports"].items() if sid not in coverage["retired"]}
-    api = Github()
+    api = Github(args.github_budget)
     items = list(scan(active, api))
-    report = make_report(items, state, args.scope, api.calls, datetime.now(timezone.utc).isoformat())
+    report = make_report(items, state, args.scope, api.calls, datetime.now(timezone.utc).isoformat(), args.github_budget)
     summary = markdown(report)
     if len(summary.encode()) > 950000:
         summary = summary.encode()[:940000].decode("utf-8", errors="ignore").rsplit("\n", 1)[0]
         summary += "\n\nSummary shortened. See report.json for all findings.\n"
-    summary += (f'\nCatalog coverage across all schedules: {coverage["enrolled"]}/{coverage["catalog"]}. '
+    summary += (f'\nCatalog coverage across all schedules: {coverage["accounted"]}/{coverage["catalog"]} '
+                f'({coverage["native"]} native). '
                 'See coverage.json for unenrolled and retired IDs.\n')
     write_atomic(args.output / "coverage.json", json.dumps(coverage, indent=2) + "\n")
     write_atomic(args.output / "history.json", json.dumps(state["history"], indent=2) + "\n")
@@ -578,8 +676,9 @@ def main():
     print(json.dumps(report["metrics"]))
     failures = {"request budget exhausted", "GitHub 401", "GitHub 403", "GitHub 429",
                 "incomplete GitHub query", "timeout", "invalid response", "GitHub error"}
-    if (api.budget == 0 or any(failures.intersection(i["flags"]) for i in items)
-            or all(i["status"] == "unknown" for i in items)):
+    checked = [i for i in items if i["status"] != "web_pending"]
+    if checked and (api.budget == 0 or any(failures.intersection(i["flags"]) for i in checked)
+                    or all(i["status"] == "unknown" for i in checked)):
         sys.exit("Incomplete coverage. See report.")
 
 

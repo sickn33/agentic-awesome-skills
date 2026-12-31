@@ -55,6 +55,77 @@ class MonitorTest(unittest.TestCase):
     def item(self):
         return next(mon.scan(self.rows, self.api))
 
+    def test_web_pending_without_network(self):
+        tracking = dict(watch="web", url="https://docs.example.org/page?a=1",
+                        trackingMode="weekly", adaptationType="derived")
+        row = dict(source="Published guide", changes=None, monitor=tracking)
+        item = next(mon.scan({"example": row}, object()))
+        self.assertEqual(item["status"], "web_pending")
+        self.assertEqual(item["fingerprint"], mon.fingerprint(tracking["url"], None, "web_pending"))
+        self.assertTrue(item["skills"]["example"]["observationOnly"])
+        self.assertEqual(mon.priority(item), 3)
+        tracking.update(contentHash="a" * 64, evidence="attribution", metadataHash="b" * 64)
+        item = next(mon.scan({"example": row}, object()))
+        self.assertEqual(item["baseDigest"], "a" * 64)
+        self.assertFalse(item["skills"]["example"]["observationOnly"])
+        for invalid in (dict(contentHash="A"*64), dict(contentHash=False), dict(metadataHash=None),
+                        dict(evidence="self"), dict(extra=True), dict(trackingMode="daily"),
+                        dict(adaptationType="active")):
+            with self.assertRaises(ValueError):
+                mon.validate_tracking("example", dict(row, monitor=dict(tracking, **invalid)))
+        for sid, source in [("../task", "ok"), ("task", "  "), ("task", None)]:
+            with self.assertRaises(ValueError):
+                mon.validate_tracking(sid, dict(row, source=source))
+
+    def test_web_rejects_nonpublic_or_malformed_urls(self):
+        for url in ("http://example.org", "data:text/html,test", "javascript:alert(1)",
+                    "https://localhost", "https://x.localhost", "https://foo.local", "https://dev.internal",
+                    "https://127.0.0.1", "https://127.1", "https://2130706433", "https://[::1]",
+                    "https://169.254.169.254", "https://10.1.2.3", "https://8.8.8.8", "https://[invalid",
+                    "https://x@example.org", "https://example.org:65536", "https://example.org\\@test.net",
+                    "https://bad-.org", "https://a..org", "https://a.org/\n", "https://a.org/a b",
+                    "https://example.org/" + "a"*500, None):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                mon.validate_tracking("example", dict(source="docs", monitor=dict(
+                    watch="web", trackingMode="weekly", adaptationType="mirror", url=url)))
+
+    def test_non_upstream_classification_and_drift(self):
+        from sync_source_credits import import_text, load_ledger, provenance_hash, refresh_imports
+        meta = {"source": "self"}
+        entry = dict(kind="self", metadataHash=provenance_hash(meta), reason="Original guide")
+        native = {"retired": entry, "original": entry}
+        mon.validate_non_upstream(native, self.rows)
+        for sid, row in [("example", entry), ("../bad", entry), ("bad_id", entry),
+                         ("task", dict(entry, metadataHash="X"*64)), ("task", dict(entry, kind="web")),
+                         ("task", dict(entry, reason="x"*241)), ("task", dict(entry, reason="\n")),
+                         ("task", dict(entry, extra=1))]:
+            with self.assertRaises(ValueError):
+                mon.validate_non_upstream({sid: row}, self.rows)
+        paths = b"skills/example/SKILL.md\0skills/original/SKILL.md\0skills/gap/SKILL.md\0"
+        with patch("subprocess.check_output", return_value=paths):
+            result = mon.inventory(dict(self.rows, old=SAMPLE), Path("."), native)
+        self.assertEqual(result, dict(catalog=3, enrolled=1, native=1, accounted=2,
+                                      retired=["old"], retiredNonUpstream=["retired"], nativeByKind={"self": 1},
+                                      untracked=["gap"]))
+        ledger = dict(schemaVersion=1, sections=dict(official="", community=""), nonUpstream=native)
+        output = import_text(ledger, {})
+        self.assertLess(output.index('"original"'), output.index('"retired"'))
+        self.assertEqual(import_text(load_ledger(output), {}), output)
+        self.assertEqual(refresh_imports({}, [("original", meta)], {}, native), {})
+        with self.assertRaises(ValueError):
+            refresh_imports({}, [("original", {"source": "community"})], {}, native)
+
+    def test_compare_url_and_github_budget(self):
+        self.api.now.pop("LICENSE")
+        report = mon.make_report([self.item()], {}, "weekly", 1, "now", 60)
+        url = f"https://github.com/org/project/compare/{PIN}...{HEAD}"
+        self.assertEqual(json.loads(json.dumps(report))["items"][0]["compareUrl"], url)
+        self.assertIn(f"[compare]({url})", mon.markdown(report))
+        self.assertEqual(report["metrics"]["githubBudget"], 60)
+        self.assertEqual(mon.Github().budget, 1400)
+        self.api.head = PIN
+        self.assertNotIn("compareUrl", self.item())
+
     def test_group_shared_path_and_ignore_unrelated_head(self):
         self.rows["another"] = SAMPLE
         self.api.now["other"] = ("100644", "f" * 40)

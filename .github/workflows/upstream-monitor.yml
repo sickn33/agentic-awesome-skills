@@ -26,6 +26,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/scripts/upstream_monitor.py
+            /tools/scripts/upstream_exa.py
             /data/source-credits.json
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
         with:
@@ -33,12 +34,27 @@ jobs:
           key: upstream-v1-${{ env.SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             upstream-v1-${{ env.SCOPE }}-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        with:
+          path: .tmp/monitor-state-exa
+          key: upstream-exa-v1-${{ env.SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            upstream-exa-v1-${{ env.SCOPE }}-
       - name: Compare public Git trees
+        id: github_monitor
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -I tools/scripts/upstream_monitor.py --scope "$SCOPE" \
             --state .tmp/monitor-state/seen.json --output .tmp/monitor-report
+      - name: Enrich report with Exa and build triage queue
+        if: always() && steps.github_monitor.outcome != 'cancelled'
+        env:
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+        run: |
+          if test -f .tmp/monitor-report/report.json; then
+            python3 -I tools/scripts/upstream_exa.py --report-dir .tmp/monitor-report --state .tmp/monitor-state-exa/exa-state.json
+          fi
       - name: Show findings
         if: always()
         run: |
@@ -55,3 +71,8 @@ jobs:
         with:
           path: .tmp/monitor-state
           key: upstream-v1-${{ env.SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        if: ${{ !cancelled() && hashFiles('.tmp/monitor-state-exa/exa-state.json') != '' }}
+        with:
+          path: .tmp/monitor-state-exa
+          key: upstream-exa-v1-${{ env.SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
