@@ -1,6 +1,6 @@
 ---
 name: regional-marketplace-product-research
-description: "Product listings, prices, sellers and reviews from marketplaces not in apify-ecommerce: AliExpress, Mercado Libre, Douyin Shop, Myntra, Shopee, Jumia, SHEIN, Taobao, Tmall and JD.com."
+description: "Requires one or more paid Apify Actors published by the skill author. Product listings, prices, sellers and reviews from marketplaces not in apify-ecommerce: AliExpress, Mercado Libre, Douyin Shop, Myntra, Shopee, Jumia, SHEIN, Taobao, Tmall and JD.com."
 category: ecommerce
 risk: critical
 source: self

@@ -1,6 +1,6 @@
 ---
 name: cargurus-used-car-listings
-description: "Collect CarGurus used-car listings in the US, Canada and UK by make, model and location, with price, mileage, deal rating and VIN. Use for used-car price research."
+description: "Requires a paid Apify Actor published by the skill author. Collect CarGurus used-car listings in the US, Canada and UK by make, model and location, with price, mileage, deal rating and VIN. Use for used-car price research."
 category: market-research
 risk: critical
 source: self
