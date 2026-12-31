@@ -91,7 +91,7 @@ If an external link or runtime behavior is needed to confirm a claim, label it `
 Use three priority levels:
 
 - **P0 - Launch blocker:** a cold visitor cannot determine what the project is or who it is for, the main first-run path is unusable from public evidence, a central artifact or license is missing, or a claim that the launch explicitly depends on has no inspectable support.
-- **P1 - High-friction or trust gap:** hidden prerequisites, conflicting instructions, missing expected output, stale demo or release reference, unverifiable benchmark, unclear ownership or contribution route, missing AI disclosure where materially relevant, or a key limitation buried or omitted.
+- **P1 - High-friction or trust gap:** hidden prerequisites, conflicting instructions, missing expected output, stale demo or release reference, an inspectable benchmark whose methodology or inputs do not support the claim, unclear ownership or contribution route, missing AI disclosure where materially relevant, or a key limitation buried or omitted.
 - **P2 - Clarity improvement:** wording, ordering, navigation, examples, or presentation improvements that would reduce confusion without blocking a reasonable visitor.
 
 Every finding must include:
@@ -114,7 +114,7 @@ Use one of the following four verdicts:
 - `INCOMPLETE`: no P0 or P1 was found, but required evidence could not be inspected.
 - `READY_FOR_HUMAN_REVIEW`: no P0 or P1 findings were found and the required evidence was inspected.
 
-Required evidence means the pinned revision, the repository root README or other entry signal, the first-run instructions, and any cited proof artifact needed to decide a central claim. Optional material that does not determine the conclusion, such as a hosted demo that is not the core proof, belongs in Unverified coverage but does not by itself make the review `INCOMPLETE`.
+Required evidence means the pinned revision, the repository root README or other entry signal, instructions for the visitor's applicable primary next action (including first-run instructions when running the project is part of that action), and any cited proof artifact needed to decide a central claim. Optional material that does not determine the conclusion, such as a hosted demo that is not the core proof, belongs in Unverified coverage but does not by itself make the review `INCOMPLETE`.
 
 Use the first applicable verdict in this order:
 
