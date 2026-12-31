@@ -33,6 +33,9 @@ class ReviewedSources(unittest.TestCase):
         # Same-repository blob paths and root-tree pins are also valid when kind/subpath match.
         self.load({**e,'before_source':'https://github.com/owner/repo/blob/'+'a'*40+'/skills/example/SKILL.md','after_source':'https://github.com/owner/repo/blob/'+'b'*40+'/skills/example/SKILL.md'})
         self.load({**e,'before_source':'https://github.com/owner/repo/tree/'+'a'*40,'after_source':'https://github.com/owner/repo/tree/'+'b'*40})
+        # Blob pins require a non-empty file subpath.
+        with self.assertRaises(ValueError):
+            self.load({**e,'before_source':'https://github.com/owner/repo/blob/'+'a'*40,'after_source':'https://github.com/owner/repo/blob/'+'b'*40})
         for value in [e['after_source'].replace('owner/repo','other/repo'), e['after_source'].replace('/skills/example','/skills/other'),e['after_source'].replace('b'*40,'main'),e['after_source'].replace('/tree/','/blob/')]:
             with self.assertRaises(ValueError):self.load({**e,'after_source':value})
     def test_missing_protected_ledger_is_not_exception(self):
