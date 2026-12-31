@@ -9,7 +9,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/jakubkrehel/skills/blob/60bf140e43c98b248e6594487384ec967e89d98a/LICENSE
 author: jakubkrehel
-upstream_commit: 60bf140e43c98b248e6594487384ec967e89d98a
+upstream_commit: 46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6
 date_added: "2026-11-06"
 ---
 ## When to Use
@@ -33,7 +33,7 @@ Change-scoped review of uncommitted work, branches and pull requests belongs to 
 
 Press hard on the escalation triggers and leave deliberate project choices alone. A trigger is a failure whatever the style guide says. A density, radius or voice you merely disagree with is not a finding.
 
-The bar for reporting is evidence. The bar for `Approve` is that you inspected what you claim to have inspected.
+The bar for `Approve` is that you inspected what you claim to have inspected.
 
 ## 1. Resolve the scope first
 
@@ -66,7 +66,7 @@ Load every owning skill below and complete each domain review before consolidati
 3. `better-writing`
 4. `better-typography`
 5. `better-colors`
-6. `better-ui`
+6. `better-ui` (check both visual polish and motion)
 
 From each, take its principles, its references and its verification checks. Its severity ladder and its format are for standalone use; the ones in this file replace them.
 
@@ -80,7 +80,7 @@ Run the safe, relevant checks the project offers. Inspect the rendered interface
 
 ## Require evidence
 
-Every finding cites `path/to/file:line` and shows the current implementation. When runtime behavior determines the result, source alone cannot support a visual finding and a screenshot alone cannot support a code finding.
+Every finding cites `path/to/file:line` and shows the current implementation. Source alone cannot support a visual finding when runtime behavior determines the result. A result that follows from declared values, such as a fixed `384px` panel at a 320px viewport, is a source finding. A screenshot alone cannot support a code finding.
 
 ## Rank by user impact
 
@@ -108,9 +108,7 @@ Within a severity, rank by how many places the finding reaches and how much one 
 - A semantic color used against its meaning, such as the danger hue on a non-destructive action.
 - A state change carried by motion alone, with no color, icon or label left behind when the animation does not run.
 
-Triggers rank above every other finding. When more fire than the cap allows, list them first and say how many the cap excluded. A cap may shorten a report; it may never be why a blocker went unreported.
-
-These set severity, not new rules. The owning skill decides whether the symptom is present; this list decides what it costs.
+Triggers rank above every other finding and are exempt from the cap, so list every one.
 
 ## Prefer the cheaper fix
 
@@ -126,7 +124,7 @@ When the code under review adds what **Delete** would fix, that is a finding, an
 
 ## Consolidate systemic findings
 
-One root cause is one finding, with every confirmed location in the same row. Report at most 15 findings. Never pad toward the cap; a short review or no findings is a valid result.
+One root cause is one finding, with every confirmed location in the same row. Apply the 15-finding cap only to findings outside the escalation list. Never pad toward the cap; a short review or no findings is a valid result.
 
 ## Review without mutating by default
 
@@ -136,14 +134,9 @@ Treat a review request as read-only. Do not edit source unless the user also ask
 
 | Mistake | Fix |
 | --- | --- |
-| A separate findings section per domain | Merge them into one table ranked by severity, then reach |
 | A rendering claim whose only evidence is source | Inspect the rendered state, or mark it **Not verified** |
-| A missing accessible name or focus ring rated `MEDIUM` because the surface is minor | Triggers are `HIGH` on sight |
 | A coverage row whose evidence cell names no file, component or check | Inspect that domain, or mark it `Not reviewed` with the reason |
 | A domain marked `Clear` although its skill never loaded | Mark it `Not reviewed` and name the skill |
-| The same symptom in several rows, one per component | One row against the shared token or component, listing every location |
-| An **After** that adds a wrapper, token or ARIA attribute | Check whether a deletion or the native element fixes it first |
-| A fix written in a library or styling system the project does not use | Rewrite it in the project's own idiom |
 
 ## Review output format
 
@@ -160,4 +153,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `60bf140e43c98b248e6594487384ec967e89d98a` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. AAS retains local scope and adapts supporting guidance to the bundled tools.

@@ -340,6 +340,7 @@ gtag('consent', 'default', {
 });
 
 // Update on consent
+// Only after explicit acceptance of all four purposes
 function grantConsent() {
   gtag('consent', 'update', {
     'analytics_storage': 'granted',
@@ -353,7 +354,7 @@ function grantConsent() {
 ### GTM Consent Overview
 
 1. Enable Consent Overview in Admin
-2. Configure consent for each tag
+2. Run the consent template at Consent Initialization before measurement. Inspect Advanced Settings → Consent Settings on each tag. Where built-in checks are missing, require the relevant purpose explicitly.
 3. Test each tag: built-in consent checks do not automatically block every custom HTML or third-party pixel; configure additional checks and consent-aware triggers.
 
 ---

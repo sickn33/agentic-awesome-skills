@@ -39,6 +39,10 @@ into its own protocol.
 
 ## How It Works
 
+### Check the host before delegating
+
+A configured host such as Otto may expose a single conversation without isolated workers. Verify the available capabilities and the operator’s delegation policy before assigning work. If the builder can read the holdout scenarios, report that limitation and reserve the independent score for an isolated review. Finding a CLI on the search path alone grants no permission to launch it.
+
 ### Step 1: Triage
 Classify the work onto a scale-adaptive track (Quick / Standard / Full) so ceremony matches risk —
 a one-file fix skips holdout scenarios and the docs-audit swarm; a greenfield app gets the full rig.

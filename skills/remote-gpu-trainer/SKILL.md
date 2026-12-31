@@ -21,6 +21,8 @@ compatibility: |
 
 ## Overview
 
+Before renting, check any machine inventory the user supplied for this task. Compare available GPU memory, disk, access window and data location against the job. Use an existing remote node only within its authorized scope. A listed endpoint grants no access by itself. Confirm storage retention and billing separately before stopping a node or releasing its disk.
+
 Deploy and babysit long-running GPU jobs on **rented boxes you don't own**, across any platform, and
 get the result off the box before the meter or a preemption kills it. The core insight: **you are a
 short-term tenant on someone else's machine** — so the job is to *detach the work, make the result

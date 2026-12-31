@@ -66,6 +66,10 @@ Call `watch_video` with `video_url`. It runs as a background task (`task_type` `
 - A video without speech is not an error: its scenes come back with `transcript_error` saying why. Answer from the scenes and say that nothing is said.
 - When only the words are wanted (the full transcript of a talk, or its translation), call `get_video_transcript` with `video_url` instead. If it fails with `transcript_not_available`, or for Instagram, call `transcribe_video` (speech-to-text, `task_type` `transcribe`).
 
+### Speaker attribution
+
+When attribution matters, check whether the approved tool supports `include_speakers=true` with a transcript. Inspect the structured segments for speaker labels. The bundled plain-text formatter can merge adjacent voices. Treat A and B as labels only and identify a speaker by name only when independent evidence supports the mapping. If labels are missing, report that uncertainty and avoid guessing from a scene.
+
 ### 4. Answer and verify
 
 Write the summary, notes, quotes, translation or list of claims yourself from the transcript and the scenes; do not call another tool for what you can write from what you hold. When it matters, say where a fact comes from: what the video says, what it shows, or the text on screen, quoted as written. Give timestamps as `m:ss`; for YouTube, link them as `https://youtu.be/VIDEO_ID?t=SECONDS`.
@@ -106,6 +110,6 @@ and a note that a price visible for an instant can be missed.
 
 ## Sources and related skills
 
-- Upstream: https://github.com/vidnavigator/skills, skill `skills/watch`, commit `2aba1a832380b4c4176fdbca55ad49d925183a85`. `scripts/vn.mjs` is the upstream file unchanged. The SKILL.md is adapted to this catalog's template.
+- Upstream: https://github.com/vidnavigator/skills, skill `skills/watch`, commit `2aba1a832380b4c4176fdbca55ad49d925183a85`. The local `scripts/vn.mjs` retains AAS restrictions on credentials, destinations and output paths. The SKILL.md is adapted to this catalog's template.
 - Documentation: https://docs.vidnavigator.com (MCP server and tools: https://docs.vidnavigator.com/mcp-server).
 - Related skills: `youtube-transcript`, `getyoutubetranscript`, `apify-youtube-transcript-scraper`, `apify-tiktok-scraper`, `video-content-extractor`.

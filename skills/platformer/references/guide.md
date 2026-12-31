@@ -102,7 +102,7 @@ smoothest arc but is the hardest to reason about. Pick one; mixing two doubles t
 
 ## References
 
-- [`references/feel-tuning.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/genres/platformer/references/feel-tuning.md): read when you need the jump math derivation and half-step
+- [`references/feel-tuning.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/genres/platformer/references/feel-tuning.md): read when you need the jump math derivation and half-step
   integrator, apex hang and fast-fall code, ceiling corner correction, one-way drop-through,
   moving-platform behaviour per engine, or the full wall slide and wall jump resolver.
 - `scripts/jump_tuner.py --help`: every option of the calculator and the log check.

@@ -206,6 +206,10 @@ Evaluate tool designs against criteria: unambiguity, completeness, recoverabilit
 
 ## Practical Guidance
 
+### Specify recovery after a missing reply
+
+For a booking tool, separate request acceptance from confirmed completion. Give callers a way to reconcile an uncertain write before retrying. Test cancellation before and after the destination commits, plus a lost response. If cancellation only stops polling, say so explicitly and return the operation ID needed to check the booking.
+
 ### Anti-Patterns to Avoid
 
 Vague descriptions: "Search the database for customer information" leaves too many questions unanswered.

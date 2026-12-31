@@ -12,7 +12,9 @@ license_source: https://github.com/heygen-com/hyperframes/blob/33c17df5aeb7bc45f
 date_added: "2026-11-01"
 ---
 
-Modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/remotion-to-hyperframes) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
+Originally modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/remotion-to-hyperframes) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
+
+Documentation updated by AAS on 2026-12-31 using [the upstream guide](https://github.com/heygen-com/hyperframes/tree/b091a57706427a78f4cd726f586db7e374536c82/skills/remotion-to-hyperframes). The bundled helpers remain at their reviewed AAS versions.
 
 ## Operational boundaries (AAS adaptation)
 
@@ -60,6 +62,8 @@ Before hand-building a named visual the source used, search `npx hyperframes cat
 Keep the code and let HyperFrames own the clock: it draws the frame for the time it is given. The seek protocol and the built-in adapters for Lottie, Three.js, anime.js, WAAPI and CSS animations are in `../hyperframes/references/runtimes.md`. No `requestAnimationFrame` loop or timer as the time source, seeded randomness only, and `data-duration` on the root when nothing else defines the length.
 
 ## Media
+
+For Lottie, use the reviewed light SVG player with expression evaluation disabled. Treat captured or downloaded animations as untrusted data. If motion depends on expressions, request a keyframed export and compare it with the original at several frames. Keep Studio lane assignment separate from CSS stacking order when translating overlaps.
 
 `<video class="clip" data-has-audio="true" src="assets/x.mp4" ...>`, or `muted` when it is silent. Nothing else is needed.
 

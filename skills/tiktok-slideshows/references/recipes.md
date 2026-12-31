@@ -68,7 +68,7 @@ The list format of Japan's 〇選 and of every Portuguese, Spanish and Instagram
 4. Question 3/5.
 5. Question 4/5.
 6. Question 5/5.
-7. CTA: one line in the bubble, the App Store card and 3 real screenshots.
+7. Reveal the app just once, with one line in the bubble, the App Store card and 3 real screenshots.
 
 ## timeline (6 slides)
 

@@ -18,20 +18,6 @@ a { color: var(--color-accent-text); }
 
 The rule runs both ways. A color must not be *absent* where its meaning occurs. If the accent means interactive, an interactive element rendered neutral is just as misleading.
 
-## Use tokens in their role
-
-A value that happens to work in two roles stops working in both at the next theme change.
-
-```css
-/* Bad: separator token repurposed as a text color because it looked right */
-.caption { color: var(--color-border); }
-
-/* Bad: text token repurposed as a background */
-.tag { background: var(--color-text-secondary); }
-```
-
-The role inventory in [token-naming.md](token-naming.md) is the list of roles a system needs.
-
 ## One colored action per view
 
 ```html
@@ -49,7 +35,7 @@ Selected states may use the accent on the glyph and label. An active tab or a ch
 
 ## Gradients
 
-**The interpolation space is a look, not a correctness setting.** Three are worth knowing, and the difference between them is most visible in the middle of the gradient:
+Three interpolation spaces are worth knowing, and the difference between them is most visible in the middle of the gradient:
 
 ```css
 /* sRGB: the default and the classic. Midpoint darkens and mutes. */
@@ -106,4 +92,4 @@ When the product ships a dark appearance, every custom color needs a dark varian
 }
 ```
 
-A single `prefers-contrast` block shared by both appearances darkens the color on a dark background too, lowering contrast there. The increased-contrast variant widens the gap to its background by at least `0.15` of OKLCH `L` over the default. Remeasure it, aiming for Lc 90 on body text. Widening the gap without remeasuring is not fixing it.
+A single `prefers-contrast` block shared by both appearances darkens the color on a dark background too, lowering contrast there. The increased-contrast variant widens the gap to its background by at least `0.15` of OKLCH `L` over the default. Remeasure it, aiming for Lc 90 on body text.

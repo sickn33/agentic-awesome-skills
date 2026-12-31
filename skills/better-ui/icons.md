@@ -26,7 +26,7 @@ The widths are rendered pixels. A 24px-grid icon drawn at 16px scales its stroke
 </button>
 ```
 
-- **One library per surface.** Never mix icon libraries on one toolbar. Where the library has no stroke variants, keep its native stroke and use size or color for emphasis.
+- Where the library has no stroke variants, keep its native stroke and use size or color for emphasis.
 - **Size inline icons at `1em`–`1.25em`** of the adjacent font size, so the pair scales together.
 
 ## One SVG, recolored per state
@@ -69,7 +69,7 @@ Where an icon set offers outline and filled variants, use them as a state pair, 
 <TabIcon variant="solid" />
 ```
 
-Cross-fade the swap with the values in [icon-transitions.md](icon-transitions.md) only where the change is infrequent, such as a bookmark or a like. An active tab swaps instantly.
+For the transition, see [icon transitions](icon-transitions.md).
 
 ## Design at render size
 

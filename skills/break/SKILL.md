@@ -10,7 +10,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/jakubkrehel/skills/blob/60bf140e43c98b248e6594487384ec967e89d98a/LICENSE
 author: jakubkrehel
-upstream_commit: 60bf140e43c98b248e6594487384ec967e89d98a
+upstream_commit: 46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6
 date_added: "2026-11-06"
 ---
 ## When to Use
@@ -24,13 +24,13 @@ Reviews are read-only unless implementation is requested. Preserve unrelated wor
 
 # Break
 
-This skill takes one component and renders it on a harness page under every scenario that can actually reach it. That page is the deliverable: a visual report the user scrolls through, every scenario side by side, with the breaks marked.
+This skill takes one component and renders it on a harness page under every scenario that can actually reach it. That page is the deliverable, a visual report the user scrolls through, every scenario on one page, with the breaks marked.
 
-It observes rather than judges. A finding here is something that visibly broke on the page, named in the vocabulary of the domain skill that owns the fix. Reviewing code against a standard is `interface-review` and `better-interface`; exploring design alternatives is `variant`; working through a component's product states one at a time is `state-machine`.
+It observes rather than judges. A finding here is something that visibly broke on the page, named in the vocabulary of the domain skill that owns the fix. Reviewing code against a standard is `interface-review` and `better-interface`; exploring design alternatives is `variant`; working through a component's product states one at a time is `state-machine`. Sweeping a whole app across its widths is `viewport-audit`.
 
 Where `variant` insists on the real page, this skill isolates on purpose. You are not judging how the component looks in context. You are checking whether it defends itself when the content is worst-case.
 
-The whole run is build, look once, report: minutes, not a session. Nothing in it justifies instrumentation, browser debugging or a second pass.
+The whole run is build, look once, report. It takes minutes, not a session. Nothing in it justifies instrumentation, browser debugging or a second pass.
 
 ## 1. Scope one component
 
@@ -75,8 +75,6 @@ Report findings as a table, broken scenarios first:
 | One unbreakable 60-character string | Overflows the card, no wrap and no truncation | `better-typography` |
 | Zero items | Blank region with no message | `better-writing` |
 
-This skill owns no domain rules and issues no verdict.
-
 "Everything survived" is a complete and useful report. Say which scenarios are on the page and where it is running, so the user can see every one themselves. End there rather than padding the result with preferences.
 
 Do not fix anything unasked. On a request to fix, follow the owner skill's rules, then re-render the failing scenarios to confirm.
@@ -89,19 +87,11 @@ The page is half the report, so it outlives the findings table. Leave it running
 
 | Mistake | Fix |
 | --- | --- |
-| Every axis run against every component | Keep only the axes whose cue matches, and say which you dropped |
-| A predicted failure reported as observed | Render it, or leave it out |
-| A scenario missing the content it was fed | The harness is broken, not the component; make the page client code and reload once |
-| A rebuilt lookalike component in the harness | Import the real component from the project |
-| The harness restyles or re-themes the component | The app's layout, fonts and tokens as they are; labels and widths are all the page adds |
-| A browser launched, debugged or screenshotted per scenario | One load and one look, or hand the URL over and skip the look |
-| Findings phrased as taste | Report what was visible on the page, or nothing |
-| A break reported without an owner | Name the domain skill whose rules diagnose it |
-| A clean run padded with suggestions | "Everything survived" plus the scenario list is the report |
-| The viewport resized scenario by scenario | Widths are fixed containers on the page; one load shows them all |
+| A harness page with no `"use client"` where the framework splits server from client | The harness is broken, not the component; make the page client code and reload once |
 | A break in the table but unmarked on the page | Note it under the scenario's label; the page reads as the report on its own |
-| Page deleted in the same turn as the report | The page is half the report; delete only on the user's word |
 
+
+Only remove the harness when the user requests it. Keep edits outside its scope intact.
 
 ## Examples
 
@@ -113,4 +103,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `60bf140e43c98b248e6594487384ec967e89d98a` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.

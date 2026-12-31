@@ -85,10 +85,10 @@ func go_to_level_2() -> void:
 
 ## References
 
-- Read [`references/tree-and-instancing.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-nodes-scenes/references/tree-and-instancing.md) when saving a scene built in code (`owner`),
+- Read [`references/tree-and-instancing.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-nodes-scenes/references/tree-and-instancing.md) when saving a scene built in code (`owner`),
   using scene inheritance, choosing between groups, unique names and autoloads, or
   deferring tree changes during physics callbacks.
-- [`scripts/check_godot_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-nodes-scenes/scripts/check_godot_project.py): run it (step 7) after any file move, rename or new
+- [`scripts/check_godot_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-nodes-scenes/scripts/check_godot_project.py): run it (step 7) after any file move, rename or new
   scene; `--help` lists every check and the exit codes.
 
 ## Related skills

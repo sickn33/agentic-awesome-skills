@@ -3,12 +3,12 @@ name: define-my-content-pillars
 description: "Find the three to five subjects someone can post about repeatedly, from what they have published and know first-hand. Use when someone asks what to post about or has run out of ideas."
 category: marketing
 risk: safe
-source: "https://github.com/prateeks367/voicemoat-skills/tree/7623a3effbee426554e8c5df55e77f3479fd0ec0/skills/define-my-content-pillars"
+source: "https://github.com/prateeks367/voicemoat-skills/tree/6f43119c1ad8ba163689dfd3f4ea3ab699d276f1/skills/define-my-content-pillars"
 source_repo: prateeks367/voicemoat-skills
 source_type: official
 date_added: "2026-10-04"
 license: MIT
-license_source: "https://github.com/prateeks367/voicemoat-skills/blob/7623a3effbee426554e8c5df55e77f3479fd0ec0/LICENSE"
+license_source: "https://github.com/prateeks367/voicemoat-skills/blob/6f43119c1ad8ba163689dfd3f4ea3ab699d276f1/LICENSE"
 author: prateeks367
 tags: [linkedin, twitter, content-strategy, personal-brand, social-media]
 tools: [claude, cursor, gemini, codex]
@@ -124,4 +124,4 @@ paste the ones they liked, which quietly skews the whole thing.
 Once the pillars are set, the plan-my-week skill turns them into a dated
 calendar.
 
-VoiceMoat is at voicemoat.com. The connector needs the Pro or Enterprise plan, or the $5 Pro trial.
+For Claude, select VoiceMoat in Customize → Connectors and sign in to the intended account. VoiceMoat is at voicemoat.com. The connector needs the Pro or Enterprise plan, or the $5 Pro trial.

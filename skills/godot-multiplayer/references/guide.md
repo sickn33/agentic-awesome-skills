@@ -76,25 +76,40 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 ```
 
-### 4. MultiplayerSynchronizer configured from code
+### 4. MultiplayerSynchronizers configured from code
+
+A synchronizer sends only its own authority's values, and Pattern 3's
+`set_multiplayer_authority()` also hands every child synchronizer to the player. So the
+avatar scene gets two `MultiplayerSynchronizer` children: `OwnerSync` stays with the player
+and sends `position`; `ServerSync` goes back to the server (id 1) and sends `health` and
+`score`. The client sees the server's values, and a client that writes them changes only its
+own copy. This `_enter_tree()` replaces Pattern 3's.
 
 ```gdscript
+var health := 100
+var score := 0
+
 func _enter_tree() -> void:
-    # Before the synchronizer enters the tree, so spawned copies get the config.
-    # Paths are relative to sync.root_path (default "..", the synchronizer's parent).
-    var sync: MultiplayerSynchronizer = $MultiplayerSynchronizer
-    var config := SceneReplicationConfig.new()
-    config.add_property(^".:position")
-    config.property_set_replication_mode(^".:position",
+    set_multiplayer_authority(name.to_int())  # Pattern 3; also sets both synchronizers
+    $ServerSync.set_multiplayer_authority(1)  # after that line, or it is overwritten
+    # Before the synchronizers enter the tree, so spawned copies get the config.
+    # Paths are relative to root_path (default "..", the synchronizer's parent).
+    var owned := SceneReplicationConfig.new()
+    owned.add_property(^".:position")
+    owned.property_set_replication_mode(^".:position",
         SceneReplicationConfig.REPLICATION_MODE_ALWAYS)    # unreliable, every interval
-    config.add_property(^".:health")
-    config.property_set_replication_mode(^".:health",
-        SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE) # reliable, only when changed
-    sync.replication_config = config
+    $OwnerSync.replication_config = owned
+    var server_owned := SceneReplicationConfig.new()
+    for property: NodePath in [^".:health", ^".:score"]:
+        server_owned.add_property(property)
+        server_owned.property_set_replication_mode(property,
+            SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)  # reliable, only when changed
+    $ServerSync.replication_config = server_owned
 ```
 
-With Pattern 3 this is the same `_enter_tree()`. Per-peer visibility (`public_visibility`,
-`set_visibility_for`) is in the reference.
+Change `health` and `score` only on the server, e.g. after a server-side check like
+Pattern 2's `_can_fire()`. Per-peer visibility (`public_visibility`, `set_visibility_for`)
+is in the reference.
 
 ### 5. Host or join from the command line (for the smoke test)
 
@@ -128,8 +143,15 @@ func _ready() -> void:
   `Condition "!node || !sync->get_replication_config_ptr()" is true`** → a spawned node set
   its authority or its synchronizer's `replication_config` in `_ready()`. Set both in
   `_enter_tree()` (Patterns 3 and 4).
-- **Trusting the client.** Never let clients set authoritative state (health, position,
-  hits) directly. Send intent, validate on the server, then broadcast.
+- **Trusting the client.** Never let clients set authoritative state (health, score, hits)
+  directly. Send intent, validate on the server, then broadcast or sync it from a
+  server-owned synchronizer (Pattern 4). Pattern 3 does trust the owner's position, which
+  suits co-op; for competitive play keep the avatar on the server and give the client only an
+  input synchronizer, as in Godot's Scene Replication article.
+- **Server damage never shows on the client, or the client's value wins, and nothing is
+  printed** → the property is on a synchronizer the client owns: `set_multiplayer_authority(id)`
+  on the avatar also sets its child synchronizers. Hand the state synchronizer back to the
+  server after that call (Pattern 4).
 - **RPCs live on Nodes and carry plain data.** `@rpc` works only on `Node`-derived
   classes, not `Resource`/`RefCounted`, and Objects and Callables do not serialize. Send
   ints, strings, arrays, dictionaries and packed arrays.
@@ -142,9 +164,10 @@ func _ready() -> void:
 
 ## References
 
-- Read [`references/replication-and-rpc.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-multiplayer/references/replication-and-rpc.md) when you need the full `@rpc` argument rules,
-  `MultiplayerSpawner` with a custom `spawn_function`, synchronizer visibility filters,
-  `SceneMultiplayer` authentication, transfer-mode choices, or a lobby skeleton.
+- Read [`references/replication-and-rpc.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-multiplayer/references/replication-and-rpc.md) when you need the full `@rpc` argument rules,
+  `MultiplayerSpawner` with a custom `spawn_function`, which peer should own each
+  synchronizer, synchronizer visibility filters, `SceneMultiplayer` authentication,
+  transfer-mode choices, or a lobby skeleton.
 
 ## Related skills
 
@@ -155,14 +178,21 @@ func _ready() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-20 against Godot 4.8-stable: the notes below match the 4.8 class
+reference and `multiplayer_spawner.cpp`, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name
+against the 4.8 class reference). Patterns 1, 3, 4 and 5 pass the repo's two-instance
+headless test: the server's `health` and `score` reach the client, the client's own writes
+do not reach the server, and its movement does.
 
 - `SceneReplicationConfig.property_set_sync`/`property_set_watch` are deprecated; use
   `property_set_replication_mode()`.
 - `MultiplayerSynchronizer.public_visibility` defaults to `true`; `MultiplayerSpawner.spawn()`
   errors without a `spawn_function`.
 
-Sources: [SceneReplicationConfig @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/multiplayer/doc_classes/SceneReplicationConfig.xml),
-[ENetMultiplayerPeer @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/enet/doc_classes/ENetMultiplayerPeer.xml),
-[OS.get_cmdline_user_args @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/OS.xml),
-[High-level multiplayer](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html).
+Sources: [SceneReplicationConfig @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/multiplayer/doc_classes/SceneReplicationConfig.xml),
+[ENetMultiplayerPeer @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/enet/doc_classes/ENetMultiplayerPeer.xml),
+[OS.get_cmdline_user_args @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/OS.xml),
+[MultiplayerSynchronizer @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/multiplayer/doc_classes/MultiplayerSynchronizer.xml),
+[High-level multiplayer](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html),
+[Scene Replication](https://godotengine.org/article/multiplayer-in-godot-4-0-scene-replication/).

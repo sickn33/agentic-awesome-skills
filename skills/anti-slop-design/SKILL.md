@@ -103,18 +103,18 @@ Avoid placing two complex, competing horizontal logic blocks side-by-side (e.g.,
 Transform the 8 principles of de-slopping vibe-coded applications into autonomous code-level disciplines:
 
 ```
-┌────────────────────────────────────────────────────────────────────────┐
-│                   THE 8 CURES FOR VIBE-CODED UI                        │
-├──────────────────────────┬─────────────────────────────────────────────┤
-│ 1. Visual DNA Ingestion  │ Ingest screenshots & extract 5-token palette│
-│ 2. Bespoke Assets        │ Replace broken placeholders with crisp SVGs │
-│ 3. Contextual Assets     │ Physical (macro photos) vs SaaS (live UI)   │
-│ 4. Typographic Mastery   │ Expressive display + tabular monospace data │
-│ 5. Design Variations     │ Explore 4 logic-preserving archetypes       │
-│ 6. Spacing Geometry      │ 4px/8pt strict grid; fix cramped containers │
-│ 7. Cognitive De-Clutter  │ Strip redundant chips, badges, and noise    │
-│ 8. Proven Scaffolding    │ Build on battle-tested UI architectural beds│
-└──────────────────────────┴─────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      THE 8 CURES FOR VIBE-CODED UI                      │
+├──────────────────────────┬──────────────────────────────────────────────┤
+│ 1. Visual DNA Ingestion  │ Ingest screenshots & extract 5-token palette │
+│ 2. Bespoke Assets        │ Replace broken placeholders with crisp SVGs  │
+│ 3. Contextual Assets     │ Physical (macro photos) vs SaaS (live UI)    │
+│ 4. Typographic Mastery   │ Expressive display + tabular monospace data  │
+│ 5. Design Variations     │ Explore 4 logic-preserving archetypes        │
+│ 6. Spacing Geometry      │ 4px/8pt strict grid; fix cramped containers  │
+│ 7. Cognitive De-Clutter  │ Strip redundant chips, badges, and noise     │
+│ 8. Proven Scaffolding    │ Build on battle-tested UI architectural beds │
+└──────────────────────────┴──────────────────────────────────────────────┘
 ```
 
 ### Cure 1: Visual DNA Ingestion & Style Extraction
@@ -251,8 +251,8 @@ Static buttons and dead inputs immediately betray amateur AI generation. Every i
 
 ```
 [1. Default] ──► [2. Hover] ──► [3. Focus-Visible] ──► [4. Active/Press]
-     │                                                        │
-     ▼                                                        ▼
+      │                                                        │
+      ▼                                                        ▼
 [5. Disabled] ◄── [6. Loading/Spinner] ◄── [7. Error] ◄── [8. Success]
 ```
 

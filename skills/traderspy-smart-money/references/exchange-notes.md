@@ -2,10 +2,10 @@
 
 | Exchange | `source` | Trader id looks like | Symbols | Refresh | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Binance | `binance` | opaque leaderboard id | `BTCUSDT` | positions every 5–10 min | Largest tracked set (~5k positions); leaderboard is opt-in, so it is the traders who chose to be public |
-| Hyperliquid | `hyperliquid` | `0x` EVM address | bare coin `BTC`, `kPEPE`-style 1000x coins, `xyz:AVGO` for tokenized stocks | fills live via WebSocket, snapshots every 15 min | Fully on-chain, so positions are exact; `winRate` is null because the venue does not publish it |
-| Bybit | `bybit` | opaque id | `BTCUSDT` | every 10–15 min | Smaller tracked set |
-| OKX | `okx` | 16-hex id | `BTCUSDT` | every 10 min – 1 h | Copy-trade leaders; names and avatars are public; many high-frequency scalpers with 90%+ win rates and tiny per-trade ROI |
+| Binance | `binance` | opaque leaderboard id | `BTCUSDT` | top-ranked traders about every minute, the rest every 9–15 min | Largest tracked set (~5k positions); leaderboard is opt-in, so it is the traders who chose to be public |
+| Hyperliquid | `hyperliquid` | `0x` EVM address | bare coin `BTC`, `kPEPE`-style 1000x coins, `xyz:AVGO` for tokenized stocks | top-ranked traders about every minute, the rest every 10 min (account snapshots, no live fill stream) | Fully on-chain, so positions are exact; `winRate` is null because the venue does not publish it |
+| Bybit | `bybit` | opaque id | `BTCUSDT` | top-ranked traders about every minute, the rest every 5 min | Smaller tracked set |
+| OKX | `okx` | 16-hex id | `BTCUSDT` | top-ranked traders about every minute, the rest every 8 min | Copy-trade leaders; names and avatars are public; many high-frequency scalpers with 90%+ win rates and tiny per-trade ROI |
 
 ## Elite leaderboard (`get_elite_leaderboard`)
 

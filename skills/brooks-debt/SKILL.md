@@ -25,6 +25,8 @@ Use when prioritizing technical debt across a codebase. Tie each proposed improv
 
 ## Process
 
+Group symptoms by root cause. Cite pain and spread independently and keep uncertain estimates as ranges. For payback, divide setup effort by savings per repetition minus upkeep per repetition, rounding up to a whole repetition. Use comparable units. Report unknown inputs and nonpositive net savings separately. Do not break ties between overlapping ranges on payback alone.
+
 **If the user has not described the codebase or pointed to specific areas:** apply Auto
 Scope Detection from `../_shared/common.md` to determine the assessment scope before proceeding.
 

@@ -1,5 +1,31 @@
 # prototype-fast
 
+### When the goal is a vertical slice
+
+A publisher looking at one minute of play needs to see the game's promise and how well
+the team can deliver it. Choose a representative stretch with a decision, a consequence
+and a payoff. Make the controls, signature mechanic, camera, feedback and intended look
+real. One authored encounter can stand in for procedural levels. Mock a shop preview
+or skip the world map if neither matters. Label any staged content in the pitch notes.
+
+Test the slice from a cold launch through the payoff and a retry. Check performance on the
+presentation machine. A linear demo should still respond to mistakes. If planning is all
+the user requested, explain what to show and what to cut without creating a project.
+
+## Patterns
+
+### 1. `BRIEF.md`
+
+```text
+QUESTION:   The one thing this must prove, ideally yes/no.
+CORE VERB:  The single action the player repeats.
+THROWAWAY:  yes (default) | no, because ...
+TIMEBOX:    e.g. 60 min; stop when it ends, even if unfinished.
+KEEP IF:    observable signal (see Pattern 3).
+KILL IF:    observable signal.
+RESULT:     <date> keep | kill | retune - evidence from the playtest
+```
+
 ### 2. Only the verb is real (engine-neutral pseudocode)
 
 ```text
@@ -34,10 +60,11 @@ Run these yourself before handing the prototype to the user:
    server on `127.0.0.1`) with no errors in the log or console.
 2. The loop completes: start, perform the verb, succeed or fail, restart. Drive it with a
    scripted input or a short automated run where the engine allows; otherwise play it once.
-3. The debug HUD shows the values named in the brief and they change as expected.
-4. `git status` (or a search for imports) shows nothing outside `prototypes/<idea>/` changed
+3. The debug HUD or trace shows the values named in the brief, and they change as expected.
+4. `git status` (or a search for imports) shows nothing outside the prototype folder changed
    and the main game does not import it.
-5. `BRIEF.md` has a RESULT line after the user's playtest.
+5. `BRIEF.md` has a RESULT line with the evidence: final after the user's playtest, or
+   marked provisional with what still needs a player.
 
 ## Gotchas
 
@@ -52,8 +79,9 @@ Run these yourself before handing the prototype to the user:
 - **Prototyping inside the real codebase.** It tangles experiments with shipping systems and
   makes the spike expensive to delete.
 - **Only the author playtests.** The author knows the controls and the intent. One uncoached
-  player reveals more in two minutes than an hour of self-play, so always ask the user for a
-  report rather than judging it yourself.
+  player reveals more in two minutes than an hour of self-play, so ask for that report
+  rather than judging fun yourself. Until it arrives, separate mechanical observations from
+  guesses about what a new player would do.
 
 ## Related skills
 

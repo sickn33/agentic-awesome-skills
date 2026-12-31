@@ -156,6 +156,8 @@ Define response times and document them:
 
 Response speed can affect qualification, but its effect depends on channel, intent and business hours. Establish a measured local baseline; do not present historical vendor multipliers as universal conversion guarantees.
 
+Use [lead response and fair distribution](references/lead-response.md) to define the clock by intent. Prioritize direct requests for a demo or contact. Count untouched leads past their deadline as misses and measure the first human attempt separately from automated acknowledgments.
+
 Build routing rules that prioritize speed. Alert reps immediately. Escalate if SLA is missed.
 
 **For routing decision trees and platform-specific setup**: See [references/routing-rules.md](references/routing-rules.md)
@@ -292,7 +294,7 @@ Document every exception. Track which non-standard terms get requested most — 
 | Pipeline velocity | (# deals x avg deal size x win rate) / avg sales cycle | Varies by ACV |
 | CAC | Total sales + marketing spend / new customers | LTV:CAC > 3:1 |
 | LTV:CAC ratio | Customer lifetime value / CAC | 3:1 to 5:1 healthy |
-| Speed-to-lead | Time from form fill to first rep contact | < 5 minutes ideal |
+| Speed-to-lead | Share receiving a human attempt within SLA | Set per intent tier |
 | Win rate | Closed-won / (closed-won + closed-lost) in a defined cohort | 20-30% (varies) |
 
 ### Dashboard Structure

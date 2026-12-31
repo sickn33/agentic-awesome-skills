@@ -1,17 +1,53 @@
 # ldraw-nova
 
-## The workflow
+## Upstream project conventions
 
-1. **Brief and timing.** Start recording stage timings *before* planning (see [review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)). Write down the subject, scale, silhouette, required features, palette and delivered poses. Run `./ldraw-agent doctor` once; if it reports missing tools, run `./setup.sh`.
-2. **Find a construction** for each role the brief needs, and read the best result:
+- Confirm that the model works within the task’s safety and licensing constraints.
+- **KISS:** simple, not simplistic. **Do not reinvent the wheel:** follow best practices; ask for guidance if in doubt.
+- Make code and docs intuitive: familiar, simple, idiomatic, lean.
+- Code documents itself; add comments for agents only when required. Tailor documentation to its audience (human coders or agents).
+
+## Setup
+
+Review the platform scripts, downloads and any system package changes before running setup. Install **LeoCAD** separately (from [leocad.org](https://www.leocad.org/)); setup never installs it. Then:
+
+```sh
+./ldraw-agent doctor    # once per task; reports missing tools
+./setup.sh --check      # checks and lists what would be installed; changes nothing
+./setup.sh              # only after reviewing the scripts and approving the changes
+```
+
+- `./setup.sh` runs `scripts/setup-macos.sh`, `scripts/setup-linux.sh` or `scripts/setup-win-wsl.sh` (Windows inside WSL2), then the shared `scripts/setup-core.sh`. The tool layout is project-local. On Debian or Ubuntu, setup may also offer to install missing system packages. Decline those changes unless separately approved.
+- It installs: `bin/uv`, `bin/ldraw-xray`, `bin/jev-rerank`, `bin/ldraw-annotator`, `bin/lsynth` (plus its Python integration in `.venv/`), `bin/ldraw-mujoco`, `bin/bun`, `bin/mpd2glb.mjs`, the model selector viewer, the official LDraw library in `data/ldraw/`, and `.venv/`.
+- When LeoCAD is found, setup ends with a test render through `./ldraw-agent cad-check`. If it fails, setup exits 1; fix LeoCAD and rerun `./setup.sh --check`.
+- Linux and WSL2 renders need an X display: WSLg provides one; on a headless machine start Xvfb (`Xvfb :99 -screen 0 1920x1080x24 & export DISPLAY=:99`). Black renders in WSL2: `export LIBGL_ALWAYS_SOFTWARE=1`.
+
+Set these in the shell that launches agents (setup prints them with absolute paths):
+
+```sh
+export LDRAW_DIR="$PWD/data/ldraw"
+export LDRAWDIR="$LDRAW_DIR"
+export LDRAW_XRAY_CACHE="$PWD/.cache/ldraw-xray"
+export LDRAW_ANNOTATOR_DB="$PWD/data/ldraw-info.db"
+# export LEOCAD=/absolute/path/to/LeoCAD   # only if not in the default places
+```
+
+- Do not add all of `bin/` to `PATH`. Invoke tools as `bin/ldraw-xray`, `bin/ldraw-mujoco`, `bin/lsynth`, etc.
+- Library precedence: `--library`, `LDRAW_DIR`, `LDRAWDIR`, then `data/ldraw`. Nova uses `data/offLibShadow` connector shadows automatically; xray needs `--shadow data/offLibShadow` for the same shadows.
+- Local knowledge search and `discover search --engine fts` work without `TYPESAFE_API_KEY`. Nothing in setup makes paid model calls.
+
+## Build a model
+
+1. **Brief and timing.** Start recording stage timings before planning ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)). Write down subject, scale, silhouette, required features, palette and delivered poses. Run `./ldraw-agent doctor` once; if it reports missing tools, review the setup plan and obtain installation approval.
+2. **Find a construction** for each role the brief needs, and read the best result ([find-constructions-and-parts](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/find-constructions-and-parts/SKILL.md)):
 
    ```sh
    ./ldraw-agent knowledge search 'side stud panel'
    ./ldraw-agent knowledge show ID
    ```
 
-   Adapt a lesson's principle to your subject; do not copy a whole example. Look up parts for specific needs, not to design piece by piece. See [find-constructions-and-parts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/find-constructions-and-parts/SKILL.md).
-3. **Write the plan** in `output/TASK/model.plan.json`, or a `generate.py` that writes it ([write-plans](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/write-plans/SKILL.md)). Build sideways (SNOT) by default ([snot-construction](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/snot-construction/SKILL.md)). For a Technic brief (beams, pins, axles, gears or mechanisms) use [technic](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/SKILL.md) instead. A construction preference stated in the brief overrides this default.
+   Adapt a lesson's principle to your subject; do not copy a whole example. Look up parts for specific needs, not to design piece by piece.
+3. **Write the plan** in `output/TASK/model.plan.json`, or a `generate.py` that writes it ([write-plans](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/write-plans/SKILL.md)). **Build sideways (SNOT) by default** ([snot-construction](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/snot-construction/SKILL.md)). For a Technic brief (beams, pins, axles, gears or mechanisms) use [technic](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/SKILL.md) instead. A construction preference stated in the brief overrides this default.
 4. **Build and fix:**
 
    ```sh
@@ -19,12 +55,14 @@
    ./ldraw-agent review output/TASK/model.plan.json --outdir output/TASK/review --draft
    ```
 
-   `build` prints a short summary: errors with the placements they concern, warnings grouped by code, and the next step. `ai-NAME.mpd` is named after the model: `ai-` plus lowercase words joined by hyphens, e.g. `ai-ford-mustang.mpd`. A failing build leaves `ai-NAME.draft.mpd`; `review --draft` renders it so you can see the problem. Fix the first error and rebuild ([fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md)).
-5. **Review** with the same command once `build` passes; `--draft` only matters while checks fail. Open the previews, compare them with the brief, and look closely at every placement a warning names.
-6. **Soften vehicle silhouettes (mandatory for every vehicle: car, truck, plane, spacecraft, ship…).** Inspect the outline; where the subject is rounded, replace blocky straight-edged bricks with curves mounted by SNOT, then review again. The procedure is in [design-models](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/SKILL.md).
-7. **Finalize and deliver** only the three mandatory items below ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
+   `build` prints errors with the placements they concern, warnings grouped by code, and the next step. A failing build leaves `ai-NAME.draft.mpd`; `review --draft` renders it. Fix the first error and rebuild ([fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md)).
+5. **Review** with the same command once `build` passes (`--draft` only matters while checks fail). Open the previews, compare them with the brief, and look closely at every placement a warning names.
+   - Every geometry iteration: `review PLAN --no-render` for fast MuJoCo interference checks. After mounting a section, check its parent too.
+   - Stability doubts: `review PLAN --mujoco`. On a failed hold, open the reported xray mosaic and close-ups, locate the moving copies, repair the plan and rerun.
+6. **Soften vehicle silhouettes** (mandatory for every car, truck, plane, spacecraft, ship…): where the subject is rounded, replace blocky straight-edged bricks with curves mounted by SNOT ([vehicles](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/design-models/vehicles/SKILL.md)).
+7. **Finalize and deliver.** Run `finalize`, then `review output/TASK/ai-NAME.mpd --final`. Require a passing whole-model hold, open all seven final views, and deliver only the three mandatory items below ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
 
-Keep all edits in one ordinary JSON plan or in a generator that emits it.
+When iterating: build the smallest uncertain interface first; use `review --section NAME` for a local dependency closure. After two unsuccessful local corrections, inspect the isolated interface and change the approach or the available space. A section check excludes parent and sibling interactions, so finish with a whole-model review, including hidden joins and the underside.
 
 ## A complete small example
 
@@ -50,38 +88,31 @@ Save as `output/stack.plan.json`:
 ./ldraw-agent review output/stack.plan.json
 ```
 
-- `build` writes `output/stack.mpd` and prints a summary. A failing build writes `output/stack.draft.mpd` instead and keeps any earlier `stack.mpd`.
-- `review` rebuilds the plan and puts checks, a frozen model copy, BOMs and previews in `output/stack-review/`. Rerunning it on an unchanged plan reuses the bundle; a changed plan replaces it. `--output` on `build` and `--outdir` on `review` override the defaults.
+- `build` writes `output/stack.mpd` (or `output/stack.draft.mpd` on failure, keeping any earlier `stack.mpd`). `review` puts checks, a frozen model copy, BOMs and previews in `output/stack-review/`; an unchanged plan reuses its bundle. `--output` / `--outdir` override the defaults.
 - The plate's body is 8 LDU high, so `on` puts its origin at Y=-8; it does not add stud height. For parts outside the curated stacking profiles, and for any sideways part, use a connector seat: `"on": {"to": "base", "face": "-Y", "stud": 0}`.
-
-These filenames are working outputs. For delivery, build with `--output output/TASK/ai-NAME.mpd`, named after the model (e.g. `ai-wanderer.mpd`).
-
-## Iterate with scoped evidence
-
-- Build the smallest uncertain interface first.
-- `review PLAN --draft` renders a failing model; `--no-render` runs checks only; `--section NAME` checks a local dependency closure. A section check excludes parent and sibling interactions.
-- Repair the first failed prerequisite. After two unsuccessful local corrections, inspect the isolated interface and change the approach or the available space.
-- Finish with a whole-model `review` and open its views, including hidden joins and the underside.
-- Use named placement IDs. `controls/pump` selects a physical part through its parent placement; repeated IDs expand to `id-0`, `id-1`. References and paths are relative to their declaring plan. A whole module path does not identify one mating part.
-
-## Mandatory model deliverables
-
-For **each model**, in its own `output/TASK/` directory:
-
-- **Metrics:** total generation time and timing for every stage (planning, research, authoring, tooling execution, validation, repair, rendering, visual review, finalization), each duration in seconds and as `hh:mm:ss`, e.g. `4523 s (01:15:23)`. Include agent/model thinking time where telemetry exposes it; mark unavailable measurements explicitly and never invent them.
-- **Visual evidence:** every xray board's `xray/<board>/mosaic.png`, plus stills and previews from different perspectives. Open the images before delivery.
-- **Generated model:** `ai-NAME.mpd`, named after the model with the `ai-` prefix (`ai-wanderer.mpd`, `ai-ford-mustang.mpd`, `ai-mecha-invader.mpd`); `finalize` refuses other names, including the generic `ai-generated.mpd`. Prefix the root section's `description` (the internal main-model title) with `[AI-GENERATED] ` exactly once. The main model and every AI-generated submodel header need `0 Author:` with every contributing agent/model name and version, `0 !LICENSE CC-BY-NC`, immediately followed by `0 Allows sharing and adapting for noncommercial purposes only, with attribution to the AI that authored the current model.`, and `0 !KEYWORDS AI, AI-generated`. `./ldraw-agent finalize` writes the comment and keywords. Preserve attribution and licences in imported third-party sections.
-
-Plans, generators, logs, manifests, BOMs, check reports and review bundles are internal working files. Do not produce extra exports (`.blend`, `.glb`, videos, source packages, README handoffs) unless the user asks.
+- Use named placement IDs. `controls/pump` selects a part through its parent placement; repeated IDs expand to `id-0`, `id-1`. Paths are relative to the declaring plan. A whole-module path does not identify one mating part.
 
 ## LDraw facts
 
-- -Y is up. A stud is 20 LDU wide; a brick body is 24 LDU tall and a plate body 8.
+- **-Y is up.** A stud is 20 LDU wide; a brick body is 24 LDU tall, a plate body 8.
 - Most parts have their origin at the top of the body, centred. `./ldraw-agent part CODE` states where it is and lists the studs and sockets on each face.
 - Stack by body height, never by bounding box: bounds include the studs.
 - Use proper rotations only; never scale or mirror a part. `orient` and `on` produce rotations for you.
 - Colour 16 takes the colour of the placement above it, so an ancestor must set a real colour. Colour 24 is for edges only.
 - Never read library `.dat` files; `part`, `search parts` and `dimensions` answer part questions.
+
+## Mandatory deliverables
+
+Deliver exactly these three for each model, in the model's own directory:
+
+1. **Metrics:** total generation time and the time of every stage (planning, research, authoring, tooling execution, validation, repair, rendering, visual review, finalization). Give every duration in seconds and as `hh:mm:ss`, e.g. `4523 s (01:15:23)`. Include agent/model thinking time where telemetry exposes it; mark unavailable measurements explicitly and never invent them.
+2. **Visual evidence:** every xray board's `xray/<board>/mosaic.png`, plus stills and previews from different perspectives. Open the images before delivery.
+3. **Generated model:** `ai-NAME.mpd`, named after the subject: `ai-` plus lowercase words joined by hyphens (`ai-wanderer.mpd`, `ai-ford-mustang.mpd`); `finalize` refuses other names.
+   - Prefix the root section's `description` with `[AI-GENERATED] ` exactly once.
+   - In the main model and every AI-generated submodel header: `0 Author:` with the name and version of every contributing agent/model; `0 !LICENSE CC-BY-NC` immediately followed by `0 Allows sharing and adapting for noncommercial purposes only, with attribution to the AI that authored the current model.`; and `0 !KEYWORDS AI, AI-generated`.
+   - Preserve attribution and licences in imported third-party sections.
+
+Plans, generators, logs, manifests, BOMs, check reports and review bundles are internal working files, not deliverables. No `.blend`, `.glb`, videos, source packages or README handoffs unless the user asks.
 
 ## Commands
 
@@ -93,65 +124,41 @@ Plans, generators, logs, manifests, BOMs, check reports and review bundles are i
 | `build PLAN` | build and check; `--quiet` prints one line, `--report FILE` saves the complete report |
 | `review PLAN --outdir DIR` | build, check, render previews and compare BOMs; `--draft` renders a failing model |
 | `colours QUERY` | colour codes by name |
-| `finalize MPD` | add the licence comment and AI keywords to generated sections |
 
-Every command and flag: [reference](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/SKILL.md).
+Every command and flag: [reference](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/reference/SKILL.md).
 
-## Setup
+## Which subskill for which task
 
-`./setup.sh` installs everything project-locally (no shell profile or global install is changed): uv, `bin/ldraw-xray`, `bin/jev-rerank`, `bin/ldraw-annotator`, `bin/lsynth` and its Python integration, the model selector viewer, the official LDraw library in `data/ldraw/`, and `.venv/`. LeoCAD (rendering) and Poppler (`pdftotext`) are machine prerequisites. It supports macOS and Linux (arm64/x86_64, including WSL) and needs `curl`, `tar`, `unzip` and network access. On headless Linux provide a display such as Xvfb; on WSL use WSLg. A failed prerequisite stops setup: fix it and rerun.
-
-Set these in the shell that launches agents (setup prints them with absolute paths):
-
-```sh
-export LDRAW_DIR="$PWD/data/ldraw"
-export LDRAWDIR="$LDRAW_DIR"
-export LDRAW_XRAY_CACHE="$PWD/.cache/ldraw-xray"
-export LDRAW_ANNOTATOR_DB="$PWD/data/ldraw-info.db"
-# Set LEOCAD if the renderer is not on PATH or in /Applications/LeoCAD.app:
-# export LEOCAD=/absolute/path/to/LeoCAD
-# Optional semantic search credentials (never commit or print their values):
-# export TYPESAFE_API_KEY=...
-```
-
-- Do not add all of `bin/` to PATH. Invoke tools as `bin/ldraw-xray`, `bin/jev-rerank`, `bin/ldraw-annotator`, `bin/lsynth`. Nova resolves external tools from its own `bin/` first, then PATH.
-- Library precedence: `--library`, `LDRAW_DIR`, `LDRAWDIR`, then `data/ldraw`. Nova uses `data/offLibShadow` connector shadows automatically; xray needs `--shadow data/offLibShadow` to use the same ones.
-- `TYPESAFE_API_KEY` is only for Jev semantic search; local `knowledge search` and `discover search --engine fts` work without it.
-- `./ldraw-agent export-parts-descriptions` creates the optional `data/parts-descriptions-full.tsv` for regex part search.
-- `./model-selector.sh` (default `http://127.0.0.1:8770/`) browses annotated reference models in 3D.
-
-## Which subskill
-
-| Task | Subskill |
+| Task | Skill |
 |---|---|
-| Decide what the model looks like; subject-specific advice (aircraft, spacecraft, vehicles, buildings, animals); the mandatory vehicle silhouette pass | [design-models](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/SKILL.md) |
-| Find a construction lesson, a part number or a part's studs | [find-constructions-and-parts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/find-constructions-and-parts/SKILL.md) |
-| Write or edit the plan, place parts, split into modules | [write-plans](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/write-plans/SKILL.md) |
-| Sideways surfaces (the default) | [snot-construction](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/snot-construction/SKILL.md) |
-| Beams, pins, axles, gears, mechanisms | [technic](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/SKILL.md) |
-| Hoses, cables, chains, treads | [flexible-parts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/SKILL.md) |
-| A build failed or warned | [fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md) |
-| Look at renders, xray, finalize and hand over | [review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md) |
-| Exact commands, flags, output contracts, LDraw format | [reference](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/SKILL.md) |
+| Write or edit a plan, place parts, large models in modules | [write-plans](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/write-plans/SKILL.md) |
+| Default sideways construction, panels on side studs | [snot-construction](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/snot-construction/SKILL.md) |
+| Beams, pins, axles, gears, mechanisms | [technic](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/SKILL.md) |
+| Hoses, cables, chains, treads | [flexible-parts](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/flexible-parts/SKILL.md) |
+| Vehicles, spacecraft, aircraft, buildings, animals | [design-models](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/design-models/SKILL.md) |
+| Find a lesson, a real-set reference or a part number | [find-constructions-and-parts](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/find-constructions-and-parts/SKILL.md) |
+| A build error or warning | [fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md) |
+| Review renders, xray, MuJoCo hold, finalize and deliver | [review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md) |
+| Command options, output contracts, LDraw format, connectors | [reference](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/reference/SKILL.md) |
 
 ## Subskills
 
 Read the one that matches your task:
 
-- [write-plans](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/write-plans/SKILL.md): Writes model.plan.json (or a generate.py that emits it): sections, steps and placements with id, ref, colour and one position mode (at, on, on {to, face, stud, socket}, under, join, attach), plus orient, yaw, roll, repeat, mirror, offset_studs, includes, module anchors and contracts. Includes the construction recipes (small checked plans for every placement mode) and how to split large models into modules with their own origins. Use when authoring or editing a plan, choosing how to position a part, stacking bricks and plates, repeating or mirroring structure, or organising a model into submodel sections.
-- [snot-construction](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/snot-construction/SKILL.md): Builds sideways (SNOT, studs not on top), the default construction for new models: choose a support with side studs (87087, 30414, 52107, 67329, 99780, 4070, brackets, clips), seat parts and whole upright-built panel modules on its studs with on {to, face, stud, socket, socket_at, roll}, hang parts underneath with under, round off blocky edges with curved parts on side studs (naming the socket of curved slopes), and cover exposed side studs. Includes the SNOT interface table of 43 parts with stud faces and indices, and the parrot head worked reference. Use when a surface must face outward, when building hull or body skins, or when fixing appearance.exposed_side_studs.
-- [technic](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/SKILL.md): Builds Technic models (beams, liftarms, pins, axles, gears, wheels) by naming ports: frame first, then shafts, gears and links, wheels, cladding. Covers technic parts, technic gears, part ports (hole-N, grip-N, shaft), on {to, hole, pin, side}, join {to, holes, side, pins}, the technic.* build checks, mechanism contracts and good mechanical practice. Use when a brief involves beams, pins, axles, gears, chassis or any mechanism; this replaces the SNOT default for Technic briefs.
-- [flexible-parts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/SKILL.md): Builds and repairs mounted flexible parts with LSynth: hoses, pneumatic tubes, cables, bands, chains and treads, routed between named rigid fittings or wrapped around mounted wheels. Covers flex guide TYPE, inline flex placements in plan steps, route kinds, flex diagnostics and local repairs, generated flexible assets, and worked references (flex basics, pneumatic press with three hoses, retained chain drive, workshop machine). Use when a model needs a hose, cable, chain, belt or tread, or when fixing a flex.* diagnostic.
-- [design-models](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/SKILL.md): Designs recognizable, varied models from a brief: silhouette and defining parts first, dedicated parts over substitutes, build from the inside out, then revise from the renders. Covers architecture, vehicles, spacecraft, animals, objects and interiors, with subject-specific subskills, plus the mandatory silhouette pass for every vehicle: inspect the outline (ldraw-xray render and mosaic, stud map) and round blocky straight-edged bricks with SNOT curves (curved-top bricks on brackets, triple-curved wedges, curved slopes on side studs, inverted curves) where the subject is rounded. Use when planning what a model should look like and how its masses, palette and modules are laid out, before writing the plan.
-- [find-constructions-and-parts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/find-constructions-and-parts/SKILL.md): Research before and during planning: find construction lessons with knowledge search and knowledge show, browse reviewed real-set examples (examples --family, --details), inspect a reference's evidence and adapt its principle, and answer specific part questions (search parts, part CODE, dimensions, SQL, regex, lexical and semantic ranking, categories) without reading library .dat files. Use when choosing how to build a role in the brief, looking up a part number or its studs, sockets and size, or checking whether a part exists.
-- [fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md): Reads and acts on build, review and validate diagnostics: checks_passed, errors with their placement paths, warnings by code, next. Lists the fix for each code (plan.schema, plan.authoring, assembly.body_overlap, assembly.duplicate, assembly.floating_group, assembly.became_floating, appearance.deep_overlap, appearance.exposed_side_studs, appearance.glass_obstructed, part.alias_or_internal, technic.*, coverage.*) and what validation does and does not cover. Use when a build fails or prints warnings, or when deciding whether a geometry report proves anything.
-- [review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md): Reviews a built model visually and delivers it: review PLAN --outdir (BOM, previews, --views, --draft), opening and comparing images with the brief, the mandatory before/after silhouette boards for vehicles, rendering modules alone or in place with bin/ldraw-xray (boards, stud maps, cutaways, mosaic.png), then the delivery rules: metrics.md timing for every stage in seconds and hh:mm:ss, visual evidence, ai-NAME.mpd named after the model (ai- prefix, e.g. ai-ford-mustang.mpd) with [AI-GENERATED] title, Author, CC-BY-NC licence and keywords via finalize, and final review of the delivered bytes. Use after a build passes, when inspecting a warning in the render, and before handing a model to the user.
-- [reference](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/SKILL.md): Reference for the ldraw-nova command line and file formats: every ./ldraw-agent command and option, CLI output and artifact contracts, LDraw line records, transforms, colours and MPD structure, and connector evidence and snapping. Use when looking up an exact command, flag, exit code, output file or LDraw format detail.
+- [write-plans](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/write-plans/SKILL.md): Writes model.plan.json, or a generate.py that writes it: sections of named placements, seating a part on another part's studs or sockets with on, turning it with orient, explicit positions and rotations, colour inheritance, repeat, mirror, includes, anchors and module contracts, the Python builder, snapping, and the construction recipes in examples/recipes. Also covers composing a large model from inspected modules (local origin, envelope, mating parts, review at detail, module and scene scale). Use when writing or editing a plan, placing or stacking parts, organising sections and submodels, reusing a recipe, or splitting a large model into modules.
+- [snot-construction](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/snot-construction/SKILL.md): Builds sideways (SNOT, studs not on top), the default construction: choose a support with side studs (bricks with studs on the side, brackets, headlight bricks), seat parts on its side studs, build surfaces as flat modules and turn them onto the support, hang parts underneath, and the measured interfaces and offsets of side-stud bricks, brackets, clips, plates, tiles and slopes. Worked references: the Tropical Parrot head core and the boombox panels on a supported shell. Use when building any model sideways, mounting panels, skins or details on side studs, angling a detail around a stud, or when a SNOT part does not seat.
+- [technic](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/SKILL.md): Builds Technic models (beams, liftarms, pins, axles, bushes, gears, wheels) by naming ports instead of coordinates: frame first, then shafts, gears and links, wheels, body. Covers finding parts and their ports (hole-N, grip-N, shaft; ./ldraw-agent part, technic catalog), placing by port, automatic pin insertion, dimensions, what the build checks (technic.* codes), declaring what should move with a mechanism contract, mounting a body on the skeleton, choosing a construction by function, and the Technic construction studies transferred from ldraw-mecha (Chiron W16, Defender drivetrain and suspension). Use for any brief with beams, pins, axles, gears or mechanisms, instead of the SNOT default.
+- [flexible-parts](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/flexible-parts/SKILL.md): Builds mounted flexible parts with LSynth: hoses between real fittings, chains and treads wrapped on mounted wheels, cables, flex placements and their fields, route kinds, diagnostics and local repairs, coverage of the checks, and generated flexible assets, with worked references (flex basics, pneumatic press with three fitted hoses, retained chain drive, workshop machine). Use when a model needs a hose, pneumatic tube, cable, chain, tread or band, or when a flex placement fails or looks wrong.
+- [design-models](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/design-models/SKILL.md): Designs recognizable, varied models: start from the silhouette and defining parts, choose dedicated parts before substitutes, build from the inside out, review renders and make a design revision, plus short notes for architecture, animals, objects and interiors. Use when designing any model's look and construction strategy, before choosing a subject-specific skill.
+- [find-constructions-and-parts](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/find-constructions-and-parts/SKILL.md): Finds constructions and parts: knowledge search and show, examples by family, reviewed real-set submodels, raw-source discovery (discover search with Jev or FTS ranking), comparing images and dimensions, reuse versus adaptation, keeping occurrence identity, and answering a specific part question by SQL, regex, lexical or semantic search and categories (search parts, part, dimensions). Use when looking for how to build a feature, a reference in real sets, or the right part number for a need.
+- [fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md): Acts on build diagnostics: what each check covers, error and warning codes, repairs by diagnostic, appearance checks, and how to interpret geometry reports honestly. Use when ./ldraw-agent build fails or warns, or when a check result needs explaining.
+- [review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md): Reviews and delivers a model: review PLAN with --draft, --no-render, --mujoco and --final, looking at previews and every placement a warning names, inspecting with ldraw-xray boards and mosaics, reading source steps, recording scoped conclusions, then finalize, timing every stage in seconds and hh:mm:ss, MPD metadata ([AI-GENERATED] title, Author, CC-BY-NC licence, keywords) and the final verification of the delivered bytes. Use after build passes, when reviewing renders, and before delivering any model.
+- [reference](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/reference/SKILL.md): Reference for every ./ldraw-agent command and output contract, the LDraw format, and connector evidence and snapping. Use when looking up a command's options, an output file's contract, an LDraw record or transform rule, or how connectors are discovered and snapped.
 
 ## Source docs
 
-Verbatim copies, for details not covered above:
+Additional documentation in the pinned upstream tree:
 
-- [AGENTS.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/references/AGENTS.md)
-- [docs/agent/guides/build-model.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/references/docs-agent-guides-build-model.md)
-- [docs/setup.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/references/docs-setup.md)
+- [AGENTS.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/references/AGENTS.md)
+- [docs/setup.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/references/docs-setup.md)
+- [docs/agent/guides/build-model.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/references/docs-agent-guides-build-model.md)

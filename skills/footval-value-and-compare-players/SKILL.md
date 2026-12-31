@@ -3,7 +3,7 @@ name: footval-value-and-compare-players
 description: "Explain what a footballer is worth with FootVal: its own transfer value next to the market value, the factors behind the gap, and comparisons of two to four players."
 category: data
 risk: safe
-source: "https://github.com/target1m/footval-mcp/tree/e852de8dd9b714a8b159e8d349d8f397f8f35870/skills/value-and-compare-players"
+source: "https://github.com/target1m/footval-mcp/tree/2e79fa9c63a35ac6ddf207fd72a9db2435e7a5c9/skills/value-and-compare-players"
 source_repo: target1m/footval-mcp
 source_type: official
 date_added: "2026-10-22"
@@ -11,7 +11,7 @@ author: target1m
 tags: [footval, football, soccer, player-valuation, transfer-value, mcp]
 tools: [claude, cursor, gemini]
 license: MIT
-license_source: "https://github.com/target1m/footval-mcp/blob/e852de8dd9b714a8b159e8d349d8f397f8f35870/LICENSE"
+license_source: "https://github.com/target1m/footval-mcp/blob/2e79fa9c63a35ac6ddf207fd72a9db2435e7a5c9/LICENSE"
 ---
 
 # Value a player, then explain the number
@@ -47,13 +47,14 @@ or three that move most, in plain words:
 - **performance** — output against price inside the player's position and league-strength
   cohort. Performing above his price lifts the value; below it, discounts it. With few minutes
   the effect is deliberately scaled down.
-- **potential** — the age curve around each position's prime (forwards 25, midfielders 26,
-  defenders 27, goalkeepers 29): younger and performing earns a development premium; past the
-  prime, a discount.
+- **potential** — where players of the same age, position and price have historically gone
+  next: young players read above their price (less so the pricier they already are), players
+  past their prime below it.
 - **contract** — close to expiry the selling club loses leverage (a soft Bosman discount).
-- **durability** — injuries and availability over the last two seasons.
+- **durability** — injuries over the last two seasons.
 - **reputation** — international caps and trophies; a small band.
-- **form** — the latest season against the previous one, capped at ±15 %.
+- **form** — the latest season against the previous one, capped at ±15 %. FootVal currently runs
+  with it switched off, so most breakdowns don't list it.
 
 When a player has little or no recent data, FootVal keeps the value close to the market. Say so
 instead of inventing reasons for a gap that isn't there.

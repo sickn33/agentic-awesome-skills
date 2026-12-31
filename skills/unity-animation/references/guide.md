@@ -67,8 +67,9 @@ public static class BuildLocomotionController
 - **No CLI:** a PlayMode test can instantiate the character prefab, set a parameter, wait a
   few frames and assert `GetCurrentAnimatorStateInfo(0).IsName(...)`; see
   `unity-csharp-scripting` for the test setup.
-- **Visual quality** (foot sliding, pops): ask the user to watch the Animator window in Play
-  mode and report which transition fired and whether the feet slide.
+- **Visual quality.** Capture the transition at ordinary speed and frame by frame.
+  Record which transition fired. For sliding, measure a planted foot's world displacement
+  between contact and lift. Separate state entry from any remaining visual check.
 
 ## Gotchas
 
@@ -94,7 +95,7 @@ public static class BuildLocomotionController
 
 ## References
 
-- Read [`references/blend-trees-and-ik.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-animation/references/blend-trees-and-ik.md) when setting up 1D or 2D blend trees, layers with
+- Read [`references/blend-trees-and-ik.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-animation/references/blend-trees-and-ik.md) when setting up 1D or 2D blend trees, layers with
   Avatar Masks, humanoid IK (`OnAnimatorIK`, look-at, foot IK), or additive reference poses.
 
 ## Related skills
@@ -105,13 +106,15 @@ public static class BuildLocomotionController
 
 ## Version notes
 
-Last verified: 2026-11-11, against Unity 6000.3.28f1.
+Last verified: 2026-11-11, against Unity 6000.3.28f1. On 2026-12-16 the same APIs and values
+were checked again in the 6000.7.0f1 C# reference source and are unchanged. No Unity Editor
+was run.
 
 - `AnimatorControllerParameterType` values (Float 1, Int 3, Bool 4, Trigger 9) and the editor
   API in pattern 3 (`CreateAnimatorControllerAtPath`, `AddParameter`, `AddState`,
   `AddTransition`, `AddCondition`, `hasExitTime`, `exitTime`, `duration`), the model `.meta`
   `animationType` values (Human is 3) and `Animator.keepAnimatorStateOnDisable` were checked in the
-  Unity C# reference source at tag 6000.3.28f1 (`Modules/Animation/ScriptBindings/`,
+  Unity C# reference source at tags 6000.3.28f1 and 6000.7.0f1 (`Modules/Animation/ScriptBindings/`,
   `Editor/Mono/Animation/`, `Editor/Mono/StateMachine.bindings.cs`).
 - `animation.animator get_controller` is a `com.unity.pipeline` command, checked against
   1.0.1: https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html

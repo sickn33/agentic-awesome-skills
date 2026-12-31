@@ -4,6 +4,8 @@
 
 Examples target Three.js r183 unless stated otherwise. Pin core and addons to the same release; WebGL and WebGPU pipelines use different APIs. Assume an existing renderer, scene, camera and animation setup. Profile on target devices and dispose composers, passes, render targets and event listeners when replacing a pipeline. These snippets are not browser-tested here.
 
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+
 ## Quick Start
 
 ```javascript
@@ -13,503 +15,105 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-// Setup composer
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 5);
+
+// A bright emissive sphere gives bloom something to pick up
+const mesh = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 16),
+  new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xffffff, emissiveIntensity: 2 }),
+);
+scene.add(mesh);
+
+// The composer replaces renderer.render(). Render the scene, then effects,
+// then OutputPass last: it applies renderer.toneMapping and outputColorSpace once.
 const composer = new EffectComposer(renderer);
-
-// Render scene
-const renderPass = new RenderPass(scene, camera);
-composer.addPass(renderPass);
-
-// Add bloom
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  1.5, // strength
-  0.4, // radius
-  0.85, // threshold
-);
-composer.addPass(bloomPass);
-composer.addPass(new OutputPass()); // Tone mapping and output color conversion
-
-// Animation loop - use composer instead of renderer
-function animate() {
-  requestAnimationFrame(animate);
-  composer.render(); // NOT renderer.render()
-}
-```
-
-
-## EffectComposer Setup
-
-```javascript
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-
-const composer = new EffectComposer(renderer);
-
-// First pass: render scene
-const renderPass = new RenderPass(scene, camera);
-composer.addPass(renderPass);
-
-// Add more passes...
-composer.addPass(effectPass);
-
-// Last pass should render to screen
-effectPass.renderToScreen = true; // Default for last pass
-
-// Handle resize
-function onResize() {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(width, height);
-  composer.setSize(width, height);
-}
-```
-
-
-## Common Effects
-
-### Bloom (Glow)
-
-```javascript
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  1.5, // strength - intensity of glow
-  0.4, // radius - spread of glow
-  0.85, // threshold - brightness threshold
-);
-
-composer.addPass(bloomPass);
-
-// Adjust at runtime
-bloomPass.strength = 2.0;
-bloomPass.threshold = 0.5;
-bloomPass.radius = 0.8;
-```
-
-### Selective Bloom
-
-Apply bloom only to specific objects.
-
-```javascript
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-
-// Layer setup
-const BLOOM_LAYER = 1;
-const bloomLayer = new THREE.Layers();
-bloomLayer.set(BLOOM_LAYER);
-
-// Mark objects to bloom
-glowingMesh.layers.enable(BLOOM_LAYER);
-
-// Dark material for non-blooming objects
-const darkMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 });
-const materials = {};
-
-function darkenNonBloomed(obj) {
-  if (obj.isMesh && !bloomLayer.test(obj.layers)) {
-    materials[obj.uuid] = obj.material;
-    obj.material = darkMaterial;
-  }
-}
-
-function restoreMaterial(obj) {
-  if (materials[obj.uuid]) {
-    obj.material = materials[obj.uuid];
-    delete materials[obj.uuid];
-  }
-}
-
-// Use a separate offscreen bloom composer (RenderPass + UnrealBloomPass).
-const bloomComposer = new EffectComposer(renderer);
-bloomComposer.renderToScreen = false;
-bloomComposer.addPass(new RenderPass(scene, camera));
-bloomComposer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.5, 0.4, 0.85));
-const mixPass = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, bloomTexture: { value: null } },
-  vertexShader: `varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D bloomTexture; varying vec2 vUv;
-    void main(){gl_FragColor=texture2D(tDiffuse,vUv)+texture2D(bloomTexture,vUv);}`,
-});
-const finalComposer = new EffectComposer(renderer);
-finalComposer.addPass(new RenderPass(scene, camera));
-finalComposer.addPass(mixPass);
-finalComposer.addPass(new OutputPass());
-function render() {
-  scene.traverse(darkenNonBloomed);
-  try { bloomComposer.render(); }
-  finally { scene.traverse(restoreMaterial); }
-  mixPass.uniforms.bloomTexture.value = bloomComposer.readBuffer.texture;
-  finalComposer.render();
-}
-// Import EffectComposer, RenderPass and OutputPass as in Quick Start.
-// Resize both composers. A direct renderer.render() here would overwrite bloom.
-
-```
-
-### FXAA (Anti-Aliasing)
-
-```javascript
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
-
-const fxaaPass = new ShaderPass(FXAAShader);
-fxaaPass.material.uniforms["resolution"].value.set(
-  1 / (window.innerWidth * renderer.getPixelRatio()),
-  1 / (window.innerHeight * renderer.getPixelRatio()),
-);
-
-composer.addPass(fxaaPass);
-
-// Update on resize
-function onResize() {
-  fxaaPass.material.uniforms["resolution"].value.set(
-    1 / (window.innerWidth * renderer.getPixelRatio()),
-    1 / (window.innerHeight * renderer.getPixelRatio()),
-  );
-}
-```
-
-### SMAA (Better Anti-Aliasing)
-
-```javascript
-import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
-
-const smaaPass = new SMAAPass(); // Composer supplies size; place before OutputPass.
-
-composer.addPass(smaaPass);
-```
-
-### SSAO (Ambient Occlusion)
-
-```javascript
-import { SSAOPass } from "three/addons/postprocessing/SSAOPass.js";
-
-const ssaoPass = new SSAOPass(
-  scene,
-  camera,
-  window.innerWidth,
-  window.innerHeight,
-);
-ssaoPass.kernelRadius = 16;
-ssaoPass.minDistance = 0.005;
-ssaoPass.maxDistance = 0.1;
-
-composer.addPass(ssaoPass);
-
-// Output modes
-ssaoPass.output = SSAOPass.OUTPUT.Default;
-// SSAOPass.OUTPUT.Default - Final composited output
-// SSAOPass.OUTPUT.SSAO - Just the AO
-// SSAOPass.OUTPUT.Blur - Blurred AO
-// SSAOPass.OUTPUT.Depth - Depth buffer
-// SSAOPass.OUTPUT.Normal - Normal buffer
-```
-
-### Depth of Field (DOF)
-
-```javascript
-import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
-
-const bokehPass = new BokehPass(scene, camera, {
-  focus: 10.0, // Focus distance
-  aperture: 0.025, // Aperture (smaller = more DOF)
-  maxblur: 0.01, // Max blur amount
-});
-
-composer.addPass(bokehPass);
-
-// Update focus dynamically
-bokehPass.uniforms["focus"].value = distanceToTarget;
-```
-
-### Film Grain
-
-```javascript
-import { FilmPass } from "three/addons/postprocessing/FilmPass.js";
-
-const filmPass = new FilmPass(0.35, false); // r183: intensity, grayscale
-
-composer.addPass(filmPass);
-```
-
-### Vignette
-
-```javascript
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { VignetteShader } from "three/addons/shaders/VignetteShader.js";
-
-const vignettePass = new ShaderPass(VignetteShader);
-vignettePass.uniforms["offset"].value = 1.0; // Vignette size
-vignettePass.uniforms["darkness"].value = 1.0; // Vignette intensity
-
-composer.addPass(vignettePass);
-```
-
-### Color Correction
-
-```javascript
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { ColorCorrectionShader } from "three/addons/shaders/ColorCorrectionShader.js";
-
-const colorPass = new ShaderPass(ColorCorrectionShader);
-colorPass.uniforms["powRGB"].value = new THREE.Vector3(1.2, 1.2, 1.2); // Power
-colorPass.uniforms["mulRGB"].value = new THREE.Vector3(1.0, 1.0, 1.0); // Multiply
-
-composer.addPass(colorPass);
-```
-
-### Output Color Conversion
-
-Use `OutputPass` once after linear-space effects for tone mapping and output conversion. Do not stack a legacy GammaCorrectionShader with OutputPass. FXAA operates on display-referred color, so place it after OutputPass; SMAA operates before OutputPass in r183.
-
-### Pixelation
-
-```javascript
-import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
-
-const pixelPass = new RenderPixelatedPass(6, scene, camera); // 6 = pixel size
-
-composer.addPass(pixelPass);
-```
-
-### Glitch Effect
-
-```javascript
-import { GlitchPass } from "three/addons/postprocessing/GlitchPass.js";
-
-const glitchPass = new GlitchPass();
-glitchPass.goWild = false; // Continuous glitching
-
-composer.addPass(glitchPass);
-```
-
-### Halftone
-
-```javascript
-import { HalftonePass } from "three/addons/postprocessing/HalftonePass.js";
-
-const halftonePass = new HalftonePass(window.innerWidth, window.innerHeight, {
-  shape: 1, // 1 = dot, 2 = ellipse, 3 = line, 4 = square
-  radius: 4, // Dot size
-  rotateR: Math.PI / 12,
-  rotateB: (Math.PI / 12) * 2,
-  rotateG: (Math.PI / 12) * 3,
-  scatter: 0,
-  blending: 1,
-  blendingMode: 1,
-  greyscale: false,
-});
-
-composer.addPass(halftonePass);
-```
-
-### Outline
-
-```javascript
-import { OutlinePass } from "three/addons/postprocessing/OutlinePass.js";
-
-const outlinePass = new OutlinePass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  scene,
-  camera,
-);
-
-outlinePass.edgeStrength = 3;
-outlinePass.edgeGlow = 0;
-outlinePass.edgeThickness = 1;
-outlinePass.pulsePeriod = 0;
-outlinePass.visibleEdgeColor.set(0xffffff);
-outlinePass.hiddenEdgeColor.set(0x190a05);
-
-// Select objects to outline
-outlinePass.selectedObjects = [mesh1, mesh2];
-
-composer.addPass(outlinePass);
-```
-
-
-## Custom ShaderPass
-
-Create your own post-processing effects.
-
-```javascript
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-
-const CustomShader = {
-  uniforms: {
-    tDiffuse: { value: null }, // Required: input texture
-    time: { value: 0 },
-    intensity: { value: 1.0 },
-  },
-  vertexShader: `
-    varying vec2 vUv;
-
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: `
-    uniform sampler2D tDiffuse;
-    uniform float time;
-    uniform float intensity;
-    varying vec2 vUv;
-
-    void main() {
-      vec2 uv = vUv;
-
-      // Wave distortion
-      uv.x += sin(uv.y * 10.0 + time) * 0.01 * intensity;
-
-      vec4 color = texture2D(tDiffuse, uv);
-      gl_FragColor = color;
-    }
-  `,
-};
-
-const customPass = new ShaderPass(CustomShader);
-composer.addPass(customPass);
-
-// Update in animation loop
-customPass.uniforms.time.value = clock.getElapsedTime();
-```
-
-### Invert Colors Shader
-
-```javascript
-const InvertShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-  },
-  vertexShader: `
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: `
-    uniform sampler2D tDiffuse;
-    varying vec2 vUv;
-
-    void main() {
-      vec4 color = texture2D(tDiffuse, vUv);
-      gl_FragColor = vec4(1.0 - color.rgb, color.a);
-    }
-  `,
-};
-```
-
-### Chromatic Aberration
-
-```javascript
-const ChromaticAberrationShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-    amount: { value: 0.005 },
-  },
-  vertexShader: `
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: `
-    uniform sampler2D tDiffuse;
-    uniform float amount;
-    varying vec2 vUv;
-
-    void main() {
-      vec2 dir = vUv - 0.5;
-      float dist = length(dir);
-
-      float r = texture2D(tDiffuse, vUv - dir * amount * dist).r;
-      float g = texture2D(tDiffuse, vUv).g;
-      float b = texture2D(tDiffuse, vUv + dir * amount * dist).b;
-
-      gl_FragColor = vec4(r, g, b, 1.0);
-    }
-  `,
-};
-```
-
-
-## Combining Multiple Effects
-
-```javascript
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
-import { VignetteShader } from "three/addons/shaders/VignetteShader.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-
-const composer = new EffectComposer(renderer);
-
-// 1. Render scene
 composer.addPass(new RenderPass(scene, camera));
-
-// 2. Bloom
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.5,
-  0.4,
-  0.85,
-);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
+// bloomPass.strength, .radius and .threshold are live properties; threshold is the luminance above which things glow
 composer.addPass(bloomPass);
-
-// 3. Vignette
-const vignettePass = new ShaderPass(VignetteShader);
-vignettePass.uniforms["offset"].value = 0.95;
-vignettePass.uniforms["darkness"].value = 1.0;
-composer.addPass(vignettePass);
-
-// 4. Tone mapping and output color conversion
 composer.addPass(new OutputPass());
 
-// 5. Anti-aliasing (always last before output)
-const fxaaPass = new ShaderPass(FXAAShader);
-fxaaPass.uniforms["resolution"].value.set(
-  1 / (window.innerWidth * renderer.getPixelRatio()),
-  1 / (window.innerHeight * renderer.getPixelRatio()),
-);
-composer.addPass(fxaaPass);
+function animate() {
+  composer.render(); // not renderer.render()
+}
+
+renderer.setAnimationLoop(animate);
 ```
 
+## Pass Order
 
-## Render to Texture
+The composer's buffers hold linear colors; tone mapping and the sRGB conversion happen once, in `OutputPass`, using the renderer's settings. Build chains in this order: `RenderPass` → linear-space effects (bloom, depth of field, outline, ...) → `SMAAPass`, after the effects whose edges it should smooth → `OutputPass` → `FXAAPass` (`three/addons/postprocessing/FXAAPass.js`) only when FXAA is used, because FXAA needs sRGB input. Without FXAA, `OutputPass` is the last pass.
+
+`RenderPixelatedPass` renders the scene itself and replaces `RenderPass`. `pass.enabled = false` skips a pass without rebuilding the chain.
+
+## Composer Setup
+
+- The composer copies the renderer's pixel ratio at construction. Call `renderer.setPixelRatio()` before constructing it, or `composer.setPixelRatio()` afterwards.
+- The composer's buffers are not multisampled; `antialias: true` on the renderer does not reach them. For MSAA on the scene render and the composer's buffers, pass your own buffer with `samples` (CSS-pixel size) and size the composer once:
 
 ```javascript
-// Create render target
-const renderTarget = new THREE.WebGLRenderTarget(512, 512);
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 
-// Render scene to target
-renderer.setRenderTarget(renderTarget);
-renderer.render(scene, camera);
-renderer.setRenderTarget(null);
-
-// Use texture
-const texture = renderTarget.texture;
-otherMaterial.map = texture;
+const composer = new EffectComposer(
+  renderer,
+  new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+    type: THREE.HalfFloatType,
+    samples: 4, // MSAA on the composer's two buffers
+  }),
+);
+composer.setSize(window.innerWidth, window.innerHeight); // scales the buffer by the pixel ratio
 ```
 
+- On resize, call `camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); composer.setSize(w, h);` — the composer resizes its buffers and every pass, pixel-ratio included. Never resize a pass by hand.
+- `composer.render()` drives time-based passes (FilmPass) from its own internal timer; pass a delta in seconds only if you manage time yourself.
+- The composer assigns `renderToScreen` to the last enabled pass every frame. Set `composer.renderToScreen = false` only to keep the result off screen, as selective bloom does below.
 
-## Multi-Pass Rendering
+## Selective Bloom
 
-Two composers that both render to screen do not automatically blend their images; RenderPass may clear, and transparent pixels do not define the desired composition. Render each branch to its own target, then combine its textures in a final fullscreen shader with an explicit alpha/additive rule and one output conversion. The selective bloom example above is a concrete two-branch additive composition. Preserve occlusion/depth deliberately when scenes need to interact.
+Bloom only meshes marked with a layer: paint everything else black for a bloom-only composer that renders off screen, then mix its texture into a final composer that renders the clean scene. `scene.background` is not a mesh: set it to `null` around `bloomComposer.render()`, or it is added to the final image a second time; on resize, call `setSize` on both composers.
 
-## WebGPU Post-Processing (Three.js r183)
+## Ambient Occlusion
 
-The WebGPU renderer uses a node-based `RenderPipeline` class instead of `EffectComposer`. Note that `EffectComposer` is **WebGL-only**.
+three.js has no ambient-occlusion pass for EffectComposer. Under WebGPURenderer use `ao()` or `ssao()` (see WebGPU and TSL). Under WebGLRenderer, bake the occlusion into an `aoMap` (`threejs-materials`), or install the third-party `n8ao` package and its `postprocessing` peer: its `N8AOPass(scene, camera, width, height)` renders the scene itself, so it replaces `RenderPass` as the first pass of the chain.
+
+## Custom Passes
+
+Wrap any `ShaderMaterial`-style shader object in a `ShaderPass`; its `tDiffuse` uniform receives the previous pass output. Keep custom effects before `OutputPass` while they work in linear space; place one after it only if it needs sRGB input, like FXAA.
+
+## Renderer Built-In Effects (No Composer)
+
+`renderer.setEffects()` runs ordinary passes on internal HDR buffers after a plain `renderer.render()` — no composer, and tone mapping and output color space are applied automatically after the effects. It requires `outputBufferType: THREE.HalfFloatType` (or `FloatType`), takes no `OutputPass` or `FXAAPass`, anti-aliases through `antialias: true`, and resizes with `renderer.setSize()`. Every effect receives the frame delta, so time-driven passes such as FilmPass animate here too.
+
+```javascript
+import * as THREE from "three";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, outputBufferType: THREE.HalfFloatType });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
+renderer.setEffects([bloomPass]);
+
+function animate() {
+  renderer.render(scene, camera); // bloom runs on the internal HDR buffers after the scene render
+}
+
+renderer.setAnimationLoop(animate);
+```
+
+## WebGPU and TSL
+
+Under WebGPURenderer, post-processing is a TSL node graph on a `RenderPipeline`, not a pass chain: render the scene with `pass()`, build effects from `three/addons/tsl/display/*.js`, and assign the final node to `renderPipeline.outputNode`. `pass()` uses the renderer's MSAA samples, so `antialias: true` works here, except with `traa`, which needs a renderer without `antialias`; `pass()` also follows `renderer.setSize()`, so the pipeline needs no resize call of its own.
 
 ```javascript
 import * as THREE from "three/webgpu";
@@ -517,90 +121,101 @@ import { pass } from "three/tsl";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 
 const renderer = new THREE.WebGPURenderer({ antialias: true });
-await renderer.init();
-
-// Create post-processing
-const postProcessing = new THREE.RenderPipeline(renderer);
-
-// Scene pass
+await renderer.init(); // before any other use of the renderer
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111); // the WebGPU canvas is transparent by default
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 5);
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicNodeMaterial({ color: 0xffffff })));
+const renderPipeline = new THREE.RenderPipeline(renderer);
 const scenePass = pass(scene, camera);
+const scenePassColor = scenePass.getTextureNode("output");
 
-// Add bloom
-const sceneColor = scenePass.getTextureNode("output");
-const bloomPass = bloom(sceneColor, 0.5, 0.4, 0.85);
+// bloom() returns only the glow, so add it to the scene color
+renderPipeline.outputNode = scenePassColor.add(bloom(scenePassColor, 1.5, 0.4, 0.85));
 
-// Set output
-postProcessing.outputNode = sceneColor.add(bloomPass);
-
-// Render
-renderer.setAnimationLoop(() => {
-  postProcessing.render();
-});
-```
-
-### Key Differences from EffectComposer
-
-| EffectComposer (WebGL)          | RenderPipeline (WebGPU)          |
-| ------------------------------- | -------------------------------- |
-| `addPass(new RenderPass(...))`  | `pass(scene, camera)`            |
-| `addPass(new UnrealBloomPass)` | `bloom(scenePass, ...)`          |
-| `composer.render()`             | `postProcessing.render()`        |
-| Chain of passes                 | Node graph with `outputNode`     |
-| GLSL shader passes              | TSL node-based effects           |
-
-
-## Performance Tips
-
-1. **Limit passes**: Each pass adds a full-screen render
-2. **Lower resolution**: Use smaller render targets for blur passes
-3. **Disable unused effects**: Toggle passes on/off
-4. **Use FXAA over MSAA**: Less expensive anti-aliasing
-5. **Profile with DevTools**: Check GPU usage
-
-```javascript
-// Disable pass
-bloomPass.enabled = false;
-
-// Reduce the whole composer's resolution for a measured performance tradeoff.
-// Constructor dimensions on a pass can be overwritten when a composer resizes it.
-composer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1));
-// Use measured GPU time and a user quality setting, not UA detection alone.
-expensivePass.enabled = qualitySetting === 'high';
-
-```
-
-
-## Handle Resize
-
-```javascript
-function onWindowResize() {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  const pixelRatio = renderer.getPixelRatio();
-
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(width, height);
-  composer.setSize(width, height);
-
-  // Update pass-specific resolutions
-  if (fxaaPass) {
-    fxaaPass.material.uniforms["resolution"].value.set(
-      1 / (width * pixelRatio),
-      1 / (height * pixelRatio),
-    );
-  }
-
-  // composer.setSize() propagates sizes to its passes, including bloom.
+function animate() {
+  renderPipeline.render(); // instead of renderer.render()
 }
 
-window.addEventListener("resize", onWindowResize);
+renderer.setAnimationLoop(animate);
 ```
 
+Filters return the finished image and replace the output node: `dof`, `film`, `rgbShift`, `chromaticAberration`, `afterImage`, `dotScreen`, `lut3D` and `smaa` (linear input) take the scene color node, `pixelationPass(scene, camera, 6)` renders the scene itself, and `traa` needs a velocity MRT and a renderer without `antialias`. Like `bloom`, `outline(scene, camera, { selectedObjects })` returns only edge masks (`.visibleEdge`, `.hiddenEdge`) that you color and add to the scene color. `ao()` and `ssao()` return only an occlusion factor in `.r`, which the scene pass applies while lighting (below).
+
+```javascript
+import * as THREE from "three/webgpu";
+import { pass, renderOutput } from "three/tsl";
+import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
+import { fxaa } from "three/addons/tsl/display/FXAANode.js";
+
+const renderPipeline = new THREE.RenderPipeline(renderer);
+const scenePass = pass(scene, camera);
+const scenePassColor = scenePass.getTextureNode("output");
+// A filter replaces the image: node, viewZ, focus distance, focal length, bokeh scale
+const dofNode = dof(scenePassColor, scenePass.getViewZNode(), 4.5, 1.2, 2.5);
+
+// FXAA runs in sRGB: disable the automatic output transform, then convert the DOF result before FXAA
+renderPipeline.outputColorTransform = false;
+renderPipeline.outputNode = fxaa(renderOutput(dofNode));
+
+// After the first frame, a changed outputNode or outputColorTransform only takes effect with:
+renderPipeline.needsUpdate = true;
+```
+
+`ao()` takes depth and view-space normals from a separate pre-pass, and `builtinAOContext` hands its red channel to the materials, which apply it to indirect light only. Bright and metallic materials account for light bouncing inside occluded areas, so AO darkens them less; raise `aoPass.scale.value` when it looks too weak. Against grain (costly on phones), make `const smoothAO = denoise(aoPass.getTextureNode(), { depth, normal, camera })` (from `DenoiseNode.js`, with the two pre-pass textures) and use `smoothAO.getTextureNode()` in place of `aoPass.getTextureNode()`. `ssao()` from `SSAONode.js` takes the same arguments and trades accuracy for a lower cost; its defaults are faint, so start with `intensity.value = 3` and `resolutionScale = 1` (defaults 1 and 0.5):
+
+```javascript
+import * as THREE from "three/webgpu";
+import { pass, mrt, normalView, screenUV, builtinAOContext } from "three/tsl";
+import { ao } from "three/addons/tsl/display/GTAONode.js";
+
+const renderPipeline = new THREE.RenderPipeline(renderer);
+// Pre-pass with view-space normals in the output MRT attachment
+const prePass = pass(scene, camera, { samples: 0 }); // a multisampled pre-pass leaves faint lines along silhouettes
+prePass.transparent = false; // only opaque objects occlude
+prePass.setMRT(mrt({ output: normalView }));
+
+const aoPass = ao(prePass.getTextureNode("depth"), prePass.getTextureNode(), camera);
+aoPass.radius.value = 0.5; aoPass.scale.value = 1.5; // the defaults, 0.25 world units and 1, are faint on metre-sized objects
+// Apply the AO to a normal scene pass
+const scenePass = pass(scene, camera);
+scenePass.contextNode = builtinAOContext(aoPass.getTextureNode().sample(screenUV).r);
+renderPipeline.outputNode = scenePass;
+```
+
+A custom effect is plain TSL over the scene texture instead of a GLSL `ShaderPass`, animated by the `time` node:
+
+```javascript
+import * as THREE from "three/webgpu";
+import { pass, screenUV, sin, time, vec2 } from "three/tsl";
+
+const renderPipeline = new THREE.RenderPipeline(renderer);
+const scenePassColor = pass(scene, camera).getTextureNode("output");
+const offset = vec2(sin(screenUV.y.mul(10).add(time)).mul(0.01), 0);
+renderPipeline.outputNode = scenePassColor.sample(screenUV.add(offset));
+```
+
+Selective bloom needs no layer trick here: add `emissive` (from `three/tsl`) to the pass MRT with `scenePass.setMRT(mrt({ output, emissive }))` and bloom only that attachment: `renderPipeline.outputNode = scenePassColor.add(bloom(scenePass.getTextureNode("emissive")))`.
+
+## Common Mistakes
+
+- `composer.addPass(new ShaderPass(GammaCorrectionShader))` → `composer.addPass(new OutputPass())`: GammaCorrectionShader was removed in r188; OutputPass applies renderer tone mapping, exposure and output color space and ends every chain; only passes that need sRGB input, such as FXAAPass, follow it.
+- `composer.addPass(new SSAOPass(scene, camera, width, height))` → `scenePass.contextNode = builtinAOContext(ao(depthNode, normalNode, camera).getTextureNode().sample(screenUV).r)`: SSAOPass, SAOPass and GTAOPass were removed in r188, and SSRPass with them; the TSL replacements run under WebGPURenderer, and WebGLRenderer needs a baked aoMap or the n8ao package.
+- `composer.addPass(new TAARenderPass(scene, camera))` → `composer.addPass(new SSAARenderPass(scene, camera))`: TAARenderPass was removed in r188; under WebGPURenderer the TSL traa() is the temporal option.
+- `new ShaderPass(FXAAShader)` → `new FXAAPass()`: FXAAPass sets its own resolution uniform from the composer size (pixel ratio included); a hand-set value is wrong on HiDPI screens.
+- `new FilmPass(0.35, 0.5, 648, false)` → `new FilmPass(0.35, false)`: the signature is (intensity, grayscale); the scanline arguments do not exist.
+- `new HalftonePass(width, height, params)` → `new HalftonePass(params)`: the width and height arguments were removed in r175; options go in the single params object.
+- `new SMAAPass(width, height)` → `new SMAAPass()`: the size arguments were removed in r175; the composer sizes the pass.
+- `import { bloom } from "three/tsl"` → `import { bloom } from "three/addons/tsl/display/BloomNode.js"`: three/tsl exports pass, mrt and renderOutput; the effect nodes live in the addons.
+- `new THREE.PostProcessing(renderer)` → `new THREE.RenderPipeline(renderer)`: renamed from PostProcessing in r183; the old name survives only as a deprecated alias that warns.
+- `aoPass.distanceFallOff.value = 2` → `aoPass.radius.value = 0.2`: distanceExponent and distanceFallOff are deprecated in r186 and no longer change the AO, so tune radius and scale instead.
 
 ## See Also
 
-- `threejs-shaders` - Custom shader development
-- `threejs-textures` - Render targets
-- `threejs-fundamentals` - Renderer setup
+- `threejs-fundamentals` — renderer creation, sizing, color spaces and the animation loop.
+- `threejs-shaders` — GLSL ShaderMaterial authoring and the TSL node language for custom effects.
+- `threejs-textures` — render targets and using a post-processed image as a texture.

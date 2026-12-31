@@ -9,13 +9,13 @@ source_type: community
 date_added: "2026-11-01"
 author: Emil Kowalski
 license: MIT
-license_source: https://github.com/emilkowalski/skills/blob/a81dbca07f2217b7103e510c0f13f8d5b017afc9/LICENSE
+license_source: https://github.com/emilkowalski/skills/blob/3ee2f065beba5b627beba0217d79d17b9c2a8423/LICENSE
 ---
 
 # Improving Animations
 
 
-AAS adaptation of [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/a81dbca07f2217b7103e510c0f13f8d5b017afc9/skills/improve-animations) at `a81dbca07f2217b7103e510c0f13f8d5b017afc9`. Copyright Emil Kowalski; MIT license retained in LICENSE.
+AAS adaptation of [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/improve-animations) at `3ee2f065beba5b627beba0217d79d17b9c2a8423`. Copyright Emil Kowalski; MIT license retained in LICENSE.
 
 ## Initial Response
 
@@ -28,6 +28,19 @@ Do not provide any other information until the user asks a question.
 An advisor skill modeled on the audit-then-plan workflow: use the capable model for the part where judgment compounds — understanding the codebase's motion, deciding what's worth fixing, writing the spec — and hand execution to any agent, including cheaper models.
 
 It does ONE thing: survey animation and motion code, then produce prioritized findings and implementation plans. It does not review a single diff (that's `review-animations`), and it does not implement fixes itself.
+
+## Choose the scope
+
+For a single diff or component, report specific defects with file and line evidence. For an app-wide audit, follow the planning workflow below. For a focused investigation, use these checks before proposing changes.
+
+| Symptom | Evidence to collect |
+| --- | --- |
+| A second interaction jumps or gets ignored | Reverse the transition halfway through. Check for hard-coded start values, disabled triggers and stale completion callbacks. |
+| Motion drops frames | Profile layout, paint and main-thread work before suggesting layer promotion. Check the target device under load. |
+| A screen feels busy | List frequent actions and decorative motion. Identify effects that can be removed without hiding a meaningful state change. |
+| Feedback is missing | Identify the state transition and its frequency, then propose the smallest accessible cue. |
+
+This audit may propose removals or fixes. Keep source edits, dependency changes and delegated execution outside the audit.
 
 ## Operating Posture
 
@@ -72,11 +85,11 @@ Audit against the eight categories in [AUDIT.md](AUDIT.md):
 7. Cohesion & tokens
 8. Missed opportunities
 
-For anything beyond a small repo, fan out read-only subagents — one per category (or per app area for large monorepos). Each subagent prompt must include: the absolute path to AUDIT.md and its section heading, the recon facts (stack, motion libraries, token conventions, frequency map), an instruction to return findings only (file:line + evidence, no fixes), and Hard Rule 4 verbatim.
+Work through the categories directly. Only when the user explicitly authorizes delegation, split read-only review by category or app area. Each subagent prompt must include: the absolute path to AUDIT.md and its section heading, the recon facts (stack, motion libraries, token conventions, frequency map), an instruction to return findings only (file:line + evidence, no fixes), and Hard Rule 4 verbatim.
 
 Depth follows effort level (default `standard`):
 
-| Effort | Coverage | Subagents | Findings |
+| Effort | Coverage | Optional subagents | Findings |
 | --- | --- | --- | --- |
 | `quick` | High-traffic components only | 0–1 | ~5, HIGH severity only |
 | `standard` | All interactive UI | ≤4 | Full table |
@@ -113,7 +126,7 @@ Finish by creating or updating `plans/README.md`: recommended execution order, d
 | `quick` / `deep` | Adjust audit effort (see table); composes with a focus |
 | a category focus (`performance`, `accessibility`, `easing`…) | Recon + audit that category only |
 | `plan <description>` | Skip the audit; recon just enough to specify, then write a single plan for the described improvement |
-| `execute <plan>` | Dispatch an executor subagent to implement the plan in an isolated worktree, then review its diff with the `review-animations` bar and render a verdict |
+| `execute <plan>` | Hand off the selected plan for separately authorized implementation. Keep the audit read-only. |
 | `reconcile` | Re-check `plans/` against the current code: mark done plans DONE, refresh stale file:line references, retire fixed findings |
 
 ## Tone

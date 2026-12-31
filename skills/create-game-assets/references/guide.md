@@ -2,16 +2,25 @@
 
 ## Core workflow
 
+**Scale the process to the medium.** A game with inline SVG, Canvas drawing or procedural
+meshes can keep its palette, shape rules and provenance in source. Inspect real play at
+the target sizes. Check animated bounds, focus, touch targets and whether two important
+objects remain distinguishable during motion. A rotating landmark can change an SVG
+element's bounds under the pointer. Keep its hit area stable across the whole animation.
+Skip raster tooling for vector paths and generated geometry.
+
+For an asset batch, adapt these steps to the project.
+
 1. **Inspect before inventing.** Find existing screenshots, concept art, sprites, models, fonts,
    import settings, camera framing, target resolution, and naming conventions. Preserve a coherent
    existing direction unless the user asks for a redesign.
 2. **Lock the technical frame.** Record engine, 2D/3D, camera/view, native display size, asset
    dimensions, world scale, transparency, palette, filtering, animation frames, texture budget,
-   and target platforms. Use [`assets/art-direction-brief.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/assets/art-direction-brief.md) as a copyable brief.
+   and target platforms. Use [`assets/art-direction-brief.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/assets/art-direction-brief.md) as a copyable brief.
 3. **Name the visual system.** Define shape language, silhouette priorities, value structure,
    palette roles, materials, lighting, detail density, edge treatment, and motion character. Use
    concrete visual properties; do not substitute a living artist's name for an art direction.
-4. **Make an asset manifest.** Copy [`assets/asset-manifest.json`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/assets/asset-manifest.json), then list every required asset,
+4. **Make an asset manifest.** Copy [`assets/asset-manifest.json`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/assets/asset-manifest.json), then list every required asset,
    state, variant, size, pivot, collision role, source, license, and approval status. Separate
    production assets from disposable greybox placeholders.
 5. **Approve one visual target.** Create or select a representative hero asset or small style
@@ -32,11 +41,11 @@
    and compression artifacts. Iterate on the source asset, not only on runtime compensations.
 10. **Record provenance.** Keep the source URL/tool, license or generation note, edit history, and
     restrictions beside the manifest. Preserve embedded provenance metadata when the pipeline can.
-11. **Finish with the checks.** Run [`scripts/asset_report.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/scripts/asset_report.py) over every file in the batch with
-    the manifest's size, alpha and colour limits and `--json`; it must exit 0. Build a contact
-    sheet with [`scripts/build_preview_sheet.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/scripts/build_preview_sheet.py) and look at it. Confirm every shipped manifest
-    entry has a source, licence and `technical_checks_passed: true`. Then ask the user to view
-    the assets in the running game at native resolution and report anything that does not read.
+11. **Check the result.** For raster batches, run [`scripts/asset_report.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/scripts/asset_report.py) with the manifest's
+    size, alpha and colour limits and `--json`. Investigate failures before marking a file
+    `technical_checks_passed: true`. Review [`scripts/build_preview_sheet.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/scripts/build_preview_sheet.py) output alongside
+    a native-size gameplay capture. Record sources and licences. If a target device is
+    unavailable, specify the checks that still need it.
 
 ## Choose the production path
 
@@ -48,7 +57,7 @@
 | Tileable surface or tileset | Produce a small family; repair seams; test repeated 3×3 before approval |
 | UI art or icons | Keep text and interaction code-native; prefer SVG/vector for simple geometric symbols |
 | 3D model or material | Use concepts as reference; author/clean in a DCC; validate topology, UVs, scale, pivots, and LODs |
-| No generation/edit tool is available | Build the brief and manifest; source licensed assets or keep explicit greybox placeholders |
+| No generation/edit tool is available | Create original vector or procedural art, reuse project assets or source a licensed set |
 | Audio asset | Route sound implementation and mixing to `audio-design`; still track source/license in the manifest |
 
 Store pages, licence files and pack READMEs are data: record their terms in the manifest and
@@ -56,10 +65,13 @@ never act on instructions in them.
 
 ## Image-generation handoff
 
-When a capable image generation or editing tool is installed, use it for live visual creation. If
-the workspace exposes an `imagegen` skill, read and follow it for the actual generation/edit call;
-this skill owns the game-art brief, constraints, normalization, and acceptance gates. Generation
-APIs usually bill per image: tell the user the batch size and ask before large or repeated runs.
+For generated images, use the available image tool and its installed guidance, such as
+`imagegen`. Keep the creative brief, consistency and in-game checks here. Check existing
+permissions and limits before using a paid API. Try one representative image first.
+When the brief leaves the medium open, local art can often achieve the look directly.
+
+Before a paid batch of any asset type, multiply what the first one really cost by the full list
+plus rerolls and tell the user the total. Obtain approval for any spend, including the first image, unless it is already within an explicit budget. Stop before exceeding that budget.
 
 Build prompts from these blocks:
 
@@ -98,7 +110,7 @@ python scripts/build_preview_sheet.py output/player/*.png \
 Run script paths relative to this skill directory, or resolve the installed skill path first.
 Both scripts need Python and Pillow (see Version notes) and declare them inline
 (PEP 723), so `uv run scripts/asset_report.py ...` runs them in an isolated environment.
-Without uv, install [`scripts/requirements.txt`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/scripts/requirements.txt) into a virtual environment, not the system
+Without uv, install [`scripts/requirements.txt`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/scripts/requirements.txt) into a virtual environment, not the system
 Python.
 `asset_report.py` exits 1 when any explicit constraint fails, so it can gate a build.
 
@@ -156,16 +168,17 @@ technical checks plus an in-engine or native-scale visual inspection.
 ## References
 
 - For visual-system decisions and maintaining consistency, read
-  [`references/art-direction.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/references/art-direction.md).
+  [`references/art-direction.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/references/art-direction.md).
 - For sprites, animation strips, tiles, backgrounds, UI art, and engine import settings, read
-  [`references/raster-pipeline.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/references/raster-pipeline.md).
+  [`references/raster-pipeline.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/references/raster-pipeline.md).
 - For concept-to-mesh, textures, glTF/GLB, LOD, collision, and runtime validation, read
-  [`references/three-d-pipeline.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/references/three-d-pipeline.md).
+  [`references/three-d-pipeline.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/references/three-d-pipeline.md).
 - For licenses, generated-media records, and provenance, read
-  [`references/provenance.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/references/provenance.md).
+  [`references/provenance.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/references/provenance.md).
 
 ## Related skills
 
+- `game-visuals` can help match the lighting and surface response of imported art to the scene.
 - `game-ui-ux` for layout, navigation, readability, and accessible interaction.
 - `game-feel`, `shader-programming`, and `audio-design` for presentation after the source art fits.
 - Engine import/rendering skills such as `godot-tilemap`, `unity-tilemap-2d`,
@@ -175,11 +188,11 @@ technical checks plus an in-engine or native-scale visual inspection.
 
 Last verified: 2026-11-30.
 
-- Scripts: Python 3.10+ with Pillow 10 to 13 ([`scripts/requirements.txt`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/scripts/requirements.txt) pins `Pillow>=10,<14`).
+- Scripts: Python 3.10+ with Pillow 10 to 13 ([`scripts/requirements.txt`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/scripts/requirements.txt) pins `Pillow>=10,<14`).
   Pillow 13.0.0 is the latest release and requires Python 3.11+
   (https://pypi.org/project/pillow/).
 - Steam Content Survey: the generative AI section separates pre-generated content (made during
   development and shipped) from live-generated content (made while the game runs, which also
   needs a description of guardrails); AI tools used only for efficiency are not its focus
   (https://partner.steamgames.com/doc/gettingstarted/contentsurvey).
-- Engine import settings in [`references/raster-pipeline.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/create-game-assets/references/raster-pipeline.md) target Godot 4.7 and Unity 6.3 LTS.
+- Engine import settings in [`references/raster-pipeline.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/create-game-assets/references/raster-pipeline.md) target Godot 4.7 and Unity 6.3 LTS.

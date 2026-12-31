@@ -2,22 +2,24 @@
 name: "godot-multiplayer"
 description: "Godot 4.7 high-level multiplayer: ENet host and join, @rpc with rpc_id(), MultiplayerSpawner and MultiplayerSynchronizer, with a two-instance headless test."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-multiplayer/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-multiplayer/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Godot Multiplayer (4.x high-level)
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-multiplayer/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-multiplayer). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-multiplayer/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-multiplayer). Match the project’s engine version. Test the smallest playable case before integrating.
+
+Test authority changes only with your own isolated local peers. Do not connect test clients to public games.
 
 Connect peers, call functions remotely with `@rpc`, assign authority, and replicate state
-with `MultiplayerSpawner`/`MultiplayerSynchronizer`. Targets **Godot 4.7** with ENet (see
+with `MultiplayerSpawner`/`MultiplayerSynchronizer`. Targets **Godot 4.8** with ENet (see
 Version notes). Treat all client input as untrusted; keep the server authoritative.
 
 ## When to use
@@ -48,7 +50,8 @@ work (`PacketPeer`); HTTP requests; Roblox → `roblox-networking`; persistence 
    movement on `is_multiplayer_authority()`.
 6. **Replicate state** with `MultiplayerSpawner` (instances scenes on clients) and
    `MultiplayerSynchronizer` (syncs chosen properties). Both can be configured in code
-   (Pattern 4), so no Replication-dock clicks are needed.
+   (Pattern 4), so no Replication-dock clicks are needed. A synchronizer sends only its
+   authority's values, so state the server decides (health, score) goes on one the server owns.
 7. **Validate on the server.** Clients send intent; the server checks it and broadcasts
    results.
 8. **Check with two headless instances before you finish.** Make the game host or join
@@ -64,10 +67,13 @@ work (`PacketPeer`); HTTP requests; Roblox → `roblox-networking`; persistence 
    ```
 
    Pass means both logs show the handshake prints and no error lines (RPC "not allowed",
-   checksum and "Node not found" errors all print as `ERROR:`). With no Godot binary
-   (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run these lines and paste both
-   logs. Gameplay feel still needs a human: ask the user to start two or more windows
-   (editor menu Debug > Customize Run Instances...) and report what desyncs.
+   checksum and "Node not found" errors all print as `ERROR:`). Exercise a replicated
+   action and compare the object ID and last acknowledged state in both logs. For
+   server-owned state, change it once on the server and once on the client (e.g. a `--cheat`
+   arg): the client log must show the server's value and the server log must not show the
+   client's. A synchronizer with the wrong authority prints no error, so the grep alone
+   passes. Try a late join. Debug > Customize Run Instances can show a visual desync.
+   Distinguish static checks, a handshake and synchronized play in the report.
 
 ## Continue the workflow
 

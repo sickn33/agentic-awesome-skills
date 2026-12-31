@@ -32,14 +32,14 @@ Use the actual repository scripts and installed tool versions; commands below ar
 
 ## The Gated Workflow
 
-Spec-driven development has four phases. Do not advance to the next phase until the current one is validated.
+Spec-driven development has four phases. Validate each phase, with the plan and task list reviewed together unless the project requires separate approvals.
 
 ```
-SPECIFY ──→ PLAN ──→ TASKS ──→ IMPLEMENT
-   │          │        │          │
-   ▼          ▼        ▼          ▼
- Human      Human    Human      Human
- reviews    reviews  reviews    reviews
+SPECIFY ──→ PLAN + TASKS ──→ IMPLEMENT
+   │             │               │
+   ▼             ▼               ▼
+ Human         Human           Human
+ reviews       reviews         reviews
 ```
 
 ### Phase 1: Specify
@@ -152,6 +152,8 @@ With the validated spec, generate a technical implementation plan:
 > Follow `planning-and-task-breakdown` for the dependency-graph mapping and vertical-slicing mechanics behind these steps; it is the canonical source. The bullets above are a lightweight summary; if they ever diverge, `planning-and-task-breakdown` takes precedence.
 
 The plan should be reviewable: the human should be able to read it and say "yes, that's the right approach" or "no, change X."
+
+Phases 2 and 3 share one review: present the plan and the task list together, and wait for approval before Phase 4.
 
 ### Phase 3: Tasks
 

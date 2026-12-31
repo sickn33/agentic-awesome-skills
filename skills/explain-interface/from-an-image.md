@@ -18,13 +18,10 @@ You cannot even be sure an effect is CSS. A gradient may be a flat image, a `can
 
 ## Colors, which are the reliable part
 
-Sample the actual pixels rather than describing what you see. Then measure against `better-colors`, which owns these checks:
+Sample the actual pixels with a script on the image file rather than describing what you see. With no file to read, colors are estimates and tiered inferred. Then measure:
 
-- Convert each sample to OKLCH, so lightness is comparable across hues.
-- Sort by lightness to see whether the samples form a ramp. `better-colors` expects the steps to sit closer together at the light end, so report the spacing you find.
-- Compare hue across the ramp. `better-colors` holds hue constant end to end, so report how far it moves.
+- Check the sampled ramp and neutrals against `better-colors` and report what you find.
 - Measure contrast on every foreground and background pair you can isolate. It is exact and the most valuable single number an image gives you.
-- Check the grays for a few percent of the accent hue, and name a tinted neutral where you find one.
 
 ## Type, by category not by name
 

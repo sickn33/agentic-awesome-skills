@@ -308,6 +308,12 @@ If this skill is not installed you can use the following command to install it:
 npx skills add neondatabase/agent-skills --skill neon-postgres-branches
 ```
 
+## Egress optimization
+
+For a transfer spike, separate Postgres results from Function responses and object downloads. Compare the same branch and time window. Check projected columns, pagination, repeated reads, large payloads and fan-out. Re-measure bytes after each change. Cache only data safe for every caller sharing the key, with a bounded lifetime and explicit invalidation.
+
+If telemetry is enabled, `pg_endpoint` logs may include both Postgres and PgBouncer messages. Filter for the relevant component and redact query values and identifiers. Missing messages alone cannot establish that a query never ran.
+
 ## Autoscaling
 
 Use this when the user needs compute to scale automatically with workload and wants guidance on CU sizing and runtime behavior.

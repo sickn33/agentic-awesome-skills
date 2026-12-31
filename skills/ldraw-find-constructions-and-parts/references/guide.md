@@ -1,115 +1,57 @@
 # ldraw-find-constructions-and-parts
 
-## 2. Answer a specific part question
-
-| Question | Source and method |
-|---|---|
-| Known filename or literal description fragments | `search parts`: SQL over `PARTS_DESCRIPTIONS` |
-| Filename family or a text pattern | `rg` against the full TSV snapshot |
-| Keywords with lexical relevance ranking | `discover search parts --engine fts`: FTS5/BM25 index |
-| Purpose, appearance or semantic relevance | `discover search parts --engine jev`, or standalone `jev-rerank` |
-| Minifigure body parts or accessories | `catalog parts --category minifig` or an exact subgroup |
-| Candidate dimensions and local extents | `dimensions PART...`; optional size filters on `search parts` |
-| Attachment details after identifying a part | `part`, `connectors`, `snap`, and visual inspection |
-| How to build a structure | construction guides, `knowledge`, examples and recipes |
-
-The methods have no mandatory order; combine them and keep results bounded. A relevance score, category label or cached dimension does not establish fit, strength or availability.
-
-### SQL lookup: `search parts`
+## Search the knowledge base first
 
 ```sh
-./ldraw-agent search parts 3023 --field part --match exact
-./ldraw-agent search parts 'brick 2 x 4' --limit 8
-./ldraw-agent search parts 'Minifig Shield%' --field description --match like --limit 8
-./ldraw-agent search parts 'shield' --limit 8 --offset 8
-./ldraw-agent search parts 'slope' --dimensions --min-size 20 8 20 --max-size 80 48 80 --limit 8
-./ldraw-agent dimensions 3001.dat 3023 3659
+./ldraw-agent knowledge search 'sideways glazing attachment' --limit 5
+./ldraw-agent knowledge show technic:service-platform
+./ldraw-agent examples 'retained chain' --family flex
+./ldraw-agent knowledge search 'spacecraft silhouette' --scope inspiration
 ```
 
-| Option | Meaning |
-|---|---|
-| `--field part\|description\|both` | fields searched (default both) |
-| `--match terms` | default: every whitespace-separated literal term must appear |
-| `--match exact` | whole-field match; part codes with or without `.dat` |
-| `--match like` | SQLite `%` and `_` wildcards |
-| `--limit`, `--offset` | positive limit, nonnegative offset |
-| `--dimensions`, `--min-size`, `--max-size` | size filters (X Y Z, LDU) |
+- It searches current agent guidance (by heading) and registered example lessons with SQLite FTS5 BM25; it needs no library, renderer, network or credentials.
+- Results give the source path, section/line, source hash, matched excerpt, scope and limitations. **Open that source before adapting it.** Rank is relevance, not geometry validation or export approval.
+- Default scope: guidance, construction lessons and tutorials. Explicit scopes: `inspiration`, `diagnostic`, `research`, `archive`, `hold`; `all` is for auditing. Retired/held entries resolve by exact ID so their reason is visible; that does not authorize export. A changed registered model is held until its review is reconciled.
+- Empty results stay empty: broaden the role deliberately or use raw discovery. Never fill a list from a weaker source.
+- `examples` is the examples-only view; `--family` filters (families include `recipe`, `snot`, `submodel`, `vehicle`, `spaceship`, `aircraft`, `technic`, `mechanism`, `flex`, `reference`); `--details` selects detail packages. Family is a filter, not a technique to copy. `knowledge show FAMILY:KEY` resolves aliases.
+- `--diversify source|none`: `source` (default for `--family spaceship`) interleaves the best match per source model first; `none` keeps relevance order.
+- Retrieve a few role-specific lessons and compare interfaces, scale and limits. Adapt a lesson's principle; do not copy a whole example.
 
-Matching is ASCII case-insensitive; exact filenames rank first, then shorter descriptions. Distinct filenames with equal descriptions are kept (that does not prove interchangeability). Dimensions are positive local-axis extents that may include studs and decoration: not body heights or connection planes.
-
-### Inspect the part you chose
+## Reviewed real-set submodels
 
 ```sh
-./ldraw-agent part 3001            # origin, body box, full bounds, studs and sockets by face
-./ldraw-agent part 32140 3648b     # several parts; Technic parts list technic_ports
-./ldraw-agent part 3001 --full     # every connector record, provenance, completeness
-./ldraw-agent part-board 4079 3829c01 --outdir output/fittings   # render candidates, then open the images
+./ldraw-agent examples --family submodel
+./ldraw-agent examples --family submodel --details 'side studs'
+./ldraw-agent knowledge show submodel:KEY
 ```
 
-### Regex over the full snapshot
+Each package README owns the lesson, scope, corrected descriptions and limits; its `GUIDE.md` explains what the parent supplies and where the database description is wrong. Search by the actual interface (side-stud skin, clip mounting, radial core, hinge, parent transform). Inspiration, held and diagnostic entries need deliberate selection and cannot bypass export checks.
 
-```sh
-./ldraw-agent export-parts-descriptions
-rg -i -m 20 -- 'minifig.*(shield|helmet)' data/parts-descriptions-full.tsv
-rg -m 20 -- '^3001[^[:space:]]*' data/parts-descriptions-full.tsv
-./ldraw-agent export-parts-descriptions --force   # refresh after the DB changes
-```
+## Raw discovery over real sets
 
-A Git-ignored UTF-8 TSV snapshot of every `PARTS_DESCRIPTIONS` row (`part`, `description`). Use SQL when field-aware matching matters. Never dump the whole table into context.
-
-### Lexical and semantic ranking
-
-```sh
-./ldraw-agent discover search parts 'jet engine housing' --engine fts --limit 6
-./ldraw-agent discover search parts 'a heraldic shield for a castle' --engine jev --limit 6
-bin/jev-rerank --db data/ldraw-info.db \
-  --table-field PARTS_DESCRIPTIONS.description --top 6 \
-  --query 'a heraldic shield for a castle' --show --json
-```
-
-FTS is offline token-OR with BM25 ordering. Jev needs `TYPESAFE_API_KEY`; check availability first (see [cli-contracts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/cli-contracts/SKILL.md)). There is no silent engine switch. Describe one part role per query. Part discovery filters to System by default: use `--construction all` or a Technic scope deliberately.
-
-### Categories and other sources
-
-```sh
-./ldraw-agent catalog categories
-./ldraw-agent catalog parts 'shield' --category minifig --limit 8
-./ldraw-agent catalog parts --category minifig.accessories --limit 8
-./ldraw-agent technic catalog 'worm' --limit 8
-```
-
-Categories are fallible hints (prefixes include subgroups). `--include-unavailable` adds legacy/internal hints; `catalog parts --measure` and `technic catalog --connectors` inspect installed geometry. Read-only SQL is allowed for supplemental tables:
-
-```sh
-sqlite3 -readonly -header -column data/ldraw-info.db \
-  "SELECT alias, keywords FROM PART_KEYWORDS WHERE keywords LIKE '%Castle%' LIMIT 8;"
-sqlite3 -readonly -header -column data/ldraw-info.db \
-  "SELECT code, color, value FROM COLORS WHERE color LIKE '%Blue%' LIMIT 8;"
-```
-
-| Source | Content and limits |
-|---|---|
-| `PARTS_DESCRIPTIONS` | Corrected part descriptions; equal descriptions do not prove interchangeability |
-| `PARTS_DESCRIPTIONS_FTS`, `PARTS_DESCRIPTIONS_JEV` | Lexical index; semantic view |
-| `PART_BBOXES` | Cached local bounds and completeness, not live measurements |
-| `data/categories/dimensions.py` | Extra estimates, rounded stud/plate extents |
-| `PART_KEYWORDS`, `PART_CATEGORIES`, `CATEGORIES` | Partial vocabulary and category assignments |
-| `PART_INFOS` | Supplemental alias/name fields; not proof of canonical replacement |
-| `COLORS` | Colour codes and names; not proof a part was made in a colour (`./ldraw-agent colours QUERY`) |
-| `PARTS_BRICKLINK_CAT`, `PARTS_REBRICKABLE_CAT` | Currently empty |
-
-## 3. Broader raw-source discovery
-
-When curated knowledge lacks a role, search parts, models or submodels offline. Whole models inform proportions, submodels reveal construction, parts supply shapes. These raw results are **not admitted examples**.
+When curated knowledge lacks a role, search parts, models or submodels. Whole models inform proportions; submodels reveal construction; parts supply shapes and interfaces. Raw results are not admitted examples.
 
 ```sh
 ./ldraw-agent discover index
 ./ldraw-agent discover search submodels 'rack steering' --construction all --engine fts --limit 5
 ./ldraw-agent discover search parts 'jet engine housing' --engine fts --limit 6
-./ldraw-agent search submodels 'steering' --limit 5
+./ldraw-agent discover search models 'a passenger train with a locomotive and carriages' --engine fts \
+  --limit 5 --report output/train-inspiration.json
+./ldraw-agent discover parts output/lamps.json --limit 12
 ```
 
-Choose the construction filter deliberately (raw discovery defaults to System); do not infer a technique from the subject.
+- `--engine jev` (semantic rerank, default) needs `bin/jev-rerank`, `data/ldraw-info.db` and a nonempty `TYPESAFE_API_KEY`. Only after explicit approval for this paid network probe and subsequent searches, verify it once (check the key without printing it):
+
+  ```sh
+  bin/jev-rerank --db "data/ldraw-info.db" \
+    --table-field PARTS_DESCRIPTIONS_JEV.full_description \
+    --query 'brick' --top 1 --candidates 1 --model jev-1.13.0 \
+    --no-score-cache --timeout 10 --retries 0 --json
+  ```
+
+  Require a successful exit, a nonempty result and a positive `stats.api_calls`. If it fails, say why and continue with **explicit** `--engine fts` (there is no silent fallback); record that results are keyword/BM25 ranked.
+- `--construction` picks the filter deliberately: `system` (default for raw discovery), `technic-structure` (static Technic supports), `mechanism` (includes partial assemblies such as a rack whose pinion is in the parent), `all`. Never infer a technique from the subject.
+- Filters: `--min-parts`, `--max-parts`, `--max-technic-share` (default 0.5; `0` for none), `--parent-cap`, `--all-families`. `--pool 60` and `--candidates 500` (3000 broadens; 0 scores all) bound the search. For hard roles supply both `--yes` and `--no` criteria.
 
 ### Compare actual images and dimensions
 
@@ -121,9 +63,9 @@ Choose the construction filter deliberately (raw discovery defaults to System); 
   --views home front back right left top bottom
 ```
 
-Open the catalog's `index.html` and the views. Images are framed independently in source-local orientation: compare listed dimensions and parent transforms, not apparent size. Each card holds `source.mpd` (dependency-closed, attributed extraction), `preview.mpd`, `extraction.json` (hashes, renames, recorded repairs), `card.json` (BOM, fittings, bounds, parent placements, diagnostics, contacts, review status) and `renders/`. `--contacts none` is the economical default; request `all` on a selected assembly before reuse.
+Open the catalog's `index.html`. Images are framed independently in source-local orientation: compare listed dimensions and parent transforms, not apparent size. Each card holds `source.mpd` (dependency-closed, namespaced, attribution kept), `preview.mpd`, `extraction.json` (hash, renames, repairs), `card.json` (BOM, fittings, bounds, parent placements, diagnostics, contacts, review status) and `renders/`. `contacts none` is the catalog default; request `all` on a selected assembly before reuse.
 
-### Record a decision, then reuse, adapt or rebuild
+### Reuse, adapt or study the technique
 
 ```sh
 ./ldraw-agent discover review submodel-2bd03fab63ff8deee3a007d0 \
@@ -134,24 +76,60 @@ Open the catalog's `index.html` and the views. Images are framed independently i
   --title 'Globe street lamp' --scale minifigure \
   --lesson 'Use a dedicated post and globe to keep a narrow street fitting legible.' \
   --placement-notes 'Preserve source orientation and measure the exposed base; reserve the complete globe envelope above the pavement.'
+./ldraw-agent discover recipe street-lantern --height 7 --colour 0 --accent 71 --output output/lamp.plan.json
 ```
 
-- Decisions: `reuse`, `adapt`, `technique`, `reject`. List only views actually opened. Changed artifacts invalidate the review.
-- `discover example` exports an editable plan (via `assets`) once checks pass, BOMs match and a reuse/adapt review exists. Its `source_origin` anchor is not a connector; author attachment frames only after inspecting real surfaces.
-- If the reference is the wrong scale or invalid, rebuild its technique with real parts and your interfaces. `discover recipe` lists rebuilt recipes, e.g. `discover recipe arcade-bay --height 5 --colour 19 --accent 28 --output output/tall-arch.plan.json`.
-- In process notes, name the precedent, modules studied, what was copied or rebuilt and what each contributes.
+- Decisions: `reuse`, `adapt`, `technique` or `reject`; list only the views you actually opened. Changed artifacts invalidate the review.
+- `discover example` exports an editable plan (`assets` plus a positioning wrapper) for a reference with passing checks, matching BOM, a contact inspection and a reuse/adapt review. Its `source_origin` anchor is not a connector. It does not certify buildability.
+- Wrong scale or invalid source: rebuild the technique with real parts and your own interfaces (`discover recipe` changes courses and palette, not part scale).
+- In process notes, record the precedent, modules studied, what was copied or rebuilt, and what each contributes.
 
-## Read references critically
+## Read real assemblies, not labels
 
-- **Prefer the actual assembly over its label.** Expand the physical inventory and read the source before assigning roles: the W16 "V8" label, double-bevel gears on parallel axes and a cam-driven engine are counterexamples. Embedded DATs with numeric descriptions may be important gears.
-- **Keep selection, frame and occurrence identity together.** Record model hash, exact `FILE` section, occurrence paths, composed transforms and colours. Mecha paths like `84/16` are not Nova `--occurrence` indices: get current indices with `inspect`/`connectors` on the same selection. Extracting a section changes its frame.
+- **Prefer the actual assembly over its label.** Expand the physical inventory and read the source before assigning roles: the W16's "V8" label, double-bevel gears on parallel axes and a cam-driven engine are counterexamples. Embedded DATs with numeric descriptions may be important gears.
+- A whole shock DAT and a split rod/cylinder/spring have different physical boundaries: never count internal primitives as loose parts or silently change the BOM.
+- **Keep selection, frame and occurrence identity together.** Record model hash, exact `FILE` section, occurrence paths, composed transforms and colours. Hierarchical paths from the source motion studies (ldraw-mecha), like `84/16`, are not Nova `--occurrence` indices: get current indices with `inspect`/`connectors` on the same selection. Extracting a section changes its frame; transform axes and anchors too.
 - **A visible support may be an incomplete interface.** List fixed supports, moving members, inputs/outputs and omitted neighbours (a rack without its pinion, a gearbox without bearings). Coaxial proximity is not rigid coupling, torque transfer or retention.
-- **Missing evidence is a reason to inspect.** A disconnected-looking drivetrain may be rounded rotations, embedded parts, shadow gaps or skipped contacts. Record unresolved couplings rather than inventing connectors. Never silently normalize real scale/shear or introduce reflections.
-- **Keep observation and qualification together:** what was measured, what the source checked, what was inferred, and what changes in this model.
+- **Missing evidence is a reason to inspect.** A disconnected-looking drivetrain may be rounded rotations, embedded parts, shadow gaps or skipped contacts (the Mustang audit: 29 contacts raw vs 921 after a bounded correction). Record unresolved couplings rather than inventing connectors. Never silently normalize real scale/shear or introduce reflections.
+- **Keep observation and qualification together:** what was measured, what the source checked, what was inferred, what changes in this model. Motion-study conventions (spring scaling, hub projection, prescribed timing, added gears) must not become Nova construction rules.
+
+## Answer a specific part question
+
+| Question | Method |
+|---|---|
+| known filename or literal description fragments | `search parts` (SQL over `PARTS_DESCRIPTIONS`) |
+| filename family or text pattern | `rg` over the exported TSV snapshot |
+| keywords with lexical ranking | `discover search parts --engine fts` |
+| purpose, appearance, semantic relevance | `discover search parts --engine jev`, or `bin/jev-rerank` |
+| minifigure parts or accessories | `catalog parts --category minifig` or a subgroup |
+| dimensions and local extents | `dimensions PART...`; size filters on `search parts` |
+| attachment details of an identified part | `part`, `connectors`, `snap`, renders |
+| how to build a structure | guides, `knowledge`, examples and recipes |
+
+```sh
+./ldraw-agent search parts 3023 --field part --match exact
+./ldraw-agent search parts 'brick 2 x 4' --limit 8
+./ldraw-agent search parts 'Minifig Shield%' --field description --match like --limit 8
+./ldraw-agent search parts 'slope' --dimensions --min-size 20 8 20 --max-size 80 48 80 --limit 8
+./ldraw-agent dimensions 3001.dat 3023 3659
+./ldraw-agent export-parts-descriptions
+rg -i -m 20 -- 'minifig.*(shield|helmet)' data/parts-descriptions-full.tsv
+./ldraw-agent discover search parts 'a heraldic shield for a castle' --engine fts --limit 6
+./ldraw-agent catalog parts 'shield' --category minifig --limit 8
+./ldraw-agent part-board 4079 3829c01 3039p34 30150 --outdir output/fittings
+```
+
+- `search parts`: `--field part|description|both` (default both); `--match terms` (default: every literal term), `exact` (whole field, with or without `.dat`), `like` (SQLite `%` and `_`). Exact filenames rank first. `--offset`, `--limit` paginate. No installed-library check.
+- Dimensions are DB bounding boxes and category estimates in local-axis LDU: they include studs and decoration and are not body heights or connection planes.
+- The TSV export (`data/parts-descriptions-full.tsv`, Git-ignored) is a snapshot; `--force` refreshes it after the DB changes. Never dump it into context.
+- Categories are fallible hints (`catalog categories`; prefixes include subgroups). `catalog parts --measure` and `technic catalog --connectors` inspect installed geometry explicitly.
+- Read-only SQL is fine for supplemental tables, bounded: `sqlite3 -readonly -header -column data/ldraw-info.db "SELECT alias, keywords FROM PART_KEYWORDS WHERE keywords LIKE '%Castle%' LIMIT 8;"`. `COLORS` lists codes, not manufactured availability; the BrickLink/Rebrickable tables are empty.
+- A high score, category or cached dimension does not establish fit, strength or availability. Then return to the construction and review workflow: render the exact filenames and inspect with `part`.
 
 ## Source docs
 
-Verbatim copies, for details not covered above:
+Additional documentation in the pinned upstream tree:
 
-- [docs/agent/guides/find-references.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/find-constructions-and-parts/references/docs-agent-guides-find-references.md)
-- [docs/agent/guides/part-information.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/find-constructions-and-parts/references/docs-agent-guides-part-information.md)
+- [docs/agent/guides/find-references.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/find-constructions-and-parts/references/docs-agent-guides-find-references.md)
+- [docs/agent/guides/part-information.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/find-constructions-and-parts/references/docs-agent-guides-part-information.md)
+- [examples/submodel-atlas/README.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/find-constructions-and-parts/references/examples-submodel-atlas-README.md)

@@ -2,22 +2,22 @@
 name: "godot-physics"
 description: "Godot 4.7 physics API in 2D and 3D: body and Area types, collision_layer and mask bits, Area signals for hurtboxes, RayCast and space queries, and Jolt (3D default since 4.6)."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-physics/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-physics/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Godot Physics (4.x, 2D + 3D)
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-physics/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-physics). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-physics/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-physics). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Pick the body type, wire collision layers and masks, detect overlaps, cast rays, and know
-where Jolt differs. Swap the `2D`/`3D` suffix as needed. Targets **Godot 4.7** (see Version
+where Jolt differs. Swap the `2D`/`3D` suffix as needed. Targets **Godot 4.8** (see Version
 notes). 2D always uses Godot's own 2D engine.
 
 ## When to use
@@ -62,9 +62,9 @@ setup → `godot-tilemap`; engine-neutral feel (timestep, mass, jitter, CCD stra
 6. **Check before you finish.** Physics runs normally under `--headless`, so prove the
    behavior with a test runner instead of describing it (Pattern 3). Run
    `godot --headless --path . --script res://tests/test_physics.gd` and read the exit code
-   and any `SCRIPT ERROR`/`ERROR:` lines. With no Godot binary (`godot`, `godot4` or
-   `$GODOT_BIN`), ask the user to run it and paste the output. For a visual check, ask the
-   user to run `godot --path . --debug-collisions` and report what overlaps. If you edited
+   and any `SCRIPT ERROR`/`ERROR:` lines. Compare contact count, normal and position at
+   the failure tick and after the fix. With a display, `godot --path . --debug-collisions`
+   shows geometry. Identify checks you could not run. If you edited
    `.tscn` files by hand, also run the `godot-nodes-scenes` skill's
    `scripts/check_godot_project.py <project-dir>`.
 

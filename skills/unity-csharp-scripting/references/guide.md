@@ -41,7 +41,7 @@ private void Spawn() { }
 ```
 
 For `async`/`await` with `Awaitable`, the full execution order and custom yield
-instructions, read [`references/lifecycle-and-coroutines.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-csharp-scripting/references/lifecycle-and-coroutines.md).
+instructions, read [`references/lifecycle-and-coroutines.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/references/lifecycle-and-coroutines.md).
 
 ## Gotchas
 
@@ -74,13 +74,13 @@ instructions, read [`references/lifecycle-and-coroutines.md`](https://github.com
 
 ## References
 
-- Read [`references/agent-checks.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-csharp-scripting/references/agent-checks.md) before compiling or testing a project from the command
+- Read [`references/agent-checks.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/references/agent-checks.md) before compiling or testing a project from the command
   line: Unity CLI commands, batch-mode commands, test assembly files, log locations and how to
   read NUnit results.
-- Read [`references/lifecycle-and-coroutines.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-csharp-scripting/references/lifecycle-and-coroutines.md) when ordering matters across callbacks, or
+- Read [`references/lifecycle-and-coroutines.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/references/lifecycle-and-coroutines.md) when ordering matters across callbacks, or
   for coroutine yield instructions, `CustomYieldInstruction` and the `Awaitable` equivalents
   of coroutine waits.
-- [`scripts/check_unity_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-csharp-scripting/scripts/check_unity_project.py): run it (step 5); treat it as a black box and use `--help`
+- [`scripts/check_unity_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/scripts/check_unity_project.py): run it (step 5); treat it as a black box and use `--help`
   instead of reading the source.
 
 ## Related skills

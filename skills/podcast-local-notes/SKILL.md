@@ -51,7 +51,7 @@ Distinct from existing podcast and transcription skills in this catalog:
 - **Local ASR / Diarization**:
   - Apple Silicon macOS: CoreML Senko diarization + batched 8-bit MLX `Qwen3-ASR-1.7B` (zero `HF_TOKEN`; first real transcription downloads ~2 GB of open weights from Hugging Face).
   - Linux / Windows / Intel macOS / Docker: `faster-whisper` + optional zero-token `sherpa-onnx` diarization (downloads open ONNX weights on first run).
-- **Synthesis LLM**: Works directly inside the host coding agent with zero extra LLM API keys, locally via Ollama, or via an optional user-supplied cloud API key (OpenAI, Anthropic, Gemini, Groq, etc.).
+- **Synthesis LLM**: Works directly inside the host coding agent with zero extra LLM API keys, locally via Ollama, or through an authorized provider supported by the installed version. Check provider support before configuring a key.
 
 ## How It Works
 
@@ -78,6 +78,8 @@ podlocal ask "What did the guest say about unified memory?"
 ```
 
 ### 3. Synthesize and verify the output
+
+Keep ingestion and transcription separate from synthesis. For transcription alone, select the installed CLI’s no-LLM mode. If the user approves synthesis in the current agent, use the authorized transcript and preserve its timestamps without configuring another provider. A hosted agent can still receive transcript text even when no extra API key is needed.
 
 Generate canonical `notes.json` containing Executive Summary, Key Takeaways, Timestamped Highlights, Deep Q&A, Glossary, 2-level Mindmap, and Chaptered Transcript. Before completing:
 - Verify the exported file exists on disk and has non-empty chapters and timestamps.

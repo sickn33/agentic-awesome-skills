@@ -2,659 +2,172 @@
 
 > This file contains the detailed procedure and reference material extracted from `SKILL.md` for focused loading. The root skill defines activation, examples, safety constraints, and limitations.
 
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+
 ## Quick Start
 
 ```javascript
 import * as THREE from "three";
 
-// Load texture
-const loader = new THREE.TextureLoader();
-const texture = loader.load("texture.jpg");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
 
-// Apply to material
-const material = new THREE.MeshStandardMaterial({
-  map: texture,
-});
-```
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 2);
 
+// Color images must be tagged sRGB or they render too bright and washed out
+const texture = new THREE.TextureLoader().load("diffuse.jpg");
+texture.colorSpace = THREE.SRGBColorSpace;
 
-## Texture Loading
-
-### Basic Loading
-
-```javascript
-const loader = new THREE.TextureLoader();
-
-// Async with callbacks
-loader.load(
-  "texture.jpg",
-  (texture) => console.log("Loaded"),
-  (progress) => console.log("Progress"),
-  (error) => console.error("Error"),
+const mesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(2, 2),
+  new THREE.MeshBasicMaterial({ map: texture }),
 );
+scene.add(mesh);
 
-// Synchronous style (loads async internally)
-const texture = loader.load("texture.jpg");
-material.map = texture;
-```
+renderer.setAnimationLoop(animate);
 
-### Promise Wrapper
-
-```javascript
-function loadTexture(url) {
-  return new Promise((resolve, reject) => {
-    new THREE.TextureLoader().load(url, resolve, undefined, reject);
-  });
+function animate() {
+  mesh.rotation.z += 0.01;
+  renderer.render(scene, camera);
 }
-
-// Usage
-const [colorMap, normalMap, roughnessMap] = await Promise.all([
-  loadTexture("color.jpg"),
-  loadTexture("normal.jpg"),
-  loadTexture("roughness.jpg"),
-]);
 ```
 
+## Color Space
 
-## Texture Configuration
+Color management is on by default and every texture starts at `NoColorSpace`:
 
-### Color Space
-
-Critical for accurate color reproduction.
-
-```javascript
-// Color/albedo textures - use sRGB
-colorTexture.colorSpace = THREE.SRGBColorSpace;
-
-// Data textures (normal, roughness, metalness, AO) - leave as default
-// Do NOT set colorSpace for data textures (NoColorSpace is default)
-```
-
-### Wrapping Modes
-
-```javascript
-texture.wrapS = THREE.RepeatWrapping; // Horizontal
-texture.wrapT = THREE.RepeatWrapping; // Vertical
-
-// Options:
-// THREE.ClampToEdgeWrapping - Stretches edge pixels (default)
-// THREE.RepeatWrapping - Tiles the texture
-// THREE.MirroredRepeatWrapping - Tiles with mirror flip
-```
-
-### Repeat, Offset, Rotation
-
-```javascript
-// Tile texture 4x4
-texture.repeat.set(4, 4);
-texture.wrapS = THREE.RepeatWrapping;
-texture.wrapT = THREE.RepeatWrapping;
-
-// Offset (0-1 range)
-texture.offset.set(0.5, 0.5);
-
-// Rotation (radians, around center)
-texture.rotation = Math.PI / 4;
-texture.center.set(0.5, 0.5); // Rotation pivot
-```
-
-### Filtering
-
-```javascript
-// Minification (texture larger than screen pixels)
-texture.minFilter = THREE.LinearMipmapLinearFilter; // Default, smooth
-texture.minFilter = THREE.NearestFilter; // Pixelated
-texture.minFilter = THREE.LinearFilter; // Smooth, no mipmaps
-
-// Magnification (texture smaller than screen pixels)
-texture.magFilter = THREE.LinearFilter; // Smooth (default)
-texture.magFilter = THREE.NearestFilter; // Pixelated (retro games)
-
-// Anisotropic filtering (sharper at angles)
-texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-```
-
-### Generate Mipmaps
-
-```javascript
-// Usually true by default
-texture.generateMipmaps = true;
-
-// Disable when supplying no mip chain and intentionally using a non-mipmap filter.
-// Modern WebGL2 does not impose the old WebGL1 power-of-two restriction.
-texture.generateMipmaps = false;
-texture.minFilter = THREE.LinearFilter;
-```
-
+- LDR color images get `SRGBColorSpace`: `map`, `emissiveMap`, `specularMap`, sheen color and specular color maps, LDR matcaps, and canvas or video used as color.
+- Scalar data keeps `NoColorSpace`: normal, bump, displacement, roughness, metalness, ambient-occlusion and alpha maps.
+- HDR environments are `LinearSRGBColorSpace`; the HDR loaders set that themselves. GLTFLoader sets the color spaces of the textures it loads.
 
 ## Texture Types
 
-### Regular Texture
+`DataTexture` from raw typed-array pixels. Its defaults differ from `Texture`: `NearestFilter` for both filters, `flipY` false, mipmaps off. Set `needsUpdate = true` once the pixels are in.
+
+`VideoFrameTexture` for WebCodecs: each decoded frame is pushed by hand:
 
 ```javascript
-const texture = new THREE.Texture(image);
-texture.needsUpdate = true;
-```
-
-### Data Texture
-
-Create texture from raw data.
-
-```javascript
-// Create gradient texture
-const size = 256;
-const data = new Uint8Array(size * size * 4);
-
-for (let i = 0; i < size; i++) {
-  for (let j = 0; j < size; j++) {
-    const index = (i * size + j) * 4;
-    data[index] = i; // R
-    data[index + 1] = j; // G
-    data[index + 2] = 128; // B
-    data[index + 3] = 255; // A
-  }
-}
-
-const texture = new THREE.DataTexture(data, size, size);
-texture.needsUpdate = true;
-```
-
-### Canvas Texture
-
-```javascript
-const canvas = document.createElement("canvas");
-canvas.width = 256;
-canvas.height = 256;
-const ctx = canvas.getContext("2d");
-
-// Draw on canvas
-ctx.fillStyle = "red";
-ctx.fillRect(0, 0, 256, 256);
-ctx.fillStyle = "white";
-ctx.font = "48px Arial";
-ctx.fillText("Hello", 50, 150);
-
-const texture = new THREE.CanvasTexture(canvas);
-
-// Update when canvas changes
-texture.needsUpdate = true;
-```
-
-### Video Texture
-
-```javascript
-const video = document.createElement("video");
-video.src = "video.mp4";
-video.loop = true;
-video.muted = true;
-await video.play(); // handle rejection and offer a user-gesture play control
-
-const texture = new THREE.VideoTexture(video);
-texture.colorSpace = THREE.SRGBColorSpace;
-
-// No need to set needsUpdate - auto-updates
-```
-
-### Compressed Textures
-
-```javascript
-import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
-
-const ktx2Loader = new KTX2Loader();
-ktx2Loader.setTranscoderPath("path/to/basis/");
-ktx2Loader.detectSupport(renderer);
-
-ktx2Loader.load("texture.ktx2", (texture) => {
-  material.map = texture;
+const frameTexture = new THREE.VideoFrameTexture();
+frameTexture.colorSpace = THREE.SRGBColorSpace;
+const decoder = new VideoDecoder({
+  output(frame) {
+    if (frameTexture.image instanceof VideoFrame) frameTexture.image.close(); // free the replaced frame, or decoding stalls
+    frameTexture.setFrame(frame);
+  },
+  error: (e) => console.error(e),
 });
 ```
 
+`HTMLTexture` draws an HTML element through the browser's HTML-in-Canvas API: the renderer moves the element into its own canvas and re-uploads it on paint events; where the browser lacks that API the texture stays empty.
 
-## Cube Textures
+## Compressed Textures (KTX2)
 
-For environment maps and skyboxes.
+Basis Universal KTX2 transcodes to a compressed format the GPU supports: smaller uploads and less memory than PNG or JPEG, which upload uncompressed (where the GPU supports none of the targets, KTX2Loader also falls back to uncompressed RGBA). Compressed textures cannot be flipped or mipmapped at upload: `flipY` stays false, so author the file in the orientation your UVs expect, and mipmaps must be embedded in the file.
 
-### CubeTextureLoader
+## Environment Maps
 
-```javascript
-const loader = new THREE.CubeTextureLoader();
-const cubeTexture = loader.load([
-  "px.jpg",
-  "nx.jpg", // +X, -X
-  "py.jpg",
-  "ny.jpg", // +Y, -Y
-  "pz.jpg",
-  "nz.jpg", // +Z, -Z
-]);
-
-// As background
-scene.background = cubeTexture;
-
-// As environment map
-scene.environment = cubeTexture;
-material.envMap = cubeTexture;
-```
-
-### Equirectangular to Cubemap
+HDR equirectangular files — set `mapping`, then assign; both renderers prefilter the environment themselves:
 
 ```javascript
-import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
-const pmremGenerator = new THREE.PMREMGenerator(renderer);
-pmremGenerator.compileEquirectangularShader();
-
-new RGBELoader().load("environment.hdr", (texture) => {
-  const envTarget = pmremGenerator.fromEquirectangular(texture);
-  const envMap = envTarget.texture;
-  scene.environment = envMap;
-  scene.background = envMap;
-
-  texture.dispose();
-  pmremGenerator.dispose();
-  // Retain envTarget and dispose it only after detaching it from scene/materials.
-});
+const env = await new HDRLoader().loadAsync("environment.hdr");
+env.mapping = THREE.EquirectangularReflectionMapping; // without it the background draws as a flat screen quad
+scene.environment = env;
+scene.background = env;
 ```
 
+`EXRLoader` (`three/addons/loaders/EXRLoader.js`) loads `.exr` files the same way and `UltraHDRLoader` loads Ultra HDR JPEGs; both set their own linear color space.
 
-## HDR Textures
-
-### RGBELoader
-
-```javascript
-import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-
-const loader = new RGBELoader();
-loader.load("environment.hdr", (texture) => {
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = texture;
-  scene.background = texture;
-});
-```
-
-### EXRLoader
-
-```javascript
-import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
-
-const loader = new EXRLoader();
-loader.load("environment.exr", (texture) => {
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = texture;
-});
-```
-
-### Background Options
-
-```javascript
-scene.background = texture;
-scene.backgroundBlurriness = 0.5; // 0-1, blur background
-scene.backgroundIntensity = 1.0; // Brightness
-scene.backgroundRotation.y = Math.PI; // Rotate background
-```
-
+Both renderers convert an equirectangular file into cube maps. `scene.environment` is prefiltered at a quarter of the image width per face (rounded down to a power of two, at least 256), so a file 1024 pixels wide already fills the smallest size; `scene.background` gets faces as tall as the image, three times its pixels. When memory matters, ship a lower-resolution file.
 
 ## Render Targets
 
-Render to texture for effects.
+MSAA and multiple attachments:
 
 ```javascript
-// Create render target
-const renderTarget = new THREE.WebGLRenderTarget(512, 512, {
-  minFilter: THREE.LinearFilter,
-  magFilter: THREE.LinearFilter,
-  format: THREE.RGBAFormat,
-});
+// MSAA: resolved into .texture automatically after rendering
+const msaaTarget = new THREE.WebGLRenderTarget(512, 512, { samples: 4 });
 
-// Render scene to target
-renderer.setRenderTarget(renderTarget);
-renderer.render(scene, camera);
-renderer.setRenderTarget(null); // Back to screen
-
-// Use as texture
-material.map = renderTarget.texture;
+// MRT: N color attachments, read back through .textures
+const mrtTarget = new THREE.WebGLRenderTarget(512, 512, { count: 2 });
+const firstAttachment = mrtTarget.textures[0];
+const secondAttachment = mrtTarget.textures[1];
 ```
 
-### Depth Texture
+## UV Channels
+
+Every UV-mapped material texture samples the UV attribute chosen by `texture.channel`: `0` reads `uv` (the default), `1` reads `uv1`, `2` reads `uv2`, `3` reads `uv3`. So `aoMap` and `lightMap` work on the default `uv` set; a separately unwrapped set goes in `uv1` with the texture pointed at it (`texture.channel = 1`).
+
+## Standard Material Slots
+
+Channel conventions worth knowing: `aoMap` reads red, `roughnessMap` reads green, `metalnessMap` reads blue (so one packed occlusion-roughness-metalness image works); `alphaMap` reads green.
+
+`repeat` above 1 needs `RepeatWrapping`. After the first render, a change to wrap, filters, anisotropy, colorSpace or flipY needs `texture.needsUpdate = true`. `emissiveMap` stays black while `emissive` is black. `alphaMap` takes effect with `transparent: true` (blended) or `alphaTest` (cut out); `displacementMap` scales with `displacementScale` and `displacementBias` and wants a subdivided mesh; `normalMapType` defaults to `TangentSpaceNormalMap`, set `ObjectSpaceNormalMap` for object-space normal maps.
+
+## Disposal and Memory
+
+`texture.dispose()` frees the GPU upload once no other undisposed texture shares it (under WebGLRenderer, clones with the same wrap, filter, format and color-space settings share one); the image object remains. Dispose only textures that no other material still uses.
+
+## WebGPU and TSL
 
 ```javascript
-const renderTarget = new THREE.WebGLRenderTarget(512, 512);
-renderTarget.depthTexture = new THREE.DepthTexture(
-  512,
-  512,
-  THREE.UnsignedShortType,
-);
+import * as THREE from "three/webgpu";
+import { texture, uv } from "three/tsl";
 
-// Access depth
-const depthTexture = renderTarget.depthTexture;
-```
+const renderer = new THREE.WebGPURenderer({ antialias: true });
+await renderer.init(); // before any other use of the renderer
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
 
-### Multi-Sample Render Target
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111); // the WebGPU canvas starts transparent
 
-```javascript
-const renderTarget = new THREE.WebGLRenderTarget(512, 512, {
-  samples: 4, // MSAA
-});
-```
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 2);
 
+const map = new THREE.TextureLoader().load("diffuse.jpg");
+map.colorSpace = THREE.SRGBColorSpace;
+map.anisotropy = renderer.getMaxAnisotropy(); // no capabilities object under WebGPU
 
-## CubeCamera
+const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicNodeMaterial());
+mesh.material.colorNode = texture(map, uv().mul(0.5).add(0.25)); // custom UV transform in TSL: the center half, zoomed 2x
+scene.add(mesh);
 
-Dynamic environment maps for reflections.
+renderer.setAnimationLoop(animate);
 
-```javascript
-const cubeRenderTarget = new THREE.WebGLCubeRenderTarget(256, {
-  generateMipmaps: true,
-  minFilter: THREE.LinearMipmapLinearFilter,
-});
-
-const cubeCamera = new THREE.CubeCamera(0.1, 1000, cubeRenderTarget);
-scene.add(cubeCamera);
-
-// Apply to reflective material
-reflectiveMaterial.envMap = cubeRenderTarget.texture;
-
-// Update in animation loop (expensive!)
 function animate() {
-  // Hide reflective object, update env map, show again
-  reflectiveObject.visible = false;
-  cubeCamera.position.copy(reflectiveObject.position);
-  cubeCamera.update(renderer, scene);
-  reflectiveObject.visible = true;
+  mesh.rotation.z += 0.01;
+  renderer.render(scene, camera);
 }
 ```
 
-
-## UV Mapping
-
-### Accessing UVs
-
-```javascript
-const uvs = geometry.attributes.uv;
-
-// Read UV
-const u = uvs.getX(vertexIndex);
-const v = uvs.getY(vertexIndex);
-
-// Modify UV
-uvs.setXY(vertexIndex, newU, newV);
-uvs.needsUpdate = true;
-```
-
-### Second UV Channel (for AO maps)
-
-```javascript
-// Current UV channels: 0=uv, 1=uv1, 2=uv2. Select explicitly.
-geometry.setAttribute("uv1", geometry.attributes.uv.clone());
-aoTexture.channel = 1;
-
-// Or create custom second UV
-const uv1 = new Float32Array(vertexCount * 2);
-// ... fill uv1 data
-geometry.setAttribute("uv1", new THREE.BufferAttribute(uv1, 2));
-aoTexture.channel = 1;
-```
-
-### UV Transform in Shader
-
-```javascript
-const material = new THREE.ShaderMaterial({
-  uniforms: {
-    map: { value: texture },
-    uvOffset: { value: new THREE.Vector2(0, 0) },
-    uvScale: { value: new THREE.Vector2(1, 1) },
-  },
-  vertexShader: `
-    varying vec2 vUv;
-    uniform vec2 uvOffset;
-    uniform vec2 uvScale;
-
-    void main() {
-      vUv = uv * uvScale + uvOffset;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: `
-    varying vec2 vUv;
-    uniform sampler2D map;
-
-    void main() {
-      gl_FragColor = texture2D(map, vUv);
-    }
-  `,
-});
-```
-
-
-## Texture Atlas
-
-Multiple images in one texture.
-
-```javascript
-// Atlas with 4 sprites (2x2 grid)
-const atlas = loader.load("atlas.png");
-atlas.wrapS = THREE.ClampToEdgeWrapping;
-atlas.wrapT = THREE.ClampToEdgeWrapping;
-
-// Select sprite by UV offset/scale
-function selectSprite(row, col, gridSize = 2) {
-  atlas.offset.set(col / gridSize, 1 - (row + 1) / gridSize);
-  atlas.repeat.set(1 / gridSize, 1 / gridSize);
-}
-
-// Select top-left sprite
-selectSprite(0, 0);
-```
-
-
-## Material Texture Maps
-
-### PBR Texture Set
-
-```javascript
-const material = new THREE.MeshStandardMaterial({
-  // Base color (sRGB)
-  map: colorTexture,
-
-  // Surface detail (Linear)
-  normalMap: normalTexture,
-  normalScale: new THREE.Vector2(1, 1),
-
-  // Roughness (Linear, grayscale)
-  roughnessMap: roughnessTexture,
-  roughness: 1, // Multiplier
-
-  // Metalness (Linear, grayscale)
-  metalnessMap: metalnessTexture,
-  metalness: 1, // Multiplier
-
-  // Ambient occlusion (Linear, uses the selected UV channel)
-  aoMap: aoTexture,
-  aoMapIntensity: 1,
-
-  // Self-illumination (sRGB)
-  emissiveMap: emissiveTexture,
-  emissive: 0xffffff,
-  emissiveIntensity: 1,
-
-  // Vertex displacement (Linear)
-  displacementMap: displacementTexture,
-  displacementScale: 0.1,
-  displacementBias: 0,
-
-  // Alpha (Linear)
-  alphaMap: alphaTexture,
-  transparent: true,
-});
-
-// Match the explicitly selected AO channel.
-geometry.setAttribute("uv1", geometry.attributes.uv.clone());
-aoTexture.channel = 1;
-```
-
-### Normal Map Types
-
-```javascript
-// OpenGL style normals (default)
-material.normalMapType = THREE.TangentSpaceNormalMap;
-
-// Object space normals
-material.normalMapType = THREE.ObjectSpaceNormalMap;
-```
-
-
-## Procedural Textures
-
-### Noise Texture
-
-```javascript
-function generateNoiseTexture(size = 256) {
-  const data = new Uint8Array(size * size * 4);
-
-  for (let i = 0; i < size * size; i++) {
-    const value = Math.random() * 255;
-    data[i * 4] = value;
-    data[i * 4 + 1] = value;
-    data[i * 4 + 2] = value;
-    data[i * 4 + 3] = 255;
-  }
-
-  const texture = new THREE.DataTexture(data, size, size);
-  texture.needsUpdate = true;
-  return texture;
-}
-```
-
-### Gradient Texture
-
-```javascript
-function generateGradientTexture(color1, color2, size = 256) {
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = 1;
-  const ctx = canvas.getContext("2d");
-
-  const gradient = ctx.createLinearGradient(0, 0, size, 0);
-  gradient.addColorStop(0, color1);
-  gradient.addColorStop(1, color2);
-
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, 1);
-
-  return new THREE.CanvasTexture(canvas);
-}
-```
-
-
-## Texture Memory Management
-
-### Dispose Textures
-
-```javascript
-// Single texture
-texture.dispose();
-
-// Material textures
-function disposeMaterial(material) {
-  const maps = [
-    "map",
-    "normalMap",
-    "roughnessMap",
-    "metalnessMap",
-    "aoMap",
-    "emissiveMap",
-    "displacementMap",
-    "alphaMap",
-    "envMap",
-    "lightMap",
-    "bumpMap",
-    "specularMap",
-  ];
-
-  maps.forEach((mapName) => {
-    if (material[mapName]) {
-      material[mapName].dispose();
-    }
-  });
-
-  material.dispose();
-}
-```
-
-### Texture Pooling
-
-This minimal cache has no reference counting or in-flight request deduplication. Callers must serialize loads for a URL, and dispose only after every consumer detaches it. A production pool must cache pending promises and handle rejection/disposal races; do not dispose shared textures per material.
-
-```javascript
-class TexturePool {
-  constructor() {
-    this.textures = new Map();
-    this.loader = new THREE.TextureLoader();
-  }
-
-  async get(url) {
-    if (this.textures.has(url)) {
-      return this.textures.get(url);
-    }
-
-    const texture = await new Promise((resolve, reject) => {
-      this.loader.load(url, resolve, undefined, reject);
-    });
-
-    this.textures.set(url, texture);
-    return texture;
-  }
-
-  dispose(url) {
-    const texture = this.textures.get(url);
-    if (texture) {
-      texture.dispose();
-      this.textures.delete(url);
-    }
-  }
-
-  disposeAll() {
-    this.textures.forEach((t) => t.dispose());
-    this.textures.clear();
-  }
-}
-```
-
-
-## Performance Tips
-
-1. **Use power-of-2 dimensions**: 256, 512, 1024, 2048
-2. **Compress textures**: KTX2/Basis for web delivery
-3. **Use texture atlases**: Reduce texture switches
-4. **Enable mipmaps**: For distant objects
-5. **Limit texture size**: 2048 usually sufficient for web
-6. **Reuse textures**: Same texture = better batching
-
-```javascript
-// Check texture memory
-console.log(renderer.info.memory.textures);
-
-// Optimize for mobile
-const maxSize = renderer.capabilities.maxTextureSize;
-const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
-const textureSize = isMobile ? 1024 : 2048;
-```
-
-
-## KTX2Loader BC3 Alpha Fix (r183)
-
-As of r183, `KTX2Loader` correctly handles BC3 compressed textures with alpha channels, fixing previously incorrect alpha rendering.
-
-
-## ISO 21496-1 Gainmap Metadata (r183)
-
-Gainmap support depends on the exact loader, input encoding and installed Three.js revision. Do not assume RGBELoader/EXRLoader decodes a smartphone gainmap JPEG; verify the relevant loader documentation and sample asset before choosing a pipeline.
-
+TSL sampling: `texture(map)` uses `uv()` plus the texture's own offset/repeat/rotation; an explicit node takes over the coordinates entirely, unless you apply the transform yourself with `texture(map, textureMatrix(map).mul(vec3(uv(), 1)).xy)`. The classic slots (`map`, `normalMap`, `roughnessMap`, `aoMap`) work unchanged on node materials; `colorNode` is for custom sampling.
+
+`KTX2Loader.detectSupport(renderer)` queries device features, so call it after `await renderer.init()`. For dynamic reflections use `CubeRenderTarget` (not `WebGLCubeRenderTarget`) with the same hide-update-show CubeCamera pattern.
+
+## Common Mistakes
+
+- `texture.minFilter = THREE.LinearFilter; // no mipmaps` → `texture.generateMipmaps = false;`: mipmaps are generated whenever `generateMipmaps` is true, whatever the filter, so LinearFilter alone still uploads them.
+- `material.envMapIntensity = 0.5` → `scene.environmentIntensity = 0.5`: `envMapIntensity` scales only the material's own `envMap`, not `scene.environment`.
+- `ktx2Loader.detectSupportAsync(renderer)` → `await renderer.init(); ktx2Loader.detectSupport(renderer);`: the async variant was deprecated in r181, and support detection needs the initialized device.
+- `ktx2Loader.setTranscoderPath("libs/basis/")` → `const ktx2Loader = new KTX2Loader(); ktx2Loader.detectSupport(renderer);`: the transcoder loads from the package, so a path is only needed when self-hosting, pinned to three@0.188.0.
+- `new THREE.WebGLMultipleRenderTargets(width, height, 2)` → `new THREE.WebGLRenderTarget(width, height, { count: 2 })`: removed in r162; the attachments are `renderTarget.textures[0..count-1]`.
+- `new THREE.WebGLCubeRenderTarget(256)` → `new THREE.CubeRenderTarget(256)`: under WebGPURenderer use `CubeRenderTarget` imported from `three/webgpu`; `WebGLCubeRenderTarget` is WebGL-only.
+- `loader.load(url, onLoad, onProgress, onError)` → `manager.onProgress = (url, loaded, total) => console.log(url, loaded, total)`: TextureLoader's `onProgress` parameter is unsupported and never fires.
+- `mesh.material.map = texture; // after the mesh has rendered` → `mesh.material.map = texture; mesh.material.needsUpdate = true;`: WebGLRenderer builds a material's shader for the maps it has at its first render, so a `map` added later stays invisible until the shader is rebuilt, which `needsUpdate` forces.
+- `cubeCamera.update(renderer, scene)` → `mesh.visible = false; cubeCamera.update(renderer, scene); mesh.visible = true;`: while visible, the reflective mesh is drawn into the cube map that its own `envMap` reads.
 
 ## See Also
 
-- `threejs-materials` - Applying textures to materials
-- `threejs-loaders` - Loading texture files
-- `threejs-shaders` - Custom texture sampling
+- `threejs-materials` — material properties, blending, and physical materials beyond texture slots.
+- `threejs-loaders` — loading managers, glTF models, and the loader family generally.
+- `threejs-asset-pipeline` — encoding a model's textures to KTX2, WebP or AVIF with gltf-transform.
 
 ## Integration limits
 

@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -33,21 +33,24 @@ The live SERP is the only ground truth for what Google wants on a query. Embeddi
 ```
 Are DataForSEO tools in your tool list (serp, keywords_data, ai_optimization)?
 ├── Yes → use the MCP tools with the same payloads as the REST calls below.
-└── No → are $DATAFORSEO_LOGIN and $DATAFORSEO_PASSWORD set?
+└── No → is a DataForSEO REST v3 account configured securely?
     ├── Yes → use the `dfs` shell helper below (REST v3, Basic Auth).
     └── No → how many queries?
         ├── < 10 → live web search fallback. Record the Top-10 URLs per query by hand,
         │          tag every row source=websearch, and skip CPC-based filters.
-        └── >= 10 → stop and ask for DataForSEO credentials.
+        └── >= 10 → stop and request an authorized export or a configured connection.
 ```
 
 Why the 10-query cap: web search results are personalized and unstable, which is fine for a spot check and wrong for clustering a keyword list where one bad SERP merges two clusters.
 
 ### REST helper
 
+Use curl 8.3+ with credentials supplied by the approved environment. Keep tracing off. Stop if either variable is missing. Never paste secrets into the command, logs or chat.
+
 ```bash
 dfs() { # usage: dfs <endpoint> '<json array payload>'
-  curl -sS -u "$DATAFORSEO_LOGIN:$DATAFORSEO_PASSWORD" \
+  curl -q -fsS --variable %DATAFORSEO_LOGIN --variable %DATAFORSEO_PASSWORD \
+    --expand-user '{{DATAFORSEO_LOGIN}}:{{DATAFORSEO_PASSWORD}}' \
     -H 'Content-Type: application/json' -X POST \
     "https://api.dataforseo.com/v3/$1" -d "$2"
 }
@@ -314,4 +317,4 @@ Drafting before reading the SERP is how a 2,500-word essay ships onto a query wh
 
 Results depend on the configured device, language, region and date. URL overlap is a clustering signal and weak evidence when the result set is small. State provider cost and missing fields.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/dataforseo-serp).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/dataforseo-serp).

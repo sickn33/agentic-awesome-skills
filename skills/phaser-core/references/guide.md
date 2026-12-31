@@ -12,8 +12,9 @@ export default class PlayScene extends Phaser.Scene {
     super('play');
   }
 
-  init(data) {
+  init(data = {}) {
     this.run = createRun({ level: data.level ?? 1 }); // runs on every (re)start
+    this.registry.set('score', this.run.score); // establish the key before the HUD subscribes
   }
 
   preload() {
@@ -31,7 +32,7 @@ export default class PlayScene extends Phaser.Scene {
     const dir = (this.cursors.right.isDown ? 1 : 0) - (this.cursors.left.isDown ? 1 : 0);
     stepRun(this.run, { dir }, delta / 1000); // delta is milliseconds
     this.player.x = this.run.playerX;
-    // set() emits changedata-score even when the value is unchanged
+    // Updating an existing key emits changedata-score even if the value is unchanged.
     if (this.registry.get('score') !== this.run.score) this.registry.set('score', this.run.score);
   }
 }
@@ -42,16 +43,20 @@ export default class PlayScene extends Phaser.Scene {
 ```js
 // HUD scene: react to registry changes instead of polling every frame.
 create() {
-  this.scoreText = this.add.text(10, 10, 'Score: 0', { fontSize: '20px', color: '#fff' });
+  this.scoreText = this.add.text(10, 10, '', { fontSize: '20px', color: '#fff' });
   const onScore = (_parent, value) => this.scoreText.setText(`Score: ${value}`);
+  onScore(null, this.registry.get('score') ?? 0); // sync on launch and every HUD restart
   this.registry.events.on('changedata-score', onScore);
   // The registry outlives scenes: remove the listener or it stacks on every restart.
   this.events.once('shutdown', () => this.registry.events.off('changedata-score', onScore));
 }
 
-// Talk to another running scene directly through its event emitter.
-this.scene.get('hud').events.emit('show-message', 'Level cleared!');
 ```
+
+The first write to a key emits `setdata`. Only subsequent writes emit
+`changedata-score`. Seed the registry in Play's `init` and render the current value when
+the HUD opens, even if the game loaded a nonzero score. For transient messages to a running
+HUD, use `this.scene.get('hud').events.emit('show-message', 'Level cleared!')`.
 
 ### 4. Scene transitions
 
@@ -87,36 +92,30 @@ this.cameras.main.startFollow(this.player, true, 0.1, 0.1); // lerp follow
 1. Build or type-check first: `npm run build` (or `npx tsc --noEmit` in a TypeScript project)
    must pass.
 2. Test the rules modules with `node --test` when step 2 of the workflow was followed.
-3. Smoke-test the running game in a headless browser. With the dev server running and
-   `window.game` exposed (Pattern 1), save and run this with `node smoke.mjs <url>`. It needs
-   `npm i -D playwright` and `npx playwright install chromium`; if the user does not want
-   that, ask them to open the page and report the console output and what they see.
+3. Run the actual build in a browser and check page errors, failed requests and the active
+   scenes. Wait for gameplay readiness, then **prove input affects play**. For an existing
+   Playwright test, a test-only entry can expose `window.game = game`. Use the real scene and
+   control names. This example assumes a loaded, unobstructed player with room to move.
 
 ```js
-// smoke.mjs: fails on any page error; prints renderer, running scenes and a screenshot path.
-import { chromium } from 'playwright';
-
-const browser = await chromium.launch();
-const page = await browser.newPage();
-const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.goto(process.argv[2]);
-await page.waitForFunction(() => window.game?.isRunning, null, { timeout: 15000 });
-await page.waitForTimeout(1500); // let the first scenes finish preload
-const state = await page.evaluate(() => ({
-  renderer: window.game.config.renderType === 2 ? 'webgl' : 'canvas', // Phaser.WEBGL = 2
-  scenes: window.game.scene.getScenes(true).map((s) => s.sys.settings.key),
-}));
-await page.screenshot({ path: 'smoke.png' });
-await browser.close();
-console.log(JSON.stringify({ ...state, errors }, null, 2));
-process.exit(errors.length ? 1 : 0);
+// After navigation, inside a test with a Playwright page.
+await page.waitForFunction(() => {
+  const scenes = window.game?.scene;
+  return scenes?.isActive('play') && scenes.isActive('hud') &&
+    scenes.getScene('play').player?.active;
+}, null, { timeout: 15000 });
+const x = await page.evaluate(() => window.game.scene.getScene('play').player.x);
+await page.keyboard.down('ArrowRight');
+try {
+  await page.waitForFunction(start => window.game.scene.getScene('play').player.x > start, x);
+} finally {
+  await page.keyboard.up('ArrowRight');
+}
 ```
 
-Expect `renderer: "webgl"`, the scene keys you meant to be running (for example `["play",
-"hud"]`), and an empty `errors` list. Open `smoke.png` and confirm the playfield and HUD are
-drawn; DOM checks alone miss a canvas that renders nothing.
+4. Inspect a screenshot. Check a nonzero initial score, earn a point, restart twice and
+   confirm the HUD resets and updates once per change. Use `web-game-playtest` for repeatable
+   browser runs when installed. Keep test globals out of the public build.
 
 ## Gotchas
 
@@ -132,7 +131,7 @@ drawn; DOM checks alone miss a canvas that renders nothing.
   run at the start of the next game step.
 - **`No DOM Container set in game config`** from `this.add.dom()` → add
   `dom: { createContainer: true }` and a `parent` element to the game config.
-- **Keys stay down after release, or Left + Right cancel out** → Phaser 3.90 to 4.2.1 skip
+- **Keys stay down after release, or Left + Right cancel out** → Phaser 3.90 to 4.3.0 skip
   keyboard events that are already `defaultPrevented`, so a host-page listener that cancels
   `keyup` leaves the key held. Check host listeners and extensions before touching movement
   code (diagnosis in the reference).
@@ -154,13 +153,18 @@ drawn; DOM checks alone miss a canvas that renders nothing.
   turns on `roundPixels`, which defaults to `false` in Phaser 4.
 - **Black screen with no error** → no scene started, or the canvas has no size. Run
   `game.scene.dump()` in the console to list scene states.
+- **`Cannot access 'BootScene' before initialization` in a one-file game** (Firefox: `can't
+  access lexical declaration 'BootScene' before initialization`; Safari: `Cannot access
+  uninitialized variable.`) → the config's
+  `scene: [...]` lists classes declared further down, and `class` declarations are not
+  hoisted. Put the scene classes above the config, or build the config after them.
 - **Two canvases after hot reload or a React/Vue remount** → a second `new Phaser.Game` ran
   while the first was alive. Keep one instance and call `game.destroy(true)` on unmount; the
   teardown finishes on the next frame. Leave `noReturn` false or no new game can start.
 
 ## References
 
-- Read [[`references/scene-flow.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/phaser-core/references/scene-flow.md)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/phaser-core/references/scene-flow.md) when a transition behaves
+- Read [`references/scene-flow.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/phaser-core/references/scene-flow.md) when a transition behaves
   unexpectedly (pause vs sleep vs stop), listeners stack up after restarts, a scene key must be
   replaced, or keys stay stuck down.
 
@@ -173,12 +177,17 @@ drawn; DOM checks alone miss a canvas that renders nothing.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Last verified: 2026-12-14 against Phaser 4.3.0.
 
-- npm `latest` is Phaser 4.2.1 (published 2026-07-09). The newest 3.x on npm is 3.90.0.
-- The keyboard `defaultPrevented` skip is identical in 3.90.0 and 4.0.0–4.2.1;
-  `game.destroy(removeCanvas, noReturn)` was checked in the v4.2.1 source.
+- On 4.3 camera follow interprets lerp as the fraction per 60 Hz frame and compensates for
+  elapsed time. Remove custom frame-rate compensation when migrating and compare at 30/120 Hz.
+- The loader snapshots the base URL **when queuing** each file. Set it before adding files.
+  Retries now back off. Wait for the scene's ready state instead of sleeping through preload.
+- A timeline waits for its tweens to finish. If a transition never fires, check for an
+  infinite tween. Use `chain.removeTween(tween)` to drop one tween, `chain.remove()` for
+  the chain itself.
 - Sources: `npm view phaser dist-tags`,
   [Phaser 4 migration guide](https://github.com/phaserjs/phaser/blob/v4.0.0/changelog/v4/4.0/MIGRATION-GUIDE.md),
   [Phaser 3 to 4 article](https://phaser.io/news/2026/04/migrating-from-phaser-3-to-phaser-4-what-you-need-to-know),
-  [v4.2.1 source](https://github.com/phaserjs/phaser/tree/v4.2.1/src).
+  [4.3 migration notes](https://github.com/phaserjs/phaser/blob/v4.3.0/changelog/v4/4.3/CHANGELOG-v4.3.0.md),
+  [DataManager](https://github.com/phaserjs/phaser/blob/v4.3.0/src/data/DataManager.js).

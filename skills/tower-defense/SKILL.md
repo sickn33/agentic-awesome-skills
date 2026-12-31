@@ -2,19 +2,19 @@
 name: "tower-defense"
 description: "Designs tower defense games in any engine: lane and maze pathing, wave pacing, targeting priorities, armoured and flying counters, and the gold economy, with a wave-curve checker."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/genres/tower-defense/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/genres/tower-defense/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Tower defense
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/genres/tower-defense/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/genres/tower-defense). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/genres/tower-defense/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/genres/tower-defense). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Owns the TD loop: paths, waves, towers, targeting and the economy that links them. The core
 balance question is whether the DPS the player can afford keeps pace with the HP each wave
@@ -31,6 +31,8 @@ needs (`survival-crafting`); the A* or flow-field code itself (`game-ai`).
 
 ## Workflow
 
+The Python tools below live in the pinned upstream repository. Review them before use. If they are unavailable, report the checks left open.
+
 1. **Pick the map model:** fixed lanes (most TDs; full control of pacing), maze (towers shape
    the path; needs placement validation) or open field with flow fields (large crowds).
 2. **Write towers, enemies and waves as data.** Each tower has a role (single-target DPS,
@@ -42,9 +44,13 @@ needs (`survival-crafting`); the A* or flow-field code itself (`game-ai`).
    and income grows from bounty growth plus enemy count. The two compound against each other,
    so small changes matter: in the script's example, HP growth 1.15 holds for 30 waves while
    1.25 walls by wave 2.
-4. **Run the curve check** (path relative to this skill folder):
+4. **Run the curve check** (path relative to the upstream skill folder):
    `python3 scripts/td_curve_check.py waves.json`. It buys a reference tower with all gold
-   before each wave and prints each wave's pressure (needed DPS / owned DPS x efficiency).
+   before each wave. Compute required DPS over the busiest interval by dividing the
+   effective HP of enemies whose entire time in range falls inside that interval by
+   its duration. Maximize this ratio across intervals. Divide by effective tower DPS
+   (owned DPS × efficiency) to get pressure. A short swarm can overwhelm a defense
+   that passes a whole-wave average. Verify splash and slow effects in a playtest.
    Errors are walls (pressure above 1.0); warnings are runs of trivial waves. Aim for 0.6-0.95
    with breathers between spikes. `--help` shows the spec format; `--json` for tooling.
 5. **Pace the session:** a short build phase between waves, a next-wave preview, an early-call

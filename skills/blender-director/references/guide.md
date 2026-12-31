@@ -5,6 +5,7 @@
 | Request Signal | Primary Skill | Supporting Skills |
 |----------------|---------------|-------------------|
 | Sci-fi, weapons, machinery, industrial HS | hard-surface | blender-modeler, materials, asset-optimization |
+| Meshy text/image-to-3D, multi-image, retexture | meshy-3d | blender-director, materials, asset-optimization, qa-review |
 | Everyday / hero props, kitbash, furniture | prop-artist | materials, uv-workflow, set-dressing, asset-optimization |
 | Cars, ships, aircraft, mechs, transit | vehicle-artist | hard-surface, lod-pipeline, collision-proxy, materials |
 | Buildings, terrain, modular kits | environment-artist | geometry-nodes, procedural-modeling, uv-workflow, scene-assembly |
@@ -102,7 +103,7 @@ When user provides a photo or render to match:
 
 ```
 1. REFERENCE ANALYSIS  → reference-analysis-template.md (written, before MCP)
-2. BASELINE SCREENSHOT → get_viewport_screenshot
+2. BASELINE SCREENSHOT → viewport preview (../references/mcp-tools.md)
 3. CAMERA MATCH        → CAM_* + EMPTY_CamTarget_* before detailing
 4. GEOMETRY TIERS      → silhouette → panel breaks → greebles
 5. MATERIALS           → palette from reference; per-object emissive lights only
@@ -112,11 +113,7 @@ When user provides a photo or render to match:
 9. VALIDATE            → visual-match-checklist.md
 ```
 
-See `../references/reference-image-match.md` for full protocol and failure fixes.
-
 ## Production Brief Template
-
-Output this before executing:
 
 ```markdown
 ## Production Brief: [Asset Name]
@@ -192,6 +189,11 @@ blender-director → psx-horror-style → environment-artist → lowpoly-style �
 blender-director → geometry-nodes → procedural-modeling → asset-optimization
 ```
 
+### Meshy Generation
+```
+blender-director → meshy-3d → asset-optimization → qa-review
+```
+
 ### Cinematic Shot
 ```
 blender-director → [discipline] → lookdev → camera-cinematography → lighting → rendering → compositing → qa-review
@@ -243,7 +245,7 @@ blender-director → asset-optimization → lod-pipeline → collision-proxy →
 | Naming | `../references/naming-conventions.md` | Scene setup |
 | Validation | `../references/validation-checklist.md` | Before delivery |
 | Polycount Budgets | `../references/polycount-budgets.md` | Planning phase |
-| Skill Routing | [`references/skill-routing.md`](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/blender-director/references/skill-routing.md) | Complex multi-skill tasks |
+| Skill Routing | [`references/skill-routing.md`](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/blender-director/references/skill-routing.md) | Complex multi-skill tasks |
 | MCP Tools | `../references/mcp-tools.md` | Before MCP execution |
 | Reference Image Match | `../references/reference-image-match.md` | Photo/concept attached |
 | Reference Analysis | `../references/reference-analysis-template.md` | Before first MCP call |
@@ -273,6 +275,7 @@ Is style specified?
 └── Unspecified → Ask or infer from context
 
 What is the asset?
+├── Meshy generate / retexture → meshy-3d → asset-optimization
 ├── Vehicle / mech → vehicle-artist
 ├── Everyday / hero prop → prop-artist
 ├── Sci-fi / weapon / industrial HS → hard-surface
