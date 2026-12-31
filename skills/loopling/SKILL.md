@@ -57,14 +57,14 @@ Call `clip_models`. Take models, lengths, sizes and rates from its answer, never
 - Write the prompt as one shot: who or what is in it, what happens, the camera, the light, the sound. If the clip starts on a picture, write only what moves, and that the rest stays as it is: a light or a look named in the prompt can repaint the picture.
 - To animate a picture, send it as `first_frame_url`; `last_frame_url` ends the clip on one where the model takes that. To show a person, a product or a place from pictures in a new scene, send `reference_image_urls`. A clip takes frames or references, never both.
 - A clip has sound unless `generate_audio` is false, and some models always add it. The price is the same.
-- A picture is a direct https link. For a local file, say which file would leave the machine and ask first. Then call `attach` with `for` set to `clip` and upload it to the link you get.
+- A picture is a direct https link. For a local file, say which file would leave the machine and ask first. Then call `attach` with `for` set to `clip`, upload the file to the `upload_url` you get, and send the `picture` id from the same answer where a link would go.
 
 ### 3. Quote and wait
 
 Call `clip_quote` with the settings. Tell the user the price and every setting in `priced_as`, ask, and stop until they answer. The request for a clip is not a yes to its price.
 
 - `enough` is false: give them `add_funds_url` and `smallest_add_usd`. They pay in their own browser. Quote again afterwards.
-- A quote ends after 30 minutes. Quote again then, and after any change, and ask again if the price is another one.
+- A quote ends after 30 minutes. Quote again then, and after any change. Ask again unless the price and every setting in `priced_as` are the ones the user said yes to: some settings, such as the sound, change the clip and not its price.
 
 ### 4. Make it once
 
