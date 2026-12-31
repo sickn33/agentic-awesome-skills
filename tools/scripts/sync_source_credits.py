@@ -9,7 +9,7 @@ import subprocess
 from datetime import date
 from check_readme_credits import extract_credit_repos, normalize_repo_slug, parse_frontmatter, classify_source
 from _project_paths import find_repo_root
-from upstream_monitor import validate_tracking
+from upstream_monitor import validate_non_upstream, validate_tracking
 
 TITLES = {"official": "Official Sources", "community": "Community Contributors"}
 def load_ledger(text):
@@ -22,6 +22,8 @@ def load_ledger(text):
     if any(not isinstance(value, str) for value in ledger["sections"].values()):
         raise ValueError("Source credit sections must be text")
     validate_imports(ledger.get("imports", {}))
+    if "nonUpstream" in ledger:
+        validate_non_upstream(ledger["nonUpstream"], ledger.get("imports", {}))
     return ledger
 
 def render_sections(ledger, skills):
@@ -144,10 +146,12 @@ def provenance_hash(meta):
     return hashlib.sha256(json.dumps([meta.get(k) for k in fields], sort_keys=True).encode()).hexdigest()
 
 
-def refresh_imports(records, skills, history):
+def refresh_imports(records, skills, history, non_upstream=None):
     # Keep retired IDs and human review notes. Never transfer an attestation to a new pin.
     result = dict(records)
     for sid, meta in skills:
+        if non_upstream and sid in non_upstream and non_upstream[sid]["metadataHash"] != provenance_hash(meta):
+            raise ValueError(f"{sid}: review nonUpstream classification after provenance change")
         fields = import_metadata(meta)
         if fields is None:
             tracking = records.get(sid, {}).get("monitor", {})
@@ -160,11 +164,13 @@ def refresh_imports(records, skills, history):
         day, commit = history.get(sid, (None, None))
         previous = records.get(sid, {})
         if previous.get("monitor", {}).get("upstreamPath"):
-            path = previous["monitor"]["upstreamPath"]
+            tracking = previous["monitor"]
+            path = tracking["upstreamPath"]
             source = str(meta.get("source", ""))
             ref = GITHUB.match(source)
             suffix = source[ref.end():].strip("/") if ref and ref[2] else ""
-            if suffix and suffix not in (path, "SKILL.md" if path == "." else path + "/SKILL.md"):
+            if (suffix and suffix not in (path, "SKILL.md" if path == "." else path + "/SKILL.md")
+                    and tracking.get("metadataHash") != provenance_hash(meta)):
                 raise ValueError(f"{sid}: changed upstream path requires review")
         # Historical reports may pin a revision absent from frontmatter.
         if previous:
@@ -184,10 +190,15 @@ def refresh_imports(records, skills, history):
 def import_text(ledger, records):
     # One line per skill keeps independent imports easy to review and merge.
     dumps = lambda obj: json.dumps(obj, ensure_ascii=False)
-    rows = [f"    {dumps(sid)}: {dumps(records[sid])}" for sid in sorted(records)]
-    base = {k: v for k, v in ledger.items() if k != "imports"}
-    return (json.dumps(base, ensure_ascii=False, indent=2)[:-2] + ',\n  "imports": {\n'
-            + ",\n".join(rows) + "\n  }\n}\n")
+    maps = {"imports": records}
+    if "nonUpstream" in ledger:
+        maps["nonUpstream"] = ledger["nonUpstream"]
+    base = {k: v for k, v in ledger.items() if k not in maps}
+    output = json.dumps(base, ensure_ascii=False, indent=2)[:-2]
+    for key, entries in maps.items():
+        rows = [f"    {dumps(sid)}: {dumps(entries[sid])}" for sid in sorted(entries)]
+        output += f',\n  "{key}": {{\n' + ",\n".join(rows) + "\n  }"
+    return output + "\n}\n"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -199,7 +210,8 @@ def main():
         path = root / "data/source-credits.json"
         original = path.read_text()
         ledger = load_ledger(original)
-        records = refresh_imports(ledger.get("imports", {}), read_skills(root), additions(root))
+        records = refresh_imports(ledger.get("imports", {}), read_skills(root), additions(root),
+                                  ledger.get("nonUpstream"))
         output = import_text(json.loads(original), records)
         if args.check and output != original:
             raise SystemExit("Run npm run sync:source-credits -- --imports")
