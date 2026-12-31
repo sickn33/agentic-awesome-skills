@@ -10,7 +10,7 @@ import os
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -22,6 +22,7 @@ SHA = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[a-z0-9][a-z0-9-]*/[a-z0-9_.-]+")
 FIELDS = {"repositoryId", "upstreamPath", "upstreamTree", "licensePath", "licenseHash",
           "trackingMode", "adaptationType"}
+REJECTED_OIDS = {"rejectedCommit", "rejectedTree", "rejectedLicenseHash"}
 PUBLISHERS = {"https://docs.dbos.dev/": "dbos-inc/agent-skills",
               "https://docs.convex.dev": "get-convex/agent-skills",
               "AppDeploy (MIT)": "appdeploy-ai/skills"}
@@ -77,6 +78,12 @@ def validate_non_upstream(non_upstream, imports):
                 raise ValueError(f"{sid}: invalid reason")
 
 
+def plain_text(value, limit):
+    if not isinstance(value, str):
+        return ""
+    return " ".join("".join(c if c.isprintable() else " " for c in value).split())[:limit]
+
+
 def validate_tracking(sid, row):
     t = row.get("monitor")
     if "monitor" not in row:
@@ -105,9 +112,20 @@ def validate_tracking(sid, row):
             raise ValueError(f"{sid}: invalid web document")
         return
     optional = {"observedFrom", "canonicalRepo", "entry", "watch", "evidence", "metadataHash",
-                "formerPath", "formerCommit", "followPath"}
+                "formerPath", "formerCommit", "followPath", "holdReason", "rejectedAt"} | REJECTED_OIDS
     if not FIELDS <= set(t) <= FIELDS | optional:
         raise ValueError(f"{sid}: invalid monitor fields")
+    for field in REJECTED_OIDS.intersection(t):
+        if not isinstance(t[field], str) or not SHA.fullmatch(t[field]):
+            raise ValueError(f"{sid}: invalid {field}")
+    if "holdReason" in t or "rejectedAt" in t or REJECTED_OIDS.intersection(t):
+        reason = t.get("holdReason")
+        if not plain_text(reason, 240) or len(reason) > 240:
+            raise ValueError(f"{sid}: invalid holdReason")
+    if "rejectedAt" in t:
+        day = t["rejectedAt"]
+        if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+            raise ValueError(f"{sid}: invalid rejectedAt")
     if not re.fullmatch(r"[a-z0-9-]+(?:/[a-z0-9-]+)*", sid):
         raise ValueError("Invalid skill path")
     if not isinstance(row.get("source"), str):
@@ -119,6 +137,8 @@ def validate_tracking(sid, row):
     watch = t.get("watch", "skill")
     if watch not in ("skill", "repository", "project", "availability"):
         raise ValueError(f"{sid}: invalid watch")
+    if watch != "skill" and ("holdReason" in t or "rejectedAt" in t or REJECTED_OIDS.intersection(t)):
+        raise ValueError(f"{sid}: revision holds require watch=skill")
     if t.get("entry", "SKILL.md") not in ("SKILL.md", "skill.yaml"):
         raise ValueError(f"{sid}: invalid entry")
     paths = ["upstreamPath", "licensePath"]
@@ -501,8 +521,35 @@ def compare_trees(records, api):
             yield item
 
 
+def apply_hold(item, records):
+    # Never suppress missing sources, failed comparisons or restored paths.
+    if (item["watch"] != "skill" or item["status"] not in ("document", "support", "unchanged")
+            or not item.get("observedTree") or "observedLicense" not in item or item.get("restored")):
+        return
+    tracking = [records[sid]["monitor"] for sid in item["skills"]]
+    if not all(t.get("rejectedTree") or t.get("rejectedCommit") for t in tracking):
+        return
+    for t in tracking:
+        if "rejectedTree" in t:
+            same = item["observedTree"] == t["rejectedTree"]
+            license_oid = t.get("rejectedLicenseHash")
+        else:
+            same = item["head"] == t["rejectedCommit"]
+            license_oid = t.get("rejectedLicenseHash", t["licenseHash"])
+        if not same or item["observedLicense"] != license_oid:
+            # Even a rollback to the original baseline needs a visible review.
+            item["flags"].append("rejected revision changed")
+            return
+    item.update(status="held", priority=3,
+                holdReasons=sorted({plain_text(t["holdReason"], 240) for t in tracking}))
+
+
 def scan(records, api):
     items = list(compare_trees(records, api))
+    for item in items:
+        apply_hold(item, records)
+        if item["status"] == "held":
+            item.pop("documents", None)
     # Finish all tree comparisons before spending requests on optional text signals.
     changed = [item for item in items if "documents" in item]
     for start in range(0, len(changed), 8):
@@ -521,14 +568,17 @@ def scan(records, api):
     for item in items:
         item["flags"] = sorted(set(item["flags"]))
         if item["watch"] not in ("hosted", "web"):
+            commit_only = any("rejectedCommit" in records[sid]["monitor"]
+                              and "rejectedTree" not in records[sid]["monitor"] for sid in item["skills"])
             item["fingerprint"] = fingerprint(
                 item["key"], item["identity"], item.get("observedTree"), item.get("observedLicense"),
-                item["status"], item["flags"], *([item["restored"]] if item.get("restored") else []))
+                item["status"], item["flags"], *([item["restored"]] if item.get("restored") else []),
+                *([item["head"]] if commit_only else []))
         yield item
 
 
 def priority(item):
-    if item["status"] in ("web_pending", "baseline", "noise_filtered"):
+    if item["status"] in ("held", "web_pending", "baseline", "noise_filtered"):
         return 3
     if item.get("restored") or item["status"] in ("unknown", "missing", "changed") or any(
             x.startswith(("license", "notice", "code", "text not")) for x in item["flags"]):
@@ -547,6 +597,8 @@ def make_report(items, state, scope, calls, now, github_budget=DEFAULT_BUDGET):
         key, mark = item["key"], item["fingerprint"]
         item["priority"] = priority(item)
         item["new"] = seen.get(key) != mark
+        if item["status"] == "held":
+            dismissed.pop(key, None)
         item["dismissed"] = dismissed.get(key) == mark and item["priority"] > 0
         seen[key] = mark
     items.sort(key=lambda i: (i["priority"], not i["new"], i["repo"], i["path"]))
@@ -579,7 +631,8 @@ def markdown(report):
     for code, label in (("unknown", "Not verified"), ("missing", "Path missing"),
                         ("changed", "Tree changed, details incomplete"), ("project", "Project activity only"),
                         ("document", "Skill document changed"), ("support", "Support files only"),
-                        ("web_pending", "Awaiting web check"), ("unchanged", "Same tree")):
+                        ("web_pending", "Awaiting web check"), ("unchanged", "Same tree"),
+                        ("held", "Held revisions")):
         lines.append(f'| {label} | {counts.get(code, 0)} |')
     lines += ['', f'**{m["newFindings"]} new or changed findings** since the previous observation.',
               'Tracked notices are checked separately, including on unchanged trees. '

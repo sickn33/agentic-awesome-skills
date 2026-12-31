@@ -51,6 +51,10 @@ jobs:
         if: always() && steps.github_monitor.outcome != 'cancelled'
         env:
           EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          EXA_MAX_COST_USD: "3.00"
+          EXA_MAX_SEARCH: "60"
+          EXA_MAX_CONTENTS: "250"
+          EXA_MAX_SUMMARIES: "25"
         run: |
           if test -f .tmp/monitor-report/report.json; then
             python3 -I tools/scripts/upstream_exa.py --report-dir .tmp/monitor-report --state .tmp/monitor-state-exa/exa-state.json
