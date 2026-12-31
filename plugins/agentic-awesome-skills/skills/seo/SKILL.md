@@ -71,7 +71,7 @@ Hard rules:
 - WARNING at 30+ location pages (enforce 60%+ unique content)
 - HARD STOP at 50+ location pages (require user justification)
 - Do not recommend HowTo for Google rich results (removed September 2023); it remains a Schema.org type
-- FAQ schema for Google rich results: only government and healthcare sites (Aug 2023 restriction); existing FAQPage on commercial sites -> flag Info priority (not Critical), without claiming a proven AI/LLM citation benefit; adding new FAQPage -> not recommended for Google benefit
+- [Google stopped showing FAQ rich results on May 7, 2026](https://developers.google.com/search/updates#faq-deprecation) for all sites. Treat accurate `FAQPage` on visible FAQs as informational. Do not prescribe it for Google visibility or promise AI citations.
 - All Core Web Vitals references use INP, never FID
 
 ## Reference Files

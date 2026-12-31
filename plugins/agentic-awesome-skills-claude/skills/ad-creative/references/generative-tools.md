@@ -44,12 +44,14 @@ Google DeepMind's image generation model, available through the Gemini API.
 - Edit existing ad images (swap backgrounds, change colors)
 - Generate images with headline text baked in
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 **API example:**
 ```bash
 # Using the Gemini API for image generation
-curl -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent" \
+curl -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent" \
   -H "Content-Type: application/json" \
-  -H "x-goog-api-key: $GEMINI_API_KEY" \
+  --variable %GEMINI_API_KEY --expand-header 'x-goog-api-key: {{GEMINI_API_KEY}}' \
   -d '{
     "contents": [{"parts": [{"text": "Create a clean, modern social media ad image for a project management tool. Show a laptop with a kanban board interface. Bright, professional, 16:9 ratio."}]}],
     "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}
@@ -120,7 +122,7 @@ Specialized in typography and text rendering within images.
 
 | Tool | Best For | API Status | Notes |
 |------|----------|------------|-------|
-| **DALL-E 3** (OpenAI) | General image generation | Official API | Integrated with ChatGPT, good text rendering |
+| **GPT Image** (OpenAI) | Image generation and editing | [Images API](https://developers.openai.com/api/docs/guides/image-generation) | Choose a supported deployment and verify output handling and costs. |
 | **Midjourney** | Artistic, high-aesthetic images | No official public API | Discord-based; unofficial APIs exist but risk bans |
 | **Stable Diffusion** | Self-hosted, customizable | Open source | Best for teams with GPU infrastructure |
 
@@ -312,7 +314,7 @@ The market leader in realistic voice generation and voice cloning.
 **API example:**
 ```bash
 curl -X POST "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}" \
-  -H "xi-api-key: $ELEVENLABS_API_KEY" \
+  --variable %ELEVENLABS_API_KEY --expand-header 'xi-api-key: {{ELEVENLABS_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d '{
     "text": "Stop wasting hours on manual reporting. Try DataFlow free for 14 days.",
@@ -330,7 +332,7 @@ curl -X POST "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}" \
 Simple, affordable text-to-speech built into the OpenAI API.
 
 **Best for:** Quick voiceovers, cost-effective at scale, simple integration
-**API:** OpenAI API (same SDK as GPT/DALL-E)
+**API:** OpenAI API (same SDK as GPT Image)
 **Pricing:** Obtain the current model/provider price and billing unit; include retries, resolution, audio, storage and rendering compute. Do not infer free use from a subscription or software license.
 
 **Capabilities:**

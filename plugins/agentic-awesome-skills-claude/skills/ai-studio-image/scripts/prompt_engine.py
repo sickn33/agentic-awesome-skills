@@ -317,13 +317,11 @@ def analyze_prompt(user_prompt: str) -> dict:
     # ---- Detectar shot type ----
     shot_type = _detect_shot_type(user_prompt)
 
-    # ---- Detectar modelo ideal ----
-    model = "imagen-4"  # default
-    if any(kw in prompt_lower for kw in ["texto", "text", "logo", "titulo", "title",
-                                          "4k", "ultra qualidade", "referencia"]):
+    # A análise local não autoriza uma chamada nem altera a seleção da CLI.
+    model = "gemini-3.1-flash-image"
+    if any(kw in prompt_lower for kw in ("texto", "text", "logo", "titulo", "title",
+                                         "4k", "ultra qualidade", "referencia")):
         model = "gemini-pro-image"
-    elif any(kw in prompt_lower for kw in ["rapido", "fast", "batch", "lote", "volume"]):
-        model = "imagen-4-fast"
 
     # ---- Detectar resolucao ideal ----
     resolution = "1K"
@@ -344,7 +342,7 @@ def analyze_prompt(user_prompt: str) -> dict:
             "is_educational": mode == "educacional",
             "format_reason": f"Detected '{detected_format}' from keywords",
             "lighting_reason": f"{'Auto' if not detected_lighting else detected_lighting}",
-            "model_reason": f"{'Default balanced' if model == 'imagen-4' else model}",
+            "model_reason": "Detalhes e referências" if model == "gemini-pro-image" else "Uso geral",
         },
     }
 

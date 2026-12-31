@@ -22,7 +22,7 @@ import os
 
 from collect_query_logs import collect, LOOKBACK_HOURS, LOOKBACK_LAG_HOURS
 from push_query_logs import push, _BATCH_SIZE
-from _safe_paths import safe_output_json_path
+from _safe_paths import parse_public_args, safe_output_json_path
 
 
 def main() -> None:
@@ -30,7 +30,7 @@ def main() -> None:
     parser.add_argument("--project-id", default=os.getenv("BIGQUERY_PROJECT_ID"))  # ← SUBSTITUTE
     parser.add_argument("--resource-uuid", default=os.getenv("MCD_RESOURCE_UUID"))
     parser.add_argument("--key-id", default=os.getenv("MCD_INGEST_ID"))
-    parser.add_argument("--key-token", choices=[], default=os.getenv("MCD_INGEST_TOKEN"))
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument("--lookback-hours", type=int, default=LOOKBACK_HOURS)
     parser.add_argument("--lookback-lag-hours", type=int, default=LOOKBACK_LAG_HOURS)
     parser.add_argument("--output-file", default="query_logs_output.json")
@@ -41,7 +41,7 @@ def main() -> None:
         default=_BATCH_SIZE,
         help=f"Max entries per push batch (default: {_BATCH_SIZE})",
     )
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     required = ["project_id", "resource_uuid", "key_id", "key_token"]
     missing = [k for k in required if getattr(args, k) is None]

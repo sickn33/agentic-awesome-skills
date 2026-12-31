@@ -1,6 +1,6 @@
 ---
 name: etsy-review-research
-description: "Collect customer review text for Etsy listings or shops, with star rating, date and seller replies. Use for product feedback or competitor review analysis."
+description: "Requires a paid Apify Actor published by the skill author. Collect customer review text for Etsy listings or shops, with star rating, date and seller replies. Use for product feedback or competitor review analysis."
 category: ecommerce
 risk: critical
 source: self

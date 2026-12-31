@@ -60,7 +60,7 @@ class AgentState(TypedDict):
 ```
 
 ### Model & Embeddings
-- **Illustrative LLM**: Claude Sonnet 4.5 (`claude-sonnet-4-5`)
+- **Illustrative LLM**: `llm = ChatAnthropic(model="claude-sonnet-4-6")`. Check account access and tool support before use.
 - **Embeddings**: Voyage AI (`voyage-3-large`) - verify model availability and suitability for the pinned integration
 - **Specialized**: `voyage-code-3` (code), `voyage-finance-2` (finance), `voyage-law-2` (legal)
 
@@ -217,7 +217,7 @@ async def call_with_retry():
 
 ## Implementation Checklist
 
-- [ ] Initialize LLM with Claude Sonnet 4.5
+- [ ] Initialize the selected chat model and confirm tool calling works
 - [ ] Setup Voyage AI embeddings (voyage-3-large)
 - [ ] Create tools with async support and error handling
 - [ ] Implement memory system (choose type based on use case)

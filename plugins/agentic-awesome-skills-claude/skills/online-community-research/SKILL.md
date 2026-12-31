@@ -1,6 +1,6 @@
 ---
 name: online-community-research
-description: "Find public online communities in a niche: VK groups, LinkedIn groups and Discord servers, with member counts and links. Use for audience or community research."
+description: "Requires one or more paid Apify Actors published by the skill author. Find public online communities in a niche: VK groups, LinkedIn groups and Discord servers, with member counts and links. Use for audience or community research."
 category: market-research
 risk: critical
 source: self

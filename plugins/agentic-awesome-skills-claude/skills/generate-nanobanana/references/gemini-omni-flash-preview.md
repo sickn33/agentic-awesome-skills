@@ -149,9 +149,12 @@ with open("generations/output.mp4", "wb") as f:
 ```
 
 ### REST API (`curl`)
+
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 ```bash
 curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
-  -H "x-goog-api-key: $GEMINI_API_KEY" \
+  --variable %GEMINI_API_KEY --expand-header 'x-goog-api-key: {{GEMINI_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d '{
      "model": "gemini-omni-flash-preview",

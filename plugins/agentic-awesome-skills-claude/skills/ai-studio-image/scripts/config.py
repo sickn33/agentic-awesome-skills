@@ -1,9 +1,4 @@
-"""
-AI Studio Image — Configuracao Central (v2 — Enhanced with Official Docs)
-
-Todas as constantes, paths, modelos, formatos, tecnicas e configuracoes
-baseadas na documentacao oficial do Google AI Studio (Fev 2026).
-"""
+"""Configuração local da CLI de geração de imagens com a API Gemini."""
 
 from pathlib import Path
 import os
@@ -20,146 +15,41 @@ REFERENCES_DIR = ROOT_DIR / "references"
 ASSETS_DIR = ROOT_DIR / "assets"
 
 
-
-# =============================================================================
-# API KEY MANAGEMENT (com fallback para backup keys)
-# =============================================================================
-
-def get_api_key(try_backup: bool = True) -> str | None:
-    """
-    Busca API key com fallback automatico:
-    1. GEMINI_API_KEY env var
-    2. .env GEMINI_API_KEY
-    3. .env GEMINI_API_KEY_BACKUP_1
-    4. .env GEMINI_API_KEY_BACKUP_2
-    """
-    # 1. Variavel de ambiente
+def get_api_key() -> str | None:
+    """Usa apenas a chave do projeto selecionado, sem alternar contas."""
     key = os.environ.get("GEMINI_API_KEY")
-    if key:
-        return key
-
-    # 2. Arquivo .env
+    if key is not None:
+        return key.strip() or None
     env_file = ROOT_DIR / ".env"
-    if env_file.exists():
-        keys_found = {}
+    if env_file.is_file():
         for line in env_file.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                k, v = line.split("=", 1)
-                keys_found[k.strip()] = v.strip().strip('"').strip("'")
-
-        # Primaria
-        if "GEMINI_API_KEY" in keys_found:
-            return keys_found["GEMINI_API_KEY"]
-
-        # Backups
-        if try_backup:
-            for backup_key in ["GEMINI_API_KEY_BACKUP_1", "GEMINI_API_KEY_BACKUP_2"]:
-                if backup_key in keys_found:
-                    return keys_found[backup_key]
-
+            name, sep, value = line.partition("=")
+            if sep and name.strip() == "GEMINI_API_KEY":
+                return value.strip().strip('"').strip("'") or None
     return None
 
 
-def get_all_api_keys() -> list[str]:
-    """Use only the explicitly selected primary credential; never rotate to evade quota."""
-    key = get_api_key(try_backup=False)
-    return [key] if key else []
-
-
-# =============================================================================
-# MODELOS — Todos os modelos oficiais (Fev 2026)
-# =============================================================================
-
+# Capacidades expostas pela CLI. Verifique o acesso e os preços no projeto.
 MODELS = {
-    # ---- Imagen 4 (Standalone Image Generation) ----
-    "imagen-4": {
-        "id": "imagen-4.0-generate-001",
-        "type": "imagen",
-        "description": "Imagen 4 Standard — Alta qualidade, balanco ideal velocidade/qualidade",
-        "max_images": 4,
-        "max_resolution": "2K",
-        "supports_aspect_ratio": True,
-        "supports_reference_images": False,
-        "supports_text_rendering": True,
-        "text_limit": 25,  # caracteres max para texto na imagem
-        "cost_per_image": 0.03,
+    "gemini-3.1-flash-image": {
+        "id": "gemini-3.1-flash-image",
+        "description": "Gemini 3.1 Flash Image",
+        "resolutions": ("1K", "2K", "4K"),
     },
-    "imagen-4-ultra": {
-        "id": "imagen-4.0-ultra-generate-001",
-        "type": "imagen",
-        "description": "Imagen 4 Ultra — Maxima qualidade, resolucao 2K, detalhes superiores",
-        "max_images": 4,
-        "max_resolution": "2K",
-        "supports_aspect_ratio": True,
-        "supports_reference_images": False,
-        "supports_text_rendering": True,
-        "text_limit": 25,
-        "cost_per_image": 0.06,
-    },
-    "imagen-4-fast": {
-        "id": "imagen-4.0-fast-generate-001",
-        "type": "imagen",
-        "description": "Imagen 4 Fast — Geracao rapida, ideal para volume alto",
-        "max_images": 4,
-        "max_resolution": "1K",
-        "supports_aspect_ratio": True,
-        "supports_reference_images": False,
-        "supports_text_rendering": True,
-        "text_limit": 25,
-        "cost_per_image": 0.02,
-    },
-
-    # ---- Gemini com geracao de imagem nativa (Nano Banana) ----
     "gemini-flash-image": {
         "id": "gemini-2.5-flash-image",
-        "type": "gemini",
-        "description": "Nano Banana (Gemini 2.5 Flash Image) — Rapido, eficiente, edicao de imagem",
-        "max_images": 1,
-        "max_resolution": "1K",
-        "supports_aspect_ratio": True,
-        "supports_reference_images": False,
-        "supports_text_rendering": True,
-        "supports_image_editing": True,
-        "supports_multi_turn": True,
-        "cost_per_image": 0.039,
-    },
-    "gemini-2-flash-exp": {
-        "id": "gemini-2.0-flash-exp-image-generation",
-        "type": "gemini",
-        "description": "Gemini 2.0 Flash Experimental — GRATUITO, geracao experimental",
-        "max_images": 1,
-        "max_resolution": "1K",
-        "supports_aspect_ratio": False,
-        "supports_reference_images": False,
-        "supports_text_rendering": True,
-        "supports_image_editing": True,
-        "supports_multi_turn": True,
-        "cost_per_image": 0,
+        "description": "Gemini 2.5 Flash Image",
+        "resolutions": ("1K",),
     },
     "gemini-pro-image": {
-        "id": "gemini-3-pro-image-preview",
-        "type": "gemini",
-        "description": "Gemini 3 Pro Image — Maximo controle, 4K, ate 14 imagens referencia, thinking mode",
-        "max_images": 1,
-        "max_resolution": "4K",
-        "supports_aspect_ratio": True,
-        "supports_reference_images": True,
-        "max_reference_objects": 6,
-        "max_reference_humans": 5,
+        "id": "gemini-3-pro-image",
+        "description": "Gemini 3 Pro Image",
+        "resolutions": ("1K", "2K", "4K"),
         "max_reference_total": 14,
-        "supports_text_rendering": True,
-        "supports_thinking_mode": True,
-        "supports_search_grounding": True,
-        "supports_image_editing": True,
-        "supports_image_restoration": True,
-        "supports_multi_turn": True,
-        "cost_per_image": 0.134,
     },
 }
 
-# Modelo padrao — gemini-2-flash-exp e GRATUITO mesmo no nivel pago
-DEFAULT_MODEL = os.environ.get("GEMINI_DEFAULT_MODEL", "gemini-2-flash-exp")
+DEFAULT_MODEL = os.environ.get("GEMINI_DEFAULT_MODEL", "gemini-3.1-flash-image")
 
 # =============================================================================
 # FORMATOS DE IMAGEM — Todos os aspect ratios oficiais
@@ -487,34 +377,13 @@ SHOT_TYPES = {
 RESOLUTIONS = {
     "1K": "1024px — Padrao, rapido, bom para web",
     "2K": "2048px — Alta qualidade, ideal para impressao e detalhes",
-    "4K": "4096px — Maxima qualidade, apenas Gemini 3 Pro Image",
+    "4K": "4096px — confirme o suporte do modelo escolhido",
 }
 
 DEFAULT_RESOLUTION = "1K"
 
-# =============================================================================
-# PERSON GENERATION SETTINGS
-# =============================================================================
-
-PERSON_GENERATION = {
-    "dont_allow": "Bloqueia geracao de pessoas",
-    "allow_adult": "Permite apenas adultos (padrao)",
-    "allow_all": "Permite adultos e criancas (indisponivel em EU/UK/CH/MENA)",
-}
-
-DEFAULT_PERSON_GENERATION = "allow_adult"
-
-# =============================================================================
-# RATE LIMITS E GOVERNANCA
-# =============================================================================
-
-RATE_LIMITS = {
-    "requests_per_minute": 10,
-    "images_per_day": 500,
-    "max_prompt_tokens": 480,
-    "max_text_in_image_chars": 25,  # para Imagen
-    "max_text_phrases": 3,  # ate 3 frases distintas
-}
+# Estimativa local usada pelo motor de prompts.
+RATE_LIMITS = {"max_prompt_tokens": 480}
 
 # =============================================================================
 # OUTPUT SETTINGS
@@ -532,27 +401,13 @@ OUTPUT_SETTINGS = {
 # CONTROLADOR DE SEGURANCA — Previne gastos acidentais
 # =============================================================================
 
-# Modelos com custo real (nao usar sem intencao explicita)
-# imagen-4: $0.03/img | imagen-4-ultra: $0.06/img | imagen-4-fast: $0.02/img
-# gemini-flash-image: $0.039/img | gemini-pro-image: $0.134/img
-PAID_MODELS = {"imagen-4", "imagen-4-ultra", "imagen-4-fast", "gemini-flash-image", "gemini-pro-image"}
-
-# Unico modelo GRATUITO para geracao de imagem (experimental)
-FREE_MODELS = {"gemini-2-flash-exp"}
-
-
 def safety_check_model(model_key: str, force: bool = False) -> tuple[bool, str]:
-    """
-    Verifica se o modelo e seguro para usar sem gerar custo.
-
-    Returns:
-        (allowed, message) — se permitido e mensagem explicativa
-    """
+    """Exige confirmação de custo até para o modelo padrão."""
     if model_key not in MODELS:
-        return False, "Unknown model; select a supported configured model explicitly."
+        return False, "Unknown model. Check --list-models and GEMINI_DEFAULT_MODEL."
     if not force:
-        return False, "Model availability and billing are unverified. Confirm budget with --force-paid before any API request."
-    return True, "API request authorized; configured prices are historical estimates, not billing limits."
+        return False, "Confirm the model and budget with --force-paid before any API request."
+    return True, "API request authorized. The local counter is not a billing limit."
 
 
 def get_daily_usage_count() -> int:

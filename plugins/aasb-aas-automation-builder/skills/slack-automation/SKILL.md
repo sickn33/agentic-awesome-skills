@@ -175,7 +175,7 @@ Most list endpoints use cursor-based pagination:
 - **Thread vs channel**: `SLACK_FETCH_CONVERSATION_HISTORY` returns main timeline only; use `SLACK_FETCH_MESSAGE_THREAD_FROM_A_CONVERSATION` for thread replies
 - **Message editing**: Requires both `channel` and original message `ts`; persist these from SEND_MESSAGE response
 - **Search delays**: Recently posted messages may not appear in search results immediately
-- **Scope limitations**: Missing OAuth scopes can cause 403 errors; check with `SLACK_GET_APP_PERMISSION_SCOPES`
+- **Scope limitations**: `SLACK_TEST_AUTH` checks identity and connectivity. For `missing_scope`, compare the operation’s required scopes with the installed app’s grants and any `needed` and `provided` fields in the response. Authentication alone cannot establish permission.
 
 ## Quick Reference
 

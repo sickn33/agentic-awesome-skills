@@ -1,6 +1,6 @@
 ---
 name: us-import-supplier-research
-description: "Find US importers and their overseas suppliers from ImportYeti customs shipment records, by company, product or HS code. Use for supplier discovery and sourcing research."
+description: "Requires a paid Apify Actor published by the skill author. Find US importers and their overseas suppliers from ImportYeti customs shipment records, by company, product or HS code. Use for supplier discovery and sourcing research."
 category: supply-chain
 risk: critical
 source: self

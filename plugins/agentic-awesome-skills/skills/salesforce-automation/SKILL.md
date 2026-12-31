@@ -107,7 +107,7 @@ Resolve the exact org, object and record IDs, preview bulk ownership/campaign/as
 **When to use**: User wants to query Salesforce data with custom SOQL
 
 **Tool sequence**:
-1. `SALESFORCE_RUN_SOQL_QUERY` / `SALESFORCE_QUERY` - Execute SOQL [Required]
+1. `SALESFORCE_RUN_SOQL_QUERY` - Run the scoped SELECT statement [Required]
 
 **Key parameters**:
 - `query`: SOQL query string
@@ -156,9 +156,8 @@ SELECT Id, Name FROM Opportunity WHERE CloseDate = NEXT_MONTH
 
 ### Pagination
 
-- SOQL queries with large results return pagination tokens
-- Use `SALESFORCE_QUERY` with nextRecordsUrl for pagination
-- Check `done` field in response; if false, continue paging
+- If `done` is false, pass the previous response’s relative `nextRecordsUrl` unchanged as `next_records_url` to `SALESFORCE_QUERY_MORE`.
+- Continue with each new locator until `done` is true or the requested limit is reached. If the locator is missing or repeats, report a partial result.
 
 ## Known Pitfalls
 
@@ -188,7 +187,7 @@ SELECT Id, Name FROM Opportunity WHERE CloseDate = NEXT_MONTH
 | Get opportunity | SALESFORCE_GET_OPPORTUNITY | opportunity_id |
 | Search opportunities | SALESFORCE_SEARCH_OPPORTUNITIES | query |
 | Run SOQL | SALESFORCE_RUN_SOQL_QUERY | query |
-| Query | SALESFORCE_QUERY | query |
+| Next SOQL page | SALESFORCE_QUERY_MORE | next_records_url |
 | Search tasks | SALESFORCE_SEARCH_TASKS | query |
 | Update task | SALESFORCE_UPDATE_TASK | task_id, fields |
 | Complete task | SALESFORCE_COMPLETE_TASK | task_id |

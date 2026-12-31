@@ -15,6 +15,16 @@ MAX_PAYLOAD_BYTES = 900_000  # conservative uncompressed bytes, including envelo
 _RECEIPT = None
 
 
+def parse_public_args(parser):
+    """Reject retired secret flags before argparse can echo their values."""
+    import sys
+
+    forbidden = {"--password", "--token", "--key-token"}
+    if any(arg.partition("=")[0] in forbidden for arg in sys.argv[1:]):
+        parser.error("Use environment variables for passwords and tokens.")
+    return parser.parse_args()
+
+
 def _allow_external_paths() -> bool:
     return os.getenv("MCD_ALLOW_EXTERNAL_PATHS", "").lower() in {"1", "true", "yes"}
 

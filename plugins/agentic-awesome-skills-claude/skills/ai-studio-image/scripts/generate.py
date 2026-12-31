@@ -1,10 +1,4 @@
-"""
-AI Studio Image — Gerador de Imagens (v2 — Enhanced)
-
-Script principal que conecta com Google AI Studio (Gemini/Imagen)
-para gerar imagens humanizadas. Suporta todos os modelos oficiais,
-fallback automatico de API keys, e metadados completos.
-"""
+"""Gera uma imagem pela API Gemini após a confirmação de custo."""
 
 import argparse
 import base64
@@ -13,6 +7,7 @@ import re
 import sys
 import time
 import uuid
+from contextlib import ExitStack
 from datetime import datetime
 from pathlib import Path
 
@@ -24,13 +19,12 @@ from config import (
     DEFAULT_HUMANIZATION,
     DEFAULT_MODE,
     DEFAULT_RESOLUTION,
-    DEFAULT_PERSON_GENERATION,
+    RESOLUTIONS,
     IMAGE_FORMATS,
     FORMAT_ALIASES,
     OUTPUTS_DIR,
     OUTPUT_SETTINGS,
     get_api_key,
-    get_all_api_keys,
     safety_check_model,
     safety_check_daily_limit,
 )
@@ -54,67 +48,14 @@ def _check_dependencies():
 
 
 def _get_client(api_key: str):
-    """Cria cliente Google GenAI."""
+    """Uma tentativa por autorização, mesmo se o provedor retornar erro."""
     from google import genai
-    return genai.Client(api_key=api_key)
-
-
-# =============================================================================
-# GERACAO VIA IMAGEN (imagen-4, imagen-4-ultra, imagen-4-fast)
-# =============================================================================
-
-def generate_with_imagen(
-    prompt: str,
-    model_id: str,
-    aspect_ratio: str,
-    num_images: int,
-    api_key: str,
-    resolution: str = "1K",
-    person_generation: str = DEFAULT_PERSON_GENERATION,
-) -> list[dict]:
-    """Gera imagens usando Imagen 4."""
     from google.genai import types
-
-    client = _get_client(api_key)
-
-    config_params = {
-        "number_of_images": num_images,
-        "aspect_ratio": aspect_ratio,
-        "output_mime_type": OUTPUT_SETTINGS["default_mime_type"],
-        "person_generation": person_generation,
-    }
-
-    # Resolucao (apenas Standard e Ultra suportam 2K)
-    if resolution in ("2K",) and "fast" not in model_id:
-        config_params["image_size"] = resolution
-
-    config = types.GenerateImagesConfig(**config_params)
-
-    response = client.models.generate_images(
-        model=model_id,
-        prompt=prompt,
-        config=config,
-    )
-
-    results = []
-    if response.generated_images:
-        for img in response.generated_images:
-            img_bytes = img.image.image_bytes
-            if isinstance(img_bytes, str):
-                img_bytes = base64.b64decode(img_bytes)
-            results.append({
-                "image_bytes": img_bytes,
-                "mime_type": OUTPUT_SETTINGS["default_mime_type"],
-            })
-
-    return results
+    options = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1))
+    return genai.Client(api_key=api_key, http_options=options)
 
 
-# =============================================================================
-# GERACAO VIA GEMINI (gemini-flash-image, gemini-pro-image)
-# =============================================================================
-
-def generate_with_gemini(
+def _generate_with_gemini(
     prompt: str,
     model_id: str,
     aspect_ratio: str,
@@ -126,59 +67,34 @@ def generate_with_gemini(
     from google.genai import types
     from PIL import Image
 
-    client = _get_client(api_key)
-
-    # Construir contents
-    contents = []
-
-    # Adicionar imagens de referencia (se Gemini Pro Image)
-    if reference_images:
-        for ref_path in reference_images:
-            if Path(ref_path).exists():
-                contents.append(Image.open(str(ref_path)))
-
-    contents.append(prompt)
-
-    # Alguns modelos (ex: gemini-2.0-flash-exp) nao suportam aspect_ratio/ImageConfig
-    # Verificar via config ou fallback por ID
-    supports_ar = True
-    for _mk, _mc in MODELS.items():
-        if _mc["id"] == model_id:
-            supports_ar = _mc.get("supports_aspect_ratio", True)
-            break
-
-    if not supports_ar:
-        config = types.GenerateContentConfig(
-            response_modalities=["TEXT", "IMAGE"],
-        )
-    else:
-        # Config com modalidades e aspect ratio
-        image_config = types.ImageConfig(aspect_ratio=aspect_ratio)
-
-        # Resolucao (Pro suporta ate 4K)
-        if resolution in ("2K", "4K") and "pro" in model_id.lower():
-            image_config = types.ImageConfig(
-                aspect_ratio=aspect_ratio,
-                image_size=resolution,
-            )
-
-        config = types.GenerateContentConfig(
-            response_modalities=["TEXT", "IMAGE"],
-            image_config=image_config,
-        )
-
-    response = client.models.generate_content(
-        model=model_id,
-        contents=contents,
-        config=config,
+    # Gemini 2.5 Flash Image usa o tamanho nativo e não aceita image_size.
+    image_config = types.ImageConfig(aspect_ratio=aspect_ratio)
+    if model_id != "gemini-2.5-flash-image":
+        image_config.image_size = resolution
+    config = types.GenerateContentConfig(
+        response_modalities=["TEXT", "IMAGE"],
+        image_config=image_config,
     )
+    with ExitStack() as stack:
+        contents = [stack.enter_context(Image.open(path)) for path in reference_images or []]
+        contents.append(prompt)
+        client = stack.enter_context(_get_client(api_key))
+        response = client.models.generate_content(
+            model=model_id,
+            contents=contents,
+            config=config,
+        )
 
     results = []
     if response.candidates:
         for candidate in response.candidates:
             if candidate.content and candidate.content.parts:
                 for part in candidate.content.parts:
-                    if hasattr(part, 'inline_data') and part.inline_data:
+                    if part.thought:
+                        continue
+                    if part.inline_data and part.inline_data.data:
+                        if part.inline_data.mime_type not in {"image/png", "image/jpeg"}:
+                            continue
                         img_bytes = part.inline_data.data
                         if isinstance(img_bytes, str):
                             img_bytes = base64.b64decode(img_bytes)
@@ -220,16 +136,14 @@ def save_image(
     # Salvar metadados
     if OUTPUT_SETTINGS["save_metadata"]:
         meta_path = output_dir / f"{filename}.meta.json"
-        meta_path.write_text(
-            json.dumps(metadata, indent=2, ensure_ascii=False, default=str),
-            encoding="utf-8",
-        )
+        with meta_path.open("x", encoding="utf-8") as stream:
+            json.dump(metadata, stream, indent=2, ensure_ascii=False, default=str)
 
     return filepath
 
 
 # =============================================================================
-# FUNCAO PRINCIPAL — COM FALLBACK DE API KEYS
+# FUNCAO PRINCIPAL
 # =============================================================================
 
 def generate(
@@ -245,22 +159,12 @@ def generate(
     output_dir: Path | None = None,
     skip_humanization: bool = False,
     resolution: str = DEFAULT_RESOLUTION,
-    person_generation: str = DEFAULT_PERSON_GENERATION,
     reference_images: list[Path] | None = None,
     shot_type: str | None = None,
     force_paid: bool = False,
 ) -> list[Path]:
-    """
-    Funcao principal de geracao de imagens.
-
-    Fluxo:
-    1. Valida e tenta API keys com fallback
-    2. Humaniza o prompt (se nao skip)
-    3. Chama a API apropriada (Imagen ou Gemini)
-    4. Salva imagens + metadados completos
-    5. Retorna paths dos arquivos gerados
-    """
-    # 0. CONTROLADOR DE SEGURANCA — verifica modelo e limite diario
+    """Valida a configuração antes de enviar o prompt e as referências."""
+    # 0. Confirmar modelo, custo e limite local.
     allowed, msg = safety_check_model(model_name, force=force_paid)
     if not allowed:
         raise SystemExit(f"[SAFETY] {msg}")
@@ -271,19 +175,20 @@ def generate(
         raise SystemExit(f"[SAFETY] {msg}")
     print(f"[SAFETY] {msg}")
 
-    # 1. Obter API keys
-    api_keys = get_all_api_keys()
-    if not api_keys:
-        print("=" * 60)
-        print("  ERRO: Nenhuma GEMINI_API_KEY encontrada!")
-        print("=" * 60)
-        print()
-        print("  Configure de uma dessas formas:")
-        print("  1. Variavel de ambiente: set GEMINI_API_KEY=sua-key")
-        print("  2. Arquivo .env em: C:\\Users\\renat\\skills\\ai-studio-image\\")
-        print()
-        print("  Obtenha sua key em: https://aistudio.google.com/apikey")
-        sys.exit(1)
+    model_config = MODELS[model_name]
+    if num_images != 1:
+        raise ValueError("This CLI supports one image per request")
+    if resolution not in model_config["resolutions"]:
+        raise ValueError("Unsupported resolution for selected model")
+    if reference_images and len(reference_images) > model_config.get("max_reference_total", 0):
+        raise ValueError("Unsupported reference image count for selected model")
+    if reference_images and any(not Path(p).is_file() for p in reference_images):
+        raise ValueError("A reference image is missing")
+
+    # 1. Usar apenas a chave do projeto selecionado.
+    api_key = get_api_key()
+    if not api_key:
+        raise SystemExit("Configure GEMINI_API_KEY for the approved project.")
 
     # 2. Resolver formato (suporta aliases)
     format_name = resolve_format(format_name)
@@ -304,16 +209,7 @@ def generate(
             resolution=resolution,
         )
 
-    # 4. Configuracoes do modelo
-    model_config = MODELS[model_name]
-    if num_images < 1 or num_images > model_config["max_images"]:
-        raise ValueError("Unsupported number of images for selected model")
-    if reference_images and not model_config.get("supports_reference_images", False):
-        raise ValueError("Selected model does not support reference images")
-    if reference_images and len(reference_images) > model_config.get("max_reference_total", 0):
-        raise ValueError("Too many reference images")
-    if reference_images and any(not Path(p).is_file() for p in reference_images):
-        raise ValueError("A reference image is missing")
+    # 4. Configuracoes do formato
     format_config = IMAGE_FORMATS[format_name]
     aspect_ratio = format_config["aspect_ratio"]
 
@@ -321,13 +217,10 @@ def generate(
         output_dir = OUTPUTS_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    num_images = min(num_images, model_config["max_images"])
-
     print("=" * 60)
     print("  AI STUDIO IMAGE — Gerando Imagem Humanizada")
     print("=" * 60)
     print(f"  Modelo:         {model_config['id']}")
-    print(f"  Tipo:           {model_config['type']}")
     print(f"  Modo:           {mode}")
     print(f"  Formato:        {format_name} ({aspect_ratio})")
     print(f"  Humanizacao:    {humanization}")
@@ -341,82 +234,27 @@ def generate(
     print("=" * 60)
     print()
 
-    # 5. Gerar com fallback de API keys
-    images = []
-    used_key_index = 0
+    # 5. Uma falha pode ocorrer depois da cobrança. Não repetir automaticamente.
+    _check_dependencies()
     start_time = time.time()
-
-    max_retries = 3
-    retry_delay = 15  # seconds
-
-    for attempt in range(max_retries):
-        for i, api_key in enumerate(api_keys):
-            try:
-                if model_config["type"] == "imagen":
-                    images = generate_with_imagen(
-                        prompt=final_prompt,
-                        model_id=model_config["id"],
-                        aspect_ratio=aspect_ratio,
-                        num_images=num_images,
-                        api_key=api_key,
-                        resolution=resolution,
-                        person_generation=person_generation,
-                    )
-                else:
-                    images = generate_with_gemini(
-                        prompt=final_prompt,
-                        model_id=model_config["id"],
-                        aspect_ratio=aspect_ratio,
-                        api_key=api_key,
-                        resolution=resolution,
-                        reference_images=reference_images,
-                    )
-
-                if images:
-                    used_key_index = i
-                    break
-
-            except Exception as e:
-                error_msg = type(e).__name__  # Provider exception text can expose credentials or private input.
-                is_rate_limit = "429" in error_msg or "RESOURCE_EXHAUSTED" in error_msg
-                is_last_key = i >= len(api_keys) - 1
-
-                if not is_last_key:
-                    print(f"  Key {i+1} falhou ({error_msg[:60]}...), tentando backup...")
-                    continue
-                elif is_rate_limit and attempt < max_retries - 1:
-                    # Extrair delay sugerido da resposta se possivel
-                    delay_match = re.search(r'retryDelay.*?(\d+)', error_msg)
-                    wait_time = int(delay_match.group(1)) if delay_match else retry_delay
-                    wait_time = min(wait_time + 5, 60)  # cap at 60s
-                    print(f"  Rate limit atingido. Aguardando {wait_time}s (tentativa {attempt+1}/{max_retries})...")
-                    time.sleep(wait_time)
-                    break  # Break inner loop to retry all keys
-                else:
-                    print(f"\n  ERRO: Todas as tentativas falharam.")
-                    print(f"  Ultimo erro: {error_msg[:200]}")
-                    print()
-                    if is_rate_limit:
-                        print("  Rate limit esgotado. Sugestoes:")
-                        print("  - Aguarde alguns minutos e tente novamente")
-                        print("  - Habilite billing no Google Cloud para limites maiores")
-                        print("  - Use um modelo diferente (--model imagen-4-fast)")
-                    else:
-                        print("  Dicas:")
-                        print("  - Verifique se a API key e valida")
-                        print("  - O prompt pode conter conteudo restrito")
-                        print("  - Tente simplificar o prompt")
-                    print("  - Verifique: https://aistudio.google.com/")
-                    return []
-
-        if images:
-            break
-
+    try:
+        images = _generate_with_gemini(
+            prompt=final_prompt,
+            model_id=model_config["id"],
+            aspect_ratio=aspect_ratio,
+            api_key=api_key,
+            resolution=resolution,
+            reference_images=reference_images,
+        )
+    except Exception as exc:
+        # Não registrar a resposta bruta do provedor, prompts ou credenciais.
+        raise SystemExit(
+            f"Falha na geração ({type(exc).__name__}). Confira o uso e o acesso ao modelo antes de repetir."
+        ) from None
     elapsed = time.time() - start_time
 
-    if not images:
-        print("\n  Nenhuma imagem gerada. Verifique o prompt e tente novamente.")
-        return []
+    if len(images) != 1:
+        raise SystemExit("Esperada uma imagem válida. Verifique a resposta e a cobrança antes de repetir.")
 
     # 6. Salvar imagens e metadados
     metadata = {
@@ -430,14 +268,12 @@ def generate(
         "shot_type": shot_type,
         "model": model_config["id"],
         "model_name": model_name,
-        "model_type": model_config["type"],
+        "model_type": "gemini",
         "resolution": resolution,
-        "person_generation": person_generation,
         "template": template,
         "num_images_requested": num_images,
         "num_images_generated": len(images),
         "generation_time_seconds": round(elapsed, 2),
-        "api_key_index": used_key_index,
         "generated_at": datetime.now().isoformat(),
         "reference_images": [str(p) for p in (reference_images or [])],
     }
@@ -459,9 +295,10 @@ def generate(
 
     # Salvar prompt humanizado para referencia
     if OUTPUT_SETTINGS["save_prompt"]:
-        prompt_file = output_dir / f"last_prompt_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+        prompt_file = saved_paths[0].with_suffix(".prompt.txt")
         content = f"ORIGINAL:\n{prompt}\n\nHUMANIZED:\n{final_prompt}"
-        prompt_file.write_text(content, encoding="utf-8")
+        with prompt_file.open("x", encoding="utf-8") as stream:
+            stream.write(content)
 
     return saved_paths
 
@@ -475,12 +312,13 @@ def main():
         description="Gerar imagens humanizadas via Google AI Studio",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-Exemplos:
-  python generate.py --prompt "mulher tomando cafe" --mode influencer
-  python generate.py --prompt "professor explicando" --mode educacional --format widescreen
-  python generate.py --template cafe-lifestyle --custom "ruiva, 25 anos"
-  python generate.py --prompt "produto na mesa" --model imagen-4-ultra --resolution 2K
-  python generate.py --prompt "paisagem" --format ultrawide --lighting golden-hour
+Exemplos locais:
+  python generate.py --list-models
+  python generate.py --analyze --prompt "produto na mesa"
+
+Somente após confirmar o modelo e o orçamento:
+  python generate.py --prompt "produto na mesa" --model gemini-pro-image --resolution 2K --force-paid
+  python generate.py --template cafe-lifestyle --format square --model gemini-3.1-flash-image --force-paid
         """,
     )
 
@@ -508,19 +346,17 @@ Exemplos:
                        choices=list(MODELS.keys()),
                        help=f"Modelo (default: {DEFAULT_MODEL})")
     parser.add_argument("--resolution", default=DEFAULT_RESOLUTION,
-                       choices=["1K", "2K", "4K"])
-    parser.add_argument("--variations", type=int, default=1,
-                       help="Numero de variacoes (1-4)")
+                       choices=list(RESOLUTIONS))
+    parser.add_argument("--variations", type=int, default=1, choices=[1],
+                       help="Uma imagem por solicitação autorizada")
 
     # Avancado
     parser.add_argument("--reference-images", nargs="+", type=Path,
                        help="Imagens de referencia (apenas Gemini Pro Image)")
-    parser.add_argument("--person-generation", default=DEFAULT_PERSON_GENERATION,
-                       choices=["dont_allow", "allow_adult", "allow_all"])
     parser.add_argument("--skip-humanization", action="store_true",
                        help="Enviar prompt diretamente sem humanizacao")
     parser.add_argument("--force-paid", action="store_true",
-                       help="Permite usar modelos com custo (imagen-4, etc). USE COM CUIDADO.")
+                       help="Confirma o orçamento para uma solicitação de geração.")
 
     # Output
     parser.add_argument("--output", type=Path, help="Diretorio de saida customizado")
@@ -529,7 +365,7 @@ Exemplos:
     parser.add_argument("--analyze", action="store_true",
                        help="Apenas analisa o prompt e sugere configuracoes")
     parser.add_argument("--list-models", action="store_true",
-                       help="Lista todos os modelos disponiveis")
+                       help="Lista os modelos configurados localmente, sem acessar a API")
     parser.add_argument("--list-formats", action="store_true",
                        help="Lista todos os formatos disponiveis")
     parser.add_argument("--json", action="store_true")
@@ -538,12 +374,11 @@ Exemplos:
 
     # Listar modelos
     if args.list_models:
-        print("\nModelos disponiveis:\n")
+        print("\nModelos configurados localmente (verifique acesso e custo):\n")
         for name, cfg in MODELS.items():
             print(f"  {name:25s} {cfg['description']}")
             print(f"  {'':25s} ID: {cfg['id']}")
-            print(f"  {'':25s} Max imagens: {cfg['max_images']} | "
-                  f"Max res: {cfg.get('max_resolution', 'N/A')}")
+            print(f"  {'':25s} Resoluções: {', '.join(cfg['resolutions'])}")
             print()
         return
 
@@ -603,7 +438,8 @@ Exemplos:
         print("Use --help para ver todas as opcoes")
         sys.exit(1)
 
-    _check_dependencies()
+    if args.model not in MODELS:
+        parser.error("Modelo desconhecido. Verifique GEMINI_DEFAULT_MODEL ou use --model.")
 
     # Gerar
     paths = generate(
@@ -619,7 +455,6 @@ Exemplos:
         output_dir=args.output,
         skip_humanization=args.skip_humanization,
         resolution=args.resolution,
-        person_generation=args.person_generation,
         reference_images=args.reference_images,
         shot_type=args.shot_type,
         force_paid=args.force_paid,

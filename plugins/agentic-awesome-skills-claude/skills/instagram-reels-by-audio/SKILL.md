@@ -1,6 +1,6 @@
 ---
 name: instagram-reels-by-audio
-description: "Find Instagram Reels that use a given sound, song or audio page, with plays, likes, comments and creator. Use when the user asks which Reels use an Instagram audio."
+description: "Requires a paid Apify Actor published by the skill author. Find Instagram Reels that use a given sound, song or audio page, with plays, likes, comments and creator. Use when the user asks which Reels use an Instagram audio."
 category: social-media
 risk: critical
 source: self

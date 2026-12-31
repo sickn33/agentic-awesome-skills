@@ -22,7 +22,7 @@ import os
 
 from collect_lineage import LOOKBACK_HOURS, _bounded_int, _require_bq_identifier, collect
 from push_lineage import push, _BATCH_SIZE
-from _safe_paths import safe_output_json_path
+from _safe_paths import parse_public_args, safe_output_json_path
 
 
 def main() -> None:
@@ -31,7 +31,7 @@ def main() -> None:
     parser.add_argument("--region", default=os.getenv("BIGQUERY_REGION", "us"))    # ← SUBSTITUTE
     parser.add_argument("--resource-uuid", default=os.getenv("MCD_RESOURCE_UUID"))
     parser.add_argument("--key-id", default=os.getenv("MCD_INGEST_ID"))
-    parser.add_argument("--key-token", choices=[], default=os.getenv("MCD_INGEST_TOKEN"))
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument("--lookback-hours", type=int, default=LOOKBACK_HOURS)
     parser.add_argument("--output-file", default="lineage_output.json")
     parser.add_argument("--push-result-file", default="lineage_push_result.json")
@@ -41,7 +41,7 @@ def main() -> None:
         default=_BATCH_SIZE,
         help=f"Max events per push batch (default: {_BATCH_SIZE})",
     )
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     required = ["project_id", "resource_uuid", "key_id", "key_token"]
     missing = [k for k in required if getattr(args, k) is None]

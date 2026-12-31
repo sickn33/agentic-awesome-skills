@@ -59,16 +59,16 @@ Use an already connected account when available. Client installation/OAuth requi
 
 **Tool sequence**:
 1. `CANVA_ACCESS_USER_SPECIFIC_BRAND_TEMPLATES_LIST` - Browse available brand templates [Optional]
-2. `CANVA_CREATE_CANVA_DESIGN_WITH_OPTIONAL_ASSET` - Create a new design [Required]
+2. `CANVA_POST_DESIGNS` - Create a new design [Required]
 
 **Key parameters**:
-- `design_type`: Type of design (e.g., 'Presentation', 'Poster', 'SocialMedia')
+- `design_type`: A supported preset such as `presentation`, or a custom object like `{"type":"custom","width":1080,"height":1920}`
 - `title`: Name for the new design
 - `asset_id`: Optional asset to include in the design
-- `width` / `height`: Custom dimensions in pixels
+- To copy a brand template, verify access and use `type="brand_template"` with `brand_template_id` instead of preset fields.
 
 **Pitfalls**:
-- Design type must match Canva's predefined types exactly
+- Verify the design mode and its required fields against the live tool schema.
 - Custom dimensions have minimum and maximum limits
 - Asset must be uploaded first via CANVA_CREATE_ASSET_UPLOAD_JOB before referencing
 
@@ -98,21 +98,19 @@ Use an already connected account when available. Client installation/OAuth requi
 
 **Tool sequence**:
 1. `CANVA_LIST_USER_DESIGNS` - Find the design to export [Prerequisite]
-2. `CANVA_CREATE_CANVA_DESIGN_EXPORT_JOB` - Start the export process [Required]
+2. `CANVA_POST_EXPORTS` - Start the export process [Required]
 3. `CANVA_GET_DESIGN_EXPORT_JOB_RESULT` - Poll until export completes and get download URL [Required]
 
 **Key parameters**:
 - `design_id`: ID of the design to export
-- `format`: Export format ('pdf', 'png', 'jpg', 'svg', 'mp4', 'gif', 'pptx')
-- `pages`: Specific page numbers to export (array)
-- `quality`: Export quality ('regular', 'high')
-- `job_id`: Export job ID for polling status
+- `format`: Check `CANVA_GET_DESIGNS_DESIGNID_EXPORT_FORMATS` for the selected design. Encode the format and any page or quality options according to the live `format` schema.
+- `exportId`: Pass the returned export job ID to the result tool.
 
 **Pitfalls**:
-- Export is asynchronous; you MUST poll the job result until it completes
+- Poll the existing job within a time limit. On timeout, report the job ID and last known state without resubmitting.
 - Download URLs from completed exports expire after a limited time
 - Large designs with many pages take longer to export
-- Not all formats support all design types (e.g., MP4 only for animations)
+- Confirm format support before starting the export.
 - Poll interval: wait 2-3 seconds between status checks
 
 ### 5. Organize with Folders
@@ -159,8 +157,8 @@ Use an already connected account when available. Client installation/OAuth requi
 
 Many Canva operations are asynchronous:
 ```
-1. Initiate job (upload, export, autofill) -> get job_id
-2. Poll status endpoint with job_id every 2-3 seconds
+1. Start the authorized operation once and record the returned ID.
+2. Poll with the identifier field required by the result tool (`exportId` for exports).
 3. Check for 'success' or 'failed' status
 4. On success, extract result (asset_id, download_url, design_id)
 ```
@@ -214,11 +212,11 @@ Many Canva operations are asynchronous:
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
 | List designs | CANVA_LIST_USER_DESIGNS | query, continuation |
-| Create design | CANVA_CREATE_CANVA_DESIGN_WITH_OPTIONAL_ASSET | design_type, title |
+| Create design | CANVA_POST_DESIGNS | design_type, title |
 | Upload asset | CANVA_CREATE_ASSET_UPLOAD_JOB | name, url |
 | Check upload | CANVA_FETCH_ASSET_UPLOAD_JOB_STATUS | job_id |
-| Export design | CANVA_CREATE_CANVA_DESIGN_EXPORT_JOB | design_id, format |
-| Get export | CANVA_GET_DESIGN_EXPORT_JOB_RESULT | job_id |
+| Export design | CANVA_POST_EXPORTS | design_id, format |
+| Get export | CANVA_GET_DESIGN_EXPORT_JOB_RESULT | exportId |
 | Create folder | CANVA_POST_FOLDERS | name, parent_folder_id |
 | Move to folder | CANVA_MOVE_ITEM_TO_SPECIFIED_FOLDER | item_id, folder_id |
 | List templates | CANVA_ACCESS_USER_SPECIFIC_BRAND_TEMPLATES_LIST | (none) |

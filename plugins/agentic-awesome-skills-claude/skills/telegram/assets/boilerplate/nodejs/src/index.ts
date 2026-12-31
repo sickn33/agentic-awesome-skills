@@ -32,4 +32,8 @@ async function main() {
   }
 }
 
-main().catch(console.error);
+main().catch(() => {
+  // Telegram errors can contain the endpoint and webhook secret.
+  console.error('Bot startup failed. Check the configuration and Telegram status.');
+  process.exitCode = 1;
+});

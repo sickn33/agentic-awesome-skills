@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T17:14:56.000Z",
+  "generatedAt": "2026-12-31T08:30:19.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -227,6 +227,9 @@
     "footval-scout-players": "footval-scout-and-rank-players",
     "footval-stats-news": "footval-stats-and-transfer-news",
     "footval-value-players": "footval-value-and-compare-players",
+    "fp-budget-cache": "fp-budget-context-and-kv-cache",
+    "fp-detect-leakage": "fp-detect-evaluation-leakage",
+    "fp-recover-effects": "fp-recover-idempotent-effects",
     "framework-migration-migrate": "framework-migration-code-migrate",
     "framework-migration-upgrade": "framework-migration-deps-upgrade",
     "framework-migration-modernize": "framework-migration-legacy-modernize",
@@ -483,6 +486,7 @@
     "test-framework-skill": "test-framework-migration-skill",
     "tiktok-shop-research": "tiktok-shop-creator-research",
     "trading-overfitting-validator": "trading-overfitting-dsr-validator",
+    "trelis-streaming-clone": "trelis-streaming-tts-voice-clone",
     "trtc-ai-interpreter": "trtc-ai-realtime-interpreter",
     "tus-upload-testing": "tus-upload-offset-recovery-testing",
     "typescript-isolated-exports": "typescript-isolated-declaration-exports",

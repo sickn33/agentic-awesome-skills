@@ -43,11 +43,13 @@ Get the video URL(s), channel, playlist or search terms from the user. Send requ
 
 ### 2. Perform the task
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 Fetch one transcript:
 
 ```bash
 curl -s -X POST "https://transcriptfetch.com/api/v2/transcripts/video" \
-  -H "Authorization: Bearer $TRANSCRIPTFETCH_API_KEY" \
+  --variable %TRANSCRIPTFETCH_API_KEY --expand-header 'Authorization: Bearer {{TRANSCRIPTFETCH_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d '{"video": "https://www.youtube.com/watch?v=jNQXAC9IVRw", "mode": "captions"}'
 ```
@@ -62,7 +64,7 @@ Find videos (metadata only; each page costs 1 credit, an empty page is free):
 
 ```bash
 curl -s -X POST "https://transcriptfetch.com/api/v2/transcripts/search" \
-  -H "Authorization: Bearer $TRANSCRIPTFETCH_API_KEY" \
+  --variable %TRANSCRIPTFETCH_API_KEY --expand-header 'Authorization: Bearer {{TRANSCRIPTFETCH_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d '{"query": "how transformers work", "captions": true, "limit": 10}'
 ```
@@ -73,7 +75,7 @@ Many transcripts at once:
 
 ```bash
 curl -s -X POST "https://transcriptfetch.com/api/v2/transcripts/batch" \
-  -H "Authorization: Bearer $TRANSCRIPTFETCH_API_KEY" \
+  --variable %TRANSCRIPTFETCH_API_KEY --expand-header 'Authorization: Bearer {{TRANSCRIPTFETCH_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d '{"video_ids": ["https://www.youtube.com/watch?v=jNQXAC9IVRw", "dQw4w9WgXcQ"], "mode": "captions"}'
 ```

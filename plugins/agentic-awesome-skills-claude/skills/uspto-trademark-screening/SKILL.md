@@ -1,6 +1,6 @@
 ---
 name: uspto-trademark-screening
-description: "Screen brand, product or slogan names against live USPTO trademark records, look up marks by serial, registration or owner, and list the matching marks. US only, not legal advice."
+description: "Requires a paid Apify Actor published by the skill author. Screen brand, product or slogan names against live USPTO trademark records, look up marks by serial, registration or owner, and list the matching marks. US only, not legal advice."
 category: legal
 risk: critical
 source: self

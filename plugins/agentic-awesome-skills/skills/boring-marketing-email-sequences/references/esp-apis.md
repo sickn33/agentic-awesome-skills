@@ -19,17 +19,19 @@ separate, second confirmation.
 
 **Kit can build the ENTIRE sequence via API**: shell, then one call per email:
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 ```bash
 # 1. Create the sequence shell
 curl -X POST https://api.kit.com/v4/sequences \
-  -H "X-Kit-Api-Key: $KIT_API_KEY" -H "Content-Type: application/json" \
+  --variable %KIT_API_KEY --expand-header 'X-Kit-Api-Key: {{KIT_API_KEY}}' -H "Content-Type: application/json" \
   -d '{"name":"<sequence name>","send_hour":9,"time_zone":"America/New_York","active":false}'
 # Other fields: email_address, email_template_id, send_days [monday..sunday],
 # repeat, hold, exclude_subscriber_sources [{"type":"tag|sequence|form|segment","ids":[..]}]
 
 # 2. Add each email (one call per email, in order)
 curl -X POST https://api.kit.com/v4/sequences/{sequence_id}/emails \
-  -H "X-Kit-Api-Key: $KIT_API_KEY" -H "Content-Type: application/json" \
+  --variable %KIT_API_KEY --expand-header 'X-Kit-Api-Key: {{KIT_API_KEY}}' -H "Content-Type: application/json" \
   -d '{"subject":"<subject A>","preview_text":"<preview>","content":"<html>",
        "delay_value":2,"delay_unit":"days","position":1,"published":false}'
 ```

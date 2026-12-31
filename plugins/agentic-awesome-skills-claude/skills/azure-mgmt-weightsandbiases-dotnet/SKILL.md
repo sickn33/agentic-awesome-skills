@@ -1,6 +1,6 @@
 ---
 name: azure-mgmt-weightsandbiases-dotnet
-description: Azure Weights & Biases SDK for .NET. ML experiment tracking and model management via Azure Marketplace. Use for creating W&B instances, managing SSO, marketplace integration, and ML observability.
+description: Review existing .NET integrations with the retired Azure.ResourceManager.WeightsAndBiases SDK, including Azure Marketplace resources and SSO. Use for legacy maintenance and migration planning.
 risk: critical
 source: community
 date_added: '2026-02-27'
@@ -11,17 +11,13 @@ license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azur
 
 # Azure.ResourceManager.WeightsAndBiases (.NET)
 
-Azure Resource Manager SDK for deploying and managing Weights & Biases ML experiment tracking instances via Azure Marketplace.
+[NuGet marked this SDK obsolete on September 30, 2026](https://www.nuget.org/packages/Azure.ResourceManager.WeightsAndBiases). It is no longer maintained or monitored. Use this guide to understand existing deployments. For new work, verify the currently supported management path with Azure and W&B before choosing an integration.
 
-## Installation
+## Existing installations
 
-```bash
-dotnet add package Azure.ResourceManager.WeightsAndBiases --prerelease
-dotnet add package Azure.Identity
-```
+Inspect the project file and lockfile for the resolved versions of `Azure.ResourceManager.WeightsAndBiases` and `Azure.Identity`. Do not add a preview dependency to a new project based on this guide.
 
-**Example package baseline**: v1.0.0-beta.1 (preview); verify available version and generated API before adapting
-**API Version**: 2024-09-18-preview
+The examples below target the historical `1.0.0-beta.1` package and `2024-09-18-preview` API. Compare generated types, operations and service availability with the deployed environment before making any change.
 
 ## Environment Variables
 
@@ -319,7 +315,7 @@ run.finish()
 
 | SDK | Purpose | Install |
 |-----|---------|---------|
-| `Azure.ResourceManager.WeightsAndBiases` | W&B instance management (this SDK) | `dotnet add package Azure.ResourceManager.WeightsAndBiases --prerelease` |
+| `Azure.ResourceManager.WeightsAndBiases` | Historical W&B instance management | Deprecated. Inspect the existing pinned version. |
 | `Azure.ResourceManager.MachineLearning` | Azure ML workspaces | `dotnet add package Azure.ResourceManager.MachineLearning` |
 
 ## Reference Links
@@ -332,7 +328,7 @@ run.finish()
 | GitHub Source | https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/weightsandbiases |
 
 ## When to Use
-Use the .NET guide to manage Weights & Biases resources through the Azure management API.
+Use this guide to audit existing .NET resource management code and identify migration requirements. The SDK retirement alone does not establish whether a Marketplace offer or the separate W&B tracking service is available.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

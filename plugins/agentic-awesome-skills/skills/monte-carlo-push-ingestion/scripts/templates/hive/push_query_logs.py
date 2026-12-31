@@ -12,7 +12,7 @@ Can be run standalone via CLI or imported (use the ``push()`` function).
 Substitution points
 -------------------
 - MCD_INGEST_ID    (env) / --key-id        (CLI) : Monte Carlo ingestion key ID
-- MCD_INGEST_TOKEN (env) / --key-token      (CLI) : Monte Carlo ingestion key token
+- MCD_INGEST_TOKEN (environment only) : Monte Carlo ingestion key token
 - MCD_RESOURCE_UUID    (env) / --resource-uuid  (CLI) : MC resource UUID (optional for query logs)
 
 Prerequisites
@@ -37,7 +37,7 @@ from dateutil.parser import isoparse
 from pycarlo.core import Client, Session
 from pycarlo.features.ingestion import IngestionService
 from pycarlo.features.ingestion.models import QueryLogEntry
-from _safe_paths import validate_push, checked_send, safe_existing_directory, safe_input_json_path, safe_output_json_path, read_json_file, write_json_file
+from _safe_paths import parse_public_args, validate_push, checked_send, safe_existing_directory, safe_input_json_path, safe_output_json_path, read_json_file, write_json_file
 
 # ← SUBSTITUTE: default batch size for query log push (events per request)
 # Query logs include full SQL text — keep batches small to stay under the 1 MB
@@ -182,11 +182,7 @@ def main() -> None:
         default=os.environ.get("MCD_INGEST_ID"),
         help="Monte Carlo ingestion key ID (env: MCD_INGEST_ID)",
     )
-    parser.add_argument(
-        "--key-token", choices=[],
-        default=os.environ.get("MCD_INGEST_TOKEN"),
-        help="Monte Carlo ingestion key token (env: MCD_INGEST_TOKEN)",
-    )
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument(
         "--resource-uuid",
         default=os.environ.get("MCD_RESOURCE_UUID"),
@@ -204,10 +200,10 @@ def main() -> None:
         metavar="N",
         help=f"Max events per POST (default: {DEFAULT_BATCH_SIZE})",
     )
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     if not args.key_id or not args.key_token:
-        parser.error("--key-id and --key-token are required (or set MCD_INGEST_ID / MCD_INGEST_TOKEN)")
+        parser.error("Set MCD_INGEST_ID and MCD_INGEST_TOKEN")
 
     manifest = read_json_file(args.input_file)
 

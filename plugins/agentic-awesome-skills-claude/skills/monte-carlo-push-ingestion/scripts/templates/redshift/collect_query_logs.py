@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 import psycopg2
-from _safe_paths import safe_existing_directory, safe_input_json_path, safe_output_json_path, write_json_file
+from _safe_paths import parse_public_args, safe_existing_directory, safe_input_json_path, safe_output_json_path, write_json_file
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
@@ -270,14 +270,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Collect Redshift query logs to a manifest file")
     parser.add_argument("--db", default=os.getenv("REDSHIFT_DB"))             # ← SUBSTITUTE
     parser.add_argument("--user", default=os.getenv("REDSHIFT_USER"))         # ← SUBSTITUTE
-    parser.add_argument("--password", choices=[], default=os.getenv("REDSHIFT_PASSWORD")) # ← SUBSTITUTE
+    parser.set_defaults(password=os.getenv("REDSHIFT_PASSWORD"))
     parser.add_argument("--port", type=int, default=int(os.getenv("REDSHIFT_PORT", "5439")))
     parser.add_argument("--lookback-hours", type=int, default=LOOKBACK_HOURS)
     parser.add_argument("--lookback-lag-hours", type=int, default=LOOKBACK_LAG_HOURS)
     parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
     parser.add_argument("--max-queries", type=int, default=MAX_QUERIES)
     parser.add_argument("--manifest", default="manifest_query_logs.json")
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     required = ["db", "user", "password"]
     missing = [k for k in required if getattr(args, k) is None]

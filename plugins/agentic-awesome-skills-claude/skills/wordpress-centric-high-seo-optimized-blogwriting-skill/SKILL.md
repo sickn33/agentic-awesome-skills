@@ -343,4 +343,4 @@ Revisit the Writing Rules. Shorten sentences, vary structure, and remove filler 
 - `@seo-content` — Broader SEO content optimization across platforms
 - `@copywriting` — General professional writing and marketing copy
 
-A source quota does not establish accuracy: cite sources supporting each material claim and disclose unresolved conflicts. Placeholder URLs must be replaced before publication. FAQPage markup can describe visible FAQs but Google FAQ rich results are restricted to eligible authoritative government/health sites; schema validity does not promise search display. Content generation does not authorize WordPress publication.
+A source quota does not establish accuracy: cite sources supporting each material claim and disclose unresolved conflicts. Placeholder URLs must be replaced before publication. `FAQPage` can describe visible FAQs. [Google stopped showing FAQ rich results on May 7, 2026](https://developers.google.com/search/updates#faq-deprecation) for all sites. Content generation does not authorize WordPress publication.

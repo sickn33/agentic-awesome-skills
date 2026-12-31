@@ -39,20 +39,20 @@ Resolve exact site/project/issue and authorized payload before edits, role chang
 **When to use**: User wants to find issues using JQL or browse project issues
 
 **Tool sequence**:
-1. `JIRA_SEARCH_FOR_ISSUES_USING_JQL_POST` - Search with JQL query [Required]
+1. `JIRA_SEARCH_ISSUES` - Search with JQL query [Required]
 2. `JIRA_GET_ISSUE` - Get full details of a specific issue [Optional]
 
 **Key parameters**:
 - `jql`: JQL query string (e.g., `project = PROJ AND status = "In Progress"`)
-- `maxResults`: Max results per page (default 50, max 100)
-- `startAt`: Pagination offset
+- `max_results`: Page size, up to 100 issues.
+- `next_page_token`: Omit on the first request. Use the returned cursor to continue.
 - `fields`: Array of field names to return
 - `issueIdOrKey`: Issue key like 'PROJ-123' for GET_ISSUE
 
 **Pitfalls**:
 - JQL field names are case-sensitive and must match Jira configuration
 - Custom fields use IDs like `customfield_10001`, not display names
-- Results are paginated; check `total` vs `startAt + maxResults` to continue
+- Specify JQL or structured criteria. An empty search can default to recently updated issues.
 
 ### 2. Create and Edit Issues
 
@@ -120,13 +120,13 @@ Resolve exact site/project/issue and authorized payload before edits, role chang
 **Tool sequence**:
 1. `JIRA_GET_ALL_PROJECTS` - List all projects [Optional]
 2. `JIRA_GET_PROJECT` - Get project details [Optional]
-3. `JIRA_FIND_USERS` / `JIRA_GET_ALL_USERS` - Search for users [Optional]
+3. `JIRA_FIND_USERS2` / `JIRA_GET_ALL_USERS` - Search for users [Optional]
 4. `JIRA_GET_PROJECT_ROLES` - List project roles [Optional]
 5. `JIRA_ADD_USERS_TO_PROJECT_ROLE` - Add user to role [Optional]
 
 **Key parameters**:
 - `projectIdOrKey`: Project key
-- `query`: Search text for FIND_USERS
+- `query`: Search text for `JIRA_FIND_USERS2`. Confirm the account ID before a role change.
 - `roleId`: Role ID for role operations
 
 **Pitfalls**:
@@ -153,9 +153,8 @@ Resolve exact site/project/issue and authorized payload before edits, role chang
 
 ### Pagination
 
-- Use `startAt` and `maxResults` parameters
-- Check `total` in response to determine remaining pages
-- Continue until `startAt + maxResults >= total`
+- For `JIRA_SEARCH_ISSUES`, pass the returned token as `next_page_token` with the same search criteria. Stop when no next token is returned. A page count can appear as `total`.
+- Use offsets such as `startAt` with `maxResults` only for tools that advertise them, including `JIRA_FIND_USERS2`.
 
 ## Known Pitfalls
 
@@ -172,7 +171,7 @@ Resolve exact site/project/issue and authorized payload before edits, role chang
 
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
-| Search issues (JQL) | JIRA_SEARCH_FOR_ISSUES_USING_JQL_POST | jql, maxResults |
+| Search issues (JQL) | JIRA_SEARCH_ISSUES | jql, max_results, next_page_token |
 | Get issue | JIRA_GET_ISSUE | issueIdOrKey |
 | Create issue | JIRA_CREATE_ISSUE | project, issuetype, summary |
 | Edit issue | JIRA_EDIT_ISSUE | issueIdOrKey, fields |
@@ -185,7 +184,7 @@ Resolve exact site/project/issue and authorized payload before edits, role chang
 | List sprints | JIRA_LIST_SPRINTS | boardId |
 | Move to sprint | JIRA_MOVE_ISSUE_TO_SPRINT | sprintId, issues |
 | Create sprint | JIRA_CREATE_SPRINT | name, boardId |
-| Find users | JIRA_FIND_USERS | query |
+| Find users | JIRA_FIND_USERS2 | query |
 | Get fields | JIRA_GET_FIELDS | (none) |
 | List filters | JIRA_LIST_FILTERS | (none) |
 | Project roles | JIRA_GET_PROJECT_ROLES | projectIdOrKey |

@@ -55,5 +55,5 @@ HTTP / 上传请求日志写入 **`~/.kling/logs/http.log`**（JSON Lines）；t
 
 ## 其他
 
-- **[`reference.md`](./references/reference.md)**：MCP 工具响应字段速查。
-- **[`api-examples.md`](./references/api-examples.md)**：MCP 工具协议与请求/响应示例。
+- **[`reference.md`](./reference.md)**：MCP 工具响应字段速查。
+- **[`api-examples.md`](./api-examples.md)**：MCP 工具协议与请求/响应示例。
