@@ -564,7 +564,7 @@ def write_subject(cwd: Path, rng: str, net: bool = False, exclude: tuple[str, ..
         sides = [head.stdout[:8192]] if head.returncode == 0 else []
         f = cwd / rel
         try:
-            if f.is_file():
+            if not f.is_symlink() and f.is_file():
                 with open(f, "rb") as fh:
                     sides.append(fh.read(8192))
         except OSError:
@@ -586,6 +586,9 @@ def write_subject(cwd: Path, rng: str, net: bool = False, exclude: tuple[str, ..
         # Size and type are checked before anything is read, and one bad path
         # becomes an "open it by path" line instead of aborting the round.
         try:
+            if f.is_symlink():
+                parts.append(f"\n# Untracked symlink: {rel!r} (target outside review scope, do not open)\n")
+                continue
             if not f.is_file():
                 parts.append(f"\n# Untracked: {rel} (not a regular file; open it by path)\n")
                 continue
@@ -786,6 +789,8 @@ class CodexEvents:
             return "no JSON events parsed; there is no record that a Codex review ran."
         if not self.has_report:
             return "no agent_message event; Codex returned no review report."
+        if not self.report.strip():
+            return "The final agent message contains no review."
         if self.outside_calls:
             return ("outside MCP tool completed: " + ", ".join(self.outside_calls)
                     + "; the review used a server the isolation flags did not exclude.")

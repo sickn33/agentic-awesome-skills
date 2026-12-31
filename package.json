@@ -97,6 +97,8 @@
     "plugin:package": "node apps/aas-plugin/scripts/package.mjs",
     "sync:source-credits": "node tools/scripts/run-python.js tools/scripts/sync_source_credits.py",
     "monitor:upstream": "python3 -I tools/scripts/upstream_monitor.py",
+    "monitor:upstream:exa": "python3 -I tools/scripts/upstream_exa.py",
+    "monitor:upstream:latest": "node tools/scripts/run-python.js tools/scripts/upstream_report.py",
     "check:source-credits": "npm run sync:source-credits -- --check",
     "release:plan": "node tools/scripts/release_inspect.cjs plan",
     "check:changelog-coverage": "node tools/scripts/changelog_coverage.cjs",

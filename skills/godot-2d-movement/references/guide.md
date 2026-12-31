@@ -71,6 +71,8 @@ func _physics_process(delta: float) -> void:
 - **Motion jitters or depends on frame rate** → movement runs in `_process()`. Use
   `_physics_process()`; for smooth visuals at high refresh rates turn on
   `physics/common/physics_interpolation` rather than moving the body in `_process()`.
+- **A moving platform slides out from under the character** → it is a `StaticBody2D`, which
+  reports no velocity when moved. Make it an `AnimatableBody2D`.
 - **Sliding down slopes while idle** → keep `floor_stop_on_slope` on (default) and raise
   `floor_snap_length` (default 1 px) so the body sticks when walking downhill. Slopes steeper
   than `floor_max_angle` (default 45°) count as walls.
@@ -83,10 +85,10 @@ func _physics_process(delta: float) -> void:
 
 ## References
 
-- Read [`references/controller-recipes.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-2d-movement/references/controller-recipes.md) for one-way platforms (including the 4.7
+- Read `references/controller-recipes.md` for one-way platforms (including the 4.7
   `one_way_collision_direction`), moving platforms, `move_and_collide()` bounces, acceleration
   ramps and the main `CharacterBody2D` properties.
-- [`assets/test_character_controller.gd`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-2d-movement/assets/test_character_controller.gd) is the headless behaviour test used in step 6.
+- `assets/test_character_controller.gd` is the headless behaviour test used in step 6.
 
 ## Related skills
 
@@ -99,10 +101,17 @@ func _physics_process(delta: float) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-30 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
+New projects ignore gamepad input when unfocused by default.
+Check `input_devices/joypads/ignore_joypad_on_unfocused_application` and retry with the
+game window focused before changing controller code.
+
+Last verified: 2026-12-16 on Godot 4.8-stable: the controller patterns and
+`assets/test_character_controller.gd` pass the repo's headless tests, its GDScript snippets
+were compile-checked on a 4.8 headless binary, with errors only for names your project supplies, and the notes below
+match the 4.8 class reference.
+
 - `CollisionShape2D`/`CollisionPolygon2D.one_way_collision_direction` is new in 4.7 (default
   `Vector2(0, 1)`); earlier versions always block from the shape's local up side.
 - `get_gravity()` on physics bodies exists since 4.3.

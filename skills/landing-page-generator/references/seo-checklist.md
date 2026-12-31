@@ -1,5 +1,19 @@
 # Landing Page SEO Checklist
 
+## Contents
+
+- [Overview](#overview)
+- [Meta Tags](#meta-tags)
+- [Structured Data](#structured-data)
+- [Core Web Vitals Targets](#core-web-vitals-targets)
+- [Keyword Placement](#keyword-placement)
+- [Internal Linking](#internal-linking)
+- [Image Optimization](#image-optimization)
+- [Canonical URLs](#canonical-urls)
+- [Mobile Responsiveness](#mobile-responsiveness)
+- [Technical SEO](#technical-seo)
+- [Content Quality Signals](#content-quality-signals)
+
 ## Overview
 
 This checklist ensures landing pages are optimized for search engine visibility while maintaining conversion focus. Apply these checks before launching any landing page.

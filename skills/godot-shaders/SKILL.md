@@ -2,7 +2,7 @@
 name: "godot-shaders"
 description: "Godot 4.7 Shading Language syntax and pipeline: canvas_item, spatial and particle shaders, built-ins, ShaderMaterial wiring, a headless compile check and 3.x porting."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-shaders/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-shaders/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,10 +14,10 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-shaders/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-shaders). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-shaders/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-shaders). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Write `.gdshader` files in the Godot Shading Language, wire them to materials, and prove
-they compile. Targets **Godot 4.7** (see Version notes). The effect technique (the maths
+they compile. Targets **Godot 4.8** (see Version notes). The effect technique (the maths
 of a dissolve, outline, toon ramp) lives in `shader-programming`; this skill covers
 Godot's syntax, built-ins and pipeline.
 
@@ -65,16 +65,14 @@ node properties (as opposed to a `particles` shader) are outside this skill.
 
      Headless uses a dummy renderer that still runs Godot's shader compiler, so syntax,
      unknown built-ins, wrong output variables and bad hints all show up. It does not run
-     the GPU driver, so ask the user to open the scene with the project's renderer
-     (Forward+, Mobile or Compatibility) and report how it looks and any errors in the
-     Output panel.
+     the GPU driver. When available, run the project's renderer (Forward+, Mobile
+     or Compatibility), compare frames in the same lighting and inspect the renderer log.
+     Label visual checks that still need hardware.
    - If you wired a material in a `.tscn`, also run the `godot-nodes-scenes` skill's
      `scripts/check_godot_project.py <project-dir>` to confirm the `ext_resource` path.
-   - With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run the
-     command above and paste `shaders.log`.
+   - If the engine is unavailable, verify resource references and identify the
+     uncompiled materials. Include the command above for reproduction.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Patterns · Gotchas · References

@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -32,7 +32,7 @@ Before drafting anything, lock the exact URL (and section) where the link belong
 
 **How to find the page:**
 
-1. If `AHREFS_API_KEY` is set or the `ahrefs-research` skill is installed, pull `site-explorer/top-pages` for the domain sorted by `sum_traffic:desc`. Otherwise search `site:<domain> (inurl:blog OR inurl:guides OR inurl:docs OR inurl:resources) <category keyword>`.
+1. If Ahrefs MCP or the `ahrefs-research` skill is configured, pull `site-explorer/top-pages` for the domain sorted by `sum_traffic:desc`. Otherwise search `site:<domain> (inurl:blog OR inurl:guides OR inurl:docs OR inurl:resources) <category keyword>`.
 2. Keep only articles, tutorials, docs, or listicles where the product solves a specific step in the reader's task.
 3. Apply the gate:
 
@@ -221,8 +221,12 @@ Subject: ...
 - [ ] Zero em dashes, zero buzzwords (`synergy`, `game-changing`), zero `"I hope this email finds you well"`.
 - [ ] Guessed addresses are marked `[unverified]`.
 
+## Example
+
+Given a guide about invoice reconciliation, find one relevant accounting article and explain how a citation would help its readers. Draft the outreach message for review without sending it.
+
 ## Limitations
 
 Validate claims against dated project and market evidence. Examples are illustrative and outcomes depend on the audience, site and distribution conditions.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/honest-link-outreach).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/honest-link-outreach).

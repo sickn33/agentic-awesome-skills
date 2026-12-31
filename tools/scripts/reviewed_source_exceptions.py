@@ -38,11 +38,14 @@ def load(repo, policy):
             if e['before_source'] is not None or e['source_repo'] is not None:
                 raise ValueError('Hosted source exception is only for a reviewed addition without repository')
         elif e['kind'] == 'source-repin':
-            prefix = 'https://github.com/' + str(e['source_repo']) + '/tree/'
-            pattern = re.escape(prefix) + r'[a-f0-9]{40}/[^?#]+'
-            if not all(isinstance(e[f], str) and re.fullmatch(pattern, e[f]) for f in ('before_source', 'after_source')):
+            repo_slug = str(e['source_repo'])
+            pattern = r'https://github\.com/' + re.escape(repo_slug) + r'/(?:tree/[a-f0-9]{40}(?:/[^?#]+)?|blob/[a-f0-9]{40}/[^?#]+)'
+            matches = [re.fullmatch(pattern, e[f]) if isinstance(e[f], str) else None for f in ('before_source', 'after_source')]
+            if not all(matches):
                 raise ValueError('Repin must bind immutable commits in the same repository')
-            if e['before_source'].split('/')[7:] != e['after_source'].split('/')[7:] or e['before_source'] == e['after_source']:
+            if (e['before_source'].split('/')[5] != e['after_source'].split('/')[5]
+                    or e['before_source'].split('/')[7:] != e['after_source'].split('/')[7:]
+                    or e['before_source'] == e['after_source']):
                 raise ValueError('Repin cannot change upstream subtree')
         else:
             raise ValueError('Unsupported source exception kind')

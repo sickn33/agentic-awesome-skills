@@ -32,6 +32,16 @@ python3 <skill-dir>/scripts/quick_validate.py skills/my-skill
 
 The generic quick validator requires PyYAML. Its allowed fields are deliberately small and may differ from a host or repository schema. Run the current repository's required validators separately. A frontmatter pass says nothing about semantic quality or runtime safety. Test representative user requests in the actual target host when available; state any unavailable checks honestly. Do not invent fixed word-count standards or portray style preferences as universal host requirements.
 
+### Check activation and results
+
+Adapted 2026-12-31 from [Eric Andrade’s evaluation workflow](https://github.com/ericgandrade/agentic-sdlc/blob/b48825e86810fd64eebe100023fd35cc194e1468/skills/skill-creator/SKILL.md). The upstream evaluation runners and review server are outside this bundle. The following checks can be performed manually.
+
+1. Choose realistic requests and state the expected artifact and observable success criteria before testing. Include a nearby request that should leave the skill inactive. For example, a CSV conversion skill should handle “Convert this CSV to JSON and preserve empty fields” and leave “Explain why the CSV export failed” to troubleshooting.
+2. Check whether the host actually selected the skill. Record evidence from the host when available. A model saying it used a skill is insufficient to confirm activation.
+3. For an authorized comparison, use identical prompts, sanitized fixtures and host settings in separate clean workspaces. Compare a new skill with an unaided run, or a revision with a preserved copy of its predecessor. Keep results outside the distributable skill directory. Do not start other agents, external services or paid runs without authorization.
+4. Record each expected result, pass or failure and supporting evidence. For the CSV example, compare the row count, keys and empty values. Keep subjective feedback separate from mechanical checks. Report timing or token use only when measured.
+5. Revise the instructions or description for the observed failure. Repeat the same cases and try a fresh example before drawing conclusions. Keep the earlier results and report any untested cases.
+
 ## 5. Package if requested
 
 ```bash

@@ -95,11 +95,13 @@ and `.single(world)`. States need `bevy::state::app::StatesPlugin` next to `Mini
 
 ## References
 
-- Read [`references/queries-and-scheduling.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/bevy-ecs/references/queries-and-scheduling.md) when the task needs more than the patterns
+- Read `references/queries-and-scheduling.md` when the task needs more than the patterns
   above: query filters and `single()`, `iter_many` results, `ParamSet`, schedules and
   `SystemSet`s, 0.20 weak ordering and schedule shuffling, `States` with `DespawnOnExit`,
   change detection and summary ticks, the `Commands` lifecycle and `despawn_all`, exclusive
   `&mut World` systems, and message/observer syntax.
+- Read `references/recording-footage.md` when the user wants a video, GIF or trailer clip of the
+  game: a recorder that steps Bevy's clock one video frame at a time so motion stays even.
 
 ## Related skills
 

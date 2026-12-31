@@ -4,7 +4,7 @@ description: "Plan, price, generate and check images, animated GIFs and short AI
 category: images
 technologies: [Flatkey, FFmpeg]
 risk: critical
-source: "https://github.com/flatkey-ai/flatkey-cli/tree/9bc54c6d7a5b1a711fb7ec7e58fd68c7a40b2be0/skills/flatkey-media"
+source: "https://github.com/flatkey-ai/flatkey-cli/tree/64ee5f0343a650a476468d641ad4301b5fa38be7/skills/flatkey-media"
 source_repo: flatkey-ai/flatkey-cli
 source_type: official
 license: MIT
@@ -28,7 +28,7 @@ The skill is made by [Flatkey](https://flatkey.ai), which sells the API behind t
 
 ## When to Use
 
-- Use when the user asks for an image, an animated GIF or a video clip of up to 30 seconds and has a Flatkey account, or agrees to use one.
+- Use when the user asks for an image, an animated GIF or a video clip of up to 45 seconds on supported models and has a Flatkey account, or agrees to use one.
 - Use when the user wants to know the price, or to see the exact request, before anything is paid for.
 - Use when several clips must match: the same product, the same character, one shot leading into the next.
 - Use when the user gives a Flatkey video task ID to check or to download.
@@ -39,13 +39,13 @@ The skill is made by [Flatkey](https://flatkey.ai), which sells the API behind t
 
 1. **Tools.** A terminal, Node.js 20 or newer, and internet access. FFmpeg is optional: it checks videos and cuts out a last frame.
 2. **An account.** Flatkey is prepaid. The user needs an account with a balance at https://console.flatkey.ai/wallet.
-3. **The CLI, version 0.3.11 or newer.** Run `flatkey --version` first. If it is missing, ask before you install it:
+3. **The CLI, version 0.4.1 or newer.** Run `flatkey --version` first. If it is missing, review the pinned source and its install hooks, then ask for approval before a global install.
 
    ```bash
-   npm install -g --ignore-scripts https://codeload.github.com/flatkey-ai/flatkey-cli/tar.gz/9bc54c6d7a5b1a711fb7ec7e58fd68c7a40b2be0
+   npm install -g --ignore-scripts https://codeload.github.com/flatkey-ai/flatkey-cli/tar.gz/64ee5f0343a650a476468d641ad4301b5fa38be7
    ```
 
-   This installs version 0.3.11 from its public source at one fixed commit. It has no dependencies. `--ignore-scripts` skips its only install script, which belongs to a command that this skill doesn't use.
+   This installs version 0.4.1 from its public source at one fixed commit. Its manifest lists no runtime dependencies. Keep `--ignore-scripts` to skip the video runtime download. Stop if a command requires an unreviewed runtime.
 4. **A key.** The user runs `flatkey login`, which opens the browser, or sets the environment variable `FLATKEY_API_KEY` in their own shell. Never ask for the key in the chat, never print it, and never write it into a file or a command.
 
 What each step does outside the computer:
@@ -88,18 +88,20 @@ Note the value of `used`. You need it in step 6.
 | `seedream-5-0-pro` | A second opinion on a hard prompt | `1K`, `2K`, or the same exact sizes | Per image: the listed price for `1K`, double for all others. Each reference after the first adds a fifteenth of the listed price |
 | `grok-imagine-image-2.0` | Several variants at once with `--n 4` | `1k`, `2k` | Per image, from the listed price. `2k` can cost more |
 | `gemini-3.1-flash-image` | Unusual shapes, changes to an existing image | `1K`, `2K`, `4K`, or a shape such as `21:9`, not both | Per token, not known before the run |
+| `gemini-nano-banana-3` | New pictures or edits with references | Model default or a ratio such as `16:9` | Check the account catalog |
 | `gpt-image-2.6-flare` | Animated GIFs | Leave it out | Per token, not known before the run |
 
 **Videos.**
 
 | Model | Good for | `--resolution` | `--duration` | References |
 | --- | --- | --- | --- | --- |
-| `seedance-2.0-mini` | Drafts and tests | `480p`, `720p` | 4 to 15 | 5 images and 3 clips |
-| `seedance-2.0` | Final clips | `480p`, `720p`, `1080p` | 4 to 15 | 5 images and 3 clips |
-| `seedance-2.5` | Long clips, many references | `480p`, `720p`, `1080p` | 4 to 30 | 30 images and 10 clips |
-| `MiniMax-H3` | Final clips in 2K | `768P`, `2K` | 4 to 15 | 5 images and 3 clips |
+| `seedance-2.0-mini` | Drafts and tests | `480p`, `720p` | 4 to 15 | 9 images and 3 clips |
+| `seedance-2.0` | Final clips | `480p`, `720p`, `1080p`, `4k` | 4 to 15 | 9 images and 3 clips |
+| `seedance-2.5` | Long clips, many references | `480p`, `720p`, `1080p`, `4k` | 4 to 30 | 30 images and 10 clips |
+| `MiniMax-H3` | Final clips in 2K | `768P`, `2K` | 4 to 15 | 9 images and 3 clips |
+| `kling-4.5-preview` | Text or boundary frames | `480p`, `1080p` | 3 to 45 | First frame and optional last frame |
 
-All four also take a first and a last frame in place of references. With a first frame, `seedance-2.5` needs `--ratio adaptive`. For any other video model on the list, use a text prompt only.
+Check `flatkey models --type video --capabilities --json` before planning. With a first frame, `seedance-2.5` needs `--ratio adaptive`. For Kling text-only requests choose `--prompt-mode director` or `precision`. Omit `--ratio` and `--generate-audio` for Kling. For silent clips, choose a model with an audio switch.
 
 ### 2. Price it
 
@@ -119,7 +121,7 @@ In a model's entry, `plg` is the public price in US dollars. Ignore `configured`
 
 Add `--dry-run --json` to the full command. It prints the request without sending it, and local files appear as `<upload: name>`. It does not check that those files exist, so check that yourself. Compare model, seconds, resolution, shape and references with the plan.
 
-Always name `--model`, and for a video also `--duration`, `--resolution` and `--ratio`. Otherwise the defaults decide what the user pays.
+Always name `--model`, and for a video also `--duration`, `--resolution` and, when supported, `--ratio`. Verify all defaults that affect the price.
 
 Show the plan as a table with model, number, size or seconds, and price. Add the total, the balance and the files that will leave the computer. **Wait for a clear yes to this plan and its limit.** If nobody is there to answer, stop here and report the plan. A new try after a poor result is a new cost, so it needs its own yes.
 
@@ -238,7 +240,7 @@ Expected result: the preview shows one image with the role `first_frame` and no 
 ## Limitations
 
 - It makes images, GIFs and videos. For music, speech or 3D use another skill.
-- The CLI makes videos up to 1080p, or 2K with `MiniMax-H3`.
+- Confirm resolution limits per model. The account may offer 2K on `MiniMax-H3` and 4K on `seedance-2.0` and `seedance-2.5`.
 - Exact words in an image and exact timing in a video often need more than one try. Plan the budget for that.
 - Models, sizes and prices change. The answer of `flatkey models` counts, not the tables above.
 - Versions before 0.3.11 don't switch off the "AI-generated" mark that Seedream can print in the corner.

@@ -31,7 +31,9 @@ assert [rng.next_u64() for _ in range(3)] == [
 
 Use it when seeds must survive engine, runtime or library updates (daily challenges, seed-only
 saves, cross-platform shared seeds). Port the same arithmetic to C# with `ulong` or to GDScript
-with care: GDScript `int` is a signed 64-bit value, so mask shifts and compare as unsigned.
+with care: GDScript `int` is a signed 64-bit value, so mask shifts and compare as unsigned. Hex
+literals above 2^63 - 1 are clamped with an error, so subtract 2^64 from these constants
+(`0x9E3779B97F4A7C15` becomes `-0x61C8864680B583EB`).
 
 ### 3. Weighted drop table
 
@@ -49,7 +51,7 @@ def weighted_pick(rng, table):           # table: list of (item, weight); weight
 
 Built-ins do the same: Python `rng.choices(items, weights)`, Godot
 `rng.rand_weighted(PackedFloat32Array(weights))` (returns an index). Pure rolls produce streaks;
-for a guaranteed rate use a bag or pity timer ([`references/dungeon-generation.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen/references/dungeon-generation.md)).
+for a guaranteed rate use a bag or pity timer (`references/dungeon-generation.md`).
 
 ### 4. Seed sweep (determinism, connectivity, distribution)
 
@@ -96,8 +98,8 @@ lines.
 3. If seeds are shared or saved, pin the first outputs of the PRNG in a test (Pattern 2).
 4. For engine-side generators, port the sweep to a headless test (Godot: follow
    `godot-gdscript-headless-testing`) and print the same report.
-5. Ask the user to play a handful of named seeds and report any map that felt broken, samey or
-   unfair, with its seed, so you can replay it.
+5. Play a few named seeds, including one unseen during tuning. Compare routes, choices
+   and difficulty. Save any broken or repetitive map’s seed so it can be replayed.
 
 ## Gotchas
 
@@ -126,10 +128,10 @@ lines.
 
 ## References
 
-- [`references/dungeon-generation.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen/references/dungeon-generation.md): read when implementing rooms and corridors, BSP,
+- `references/dungeon-generation.md`: read when implementing rooms and corridors, BSP,
   drunkard's walk or cellular caves, wave function collapse, the `reachable_floor` flood fill,
   or bag and pity distributions. Its Python is tested by the repo.
-- [`references/noise.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen/references/noise.md): read when building terrain or biomes: frequency, octaves,
+- `references/noise.md`: read when building terrain or biomes: frequency, octaves,
   redistribution, ridges and terraces, two-field biome lookup, island shaping, scatter
   placement, and seamless wraparound.
 

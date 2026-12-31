@@ -56,6 +56,11 @@ test accounts, fixing failures before handoff.
  fixtures are delegated within the boundaries above. Make each operational
  step one command and name it.>
 
+## Verification responsibilities
+<Name the builder's checks, including existing flows affected by the change.
+ Require the revision, commands, results and any untested paths. Identify
+ the final checks the orchestrator will run independently before landing.>
+
 ## How it's proved — done, for this hand-off
 <What the delegate can finish where it runs: the code, its tests run and fixed,
  current doc lines, the handoff. Name each changed journey and its committed

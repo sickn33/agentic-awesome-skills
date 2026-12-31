@@ -32,7 +32,7 @@ gates a choice; `set` mutates the variable store. The gold cost sits on the
 *choice*, so it is paid once per pick even if the `bribe` node is revisited; the
 idempotent `gate_open` write can live on the node. A string `set` value is an
 expression, so a literal string needs inner quotes: `"mood": "'angry'"`. The full
-interpreter that walks this graph is in [`references/runner.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/dialogue-systems/references/runner.md). Its variable store
+interpreter that walks this graph is in `references/runner.md`. Its variable store
 starts from `vars`; replace those defaults with the player's saved narrative state
 when starting a real conversation. Declare every referenced variable so unknown
 names still expose authoring mistakes.
@@ -131,9 +131,9 @@ Yarn Spinner 2.x.
 
 ## References
 
-- [`references/ink-and-yarn.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/dialogue-systems/references/ink-and-yarn.md): read when writing or reviewing `.ink` or `.yarn` (side-by-side
+- `references/ink-and-yarn.md`: read when writing or reviewing `.ink` or `.yarn` (side-by-side
   syntax, Ink weave features, Yarn 3 additions, runtime integration and localization).
-- [`references/runner.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/dialogue-systems/references/runner.md): read when building or fixing a custom runner (schema, sandboxed
+- `references/runner.md`: read when building or fixing a custom runner (schema, sandboxed
   `evaluate`, `DialogueRunner`, localization lookup, `validate_graph`).
 
 ## Related skills

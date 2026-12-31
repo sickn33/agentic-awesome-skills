@@ -24,4 +24,4 @@ It CITES its methods rather than reproducing them:
     those sources directly.
 
 NOTE: This file governs the CONTENT of this pack. The repository tooling is licensed
-separately under MIT (see ../../LICENSE).
+separately under MPL-2.0 (see ../../LICENSE).

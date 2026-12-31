@@ -30,7 +30,13 @@ class ReviewedSources(unittest.TestCase):
     def test_repin_is_same_repository_same_subtree(self):
         e={**self.entry,'kind':'source-repin','source_repo':'owner/repo','before_source':'https://github.com/owner/repo/tree/'+'a'*40+'/skills/example','after_source':'https://github.com/owner/repo/tree/'+'b'*40+'/skills/example'}
         self.load(e)
-        for value in [e['after_source'].replace('owner/repo','other/repo'), e['after_source'].replace('/skills/example','/skills/other'),e['after_source'].replace('b'*40,'main')]:
+        # Same-repository blob paths and root-tree pins are also valid when kind/subpath match.
+        self.load({**e,'before_source':'https://github.com/owner/repo/blob/'+'a'*40+'/skills/example/SKILL.md','after_source':'https://github.com/owner/repo/blob/'+'b'*40+'/skills/example/SKILL.md'})
+        self.load({**e,'before_source':'https://github.com/owner/repo/tree/'+'a'*40,'after_source':'https://github.com/owner/repo/tree/'+'b'*40})
+        # Blob pins require a non-empty file subpath.
+        with self.assertRaises(ValueError):
+            self.load({**e,'before_source':'https://github.com/owner/repo/blob/'+'a'*40,'after_source':'https://github.com/owner/repo/blob/'+'b'*40})
+        for value in [e['after_source'].replace('owner/repo','other/repo'), e['after_source'].replace('/skills/example','/skills/other'),e['after_source'].replace('b'*40,'main'),e['after_source'].replace('/tree/','/blob/')]:
             with self.assertRaises(ValueError):self.load({**e,'after_source':value})
     def test_missing_protected_ledger_is_not_exception(self):
         with patch.object(ledger,'read_path',return_value=None):self.assertEqual(ledger.load('/repo','base'),[])

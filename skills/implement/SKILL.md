@@ -10,14 +10,13 @@ license: MIT
 license_source: https://github.com/mattpocock/skills/blob/main/LICENSE
 ---
 
-
 ## When to Use
 
 Use this skill when you need to implement a piece of work based on a PRD or set of issues.
 
 Implement the work described by the user in the PRD or issues.
 
-Use the project's actual test workflow at pre-agreed seams; `/tdd` is an upstream command, not a promised available host tool. Preserve the attached plan and existing todos.
+Before changing behavior, use the TDD skill when available. Follow the project's actual test workflow at pre-agreed seams; `/tdd` is an upstream command, not a promised available host tool. Preserve the attached plan and existing todos.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 

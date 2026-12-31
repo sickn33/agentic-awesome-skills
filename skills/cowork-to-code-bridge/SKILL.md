@@ -2,7 +2,7 @@
 name: cowork-to-code-bridge
 description: "Use an already-installed, independently verified cowork-to-code bridge to run narrowly approved actions on the user's own macOS, Linux, or WSL2 machine through a local file queue."
 risk: critical
-source: https://github.com/abhinaykrupa/cowork-to-code-bridge/tree/97f515d425df587c281effb02cda9ad0fd470790
+source: https://github.com/abhinaykrupa/cowork-to-code-bridge/tree/d8a53f536ab7e8a1eb5637b327811d7861775e86
 source_repo: abhinaykrupa/cowork-to-code-bridge
 source_type: community
 license: MIT
@@ -54,12 +54,12 @@ This skill does not endorse the upstream one-line installer. The reviewed
 upstream snapshot is:
 
 ```text
-commit: 97f515d425df587c281effb02cda9ad0fd470790
-install.sh sha256: 887f5fa18b49602a119e01d58c80b7ca63832fb339aa513aa72f5a1faadc14f8
-LICENSE sha256: 43b7d2c43544fb06c3ebb6529073f3536e5e2ef5a41198e0c59e0a50c088b534
+commit: d8a53f536ab7e8a1eb5637b327811d7861775e86
+install.sh sha256: c210bd5fa1054358503c1024b8ba721a492617c5004a84e2865c17432ecb1056
+LICENSE sha256: c729408e8a3e19e59a60bc8728683ef74aae69e5066143e29cfc203d454a10ca
 ```
 
-The installer at that commit still resolves mutable inputs: a PyPI range,
+The installer can use a local source tree, but still has mutable inputs and fallbacks including a PyPI range,
 GitHub `main` fallbacks, a `bridge_client.py` fetch from `main`, optional
 Homebrew/Python installation, and optional Claude CLI installation. Pinning only
 the outer `install.sh` therefore does not pin the installed system.
@@ -75,15 +75,25 @@ To inspect the reviewed snapshot without installing it:
 git init cowork-to-code-bridge-review
 cd cowork-to-code-bridge-review
 git remote add origin https://github.com/abhinaykrupa/cowork-to-code-bridge.git
-git fetch --depth=1 origin 97f515d425df587c281effb02cda9ad0fd470790
+git fetch --depth=1 origin d8a53f536ab7e8a1eb5637b327811d7861775e86
 git checkout --detach FETCH_HEAD
-test "$(git rev-parse HEAD)" = "97f515d425df587c281effb02cda9ad0fd470790"
+test "$(git rev-parse HEAD)" = "d8a53f536ab7e8a1eb5637b327811d7861775e86"
 shasum -a 256 install.sh LICENSE
 ```
 
 Inspection is read-only evidence, not authorization to install.
 
 ## Required Machine-Side Preconditions
+
+Check the effective queue path against the running daemon. The 0.7 client
+can discover a launchd or systemd root before using a local fallback. A stale
+directory can accept a request that no daemon sees. Stop on a mismatch and
+reconcile pending work before retrying.
+
+Require the allowlisted scripts and startup files to live outside the
+writable shared mount. Verify the daemon's actual script directory and
+permissions with the owner. The default layout allows a queue writer to
+change executable files, so a script name alone cannot establish trust.
 
 Before queueing any task, require the owner to confirm all of these:
 

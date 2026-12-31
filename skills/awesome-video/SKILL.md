@@ -4,10 +4,10 @@ description: "Make a finished video (MP4) from code on the user's machine: launc
 category: video
 technologies: [HTML, JavaScript, FFmpeg, Playwright]
 risk: critical
-source: "https://github.com/awesome-video-skills/awesome-video-skills/tree/a68b235570dc71168af3ea5c4b4944a54a2c2ac5/skills/awesome-video"
+source: "https://github.com/awesome-video-skills/awesome-video-skills/tree/5adb324f8230e1194985b2835fd34d98cc40cdbb/skills/awesome-video"
 source_repo: awesome-video-skills/awesome-video-skills
 source_type: community
-upstream_commit: a68b235570dc71168af3ea5c4b4944a54a2c2ac5
+upstream_commit: 5adb324f8230e1194985b2835fd34d98cc40cdbb
 date_added: "2026-12-27"
 author: ishangautam7
 license: MIT
@@ -31,11 +31,11 @@ Rendering correctly is the easy part. Most generated videos render without an er
 
 ## Prerequisites
 
-This edition contains the [brief](assets/template/brief.md) and nine directing and review references. The renderer, model files, fonts, browser and project template stay in the [pinned upstream kit](https://github.com/awesome-video-skills/awesome-video-skills/tree/a68b235570dc71168af3ea5c4b4944a54a2c2ac5/skills/awesome-video). All script, font and asset paths below and in the references refer to that kit. Without a trusted, reviewed local copy, deliver the brief, beat sheet and shot list only. Never claim a render or playback you could not verify.
+This edition contains the [brief](assets/template/brief.md) and nine directing and review references. The renderer, model files, fonts, browser and project template stay in the [pinned upstream kit](https://github.com/awesome-video-skills/awesome-video-skills/tree/5adb324f8230e1194985b2835fd34d98cc40cdbb/skills/awesome-video). All script, font and asset paths below and in the references refer to that kit. Without a trusted, reviewed local copy, deliver the brief, beat sheet and shot list only. Never claim a render or playback you could not verify.
 
 Confirm the destination and scope before installing dependencies or running project code. Use a fresh project without secrets, symlinks or unrelated files. Review each script and dependency and use only approved local assets. Do not run downloaded models without independently verifying their integrity and permissions. Avoid remote resources and keep the preview server local.
 
-- Node 20 or newer, FFmpeg and a Chromium browser. Narration and photo tools also need `uv` (Python).
+- Node 20 or newer, FFmpeg and a Chromium browser. Narration, speech editing and photo tools also need `uv` (Python).
 - **Ask before each download.** `new.mjs` runs `npm install` for `playwright-core` unless you pass `--no-install`. `voice.py` fetches a speech model (about 340 MB) from GitHub on first use, and `uv run` fetches the Python packages named at the top of each script. If the user declines narration, make the film with music and on-screen text.
 - Rendering itself needs no account, key or network connection, and costs nothing.
 
@@ -45,7 +45,7 @@ Set `SKILL` to the reviewed upstream `skills/awesome-video` folder. Work in the 
 
 1. **Decide.** Fill in `brief.md`: one idea, a look, and a beat sheet. Read [references/story.md](references/story.md).
 2. **Start.** `node "$SKILL/scripts/new.mjs" my-video --format wide --no-install` (or `vertical`, `square`).
-3. **Voice first, if there is one.** Write `script.json`, then `uv run "$SKILL/scripts/voice.py" my-video`. Scene lengths come from real speech, so do this before animating. No voice? Choose a tempo and put scene lengths on its bars.
+3. **Voice first, if there is one.** For recorded speech, agree on the [transcript edit](references/footage.md) before timing any animation. For new narration, use the following workflow. Write `script.json`, then `uv run "$SKILL/scripts/voice.py" my-video`. Scene lengths come from real speech, so do this before animating. No voice? Choose a tempo and put scene lengths on its bars.
 4. **Build stills.** Write the finished layout of every scene with no motion. Run `check.mjs` and look at `build/sheet.png`. Fix the design now, because motion will not rescue a weak frame.
 5. **Animate.** Read [references/motion.md](references/motion.md) for judgement and [references/engine.md](references/engine.md) for the API. Put an `s.sfx()` mark wherever something lands.
 6. **Sound.** `render.mjs --timeline`, then `sound.mjs`. Read [references/sound.md](references/sound.md).
@@ -109,7 +109,7 @@ Tell the user where the file is, how long it is, and anything you could not veri
 | Writing scene code | [engine.md](references/engine.md) |
 | Music, effects, voices, loudness | [sound.md](references/sound.md) |
 | Vertical, square, captions, GIFs, platform exports | [formats.md](references/formats.md) |
-| Cutting, speed-ramping or grading real clips | [footage.md](references/footage.md) |
+| Editing speech, cutting, speed-ramping or grading real clips | [footage.md](references/footage.md) |
 | A check fails, or the result looks flat | [review.md](references/review.md) |
 
 ## Examples
@@ -145,4 +145,4 @@ Use music, footage, fonts and logos only when the user has the right to them; ve
 
 ## Source
 
-Copied from [awesome-video-skills](https://github.com/awesome-video-skills/awesome-video-skills/tree/a68b235570dc71168af3ea5c4b4944a54a2c2ac5) at `a68b235570dc71168af3ea5c4b4944a54a2c2ac5` (MIT). This file adds catalogue metadata and the When to Use, Prerequisites, Examples, Limitations and Source sections. The AAS edition leaves executable code and binary assets upstream. Retain the corresponding OFL notices when using fonts.
+Copied from [awesome-video-skills](https://github.com/awesome-video-skills/awesome-video-skills/tree/5adb324f8230e1194985b2835fd34d98cc40cdbb) at `5adb324f8230e1194985b2835fd34d98cc40cdbb` (MIT). This file adds catalogue metadata and the When to Use, Prerequisites, Examples, Limitations and Source sections. The AAS edition leaves executable code and binary assets upstream. Retain the corresponding OFL notices when using fonts.

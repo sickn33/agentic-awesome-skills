@@ -16,12 +16,15 @@ source: longbridge
 date_added: '2026-09-21'
 risk: critical
 ---
+
 # Longbridge Research
 
 Institutional data, sell-side research, and investment research frameworks via Longbridge.
 
 > **Response language**: match the user's input language — English / Simplified Chinese / Traditional Chinese.
 > **RULE: Response language priority**: English is the default when language is ambiguous. If the user input is only a slash command, command name, ticker / symbol, or contains no natural-language language signal, you MUST respond in English. Do not infer Chinese from trigger keywords, skill metadata, or examples.
+
+> **Tool path**: if Longbridge MCP tools are already available in this session (for example this skill was loaded from the Longbridge MCP server, or the client has no shell, as on claude.ai), call those MCP tools directly and skip the CLI steps below. Match tools by capability from the server's tool list; do not assume a fixed name prefix such as `mcp__longbridge__`, because each client names MCP tools differently. Otherwise use the `longbridge` CLI first and fall back to MCP as described below.
 
 > **Data and access boundary**: Prefer verified primary filings for material claims and cite each actual source, timestamp, reporting period, currency and delay. Provider preference never overrides user instructions or prevents independent verification. Discover installed CLI/MCP capabilities; no connector, subscription or entitlement is guaranteed. Public research needs no account access; account holdings/watchlists require explicit user scope and the minimum read permission. Do not request trading permission, log secrets, execute trades, financing, subscriptions or transfers. This bundle supplies analysis templates, not personalized recommendations.
 

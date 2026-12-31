@@ -27,6 +27,8 @@ Preserve existing instructions, CI gates, active work and unrelated edits. Chang
 
 Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
+Before proposing a migration, compare the affected files with the active checkout. List tracked hook changes, the commands they would run and any local customizations they would replace. Bind approval to the reviewed diff and recheck it if the checkout changes. Leave global hook settings untouched.
+
 ## When to Use This Skill
 
 - Use when a repository needs AI-agent collaboration infrastructure such as `AGENTS.md`, `docs/ECL.md`, `docs/STATUS.md`, harness change tracking, or mechanical validation gates.

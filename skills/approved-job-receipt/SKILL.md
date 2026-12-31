@@ -4,7 +4,7 @@ description: "Use when a TypeScript app runs a long report as a human-approved V
 category: backend
 technologies: [sqlite, typescript, vercel-ai-sdk]
 risk: critical
-source: https://github.com/primitivesystemsdev/examples/tree/88a358863c51de473dd27d9909e90fe5edd42bec/skills/approved-job-receipt
+source: https://github.com/primitivesystemsdev/examples/tree/a08ef2bb7b239de724eb574c0af03b4d51cac240/skills/approved-job-receipt
 source_repo: primitivesystemsdev/examples
 source_type: community
 date_added: "2026-12-23"
@@ -32,6 +32,8 @@ Inspect the installed AI SDK version, authentication, durable store and existing
 Keep an existing queue. If none exists, start with a jobs table and a separate process when the app can host one. The application can commit the decision and job together. Multiple servers need a shared store.
 
 ## How It Works
+
+**If the person already clicked**, recover first. Use an authenticated, uncached read of the original chat and action, even if the UI still shows `approval-responded`. Compare the saved message ID and input with the server's original proposal. Stop on missing or mismatched evidence. Do not reinitialize storage, call `sendMessage()` or replay the decision POST.
 
 ### 1. Bind a human decision to one request
 
@@ -93,4 +95,4 @@ Use synthetic data by default. Confirm scope before migrations, installs or depl
 
 ## Sources and related skills
 
-The original import is recorded in `source`. This revision follows [Primitive Systems' approved-job-receipt](https://github.com/primitivesystemsdev/examples/tree/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/skills/approved-job-receipt) under the [MIT license](LICENSE). The [AI SDK 7 example](https://github.com/primitivesystemsdev/examples/tree/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/ai-sdk-worker) demonstrates the remote claim and read path. Use `bullmq-specialist` for BullMQ-specific queue handling.
+This revision follows [Primitive Systems' approved-job-receipt](https://github.com/primitivesystemsdev/examples/tree/a08ef2bb7b239de724eb574c0af03b4d51cac240/skills/approved-job-receipt) under the [MIT license](LICENSE). The [AI SDK 7 example](https://github.com/primitivesystemsdev/examples/tree/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/ai-sdk-worker) demonstrates the remote claim and read path. Use `bullmq-specialist` for BullMQ-specific queue handling.
