@@ -39,11 +39,11 @@ def load(repo, policy):
                 raise ValueError('Hosted source exception is only for a reviewed addition without repository')
         elif e['kind'] == 'source-repin':
             repo_slug = str(e['source_repo'])
-            pattern = r'https://github\.com/' + re.escape(repo_slug) + r'/(tree|blob)/[a-f0-9]{40}(?:/[^?#]+)?'
+            pattern = r'https://github\.com/' + re.escape(repo_slug) + r'/(?:tree/[a-f0-9]{40}(?:/[^?#]+)?|blob/[a-f0-9]{40}/[^?#]+)'
             matches = [re.fullmatch(pattern, e[f]) if isinstance(e[f], str) else None for f in ('before_source', 'after_source')]
             if not all(matches):
                 raise ValueError('Repin must bind immutable commits in the same repository')
-            if (matches[0].group(1) != matches[1].group(1)
+            if (e['before_source'].split('/')[5] != e['after_source'].split('/')[5]
                     or e['before_source'].split('/')[7:] != e['after_source'].split('/')[7:]
                     or e['before_source'] == e['after_source']):
                 raise ValueError('Repin cannot change upstream subtree')
