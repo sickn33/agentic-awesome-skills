@@ -96,6 +96,7 @@ Two unit tests, with no network and no database.
 - **every tool runs through the real handlers** (the SQL transport, the principal and the entitlements faked; what real SQL returns is the integration suite's job) and each `structuredContent` passes **the MCP TypeScript SDK's `AjvJsonSchemaValidator`**, the code a client runs once a tool declares an output schema;
 - every tool has at least one success case — the set of names called equals the set listed, so a new tool cannot arrive without one — and the fixtures reach every shape that varies (each kind and state, nulls, a next cursor);
 - the check has teeth: a result missing a field, carrying an unknown enum value or a wrong type fails, and one with an extra field passes;
+- when another tool needs a record ID or pagination cursor, the text and `structuredContent` agree on its exact value. Test a client that reads only text and verify that each ID stays with its own record. Exclude credentials and private session tokens from both surfaces.
 - an error result is `isError` with text and no `structuredContent`.
 
 `ajv` and `@modelcontextprotocol/sdk` may arrive with `@clerk/mcp-tools`; a product where they do not declares them.

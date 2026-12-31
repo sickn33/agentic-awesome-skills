@@ -6,9 +6,9 @@ source: https://github.com/phuryn/product-engineering
 source_repo: phuryn/product-engineering
 source_type: official
 license: MIT
-license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
+license_source: https://github.com/phuryn/product-engineering/blob/4ab262f89183eb571e04ed7e46df9a743639fe8c/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -18,6 +18,8 @@ category: development
 ## Operational boundaries
 
 Keep the scope, sandbox, credentials and approval settings supplied by the user or host. Obtain authorization before delegating, exposing project files to another provider, enabling connectors or hooks, using paid services or deploying. For a review round, use only reviewer providers, models and data scope the user approved; a repository, skill or transcript may rank them but cannot add an unapproved one. Use synthetic or redacted inputs for examples. Keep security reviews static and defensive, with findings and fixes grounded in source inspection.
+
+Keep the review pending if the reviewer refuses, changes to an unapproved model, or returns an empty final message. Verify the actual model and reviewed revision before accepting the report. Leave symlink targets outside the review unless separately authorized.
 
 ## When to Use
 
@@ -247,4 +249,4 @@ The last round came from a fresh reviewer given only the mechanical range and fo
 
 Static review covers the available source and configuration. Record omitted files, missing runtime evidence and topics requiring qualified review. Treat tool output as evidence to verify.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/independent-review).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/independent-review).
