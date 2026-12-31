@@ -2140,7 +2140,11 @@ test("hosted phrase diagnostics preserve results, support explicit retries and d
     assert.deepEqual(batch.phraseRecovery[1].missingPairs, ["absentfixture stripe"]);
     assert.ok(batch.wordIndex.some(row => row.word === "stripe"));
     const omitted = await search({ query: "absentfixture stripe", matchMode: "topic" });
-    assert.equal(omitted.phraseRecovery[0].retry.availableOnly, false);
+    assert.equal(batch.phraseRecovery[1].retry, undefined);
+    assert.equal(omitted.phraseRecovery[0].retry, undefined);
+    assert.doesNotMatch(omitted.nextStep, /retry arguments/);
+    const inclusive = await search({ query: args.query, matchMode: "topic" });
+    assert.equal(inclusive.phraseRecovery[0].retry.availableOnly, false);
     assert.equal(omitted.metadataGroups, undefined);
     for (const patch of [{ tags: ["tech-react"] }, { categories: ["testing"] },
       { requiredTerms: ["react"] }, { cursor: 1 }, { matchMode: "all" }, { matchMode: "any" }]) {

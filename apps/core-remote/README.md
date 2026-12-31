@@ -41,7 +41,7 @@ to continue either view. Each view visits each match once. An ID in
 Read the guides before choosing. Empty pages and searches with fewer than
 two matches omit this field.
 
-An exact ID comes first. The remaining order counts distinct matching topics,
+An exact ID comes first, including plain ID components joined by spaces. The remaining order counts distinct matching topics,
 a main topic match, distinct main query words in the literal metadata index,
 an ID beginning with the first topic word followed by a hyphen, and the
 metadata, heading and repeated field flags. Each contributes one per hit.
@@ -428,7 +428,9 @@ has zero occurrences in the catalog. For a single topic, `no-overlap`
 means that each pair occurs but no guide contains all pairs. The more
 general `no-match` leaves the cause open. Use the optional `retry` arguments
 in a separate search only when word order can vary. Every word stays
-mandatory. Carry over the selection handle separately for an audited call.
+mandatory. Before showing a retry, the Worker checks the intersection of
+the individual words in its embedded topic index, respecting `availableOnly`.
+A diagnostic without a retry makes no promise of a match. Carry over the selection handle separately for an audited call.
 
 With `availableOnly: true`, `metadataGroups` can also give readable IDs for
 the listed words in any order on a miss or a single catalog hit. A group

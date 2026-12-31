@@ -1,4 +1,4 @@
-import { phraseHints } from "./phrase-recovery.mjs";
+import { phraseHints, verifyRetries } from "./phrase-recovery.mjs";
 import core from "../../tools/lib/aas-v1/mcp/server.js";
 import normalize from "../../tools/lib/aas-v1/normalize.js";
 import skillIndex from "../../tools/lib/aas-v1/skill-index.js";
@@ -397,12 +397,17 @@ export async function productRequest(server, request, catalog, prepareGuides) {
     const name = request.params.name;
     if (name === "search_skills" && durableSessions) {
       const hints = searchHints(catalog, request.params.arguments ?? {}, payload) ?? {};
+      if (hints.phraseRecovery) {
+        const skills = (catalog.discoveryCatalog ?? catalog).skills;
+        await verifyRetries(hints.phraseRecovery, server.topicLookup, skills, catalog.prepared.enabledIds);
+      }
       const index = hints.wordIndex;
       const empty = payload.totalMatches === 0;
       if (index || hints.phraseRecovery || empty || (payload.resultCount && payload.availableMatches)) {
         const advice = [
           payload.relevanceOrder && "Start with relevanceOrder for lexical matches across pages. Use results for catalog order and verify the guides before choosing.",
-          hints.phraseRecovery && "phraseRecovery shows missed topics. If word order is optional, use the separate retry arguments to require every word. Retain any audit handle.",
+          hints.phraseRecovery && "phraseRecovery explains missed topics.",
+          hints.phraseRecovery?.some(row => row.retry) && "If word order is optional, use the supplied retry arguments to require every word. Retain any audit handle.",
           hints.metadataGroups && "metadataGroups lists readable IDs for the indicated words in any order. A subset may cover only part of the task. Verify the operation in the guide before choosing.",
           index && "wordIndex lists readable IDs for individual words you supplied. These may fall outside the phrase matches. Check these addresses before repeating single-word searches.",
           empty

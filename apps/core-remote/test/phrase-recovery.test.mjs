@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phraseHints } from "../phrase-recovery.mjs";
+import { phraseHints, verifyRetries } from "../phrase-recovery.mjs";
 import { normalizeSearchInput } from "../../../tools/lib/aas-v1/search.js";
 
 const page = { totalMatches: 0, catalogTotalMatches: 0, availableMatches: 0 };
@@ -36,4 +36,22 @@ test("retries preserve technical terms and never copy handles or turn related to
     ...page, topicCounts: many.map(topic => ({ topic, count: 0 })),
   });
   assert.equal(large.phraseRecovery, undefined);
+});
+
+test("retry checks intersect positions across field masks and enforce endpoint visibility", async () => {
+  const skills = [{ id: "hidden" }, { id: "visible" }];
+  const enabled = new Set(["visible"]);
+  const row = (requiredTerms, availableOnly = true) => ({
+    topic: "widget filter", retry: { query: "widget", requiredTerms, availableOnly },
+  });
+  const rows = [row(["filter"]), row(["filter"], false), row(["price"]), row(["price", "filter"]), row(["missing"])];
+  await verifyRetries(rows, terms => {
+    assert.deepEqual(terms, ["widget", "filter", "price", "missing"]);
+    return new Map([["widget", [1, 17]], ["filter", [2]], ["price", [20]]]);
+  }, skills, enabled);
+  assert.deepEqual(rows.map(r => !!r.retry), [false, true, true, false, false]);
+  assert.equal(rows[0].topic, "widget filter");
+  const unavailable = [row(["price"])];
+  await verifyRetries(unavailable, () => { throw Error("index unavailable"); }, skills, enabled);
+  assert.equal(unavailable[0].retry, undefined);
 });
