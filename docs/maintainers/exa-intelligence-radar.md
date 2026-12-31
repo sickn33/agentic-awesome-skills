@@ -1,7 +1,8 @@
 # Exa intelligence radar
 
-The radar produces a weekly review queue for maintainers. It runs on Mondays at
-08:30 Europe/Rome on the official repository's main branch. For a manual run,
+The radar produces a weekly review queue for maintainers. It runs on Sundays at
+08:25 Europe/Rome on the official repository's main branch, right alongside the
+weekly upstream skill monitor (Sundays at 08:17 Europe/Rome). For a manual run,
 choose a mode and a USD ceiling in **Actions → Exa intelligence radar**. The job
 has read-only repository access. It never imports skills, changes the credits
 ledger, opens issues, contacts authors or publishes posts.

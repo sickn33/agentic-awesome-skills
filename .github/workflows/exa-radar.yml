@@ -1,7 +1,7 @@
 name: Exa intelligence radar
 on:
   schedule:
-    - cron: '30 8 * * 1'
+    - cron: '25 8 * * 0'
       timezone: 'Europe/Rome'
   workflow_dispatch:
     inputs:
