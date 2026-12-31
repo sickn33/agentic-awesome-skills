@@ -3,7 +3,7 @@ name: jops-for-jenkins
 description: "Inspect, trigger, track, and diagnose Jenkins CI/CD pipelines and review job XML configurations with structured JSON commands using the jops CLI."
 category: devops
 technologies: [Jenkins, Go, JSON, Jenkinsfile, JCasC]
-risk: safe
+risk: critical
 source: https://github.com/PerrinYong/jops-for-jenkins
 source_repo: PerrinYong/jops-for-jenkins
 source_type: community

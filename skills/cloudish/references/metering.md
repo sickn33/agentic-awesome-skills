@@ -32,7 +32,7 @@ Register a path on a project you own. Authenticate with the project owner's key:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects/alice/cool-app/endpoints \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -H "content-type: application/json" \
   -d '{
         "name": "awesomenator",
@@ -162,7 +162,7 @@ Sign nothing extra: the request carries your project's metering secret (the same
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/metering/settle \
-  -H "Authorization: Bearer $CLOUDISH_METERING_SECRET" \
+  --variable '%CLOUDISH_METERING_SECRET' --expand-header 'Authorization: Bearer {{CLOUDISH_METERING_SECRET}}' \
   -H "content-type: application/json" \
   -d '{
         "app": "cool-app",
@@ -190,7 +190,7 @@ See it as `service` rows in your key's history, each linked to the call:
 
 ```bash
 curl "https://cloudish.ai/api/v1/credits/transactions?type=service" \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY"
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 ```
 
 `GET /api/v1/credits` returns the running `balance`, which grows as calls settle. Per-endpoint analytics (calls, distinct callers, gross and net per endpoint) are not exposed on the key API yet; the ledger above is the authoritative record of what each call paid.

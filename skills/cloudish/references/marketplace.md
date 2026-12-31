@@ -63,13 +63,13 @@ Call a metered path on the app's own hostname, with your key in whatever place y
 ```bash
 # The app's own host — the preferred form.
 curl -X POST https://cool-app.cloudish.app/api/awesomenator \
-  -H "x-goog-api-key: $CLOUDISH_API_KEY" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'x-goog-api-key: {{CLOUDISH_API_KEY}}' \
   -H "content-type: application/json" \
   -d '{"input": "..."}'
 
 # The /proxy gateway, for anything already pointed at it.
 curl -X POST https://cloudish.ai/proxy/cool-app/api/awesomenator \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -H "content-type: application/json" \
   -d '{"input": "..."}'
 ```
@@ -110,7 +110,7 @@ Mint it under a key that holds the balance you mean to spend — this is the sam
 
 ```bash
 curl -s -X POST https://cloudish.ai/api/v1/keys \
-  -H "Authorization: Bearer $CLOUDISH_ACCOUNT_KEY" \
+  --variable '%CLOUDISH_ACCOUNT_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_ACCOUNT_KEY}}' \
   -H "content-type: application/json" \
   -d '{
         "alias": "buyer-web",
@@ -136,8 +136,8 @@ That is the recommended pattern for an app paying another app: the buyer's accou
 A key whose balance is below the next call's `maxPrice` cannot make that call at all: admission compares the whole hold against the balance, so a key at `0.09` with a `0.1` hold is refused every time, however healthy the app and the provider are. That is what a `402 insufficient_credits` on a metered path means — nothing reached the app, nothing was charged.
 
 ```bash
-curl -s https://cloudish.ai/api/v1/credits -H "Authorization: Bearer $PAYING_KEY"       # balance, spentToday
-curl -s https://cloudish.ai/api/v1/credits/flow -H "Authorization: Bearer $PAYING_KEY"  # what moved recently
+curl -s https://cloudish.ai/api/v1/credits --variable '%PAYING_KEY' --expand-header 'Authorization: Bearer {{PAYING_KEY}}'       # balance, spentToday
+curl -s https://cloudish.ai/api/v1/credits/flow --variable '%PAYING_KEY' --expand-header 'Authorization: Bearer {{PAYING_KEY}}'  # what moved recently
 ```
 
 Size the top-up from the sweep, not from the balance: **calls per sweep × `maxPrice`**, plus a few holds of headroom so a retry mid-sweep still fits. A daily sweep of 40 calls at `0.1` needs 4 credits a day; a child funded with `2` runs out partway through the second day, and the symptom is not an empty key but an intermittent 402 that looks like an unreliable provider.
@@ -146,10 +146,10 @@ Move the credits from the key that holds them, then read the paying key's balanc
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/credits/transfer \
-  -H "Authorization: Bearer $ACCOUNT_KEY" -H "content-type: application/json" \
+  --variable '%ACCOUNT_KEY' --expand-header 'Authorization: Bearer {{ACCOUNT_KEY}}' -H "content-type: application/json" \
   -d '{"to": "<the-scoped-child>", "amount": 4}'
 # -> { "ok": true, "balance": <the sending key's remaining>, "reference": "..." }
-curl -s https://cloudish.ai/api/v1/credits -H "Authorization: Bearer $PAYING_KEY"   # now above maxPrice
+curl -s https://cloudish.ai/api/v1/credits --variable '%PAYING_KEY' --expand-header 'Authorization: Bearer {{PAYING_KEY}}'   # now above maxPrice
 ```
 
 A key that reports "provider reachable" or "configured" in its own health check is saying nothing about this: whether it can afford the next call is a balance question, and `GET /api/v1/credits` on the paying key is the only thing that answers it.

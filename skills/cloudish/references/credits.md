@@ -13,7 +13,7 @@ The requested alias is best-effort: lowercase letters, digits and hyphens (anyth
 ## Checking a balance
 
 ```bash
-curl https://cloudish.ai/api/v1/credits -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/credits --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "balance": 4.2, "granted": 5, "spent": 0.8, "quota": null, "spentToday": 0.3 }
 ```
 
@@ -34,7 +34,7 @@ Its running apps stop within a minute, always-on ones included (their status bec
 The alias names the key that pays for the request — the project owner's, whoever calls it — so match it against each project's saved alias to know which project's key needs credits. Then, from that folder, mint a claim link for that key yourself and hand your human the URL itself — never the command to mint one — naming the alias so they know which project it's for:
 
 ```bash
-curl https://cloudish.ai/api/v1/credits/claim -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/credits/claim --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "url": "https://..." }
 # -> tell your human: "This adds credits to todo-app (this folder's key): https://..."
 ```
@@ -49,7 +49,7 @@ Any key can send part of its balance to another key **on the same datacenter**, 
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/credits/transfer \
-  -H "Authorization: Bearer $SENDING_API_KEY" -H "content-type: application/json" \
+  --variable '%SENDING_API_KEY' --expand-header 'Authorization: Bearer {{SENDING_API_KEY}}' -H "content-type: application/json" \
   -d '{"to": "todo-app", "amount": 5}'
 # -> { "ok": true, "balance": <sender's remaining balance>, "reference": "<ledger id>" }
 ```
@@ -63,7 +63,7 @@ An alias that answers `404 api key not found` is on another datacenter, not anot
 Minting a key *with* a key makes it a child of that key — same account, no free grant of its own. Hand one to a sub-agent or a container instead of your own key, and fund it by transfer; a `receive` limit (below) caps what it can get. A child is minted in the **parent's** datacenter, whichever host the call went to, and inherits nothing else: it can never be claimed (only a root can), and it can only be funded from keys that datacenter knows.
 
 ```bash
-curl -X POST https://cloudish.ai/api/v1/keys -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+curl -X POST https://cloudish.ai/api/v1/keys --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -H "content-type: application/json" -d '{"alias": "todo-app-worker"}'
 # -> { "apiKey": { "alias": "todo-app-worker", "parent": "todo-app", ... }, "key": "cld_..." }
 ```
@@ -73,7 +73,7 @@ A key or any key above it can delete it (`DELETE /api/v1/keys/{alias}`): it and 
 A key above another can cap what crosses that key's boundary — received from anywhere outside it, including its parent, or sent outside it — in any rolling window, in seconds. A key can never set its own limits:
 
 ```bash
-curl -X PUT https://cloudish.ai/api/v1/keys/todo-app-worker/limits -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+curl -X PUT https://cloudish.ai/api/v1/keys/todo-app-worker/limits --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -H "content-type: application/json" \
   -d '{"limits": [{"direction": "receive", "windowSeconds": 3600, "max": 5}]}'
 ```

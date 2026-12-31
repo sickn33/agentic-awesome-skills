@@ -37,6 +37,8 @@ Use this skill when the user asks to deploy, host, publish or "put online" an ap
 
 ## 0. Get an API key
 
+Use curl 8.3+ with exported credentials and tracing disabled. The examples expand variables inside curl. Never put secrets into argument values. Capture credential responses directly into private storage and share claim links only through an approved private channel. Verify the official HTTPS origin before sending credentials. Confirm the recipient, account, budget and scope before minting keys, uploading source, making deployments public or transferring credits. Exclude local credentials, environment files and unrelated data from build contexts.
+
 Every call to Cloudish needs a key — deploying, and also helping a human sign in or reach their existing account (section 10). Creating one needs no credential: every other call below authenticates with the key it returns (`Authorization: Bearer $CLOUDISH_API_KEY`). New keys include 0.1 credits to start, subject to availability. Mint new keys or delegate credits from one you have, as fits: a sub-agent or container that needs its own credential gets a key under yours, funded by transfer (see [credits.md](references/credits.md)).
 
 ```bash
@@ -68,7 +70,7 @@ The key comes back in the response:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "my-app", "image": "ghcr.io/acme/my-app:1.0.0", "port": 8080, "alwaysOn": true}'
 # -> { "project": { "path": "your-alias/my-app", ... }, "app": { "status": "registered", ... },
 #      "subdomain": { "url": "https://<token>.cloudish.app/", ... } }
@@ -79,7 +81,7 @@ curl -X POST https://cloudish.ai/api/v1/projects \
 ```bash
 tar --exclude='.env*' --exclude='.git' -czf context.tar.gz .
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -F "name=my-app" -F "port=8080" -F "sleepAfterMinutes=30" -F "context=@context.tar.gz"
 # -> { "project": { "path": "your-alias/my-app", ... }, "build": { "id": 123, "status": "running" } }
 ```
@@ -98,7 +100,7 @@ The build runs with `cpuCores: 3`/ `memoryGb: 5` by default. If it dies with no 
 Poll until it settles:
 
 ```bash
-curl https://cloudish.ai/api/v1/images/builds/123 -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/images/builds/123 --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "build": { "status": "running", "logs": "<build output so far>" }, "image": null }
 ```
 
@@ -118,7 +120,7 @@ Non-secret config goes in `env` on the same call as above:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "my-app", "image": "ghcr.io/acme/my-app:1.0.0", "port": 8080,
        "env": {"LOG_LEVEL": "debug"}}'
 ```
@@ -127,7 +129,7 @@ Anything sensitive — API keys, tokens, passwords — is set separately here, e
 
 ```bash
 curl -X PUT https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/secrets \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "OPENAI_API_KEY", "value": "sk-..."}'
 ```
 
@@ -141,7 +143,7 @@ Request a volume when creating or updating the app:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "my-app", "image": "ghcr.io/acme/my-app:1.0.0", "port": 8080,
        "volumeEnabled": true, "volumeSizeGb": 5, "volumeMountPath": "/data"}'
 ```
@@ -156,7 +158,7 @@ If the user wants a public app with a memorable address, set a label instead (no
 
 ```bash
 curl -X PUT https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/subdomain \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"label": "anamazingapp"}'
 # -> { "subdomain": { "url": "https://anamazingapp.cloudish.app/", ... } }
 ```
@@ -171,7 +173,7 @@ A project can also answer at any number of domains you control. Add each one (`f
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/domains \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"host": "foobar.com"}'
 # -> { "domain": { "host": "foobar.com", "status": "pending", "redirect": false,
 #      "txtRecord": { "name": "_cloudish-challenge.foobar.com", "value": "cloudish-verify=..." } } }
@@ -183,7 +185,7 @@ curl -X POST https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/domains \
 
 `GET .../domains` lists them; `DELETE .../domains/{host}` removes one. Each active domain costs 0.01 credits a day. Adding one needs a positive balance; at most 10 can be added per hour and 20 be pending at once. A `409` means another project already holds that host.
 
-A request to an out-of-credit project returns `402` (JSON) instead of starting the container — a plain browser page load gets a `503` status page instead — see [credits.md](references/credits.md) for adding credits, especially across several projects. Ask the platform admin to grant more via `POST /admin/v1/credits/grant`, or, for a sub-agent's key, get a hand from the parent key that minted it — the parent transfers some of its balance to yours by alias, authenticating with its own key, no admin needed: `curl -X POST https://cloudish.ai/api/v1/credits/transfer -H "Authorization: Bearer $PARENT_API_KEY" -H "content-type: application/json" -d '{"to":"<your-alias>","amount":1}'`. A metered call your key cannot cover answers the same `402`: that is a balance under the call's `maxPrice`, not a broken seller — see [marketplace.md](references/marketplace.md).
+A request to an out-of-credit project returns `402` (JSON) instead of starting the container — a plain browser page load gets a `503` status page instead — see [credits.md](references/credits.md) for adding credits, especially across several projects. Ask the platform admin to grant more via `POST /admin/v1/credits/grant`, or, for a sub-agent's key, get a hand from the parent key that minted it — the parent transfers some of its balance to yours by alias, authenticating with its own key, no admin needed: `curl -X POST https://cloudish.ai/api/v1/credits/transfer --variable '%PARENT_API_KEY' --expand-header 'Authorization: Bearer {{PARENT_API_KEY}}' -H "content-type: application/json" -d '{"to":"<your-alias>","amount":1}'`. A metered call your key cannot cover answers the same `402`: that is a balance under the call's `maxPrice`, not a broken seller — see [marketplace.md](references/marketplace.md).
 
 ## 5. Building containers — any language, any framework
 
@@ -227,9 +229,9 @@ Your app's "Sign out" only ends your app's own session. To also let the visitor 
 ## 6. Manage images already in the registry
 
 ```bash
-curl https://cloudish.ai/api/v1/images/registry -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/images/registry --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 curl -X DELETE "https://cloudish.ai/api/v1/images/registry/tags?repo=builds/123&tag=v1" \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY"
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 ```
 
 ## 7. Troubleshoot a deployment
@@ -237,7 +239,7 @@ curl -X DELETE "https://cloudish.ai/api/v1/images/registry/tags?repo=builds/123&
 Fetch the running container's own stdout/stderr on demand — pulled fresh from the pod on every call, never persisted server-side, so polling it while diagnosing an issue doesn't grow anything:
 
 ```bash
-curl https://cloudish.ai/api/v1/docker/YOUR_ALIAS/my-app/logs -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/docker/YOUR_ALIAS/my-app/logs --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "logs": "--- container logs ---\n...\n--- events ---\n..." }
 ```
 
@@ -255,7 +257,7 @@ Credits are spent only while an app runs: one that sleeps (section 1) costs noth
 `GET /api/v1/credits/claim` (same auth) mints a fresh, single-use link a human can open to attach this key to their own account and add credits to it. Only a key with **no parent** can be claimed — a child already belongs to the account that minted it, and this answers `409 not_root`; `GET /api/v1/me`'s `parent` tells you which you hold. Run it yourself and give your human the resulting URL — not the `curl` command for them to run:
 
 ```bash
-curl https://cloudish.ai/api/v1/credits/claim -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/credits/claim --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "url": "https://..." }
 # -> tell your human: "To add credits to <alias>, open: <that url>"
 ```
@@ -270,7 +272,7 @@ You must already hold a key to ask with — any key of yours, or mint one (secti
 
 ```bash
 curl -s -X POST "<claim site>/api/reveal" \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -H "content-type: application/json" \
   -d '{"project": "<owner>/<name>"}'
 # -> { "id": "r_...", "url": "https://.../reveal?request=...", "expiresAt": "..." }
@@ -279,7 +281,7 @@ curl -s -X POST "<claim site>/api/reveal" \
 Give your human `url`. They sign in and approve one of their project keys — never the account's wallet. Poll every ~10 seconds for up to 15 minutes while they do; `pending` is not a failure:
 
 ```bash
-curl -s "<claim site>/api/reveal/<id>" -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl -s "<claim site>/api/reveal/<id>" --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "status": "pending" }     keep waiting
 # -> { "status": "approved", "key": "cld_...", "alias": "...", "projects": [...] }
 # -> { "status": "denied" | "expired" | "consumed" }

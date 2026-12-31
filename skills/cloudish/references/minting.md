@@ -17,7 +17,7 @@ Called by the key that will own the children (or the key under which an existing
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/mint-tokens \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"label": "job-abc", "aliasPrefix": "job-abc", "maxChildren": 20,
        "expiresInMinutes": 720, "childCredits": 1,
        "childLimits": [{"direction": "send", "windowSeconds": 86400, "max": 5}],
@@ -51,7 +51,7 @@ On the first call that needs a key:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/keys \
-  -H "Authorization: Bearer $CLOUDISH_MINT_TOKEN" -H "content-type: application/json" \
+  --variable '%CLOUDISH_MINT_TOKEN' --expand-header 'Authorization: Bearer {{CLOUDISH_MINT_TOKEN}}' -H "content-type: application/json" \
   -d '{"alias": "todo-app", "agent": "claude-code"}'
 # -> { "key": "cld_do_...", "apiKey": { "alias": "job-abc-todo-app", "parent": "job-abc", ... } }
 ```
@@ -67,7 +67,7 @@ If the token leaks, whoever has it can mint children of that one key, no more th
 Revoke it (the issuing key or a key above it):
 
 ```bash
-curl -X DELETE https://cloudish.ai/api/v1/mint-tokens/1 -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl -X DELETE https://cloudish.ai/api/v1/mint-tokens/1 --variable '%CLOUDISH_API_KEY' --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 ```
 
 `GET https://cloudish.ai/api/v1/mint-tokens` lists the tokens issued by that key and everything below it. Revoking stops new mints; children already minted are kept and keep running (delete those individually if they should go).
