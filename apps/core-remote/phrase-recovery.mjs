@@ -75,3 +75,30 @@ export function phraseHints(args, page, tokens, skills, enabledIds, visible) {
   if (groups.length && Buffer.byteLength(JSON.stringify(groups)) <= 1024) hints.metadataGroups = groups;
   return hints;
 }
+
+// Only first-page, unfiltered hints within the 1 KiB budget reach this point.
+// Check the same single-word postings as a topic + requiredTerms search.
+// No search dispatch, guide reads, or disclosure of matching IDs.
+export async function verifyRetries(rows, lookup, skills, enabledIds) {
+  const terms = rows.map(({ retry }) => [retry.query, ...retry.requiredTerms]);
+  let postings;
+  try {
+    postings = await lookup?.([...new Set(terms.flat())]);
+  } catch {
+    // An optional index page must not invalidate the original response.
+  }
+  for (const [i, row] of rows.entries()) {
+    const lists = terms[i].map(term => postings?.get(term) ?? []).sort((a, b) => a.length - b.length);
+    const [shortest, ...rest] = lists;
+    if (shortest.length) {
+      const sets = rest.map(list => new Set(Array.from(list, entry => topicIndex.decodeTopicPosting(entry).position)));
+      const found = shortest.some(entry => {
+        const { position } = topicIndex.decodeTopicPosting(entry);
+        return (!row.retry.availableOnly || !enabledIds || enabledIds.has(skills[position].id))
+          && sets.every(set => set.has(position));
+      });
+      if (found) continue;
+    }
+    delete row.retry;
+  }
+}

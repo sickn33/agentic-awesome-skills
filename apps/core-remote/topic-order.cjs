@@ -32,6 +32,9 @@ function topicOrder(catalog) {
           const terms = groups[0].terms;
           const raw = exact.split(/\s+/u).map(normalizeToken);
           const tokens = [...new Set(raw.length === terms.length && raw.every(Boolean) ? raw : terms)];
+          // Match plain ID components only after computing the original
+          // literal tokens. Keep all other scores and tie breaks unchanged.
+          if (/^[a-z0-9]+(?:[ -]+[a-z0-9]+)+$/.test(exact)) exact = exact.replace(/ +/g, "-");
           coverage = catalog.prepared.prepare(skills.length, tokens, [], tokens.some(w => /[^\x00-\x7f]/u.test(w))).query;
         }
       }

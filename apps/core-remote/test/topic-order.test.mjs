@@ -82,3 +82,17 @@ test("literal main-query context breaks ties without overriding stronger alterna
   assert.deepEqual(ranked({ ...query, query: "", relatedTopics: ["apple", "pear", "pruning"] }),
     ["d", "a", "e", "b", "c"]);
 });
+
+test("spaced IDs take priority without changing other scores or admitting filtered IDs", () => {
+  const rows = ["a", "agent-memory", "agent-memory-mcp", "z"].map(id => ({ id }));
+  const source = { skills: rows, prepared: literal.literalIndex(k => k === "/memory" ? [3] : [], {}) };
+  function ranked(query, positions) {
+    const order = coreOrder.topicOrder(source);
+    const input = core.normalizeSearchInput({ query, matchMode: "topic" });
+    for (const i of positions) order.visit(i, 1, i === 2 ? heading : body, input);
+    return [...order.slice(0, 1), ...order.slice(1, 3)];
+  }
+  assert.deepEqual(ranked("Agent  Memory", [0, 1, 2, 3]), ["agent-memory", "agent-memory-mcp", "z", "a"]);
+  assert.deepEqual(ranked("agent memory", [0, 2, 3]), ["agent-memory-mcp", "z", "a"]);
+  assert.equal(ranked("agent memories", [0, 1, 2, 3])[0], "agent-memory-mcp");
+});
