@@ -6,9 +6,9 @@ risk: safe
 source: https://github.com/tomoyaf/tiktok-slideshow-skill
 source_repo: tomoyaf/tiktok-slideshow-skill
 source_type: official
-upstream_commit: 8de8991605b6d9e9102eca4a5b0be9a69d16206d
+upstream_commit: 39a6ebdc860dd9b1cc3ad3f51b0327f1559ceb3f
 license: MIT
-license_source: https://github.com/tomoyaf/tiktok-slideshow-skill/blob/8de8991605b6d9e9102eca4a5b0be9a69d16206d/LICENSE
+license_source: https://github.com/tomoyaf/tiktok-slideshow-skill/blob/39a6ebdc860dd9b1cc3ad3f51b0327f1559ceb3f/LICENSE
 date_added: "2026-11-29"
 author: tomoyaf
 tags: [marketing, tiktok, instagram, slideshow, carousel, app-marketing, hooks]
@@ -130,6 +130,8 @@ Checks: app off slide 1 ✓, 2-6 slides ✓, app once ✓, one shoot ✓, new ho
 - Compare early posts to the user’s account baseline and goal. Use consistent windows across variants and keep testing when the sample is small. If you use 1,000 median and 10,000 peak views as starting benchmarks, calibrate them to the account.
 - With the user's OK, keep a short log (`slideshows/log.md`): date, recipe, hook, views, likes, saves.
 
+For copying, put only the on-slide text in a plain text block, one nonempty line per slide, up to 160 characters each. Keep captions and image directions outside it. Never send the draft or photos to a renderer automatically or embed them in a URL.
+
 ## Examples
 
 Illustrative request and output shape (not a recorded run):
@@ -160,7 +162,7 @@ Expected result:
 
 ## Sources and related skills
 
-- Upstream skill (MIT): [tomoyaf/tiktok-slideshow-skill](https://github.com/tomoyaf/tiktok-slideshow-skill), pinned to commit `8de8991605b6d9e9102eca4a5b0be9a69d16206d`.
+- Upstream skill (MIT): [tomoyaf/tiktok-slideshow-skill](https://github.com/tomoyaf/tiktok-slideshow-skill), pinned to commit `39a6ebdc860dd9b1cc3ad3f51b0327f1559ceb3f`.
 - Full study with links to the posts: [slidenaut.com/study](https://slidenaut.com/study).
 - Optional: the paid [Slidenaut](https://slidenaut.com/docs) MCP server draws these formats as JPEGs, posts them to the user's own accounts and reads the views back. Nothing above needs it, and only the user adds a server to their agent.
 - Related catalog skills: `tiktok-automation`, `instagram-automation`, `apify-tiktok-scraper`.

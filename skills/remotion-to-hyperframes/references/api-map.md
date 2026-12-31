@@ -95,7 +95,7 @@ See [lottie.md](lottie.md).
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `<Lottie animationData={data}>` | `<div id="lottie-N">` + `<script>const anim = lottie.loadAnimation({...}); window.__hfLottie.push(anim)</script>` |
 | `loop` / `playbackRate` props   | translate only after checking player seek behavior; HF adapter seeks absolute time via `goToAndStop`              |
-| `@remotion/lottie` runtime      | `lottie-web` from CDN — drop the React wrapper                                                                    |
+| `@remotion/lottie` runtime      | Reviewed local `lottie-web` light build (see lottie.md)                                                                    |
 
 ## Fonts
 

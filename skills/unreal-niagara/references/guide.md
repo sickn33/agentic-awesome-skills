@@ -44,11 +44,11 @@ Say which of these you ran.
    returned component is valid and active, then (for a one-shot) that it has finished after its
    lifetime. Niagara needs a renderer, so run it with `-RenderOffscreen` rather than `-nullrhi`:
    `UnrealEditor-Cmd <Project>.uproject -ExecCmds="Automation RunTest Project.Functional Tests;Quit" -unattended -RenderOffscreen -ReportExportPath="<dir>"`.
-4. **Ask the user** to run PIE and use the Niagara Debugger (Tools > Debug > Niagara Debugger)
-   or the console: `fx.Niagara.Debug.Hud Enabled=1` for the debug HUD, `fx.Niagara.DumpComponents`
-   to list live components in the log, `stat Niagara` for cost. Ask them to report whether the
-   effect appears, whether it disappears when its origin leaves the screen (bounds), and the
-   active component count after a minute of play (leaks).
+4. **Check in motion.** In PIE, use Tools > Debug > Niagara Debugger, or
+   `fx.Niagara.Debug.Hud Enabled=1`. Move the origin off screen while the particles
+   remain visible to reveal bad bounds. Compare `fx.Niagara.DumpComponents` before
+   repeated activations and after all particles expire. Check `stat Niagara` for cost.
+   Report what you could observe and which checks still need a renderer.
 5. **Optional:** Epic's `unreal-mcp` skill can author and inspect Niagara systems in a running
    editor when it is installed; the checks above do not need it.
 
@@ -84,6 +84,7 @@ Say which of these you ran.
 
 ## Related skills
 
+- `game-visuals` can help choose where a sparkle belongs and how it should react to light.
 - `shader-programming`: particle material and shader concepts.
 - `game-feel`: shake, hit-stop and timing around the effect.
 - `unreal-cpp-gameplay`: module setup and the actors that spawn effects.
@@ -91,13 +92,14 @@ Say which of these you ran.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Reviewed the 5.9 release notes on 2026-12-14. The examples are based on 5.8
+documentation. Check the specified engine version in the editor before shipping.
 
-- Current release: UE 5.8 (5.8.4 hotfix, October 2026); UE 5.9 is in Preview.
-- 5.8: new Spawn By Trigger module, Random Jitter and Ramp In/Out dynamic inputs, GPU bitonic
-  sort for small particle counts, and a `FiltersEnabled=` option for the debug HUD command.
-- 5.9 Preview: the Unreal Animation Framework gains a Play Niagara Effect notify handler, and
-  AVBOIT order-independent transparency changes how overlapping translucent particles blend.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
-  [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
+- UE 5.9 fixes `NiagaraDataInterfaceWater` closest-body lookup with World Partition.
+  If a water effect follows the wrong body on an older pin, reproduce by loading the
+  emitter before and after the water cell. Check the engine change before rewriting it.
+- UE 5.8 introduced Spawn By Trigger, Random Jitter and Ramp In/Out dynamic inputs
+  and the `FiltersEnabled=` option on the debug HUD command.
+- [UE 5.9 release notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes?application_version=5.9),
+  [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [Niagara Debugger](https://dev.epicgames.com/documentation/unreal-engine/niagara-debugger-for-unreal-engine).

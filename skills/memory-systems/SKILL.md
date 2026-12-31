@@ -135,6 +135,10 @@ Identify outdated facts, merge related facts, update validity periods, archive o
 
 ## Practical Guidance
 
+### Test corrections and erasure
+
+Record when a fact applied and when the system learned it. After a correction, test historical and current queries separately. After erasure, invalidate affected summaries, indexes and caches, then replay a delayed import and restart the reader. Confirm the deleted fact stays absent while an unrelated permitted record remains retrievable. Distinguish an unavailable store from an empty result.
+
 ### Integration with Context
 
 Memories must integrate with context systems to be useful. Use just-in-time memory loading to retrieve relevant memories when needed. Use strategic injection to place memories in attention-favored positions.

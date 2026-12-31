@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -38,11 +38,13 @@ A Supabase query, RPC or migration, 'db push', 'supabase link', RLS or grants, a
 ## Supabase's own skills: get them, prefer them for the API
 
 - **Use Supabase's own skills for its APIs and Postgres mechanics.** `supabase` covers any Supabase task: client libraries, auth, the CLI, the MCP server, schema changes. `supabase-postgres-best-practices` covers anything that lives in Postgres: tables, types, indexes, functions, migrations, RLS. Both come from the GitHub repository `supabase/agent-skills`.
-- **Install and vendor the skills instead of relying on API memory.** Run `npx skills add supabase/agent-skills`. This uses the open `skills` CLI, and the Supabase dashboard's *Connect → MCP* page offers the same command (observed `2026-08`). Vendor them into the product's skills folder (`.claude/skills/` or `.agents/skills/`) so they load whenever Supabase is touched. Prefer them over training-era memory of the API.
+- Use already reviewed Supabase references for the frameworks in this project. Any new installation needs approval of the source, revision and files. Inspect the package before enabling it.
 - **Pin them.** A `skills-lock.json` at the repository root records each skill's source repository, its path and a content hash. `npx skills update` refreshes them on purpose, never by surprise.
 - **Refuse vendor suggestions that contradict this skill.** These include `@supabase/ssr` and a key in the browser; RLS policies written to match an access model; applying a migration through the MCP; schema edits in the dashboard; `supabase link` to whichever project you are working on.
 
 ## The choices
+
+For private uploads, authorize the workspace and object path on the server before issuing a short-lived upload ticket. Limit file size and type at storage and verify the completed object before attaching it to a record. Never include a privileged project key in the browser.
 
 1. **Only the app server holds the secret key.** One server-only module holds it, with no session persistence. No browser ever holds a Supabase key, so `@supabase/ssr`, the anon or publishable key in app code, and browser-side queries are all out, whatever the quickstarts show. **Give every other database runtime its own Postgres login, never the secret key.** For a Worker, worker box or job on another host, use one group role per component holding EXECUTE on that component's functions only, and one login per environment that cannot bypass RLS. A leaked login then does only what its component does. → `references/access-model.md § A second runtime`
 2. **RLS is on with zero policies on every table: deny-all for every role that cannot bypass it.** RLS is therefore *not* the tenant isolation; the three authorization functions are (`saas-authorization`). Also:
@@ -134,4 +136,4 @@ Every schema change reached each database through a repository migration. No cli
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/app-stack/skills/supabase-production).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/app-stack/skills/supabase-production).

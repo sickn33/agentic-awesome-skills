@@ -73,7 +73,7 @@ Start the icon side at `2px` less padding than the text side, then judge by eye.
 
 ### Play button triangles
 
-A triangle's geometric center sits left of its visual center, so shift it toward its point:
+A triangle centered by its bounding box looks pushed toward its flat side, so shift it toward its point:
 
 ```css
 .play-button svg {
@@ -160,7 +160,5 @@ The transparent border keeps the box the same size as the border it replaces.
   alt={alt}
 />
 ```
-
-Never `outline-slate-*`, `outline-zinc-*`, `outline-neutral-*` or a palette near-black such as `#111827`.
 
 Use `outline` rather than `border` because it never changes the image's size. At `outline-offset: -1px` it sits just inside the edge and follows the corner radius.

@@ -1,46 +1,54 @@
 # ldraw-buildings
 
-## Copper Lane: a parameterized streetscape
+## Architecture brief
 
-`examples/copper-lane/`: an original botanical bookshop (three storeys, tan/green) beside a two-storey sand-green townhouse, with green-and-white awnings, a gold BOOKS sign, arched flower windows, embossed masonry, a dormer, a stepped clock pediment, layered leaf trees and fluted lamps. Five furnished storeys lift off for access. 1,655 placements resolve without errors and the BOMs match. It is an original example, not a recreation of set 10270.
+Record massing, storey heights, entrance hierarchy, roof shapes, recessed glazing, supported projections and the street/landscape relationship. Keep quieter walls beside focal details. Choose one focal feature and its detail vocabulary for your own model; Copper Lane is one worked example, not a universal design.
+
+## Worked example: Copper Lane
+
+`examples/copper-lane/`: the Leaf and Letter botanical bookshop (three storeys, tan/green) beside the quieter sand-green Rose House (two storeys), with green-and-white awnings, a gold BOOKS sign, arched flower windows, embossed masonry, a dormer, a stepped clock pediment, layered leaf trees and fluted lamps. 1,655 physical placements across nineteen FILE blocks; five furnished storeys lift off for access.
 
 ```sh
 .venv/bin/python examples/copper-lane/generate.py
 ./ldraw-agent build examples/copper-lane/scene.plan.json --output output/copper-lane.mpd --detail summary
 ./ldraw-agent render output/copper-lane.mpd --outdir output/copper-lane-review
 ./ldraw-agent compare-bom output/copper-lane.mpd --csv output/copper-lane-review/leocad-bom.csv
+.venv/bin/python examples/copper-lane/generate.py --floors 4 --outdir output/four-storeys
+./ldraw-agent design details arched-window --output output/window.plan.json
 ```
 
-- **Structure:** `scene.plan.json` places the street and buildings; `buildings.plan.json` defines storeys and roofs; `details.plan.json` defines reusable windows, doors, furniture and landscaping. Paths in `includes` are relative to the declaring plan.
-- **Generator:** `generate.py --floors 4 --outdir output/four-storeys` makes a four-storey shop and three-storey house. Edit the generator for persistent changes; direct JSON edits are overwritten when regenerating. It uses the shared detail recipes (`ldraw_tools/details.py`), palette roles (`ldraw_tools/data/design-palettes.json`) and `@category.Symbol` / `@colours.Name` values.
-- **Storey anchors:** a storey's `base` is its floor-plate underside at Y=8 and `next` the cornice top at Y=-160, so each attachment advances 168 LDU. Each arch replaces reserved wall cells; the dormer replaces conflicting roof slopes; the awning's two-row support beam meets real slope sockets.
-- **Limits:** floors lift off, with no stairwell or minifigures; interiors are simple reading rooms (bookcase and table repeated in every floor). The open area above each front frame is an unglazed arch. `detail-flower-planter` is actually a small layered tree on a flowered base. Isolated roof sections render yellow from colour inheritance; the parents are blue and red.
+- **Plan structure:** `scene.plan.json` places the street and buildings; `buildings.plan.json` defines storeys and roofs; `details.plan.json` defines reusable windows, doors, furniture and landscaping. Paths in `includes` are relative to their declaring plan.
+- **Edit the generator**, not the JSON: direct edits are overwritten on regeneration. The generator uses shared detail recipes (`ldraw_tools/details.py`), palette roles (`ldraw_tools/data/design-palettes.json`) and `@category.Symbol` / `@colours.Name` values. Edit the shared recipes to improve details across models.
+- **Storey anchors:** `base` is the floor-plate underside at Y=8; `next` is the cornice top at Y=-160, so each storey advances 168 LDU.
+- **Reserve before detailing:** each arch replaces reserved wall cells; the dormer replaces conflicting roof slopes; the awning's two-row support beam meets the slopes' real sockets.
+- Interiors show when each storey is rendered separately. No stairwell or minifigures; the open area above each front frame is an unglazed arch opening.
+- Full-scene contacts are skipped in auto mode at this size; collisions and connection/stability limits still need review. Not a recreation of set 10270 and not a retail availability guarantee.
 
-### Decisions made from the renders
+| Section | Role |
+|---|---|
+| `lane-ground.ldr` | open-topped shop storey: awnings, BOOKS sign, glazing, bookcase/table interior |
+| `lane-upper.ldr` | tan reading-room storey, repeated twice above the shop |
+| `lane-house-ground.ldr`, `lane-house-upper.ldr` | house floors with flower windows and paired rear/side glazing |
+| `lane-roof.ldr`, `lane-house-roof.ldr` | cut-in dormer roof (blue in the parent) and stepped clock pediment roof (red); isolated renders show inherited colours as yellow |
+| `lane-window.ldr`, `detail-arched-window.ldr`, `lane-house-window.ldr` | stacked frame/pane windows; arch with flower sill |
+| `detail-striped-awning.ldr` | alternating green/white slopes on a rear support beam |
+| `detail-book-sign.ldr` | printed gold BOOKS tile on green side-stud supports |
+| `detail-flower-planter.ldr` | despite its name, a small layered tree on a flowered base |
+| `lane-tall-tree.ldr`, `lane-lamp.ldr` | taller round-trunk tree; fluted lamp post |
+
+### Design revisions made from the actual views
 
 | Observed weakness | Revision |
 |---|---|
-| Front walls read as repeated brick grids with small openings. | Reserve six-stud window bays, use real arch/frame/pane parts, project the sills and cornice, and confine embossed masonry mostly to lower courses. |
-| The roofs had little individual character. | Cut a dormer opening into the bookshop's slope layout; give the house a stepped clock pediment and a different roof colour. |
-| The shop did not read clearly from the street. | Add tall display glazing, green-and-white awnings and a sign above them. |
-| The first sign's two white page tiles looked like a blank plaque. | Search the categories for patterned book tiles, open a LeoCAD shortlist, and use the actual metallic-gold BOOKS tile on the side-stud mounts. |
-| One-piece tree candidates looked mechanically ribbed. | Build four foliage layers on round trunks, vary leaf orientation and tree height, and use small flowers at the base. |
-| Exposed side walls looked blank in the home view. | Reserve openings for two vertical window pairs per storey on each exposed side. Keep the party walls solid. |
-| The first awning beam did not meet the slopes' underside sockets. | Replace it with a two-row beam: its front row mates the sockets at local Z=-20 and its rear row attaches to the cornice. |
+| Front walls read as repeated brick grids with small openings | reserve six-stud window bays, real arch/frame/pane parts, projected sills and cornice; embossed masonry mostly on lower courses |
+| Roofs had little character | cut a dormer into the bookshop's slopes; give the house a stepped clock pediment and another roof colour |
+| The shop did not read from the street | tall display glazing, green-and-white awnings and a sign |
+| Two white page tiles looked like a blank plaque | search categories for patterned book tiles, open a shortlist, use the metallic-gold BOOKS tile |
+| One-piece trees looked mechanically ribbed | four foliage layers on round trunks, varied leaf orientation and height, small flowers at the base |
+| Exposed side walls looked blank | two vertical window pairs per storey on each exposed side; party walls stay solid |
+| The first awning beam missed the slopes' underside sockets | a two-row beam: front row mates the sockets at local Z=-20, rear row attaches to the cornice |
 
-Lesson: geometry passing is only the starting condition. Give each building a different identity (palette, roof silhouette, focal fitting) and connect them with shared rhythm (arch proportions, flower accents). Choose your own focal feature and detail vocabulary for a new model, and review its renders afresh.
-
-### Review at three scales
-
-```sh
-./ldraw-agent inspect output/copper-lane.mpd --section lane-ground.ldr --colour 19 \
-  --contacts all --detail summary --report output/ground-inspection.json
-./ldraw-agent render output/copper-lane.mpd --section lane-ground.ldr --colour 19 \
-  --outdir output/ground-review --views home top
-./ldraw-agent validate output/copper-lane.mpd --geometry --detail summary
-```
-
-Detail (window, hinge, one angled roof joint) → module (a floor or roof with `--section` and `--colour`; renders of extracted floors expose rooms a closed exterior hides) → scene (whole assembly, cross-module overlaps, BOM, several views). Whole-scene contacts are skipped automatically above 500 placements; collision coverage is then incomplete.
+Evidence: 1,655 placements without errors; Python/LeoCAD BOMs match. Local checks show intended mating geometry, not material intersection, strength, stability or colour availability.
 
 ## Learn from a complex real model: the 10270 Bookshop
 
@@ -50,21 +58,21 @@ Study structure before geometry:
 ./ldraw-agent study data/models-annotated/10270-1.mpd --report output/bookshop-study.json
 ```
 
-`study --detail full` reports the FILE hierarchy, direct vs expanded counts, reuse, reachability, steps, authors/licences, frequent parts, BOM and validation findings (default summary limit 30 rows; `--limit`). It is informational: read `source_checks_passed`. The Bookshop has 42 definitions (25 assemblies, 17 embedded DATs); the main scene reaches 2,456 physical placements of 245 distinct references.
+`study --detail full` reports the FILE hierarchy, direct vs expanded counts, reuse, reachability, steps, authors/licences, frequent parts, BOM and validation findings (summary rows default to 30; `--limit`). It is informational: exit 0 does not mean `source_checks_passed` is true. A `.dat` definition is a physical-part boundary. The Bookshop has 42 definitions (25 assemblies, 17 embedded DATs); the main scene reaches 39 definitions and 2,456 placements of 245 references. Two minifigure blocks and the aeroplane are unreachable: the annotation mentioning minifigures is not evidence that the scene contains them.
 
-| FILE name | Physical placements | What to study |
+| FILE name | Placements | What to study |
 |---|---:|---|
-| `10270 - Stair Step.ldr` | 4, instantiated 17 times | Repeat a small local construction with different rigid transforms. |
-| `10270 - Window-1.ldr` | 14, instantiated twice | A framed window as a reusable façade detail. |
-| `10270 - Bookshelf-1.ldr` | 15 | Small interior module and part palette. |
-| `10270 - Pendulum_Clock.ldr` | 27 | A detailed object inspected independently from its room. |
-| `10270 - Building-1_Second_Floor.ldr` | 342 | Floor envelope, furnishings, stairs, and their shared coordinate frame. |
-| `10270 - Building-1_Roof.ldr` | 242 | Roof modules, decorative subassemblies, and orientation. |
-| `10270 - Building-2_First_Floor_Balcony.ldr` | 86 | An interface with a separately placed building storey. |
+| `10270 - Stair Step.ldr` | 4, ×17 | repeat a small construction with different rigid transforms |
+| `10270 - Window-1.ldr` | 14, ×2 | a framed window as a reusable façade detail |
+| `10270 - Bookshelf-1.ldr` | 15 | small interior module and part palette |
+| `10270 - Pendulum_Clock.ldr` | 27 | a detailed object inspected apart from its room |
+| `10270 - Building-1_Second_Floor.ldr` | 342 | floor envelope, furnishings, stairs, shared frame |
+| `10270 - Building-1_Roof.ldr` | 242 | roof modules, decorative subassemblies, orientation |
+| `10270 - Building-2_First_Floor_Balcony.ldr` | 86 | an interface with a separately placed storey |
 
 Read a section with `sections FILE --section NAME`; bounded geometry with `inspect FILE --section NAME --colour 15 --detail full --limit 30`.
 
-**Do not inherit its problems.** The annotated Bookshop has 18 comments between `BFC INVERTNEXT` and its target line, 215 placement matrices rounded to three decimals, and a duplicated `3010.dat` at `(148,-129,0)` in the townhouse ground floor. It is not a physically valid golden fixture.
+**Do not inherit its problems.** The annotated Bookshop has 18 comments between `BFC INVERTNEXT` and its target line, 215 placement matrices rounded to three decimals, and a duplicated `3010.dat` at `(148,-129,0)` in the townhouse ground floor. It is not a physically valid golden fixture. The full audit and its `study` report are in `examples/dormer-balcony/`, the package built from this set.
 
 ```sh
 ./ldraw-agent extract data/models-annotated/10270-1.mpd \
@@ -80,14 +88,14 @@ Read a section with `sections FILE --section NAME`; bounded geometry with `inspe
 
 - Use the returned `root` name when importing; keep the `.manifest.json` (source hash, renames, authors/licences, edits) beside the asset. Repeated imports need distinct namespaces.
 - `--repair-bfc-comments` only moves comments ahead of INVERTNEXT. `--normalize-rotations` projects matrices with orthogonality error above 1e-4 and at most 0.002 to proper rotations, recording each change: an explicit approximation, not design intent. Larger scale/shear and reflections stay and fail.
-- Extraction writes a review artifact even when checks fail, then returns 1.
+- Extraction writes a review artifact even when checks fail, then returns 1; it never silently deletes bad placements.
 
-Real-set building entries in the submodel atlas: 10 hinged corner roof, S03 patterned floor, S06 clipped-vine column, S07 glazed wall built in its own frame, S10 recessed entrance (`./ldraw-agent examples --family submodel`).
+Real-set building entries in the submodel atlas: hinged corner roof (10), patterned floor (S03), clipped-vine column (S06), glazed wall built in its own frame (S07), recessed entrance (S10): `./ldraw-agent examples --family submodel`.
 
 ## Source docs
 
-Verbatim copies, for details not covered above:
+Additional documentation in the pinned upstream tree:
 
-- [examples/copper-lane/README.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/buildings/references/examples-copper-lane-README.md)
-- [examples/copper-lane/visual-review.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/buildings/references/examples-copper-lane-visual-review.md)
-- [docs/reports/bookshop-source-audit.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/buildings/references/docs-reports-bookshop-source-audit.md)
+- [examples/copper-lane/README.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/design-models/buildings/references/examples-copper-lane-README.md)
+- [examples/copper-lane/visual-review.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/design-models/buildings/references/examples-copper-lane-visual-review.md)
+- [examples/dormer-balcony/bookshop-source-audit.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/design-models/buildings/references/examples-dormer-balcony-bookshop-source-audit.md)

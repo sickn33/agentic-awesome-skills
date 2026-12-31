@@ -10,7 +10,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: product
 ---
@@ -102,6 +102,8 @@ product-engineering-start-here we have a bug in sign-in      Codex, plugin insta
 **Small fixes go straight to the build and its verification.** The steps below apply to work that has them. Taking a one-line copy change through a proposal and plan teaches everyone to skip the steps that matter.
 
 ## The lifecycle
+
+Separate preliminary previews from release approval. Identify the tested revision, what changed, outstanding checks and the actions the owner can try. Confirm the audience and access before publishing a preview. Ask separately for each tunnel and obtain a new decision before production promotion.
 
 ### 1. Start
 
@@ -199,4 +201,4 @@ You know the next step, which skill does it, and what you will be asked to check
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/product/skills/start-here).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/product/skills/start-here).

@@ -38,7 +38,7 @@ Send a read-only GET request to the Markdown endpoint with the target after the
 host:
 
 ```bash
-curl -sS https://md.replynodes.com/example.com
+curl --fail-with-body -H 'X-Format: markdown' 'https://md.replynodes.com/https://example.com/'
 ```
 
 Request shape:
@@ -49,6 +49,8 @@ GET https://md.replynodes.com/<target>
 
 The response is the public webpage as clean Markdown. Keep the original target
 with the returned text so citations and source references remain accurate.
+
+Use `X-Format: markdown` for bare page text. Check `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` for the current daily allowance per client IP. Do not send signed URLs, private hosts, embedded credentials or confidential query parameters.
 
 ## Workflow
 

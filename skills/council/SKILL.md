@@ -22,6 +22,8 @@ Use when the user requests /council or wants competing options tested against ex
 - `/council --duo Should we ship the beta today?` Contrast the cost of delay with rollback risk. End with a test that would resolve the disagreement, without a vote.
 
 
+For evidence questions, test selection bias before voting. If a team cites only successful launches, ask which launches were abandoned and how including them could change the verdict. Distinguish missing observations from a panelist’s interpretation of the visible sample. Record the missing denominator as an uncertainty when it cannot be recovered.
+
 ## Invocation Patterns
 
 ```

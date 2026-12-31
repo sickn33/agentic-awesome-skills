@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -79,6 +79,8 @@ Each stage in depth — what doing it well looks like, the owner's part, the tra
 **Split stage 8 when needed without delaying its front-door block C.** Its billing block, with the plan limits and pricing page, comes before go-live, because a product charges its first real users unless the owner makes it free (`propose` § 5). Real payments need production's instance and payment account, so the first paying users arrive at go-live. Until billing lands, public pages name no price: sample prices never reach a stranger. When the owner already runs a product on the same stack, look for its front door first and start from it.
 
 ## Group stages into phases the owner can try
+
+Track deferred work in a backlog linked from the plan. For each item, record the affected journey, why it is deferred, who decided and the event that should reopen it. Before assigning a phase, review those triggers. A broad approval does not settle a new decision about accounts, spending or deployment.
 
 **Let the coordinator choose phase boundaries for agent capacity and quality.** Apply `release-gate` § Stage and phase close for cadence. A first version often fits three phases; this is a suggestion, not a required grouping:
 
@@ -201,4 +203,4 @@ The agent can name the current stage and its missing completion evidence from co
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/app-stack/skills/app-lifecycle).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/app-stack/skills/app-lifecycle).

@@ -19,12 +19,12 @@ export const MyComp = () => (
 );
 ```
 
-Translates to:
+Use a locally reviewed copy of the light SVG build at the path below. The full player can execute JavaScript expressions embedded in animation data. Keep expressions disabled and inspect external asset references before previewing.
 
 ```html
 <div id="stage" ...>
   <div id="lottie-anim" style="width:100%;height:100%"></div>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+  <script src="assets/lottie_light.min.js"></script>
   <script>
     const anim = lottie.loadAnimation({
       container: document.getElementById("lottie-anim"),
@@ -106,12 +106,9 @@ animation logic is already self-contained — neither Remotion nor HF
 
 ## After Effects → Lottie limitations
 
-Lottie supports a subset of After Effects features. Expressions, most
-Effects (drop shadow, color overlay), all blend modes beyond Normal/Add/
-Multiply, luma mattes, and most 3D parameters are not supported. If the
-Remotion composition uses a Lottie file that depends on these, the
-animation will break in BOTH Remotion and HF — this isn't a translation
-problem, it's a Lottie limitation. See
+The light player omits expressions. Check support for other After Effects features, including
+effects such as drop shadows, blend modes, luma mattes and 3D parameters.
+Compare representative frames before accepting the conversion. See
 [airbnb/lottie/after-effects.md](https://github.com/airbnb/lottie/blob/master/after-effects.md)
 for the full supported feature list.
 

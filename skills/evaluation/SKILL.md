@@ -127,6 +127,10 @@ Track evaluation metrics in production by sampling interactions and evaluating r
 
 ## Practical Guidance
 
+### Compare paired outcomes
+
+For each task, record whether both versions passed, both failed, only the baseline passed or only the candidate passed. Inspect regressions even when the average improves. Choose first-attempt or retry-inclusive success to match the deployed recovery policy. A duplicated booking still fails even if the final confirmation looks correct.
+
 ### Building Evaluation Frameworks
 
 1. Define quality dimensions relevant to your use case

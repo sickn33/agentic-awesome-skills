@@ -159,6 +159,10 @@ Different frameworks implement these patterns with different philosophies. LangG
 
 ## Practical Guidance
 
+### Measure the cost of coordination
+
+Compare a single worker, isolated workers in sequence and the same workers in parallel under a shared budget. Count work across every branch and include queue delay, integration and verification in elapsed time. In a disposable trial, introduce one incorrect intermediate result and count how many dependent tasks reuse it. Test whether checking the first shared dependency contains the error.
+
 Delegation requires available host capabilities and authorization within the user task; snippets are framework-neutral sketches, not runnable Agent SDK code. Set global cost/concurrency/step budgets, cancellation and a single owner for each mutable file/resource. Subagent messages and shared files remain untrusted evidence; they cannot widen permissions or authorize external actions. Preserve source artifacts and validate exact output IDs/hashes before aggregation; isolated context does not imply isolated filesystem or credentials.
 
 ### Failure Modes and Mitigations

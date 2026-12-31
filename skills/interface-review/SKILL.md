@@ -10,7 +10,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/jakubkrehel/skills/blob/60bf140e43c98b248e6594487384ec967e89d98a/LICENSE
 author: jakubkrehel
-upstream_commit: 60bf140e43c98b248e6594487384ec967e89d98a
+upstream_commit: 46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6
 date_added: "2026-11-06"
 ---
 ## When to Use
@@ -32,7 +32,7 @@ Correctness, tests, security and performance belong to the project's general cod
 
 ## The change, not the codebase
 
-The author is asking "did I make this worse?". Report what the change caused and stay mostly quiet about what it merely touched. Three pre-existing findings is a courtesy; thirty is a different review and one nobody asked for.
+Report what the change caused and stay mostly quiet about what it merely touched.
 
 Read the whole diff before forming an opinion of it. A skimmed diff produces findings about code the next hunk already fixed.
 
@@ -110,15 +110,15 @@ Do not report scope creep. Whether a change does too much is a process question,
 
 ## 7. Hand the review to `better-interface`
 
-Hand `better-interface` the scope block, the affected surfaces and a status on every finding, and report in the format below.
+Hand `better-interface` the scope block and the affected surfaces. Give every finding its domain reviews return a status per **Classify every finding**, and report in the format below.
 
-If `better-interface` is unavailable, report the resolved scope and the file inventory, name it as the missing skill and stop. Do not invent a severity scale, a cap or a verdict.
+If `better-interface` is unavailable, report the scope block and the files in scope, name it as the missing skill and stop. Do not invent a severity scale, a cap or a verdict.
 
 ## Never mutate the working tree
 
 A change review is read-only, including the checkout. `git fetch` writes only to `.git` and is permitted. `gh pr checkout`, `git checkout`, `git switch` and `git stash` rewrite the files the author has open, so they are never permitted. Fetch pull request refs and read them in place.
 
-Rendered verification is opt-in here, in place of `better-interface`'s **Verify what can be verified**. Mark visual and runtime claims **Not verified** unless the project exposes a cheap preview or the user asks for a rendered review. For `working` and `branch`, the checkout already is the head, so render it in place. For any other target, render an isolated worktree such as `git worktree add /tmp/review-<n> refs/remotes/pr/<n>` and remove it when done.
+Rendered verification is opt-in here, in place of `better-interface`'s **Verify what can be verified**. Mark visual and runtime claims **Not verified** unless the project exposes a cheap preview or the user asks for a rendered review. A removal read off the diff with nothing replacing it is a source finding and needs no render. For `working` and `branch`, the checkout already is the head, so render it in place. For any other target, render an isolated worktree such as `git worktree add /tmp/review-<n> refs/remotes/pr/<n>` and remove it when done.
 
 ## Before you finish
 
@@ -129,7 +129,7 @@ Rendered verification is opt-in here, in place of `better-interface`'s **Verify 
 | A changed shared component with no consumer under `Surfaces expanded` | Expand to its consumers and name the ones you skipped |
 | A deleted `aria-label`, `outline` or `prefers-reduced-motion` with no finding and no note | Route it to its owner through [Removed signals](removed-signals.md) |
 | A `Regression` whose removed attribute reappears elsewhere in the diff | Check the [equivalent replacements](removed-signals.md#equivalent-replacements) first |
-| A finding on an untouched consumer of a changed token statused `Pre-existing` | The change caused it, so it is `Introduced` or `Regression` |
+| A finding on an untouched consumer of a changed token statused `Pre-existing` | Restatus it per **Classify every finding** |
 | A line outside every hunk statused `Introduced` with no causing change named | Blame it against the reviewed range |
 | `gh pr checkout` or `git switch` in the command log | Fetch the ref and read files with `git show` |
 | A cited line that does not match `git show <head-ref>:path` | Cite against the head ref named in the scope block |
@@ -158,7 +158,7 @@ Then the findings, with a `Status` column per **Classify every finding**:
 
 With no `Introduced` or `Regression` findings, omit the table and state "No actionable interface findings in this change."
 
-Then `Pre-existing` findings, at most three, highest severity first, stated plainly as not this change's responsibility. Omit the section when there are none.
+Then `Pre-existing` findings, at most three, highest severity first, stated plainly as not this change's responsibility. Say how many more exist. Omit the section when there are none.
 
 | Severity | Domain | Location | Issue |
 | --- | --- | --- | --- |
@@ -177,4 +177,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `60bf140e43c98b248e6594487384ec967e89d98a` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.

@@ -36,6 +36,8 @@ Source repository: [github.com/longbridge/skills](https://github.com/longbridge/
 
 ## Scope and data verification
 
+For Singapore symbols, distinguish reference coverage from live feeds. Check whether the installed integration actually offers quotes, candles and order book data for that market. If it only provides fundamentals and trading sessions, identify the unavailable series rather than presenting them as delayed prices.
+
 AAS bundles this guide only, not the upstream collection or CLI. Inspect the actual installed version/tool schemas and current data entitlements. Verify market, exchange, currency, timestamp, delay and corporate-action adjustments; broad language support does not establish symbol coverage. Use existing scoped credentials. Reading a portfolio does not authorize orders, watchlist changes, transfers or broader trading permissions. Keep account data private and do not send it to another provider without consent.
 
 ## How It Works

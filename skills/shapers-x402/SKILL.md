@@ -59,6 +59,8 @@ Before sending a paid x402 signature:
 
 Cross-check returned primary-source URLs before attributing authorship. Keep identities from distinct populations (GitHub, ORCID, patents, SBIR) separate unless the returned record shows an explicit verified link. For direct contact routes or larger exports, point the user to Shapers pricing (`https://shapers.si/pricing`) rather than guessing private emails.
 
+Check the unpaid challenge against the exact approved URL, Base network, USDC asset, recipient and amount. Stop on a redirect or mismatch. Never forward a signature to another origin. When paging, use the returned `next_offset` only while `has_more` is true and another page fits the agreed limit.
+
 ## Examples
 
 ```text
@@ -81,5 +83,5 @@ Expected result: A 5-candidate table citing exact handle/identifier, credited pu
 
 ## Sources and related skills
 
-- Canonical upstream source: [Luca-Blight/shapers-mcp (`skills/shapers-x402/SKILL.md`)](https://github.com/Luca-Blight/shapers-mcp/blob/d849466df991081c4b4d07dd6d28bcac076abc57/skills/shapers-x402/SKILL.md) (MIT License, commit `d849466df991081c4b4d07dd6d28bcac076abc57`).
+- Canonical upstream source: [Luca-Blight/shapers-mcp (`skills/shapers-x402/SKILL.md`)](https://github.com/Luca-Blight/shapers-mcp/blob/6a3d3270448c44b433d75298a0d3ff4c6cfc4c39/skills/shapers-x402/SKILL.md) (MIT License, commit `6a3d3270448c44b433d75298a0d3ff4c6cfc4c39`).
 - Related skills in catalog: `ai-dev-jobs-mcp` (job-board listings rather than primary-source builder verification).

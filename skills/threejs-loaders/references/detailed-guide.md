@@ -2,662 +2,149 @@
 
 > This file contains the detailed procedure and reference material extracted from `SKILL.md` for focused loading. The root skill defines activation, examples, safety constraints, and limitations.
 
-## Quick Start
-
 Pin Three.js and its addons/decoder assets to compatible versions. Remote models can reference more URLs and contain huge/decompression-heavy geometry/textures: allowlist resource origins, bound file/dimension/decode budgets and avoid forwarding credentials. Review decoder JS/WASM provenance or self-host pinned files. Examples assume an initialized renderer/scene and are separate snippets, not one program. Keep animation mixers alive and update with frame delta.
+
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+
+## Quick Start
 
 ```javascript
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-// Load GLTF model
-const loader = new GLTFLoader();
-loader.load("model.glb", (gltf) => {
-  scene.add(gltf.scene);
-});
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
 
-// Load texture
-const textureLoader = new THREE.TextureLoader();
-const texture = textureLoader.load("texture.jpg");
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; // glTF PBR materials render black without lights or an environment
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(2, 1.5, 3);
+camera.lookAt(0, 0, 0);
+
+const gltf = await new GLTFLoader().loadAsync("model.glb");
+scene.add(gltf.scene);
+
+function animate() {
+  renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(animate);
 ```
-
 
 ## LoadingManager
 
-Coordinate multiple loaders and track progress.
+One manager coordinates several loaders and reports combined progress. `loadAsync` still rejects on failure; `manager.onError` fires as well.
 
-```javascript
-const manager = new THREE.LoadingManager();
-const failedAssets = new Set();
-
-// Callbacks
-manager.onStart = (url, loaded, total) => {
-  console.log(`Started loading: ${url}`);
-};
-
-manager.onLoad = () => {
-  console.log("All assets loaded!");
-  if (failedAssets.size === 0) startGame();
-  else showLoadFailure([...failedAssets]); // application-defined UI
-};
-
-manager.onProgress = (url, loaded, total) => {
-  const progress = (loaded / total) * 100;
-  console.log(`Loading: ${progress.toFixed(1)}%`);
-  updateProgressBar(progress);
-};
-
-manager.onError = (url) => {
-  failedAssets.add(url);
-  console.error(`Error loading: ${url}`);
-};
-
-// Use manager with loaders
-const textureLoader = new THREE.TextureLoader(manager);
-const gltfLoader = new GLTFLoader(manager);
-
-// Load assets
-textureLoader.load("texture1.jpg");
-textureLoader.load("texture2.jpg");
-gltfLoader.load("model.glb");
-// onLoad fires when ALL are complete
-```
-
+`manager.abort()` cancels in-flight requests for loaders that load through FileLoader or ImageBitmapLoader (models and the textures inside a glTF, HDR, EXR, KTX2). Loaders that load through an HTML image element, such as TextureLoader, ignore it.
 
 ## Texture Loading
 
-### TextureLoader
+`TextureLoader.load()` returns the texture immediately and fills it in when the image decodes; assign it right away and the first render picks it up. Adding a map to a material that has already rendered without one needs `material.needsUpdate = true`. `onProgress` is never called for image loading.
+
+Color spaces: LDR color images (albedo, emissive) are `SRGBColorSpace`; scalar maps (normal, bump, roughness, metalness, ao, alpha) keep the default `NoColorSpace`. GLTFLoader sets the correct color spaces for the textures it loads, and the HDR loaders below set `LinearSRGBColorSpace` themselves. A texture you load yourself for a glTF model's material needs `map.flipY = false` to match the textures GLTFLoader loads.
+
+## HDR Environments
+
+`HDRLoader` (Radiance `.hdr`) and `EXRLoader` return floating-point equirectangular textures. Both renderers prefilter an equirectangular environment themselves, so no PMREM step is needed for a file — set `mapping` and assign it.
 
 ```javascript
-const loader = new THREE.TextureLoader();
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
-// Callback style
-loader.load(
-  "texture.jpg",
-  (texture) => {
-    // onLoad
-    material.map = texture;
-    material.needsUpdate = true;
-  },
-  undefined, // onProgress - not supported for image loading
-  (error) => {
-    // onError
-    console.error("Error loading texture", error);
-  },
-);
-
-// Synchronous (returns texture, loads async)
-const texture = loader.load("texture.jpg");
-material.map = texture;
+const env = await new HDRLoader().loadAsync("environment.hdr");
+env.mapping = THREE.EquirectangularReflectionMapping;
+scene.environment = env;
+scene.background = env; // without mapping, a background texture draws as a flat screen quad
 ```
 
-### Texture Configuration
+Dim the environment with `scene.environmentIntensity` (and rotate it with `scene.environmentRotation`); `material.envMapIntensity` scales only a material's own `envMap`, which stays null on models lit by `scene.environment`.
 
-```javascript
-const texture = loader.load("texture.jpg", (tex) => {
-  // Color space (important for color accuracy)
-  tex.colorSpace = THREE.SRGBColorSpace; // For color/albedo maps
-  // tex.colorSpace = THREE.NoColorSpace;  // Non-color data maps (normal, roughness)
+`UltraHDRLoader` reads gain-map JPEGs — HDR dynamic range at JPEG file sizes — the same way.
 
-  // Wrapping
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  // ClampToEdgeWrapping, RepeatWrapping, MirroredRepeatWrapping
+## glTF and GLB
 
-  // Repeat/offset
-  tex.repeat.set(2, 2);
-  tex.offset.set(0.5, 0.5);
-  tex.rotation = Math.PI / 4;
-  tex.center.set(0.5, 0.5);
+### Draco, meshopt and KTX2 compression
 
-  // Filtering
-  tex.minFilter = THREE.LinearMipmapLinearFilter; // Default
-  tex.magFilter = THREE.LinearFilter; // Default
-  // NearestFilter - pixelated
-  // LinearFilter - smooth
-  // LinearMipmapLinearFilter - smooth with mipmaps
-
-  // Anisotropic filtering (sharper at angles)
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-
-  // Flip Y (usually true for standard textures)
-  tex.flipY = true;
-
-  tex.needsUpdate = true;
-});
-```
-
-### CubeTextureLoader
-
-For environment maps and skyboxes.
-
-```javascript
-const loader = new THREE.CubeTextureLoader();
-
-// Load 6 faces
-const cubeTexture = loader.load([
-  "px.jpg",
-  "nx.jpg", // positive/negative X
-  "py.jpg",
-  "ny.jpg", // positive/negative Y
-  "pz.jpg",
-  "nz.jpg", // positive/negative Z
-]);
-
-// Use as background
-scene.background = cubeTexture;
-
-// Use as environment map
-scene.environment = cubeTexture;
-material.envMap = cubeTexture;
-```
-
-### HDR/EXR Loading
-
-```javascript
-import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
-import { EXRLoader } from "three/addons/loaders/EXRLoader.js";
-
-// HDR
-const rgbeLoader = new RGBELoader();
-rgbeLoader.load("environment.hdr", (texture) => {
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = texture;
-  scene.background = texture;
-});
-
-// EXR
-const exrLoader = new EXRLoader();
-exrLoader.load("environment.exr", (texture) => {
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = texture;
-});
-```
-
-### PMREMGenerator
-
-Generate prefiltered environment maps for PBR.
-
-```javascript
-import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
-
-const pmremGenerator = new THREE.PMREMGenerator(renderer);
-pmremGenerator.compileEquirectangularShader();
-
-new RGBELoader().load("environment.hdr", (texture) => {
-  const envMap = pmremGenerator.fromEquirectangular(texture).texture;
-
-  scene.environment = envMap;
-  scene.background = envMap;
-
-  texture.dispose();
-  pmremGenerator.dispose();
-});
-```
-
-
-## GLTF/GLB Loading
-
-The most common 3D format for web.
-
-```javascript
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-
-const loader = new GLTFLoader();
-
-loader.load("model.glb", (gltf) => {
-  // The loaded scene
-  const model = gltf.scene;
-  scene.add(model);
-
-  // Animations
-  const animations = gltf.animations;
-  if (animations.length > 0) {
-    const mixer = new THREE.AnimationMixer(model);
-    animations.forEach((clip) => {
-      mixer.clipAction(clip).play();
-    });
-  }
-
-  // Cameras (if any)
-  const cameras = gltf.cameras;
-
-  // Asset info
-  console.log(gltf.asset); // Version, generator, etc.
-
-  // User data from Blender/etc
-  console.log(gltf.userData);
-});
-```
-
-### GLTF with Draco Compression
+The Draco decoder and the Basis transcoder load from the three package by default; call `setDecoderPath` / `setTranscoderPath` only when you host them yourself, and then pin the path to the three release you ship. A file that requires `EXT_meshopt_compression` or `KHR_meshopt_compression` fails to load unless `setMeshoptDecoder` is set.
 
 ```javascript
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-
-const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath(
-  "https://www.gstatic.com/draco/versioned/decoders/1.5.6/",
-);
-dracoLoader.preload();
-
-const gltfLoader = new GLTFLoader();
-gltfLoader.setDRACOLoader(dracoLoader);
-
-gltfLoader.load("compressed-model.glb", (gltf) => {
-  scene.add(gltf.scene);
-});
-```
-
-### GLTF with KTX2 Textures
-
-```javascript
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
-
-const ktx2Loader = new KTX2Loader();
-ktx2Loader.setTranscoderPath(
-  "https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/libs/basis/",
-);
-ktx2Loader.detectSupport(renderer);
-
-const gltfLoader = new GLTFLoader();
-gltfLoader.setKTX2Loader(ktx2Loader);
-
-gltfLoader.load("model-with-ktx2.glb", (gltf) => {
-  scene.add(gltf.scene);
-});
-```
-
-### GLTF with Meshopt Compression (r183)
-
-```javascript
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
-const gltfLoader = new GLTFLoader();
-gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+const gltfLoader = new GLTFLoader()
+  .setDRACOLoader(new DRACOLoader())
+  .setMeshoptDecoder(MeshoptDecoder)
+  .setKTX2Loader(new KTX2Loader().detectSupport(renderer));
 
-gltfLoader.load("compressed-model.glb", (gltf) => {
-  scene.add(gltf.scene);
-});
+const gltf = await gltfLoader.loadAsync("compressed-model.glb");
+scene.add(gltf.scene);
 ```
-
-**KHR_meshopt_compression** is an alternative to Draco that often provides better compression for animated meshes and preserves mesh topology.
-
-### Process GLTF Content
-
-```javascript
-loader.load("model.glb", (gltf) => {
-  const model = gltf.scene;
-
-  // Enable shadows
-  model.traverse((child) => {
-    if (child.isMesh) {
-      child.castShadow = true;
-      child.receiveShadow = true;
-    }
-  });
-
-  // Find specific mesh
-  const head = model.getObjectByName("Head");
-
-  // Adjust materials
-  model.traverse((child) => {
-    if (child.isMesh && child.material) {
-      const materials = Array.isArray(child.material) ? child.material : [child.material];
-      for (const material of materials) {
-        if ("envMapIntensity" in material) material.envMapIntensity = 0.5;
-      }
-    }
-  });
-
-  // Center and scale
-  const box = new THREE.Box3().setFromObject(model);
-  const center = box.getCenter(new THREE.Vector3());
-  const size = box.getSize(new THREE.Vector3());
-
-  model.position.sub(center);
-  const maxDim = Math.max(size.x, size.y, size.z);
-  if (!Number.isFinite(maxDim) || maxDim <= 0) throw new Error("Empty/invalid model bounds");
-  model.scale.setScalar(1 / maxDim);
-
-  scene.add(model);
-});
-```
-
 
 ## Other Model Formats
 
-### OBJ + MTL
-
-```javascript
-import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
-import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
-
-const mtlLoader = new MTLLoader();
-mtlLoader.load("model.mtl", (materials) => {
-  materials.preload();
-
-  const objLoader = new OBJLoader();
-  objLoader.setMaterials(materials);
-  objLoader.load("model.obj", (object) => {
-    scene.add(object);
-  });
-});
-```
-
-### FBX
-
-```javascript
-import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
-
-const loader = new FBXLoader();
-loader.load("model.fbx", (object) => {
-  // FBX often has large scale
-  object.scale.setScalar(0.01);
-
-  // Animations
-  const mixer = new THREE.AnimationMixer(object);
-  object.animations.forEach((clip) => {
-    mixer.clipAction(clip).play();
-  });
-
-  scene.add(object);
-});
-```
-
-### STL
-
-```javascript
-import { STLLoader } from "three/addons/loaders/STLLoader.js";
-
-const loader = new STLLoader();
-loader.load("model.stl", (geometry) => {
-  const material = new THREE.MeshStandardMaterial({ color: 0x888888 });
-  const mesh = new THREE.Mesh(geometry, material);
-  scene.add(mesh);
-});
-```
-
 ### PLY
 
-```javascript
-import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
+The loader honors the file's data types, so `double` properties arrive as attributes backed by a `Float64Array`, which WebGLRenderer cannot upload; convert them to `Float32BufferAttribute` before rendering.
 
-const loader = new PLYLoader();
-loader.load("model.ply", (geometry) => {
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true });
-  const mesh = new THREE.Mesh(geometry, material);
-  scene.add(mesh);
-});
-```
-
-
-## Async/Promise Loading
-
-### Promisified Loader
+### USD
 
 ```javascript
-function loadModel(url) {
-  return new Promise((resolve, reject) => {
-    loader.load(url, resolve, undefined, reject);
-  });
-}
+import { USDLoader } from "three/addons/loaders/USDLoader.js";
 
-// Usage
-async function init() {
-  try {
-    const gltf = await loadModel("model.glb");
-    scene.add(gltf.scene);
-  } catch (error) {
-    console.error("Failed to load model:", error);
-  }
-}
+const model = await new USDLoader().loadAsync("model.usdz"); // USD, USDA, USDC and USDZ archives
+scene.add(model);
 ```
 
-### Load Multiple Assets
+## Request Priority and HTTP Cache
+
+Every loader has `setPriority("high")`, a request-priority hint for the browser, and `setCache("no-cache")`, the HTTP cache mode of its fetch requests (image-element loaders ignore that one).
+
+## Cloning and Disposal
+
+`Object3D.clone()` on a skinned model shares the skeleton: every copy stays bound to the original's bones, so copies follow the original and ignore their own animation. Use `SkeletonUtils.clone()` for instances.
+
+## WebGPU and TSL
 
 ```javascript
-async function loadAssets() {
-  const [modelGltf, envTexture, colorTexture] = await Promise.all([
-    loadGLTF("model.glb"),
-    loadRGBE("environment.hdr"),
-    loadTexture("color.jpg"),
-  ]);
-
-  scene.add(modelGltf.scene);
-  scene.environment = envTexture;
-  material.map = colorTexture;
-}
-
-// Helper functions
-function loadGLTF(url) {
-  return new Promise((resolve, reject) => {
-    new GLTFLoader().load(url, resolve, undefined, reject);
-  });
-}
-
-function loadRGBE(url) {
-  return new Promise((resolve, reject) => {
-    new RGBELoader().load(
-      url,
-      (texture) => {
-        texture.mapping = THREE.EquirectangularReflectionMapping;
-        resolve(texture);
-      },
-      undefined,
-      reject,
-    );
-  });
-}
-
-function loadTexture(url) {
-  return new Promise((resolve, reject) => {
-    new THREE.TextureLoader().load(url, resolve, undefined, reject);
-  });
-}
+import * as THREE from "three/webgpu";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const renderer = new THREE.WebGPURenderer({ antialias: true });
+await renderer.init(); // before any other use of the renderer
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111827); // the WebGPU canvas is transparent by default
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(2, 1.5, 3);
+camera.lookAt(0, 0, 0);
+const gltf = await new GLTFLoader().loadAsync("model.glb"); // loaded materials become node materials automatically
+scene.add(gltf.scene);
+function animate() { renderer.render(scene, camera); } renderer.setAnimationLoop(animate);
 ```
 
+- `ktx2Loader.detectSupport(renderer)` and the `PMREMGenerator` methods (`fromScene`, `fromEquirectangular`, `fromCubemap`) throw before `await renderer.init()`. Max anisotropy is `renderer.getMaxAnisotropy()`; `renderer.capabilities` does not exist under WebGPURenderer.
+- Gaussian splats: `SPLATLoader`, `SPZLoader`, `KSPLATLoader` and `GaussianSplatPLYLoader` load data for `new GaussianSplat(data)` from `three/addons/objects/GaussianSplat.js`, which requires WebGPURenderer. Pass `{ antialiased: false }` as its second argument for splats trained without Mip-Splatting; only SPZLoader reads that from the file, and the default is true.
 
-## Caching
+## Common Mistakes
 
-Object3D.clone shares geometries/materials/textures and is insufficient for independent skinned skeletons: use SkeletonUtils.clone for skinned models and explicitly clone mutable materials as needed. Clearing model Maps does not dispose GPU resources; keep reference counts and dispose unique geometries/materials/textures/render targets only after every clone releases them. The simple cache below has no in-flight deduplication and can double-load concurrent requests.
-
-### Built-in Cache
-
-```javascript
-// Enable cache
-THREE.Cache.enabled = true;
-
-// Clear cache
-THREE.Cache.clear();
-
-// Manual cache management
-THREE.Cache.add("key", data);
-THREE.Cache.get("key");
-THREE.Cache.remove("key");
-```
-
-### Custom Asset Manager
-
-```javascript
-class AssetManager {
-  constructor() {
-    this.textures = new Map();
-    this.models = new Map();
-    this.gltfLoader = new GLTFLoader();
-    this.textureLoader = new THREE.TextureLoader();
-  }
-
-  async loadTexture(key, url) {
-    if (this.textures.has(key)) {
-      return this.textures.get(key);
-    }
-
-    const texture = await new Promise((resolve, reject) => {
-      this.textureLoader.load(url, resolve, undefined, reject);
-    });
-
-    this.textures.set(key, texture);
-    return texture;
-  }
-
-  async loadModel(key, url) {
-    if (this.models.has(key)) {
-      return this.models.get(key).clone();
-    }
-
-    const gltf = await new Promise((resolve, reject) => {
-      this.gltfLoader.load(url, resolve, undefined, reject);
-    });
-
-    this.models.set(key, gltf.scene);
-    return gltf.scene.clone();
-  }
-
-  dispose() {
-    this.textures.forEach((t) => t.dispose());
-    this.textures.clear();
-    this.models.clear();
-  }
-}
-
-// Usage
-const assets = new AssetManager();
-const texture = await assets.loadTexture("brick", "brick.jpg");
-const model = await assets.loadModel("tree", "tree.glb");
-```
-
-
-## Loading from Different Sources
-
-### Data URL / Base64
-
-```javascript
-const loader = new THREE.TextureLoader();
-const texture = loader.load("data:image/png;base64,iVBORw0KGgo...");
-```
-
-### Blob URL
-
-```javascript
-async function loadFromBlob(blob) {
-  const url = URL.createObjectURL(blob);
-  try { return await loadTexture(url); }
-  finally { URL.revokeObjectURL(url); }
-}
-```
-
-### ArrayBuffer
-
-```javascript
-// From fetch
-const response = await fetch("model.glb");
-const buffer = await response.arrayBuffer();
-
-// Parse with loader
-const loader = new GLTFLoader();
-loader.parse(buffer, "", (gltf) => {
-  scene.add(gltf.scene);
-});
-```
-
-### Custom Path/URL
-
-```javascript
-// Set base path
-loader.setPath("assets/models/");
-loader.load("model.glb"); // Loads from assets/models/model.glb
-
-// Set resource path (for textures referenced in model)
-loader.setResourcePath("assets/textures/");
-
-// Custom URL modifier
-manager.setURLModifier((url) => {
-  return `https://cdn.example.com/${url}`;
-});
-```
-
-
-## Error Handling
-
-```javascript
-// Graceful fallback
-async function loadWithFallback(primaryUrl, fallbackUrl) {
-  try {
-    return await loadModel(primaryUrl);
-  } catch (error) {
-    console.warn(`Primary failed, trying fallback: ${error}`);
-    return await loadModel(fallbackUrl);
-  }
-}
-
-// Retry logic
-async function loadWithRetry(url, maxRetries = 3) {
-  for (let i = 0; i < maxRetries; i++) {
-    try {
-      return await loadModel(url);
-    } catch (error) {
-      if (i === maxRetries - 1) throw error;
-      await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
-    }
-  }
-}
-
-// Timeout
-async function loadWithTimeout(url, timeout = 30000) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-  try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return await response.arrayBuffer(); // usable bytes; timeout covers body transfer as well as headers
-  } catch (error) {
-    if (error.name === "AbortError") {
-      throw new Error("Loading timed out");
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-```
-
-
-## Performance Tips
-
-1. **Use compressed formats**: DRACO for geometry, KTX2/Basis for textures
-2. **Load progressively**: Show placeholders while loading
-3. **Lazy load**: Only load what's needed
-4. **Use CDN**: Faster asset delivery
-5. **Enable cache**: `THREE.Cache.enabled = true`
-
-```javascript
-// Progressive loading with placeholder
-const placeholder = new THREE.Mesh(
-  new THREE.BoxGeometry(1, 1, 1),
-  new THREE.MeshBasicMaterial({ wireframe: true }),
-);
-scene.add(placeholder);
-
-loadModel("model.glb").then((gltf) => {
-  scene.remove(placeholder);
-  scene.add(gltf.scene);
-});
-```
-
-
-## VRMLLoader Camera Support (r183)
-
-As of r183, `VRMLLoader` supports loading cameras defined in VRML files.
-
+- `import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"` → `import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"`: the `three/examples/jsm/` specifier does not resolve under the import map three.js documents.
+- `ktx2Loader.detectSupportAsync(renderer)` → `await renderer.init(); ktx2Loader.detectSupport(renderer);`: detectSupportAsync is deprecated in r181; call detectSupport once the renderer is initialized.
+- `scene.add(new THREE.Mesh(await new PLYLoader().loadAsync("scan.ply"), material))` → `const geometry = await new PLYLoader().loadAsync("scan.ply"); for (const [name, a] of Object.entries(geometry.attributes)) if (a.array instanceof Float64Array) geometry.setAttribute(name, new THREE.Float32BufferAttribute(a.array, a.itemSize)); scene.add(new THREE.Mesh(geometry, material));`: PLYLoader keeps double properties as Float64 attributes, which WebGLRenderer cannot upload (it throws Unsupported buffer data format).
+- `gltf.scene.dispose()` → `gltf.scene.traverse((child) => { child.geometry?.dispose(); for (const material of [child.material ?? []].flat()) { for (const value of Object.values(material)) if (value?.isTexture) value.dispose(); material.dispose(); } child.dispose(); })`: Object3D.dispose() frees renderer state for that object only, never its geometry, materials or textures, and material.dispose() does not free the material's textures.
+- `fetch(url, { signal: controller.signal })` → `setTimeout(() => manager.abort(), 30000)`: loaders are cancelled through their LoadingManager, which aborts in-flight FileLoader requests.
+- `new USDZLoader()` → `new USDLoader()`: deprecated in r179; USDLoader reads USD, USDA, USDC and USDZ.
 
 ## See Also
 
-- `threejs-textures` - Texture configuration
-- `threejs-animation` - Playing loaded animations
-- `threejs-materials` - Material from loaded models
+- `threejs-fundamentals` - renderer setup, resize handling and the app scaffold around loaded assets
+- `threejs-textures` and `threejs-materials` - texture properties and color spaces, and adjusting the materials loaded models come with
+- `threejs-asset-pipeline` - compressing and optimizing glTF files before they reach these loaders
+- `threejs-animation` - AnimationMixer, clips and skinned-mesh playback

@@ -10,7 +10,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/jakubkrehel/skills/blob/60bf140e43c98b248e6594487384ec967e89d98a/LICENSE
 author: jakubkrehel
-upstream_commit: 60bf140e43c98b248e6594487384ec967e89d98a
+upstream_commit: 46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6
 date_added: "2026-11-06"
 ---
 ## When to Use
@@ -30,7 +30,7 @@ It is a workbench, not a review. The page stays up while the user works on the v
 
 ## 1. Scope one component
 
-One component per run: the audit log table, the network panel, the billing card. "The settings page" spans several, so list them and ask which one.
+One component per run, such as the audit log table, the network panel or the billing card. "The settings page" spans several, so list them and ask which one.
 
 Restate it in one sentence: what the component shows, where it renders in production and where its data comes from.
 
@@ -71,7 +71,7 @@ Loading and pending states hold still. Keep them pending until the switcher move
 
 ## 5. Add the switcher
 
-A grouped list beside the component flips the `__state` search param, so every state is a link. Where there is no room beside the component, it moves above it as a select with the same groups. The double underscore keeps it clear of any param the app's layout reads. [switcher.md](switcher.md) holds the spec.
+Add the switcher in [switcher.md](switcher.md). It drives a `__state` search param, with the double underscore keeping it clear of any param the app's layout reads.
 
 ## 6. Confirm every state renders, then hand over
 
@@ -87,26 +87,17 @@ After a visual change, flip through every state again, since a fix for one state
 
 ## Remove it in one step, on the user's word
 
-Delete the page folder and any seam the user approved. Then search the codebase for the route and fixture names, and check that the diff touches nothing else of the setup.
+Delete the page folder and any seam the user approved. Then search the codebase for the route and fixture names, and check the diff leaves nothing of the setup behind.
 
 ## Before you finish
 
 | Mistake | Fix |
 | --- | --- |
-| The component edited to accept fixtures | Feed data from the page through props or the app's data seam; ask before adding a seam |
-| A rebuilt lookalike component on the page | Import the real component from the project |
-| The page restyles or re-themes the component | The app's layout, fonts and tokens as they are |
-| Fixtures passed as props deep in the tree | Supply the data where the component receives it |
-| A branch added to the component to show a state | Leave out states the code cannot reach, and list missing ones |
 | "Item 1", "Test user", three rows | Product-shaped data in real quantities |
-| Loading resolves after a timeout | Hold it until the switcher moves |
-| Handed over without loading each state | Load every state; a blank or real-data state means broken plumbing |
-| Switcher styled with the project's tokens | Keep it visibly outside the design system |
-| One long row of tabs, one per state | A grouped list beside the component that scrolls on its own; a select above it where the list does not fit |
-| Visuals changed unasked | Hand over and wait |
-| Page deleted in the same turn it was built | Remove it only on the user's word |
-| Route or fixture names left behind | Search for both after removal |
+| `var(--` or a project class in the switcher's CSS | Keep it visibly outside the design system |
 
+
+Only remove the harness when the user requests it. Keep edits outside its scope intact.
 
 ## Examples
 
@@ -118,4 +109,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `60bf140e43c98b248e6594487384ec967e89d98a` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.

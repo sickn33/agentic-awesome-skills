@@ -66,6 +66,9 @@ assertion.
 - **Moving a RigidBody by `position`** fights the solver and causes tunnelling or jitter.
   Use impulses, forces, `linear_velocity`, `freeze`, or set `state.transform` in
   `_integrate_forces` (Pattern 1).
+- **A carried body shoots off when unfrozen** → with `FREEZE_MODE_KINEMATIC`, moving it by code
+  sets its velocity, and a teleport sets a huge one. Zero `linear_velocity` and
+  `angular_velocity` right after `freeze = false`, unless you want the throw.
 - **A RigidBody's own `body_entered` never fires** unless `contact_monitor = true` and
   `max_contacts_reported > 0`.
 - **`Area` doesn't fire** when `monitoring` is off on it, `monitorable` is off on the other
@@ -114,7 +117,7 @@ assertion.
 
 ## References
 
-- Read [`references/bodies-and-queries.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-physics/references/bodies-and-queries.md) when you need the body-type table, the full
+- Read [`references/bodies-and-queries.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-physics/references/bodies-and-queries.md) when you need the body-type table, the full
   RigidBody control API, shape queries (`intersect_shape`, `cast_motion`), RayCast node
   options, joints, one-way collision, or Area gravity/damping overrides.
 - Read the Godot docs page [Using Jolt Physics](https://docs.godotengine.org/en/stable/tutorials/physics/using_jolt_physics.html)
@@ -130,15 +133,18 @@ assertion.
 
 ## Version notes
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 against Godot 4.8-stable: the settings and notes below match the 4.8
+class reference, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the 4.8 class
+reference).
 
 - Jolt Physics is the default 3D engine for projects created in 4.6 or later; older
   projects keep GodotPhysics3D until someone switches them.
 - 4.7 flipped how Jolt reads `WorldBoundaryShape3D` `plane.d` and added
   `one_way_collision_direction` on 2D collision shapes.
-- The `physics/jolt_physics_3d/*` settings named above exist in 4.7.2.
+- The `physics/jolt_physics_3d/*` settings named above exist in 4.8.
 
 Sources: [Godot 4.6 release](https://godotengine.org/releases/4.6),
 [Upgrading from 4.6 to 4.7](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html),
-[ProjectSettings @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/ProjectSettings.xml),
-[Area2D @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/Area2D.xml).
+[ProjectSettings @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/ProjectSettings.xml),
+[Area2D @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Area2D.xml).

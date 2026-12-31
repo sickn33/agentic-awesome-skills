@@ -19,7 +19,8 @@ update() {
   const onGround = this.player.body.blocked.down; // same as body.onFloor()
   const dir = (this.cursors.right.isDown ? 1 : 0) - (this.cursors.left.isDown ? 1 : 0);
   this.player.setVelocityX(dir * 160);
-  if (this.cursors.up.isDown && onGround) this.player.setVelocityY(-450);
+  const jumpPressed = Phaser.Input.Keyboard.JustDown(this.cursors.up);
+  if (jumpPressed && onGround) this.player.setVelocityY(-450);
 }
 ```
 
@@ -62,28 +63,31 @@ update() {
 ## Verify
 
 1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. Probe the running game. If `phaser-core`'s headless smoke script is in use, put this body
-   in its `page.evaluate(() => { ... })` after a two-second wait, adjusting the scene key and
-   object names:
+2. In the running game wait for a landing, press and **hold** jump, then confirm a
+   single takeoff and a stable landing. With a test-only `window.game` in Playwright:
 
 ```js
-const s = window.game.scene.getScene('play');
-return {
-  bodies: s.physics.world.bodies.size,          // dynamic bodies alive
-  staticBodies: s.physics.world.staticBodies.size,
-  playerOnFloor: s.player.body.blocked.down,    // true once the player has landed
-  playerY: Math.round(s.player.y),
-};
+const grounded = () => window.game?.scene.getScene('play')?.player?.body?.blocked.down;
+await page.waitForFunction(grounded);
+await page.keyboard.down('ArrowUp');
+try {
+  await page.waitForFunction(() => window.game.scene.getScene('play').player.body.velocity.y < 0);
+  await page.waitForFunction(grounded);
+  await page.waitForFunction(() => window.game.scene.getScene('play').player.body.velocity.y === 0);
+} finally {
+  await page.keyboard.up('ArrowUp');
+}
 ```
 
-   Expect `playerOnFloor: true` and a `playerY` resting on the ground for a platformer, and a
-   body count that stays flat while firing (the pool is recycling).
-3. With `debug: true`, take a screenshot and check that hitboxes sit on the art. Without
-   browser automation, ask the user to run with `debug: true` and report whether the outlines
-   match the sprites and where the player stops.
+3. Watch the hitboxes with `debug: true`. Trigger more shots than the pool size and verify
+   the group size levels off and an inactive member can be fired again. Inspect the debug
+   capture for mismatched outlines, then switch debug off.
 
 ## Gotchas
 
+- **Holding jump causes another jump on landing** → read `JustDown` every update before
+  the ground check. Short-circuiting with `onGround && JustDown(key)` can leave an airborne
+  press unconsumed until landing. Implement an explicit time window for buffered jumps.
 - **Sprite ignores physics** → it was made with `this.add.sprite`, so it has no body. Use
   `this.physics.add.sprite` or `this.physics.add.existing(obj)`.
 - **`onFloor()` is always false** → nothing to land on: add the `collider` with the ground,
@@ -91,6 +95,15 @@ return {
   platforms static, immovable (`setImmovable(true)`) or non-pushable (`setPushable(false)`).
 - **The player shoves platforms around** → they are dynamic bodies; use a `staticGroup`, or
   `setImmovable(true)` for moving platforms.
+- **The player slides off a moving platform** → a tween moves the sprite, not its body, so
+  riders are left behind. In a `this.physics.world.on('worldstep', (dt) => ...)` listener call
+  `platform.body.setVelocityX((nextX - platform.body.center.x) / dt)`. Arcade then carries the
+  rider, so don't move the player as well. A tween with `setDirectControl()` drops riders when
+  the game runs below 60 fps. In a physics group also pass `frictionX: 1`; the default is 0.
+- **An overlap with a tilemap layer fires everywhere** → it reports every tile under the
+  body, empty ones (`index` -1) included. Check `tile.index` or a property in the callback.
+- **Bounce or gravity settings vanish** → adding a sprite to a physics group resets its body
+  to the group's config. Put the values in the config, or set them after adding.
 - **A static body moved but collides at the old spot** → static bodies do not follow their
   game object. Call `body.updateFromGameObject()` (or `refreshBody()` on the object).
 - **Fast bullets pass through thin walls** → Arcade has no swept collision, so a body that
@@ -109,7 +122,7 @@ return {
 
 ## References
 
-- Read [[`references/bodies-and-collision.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/phaser-arcade-physics/references/bodies-and-collision.md)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/phaser-arcade-physics/references/bodies-and-collision.md) when tuning
+- Read [`references/bodies-and-collision.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/phaser-arcade-physics/references/bodies-and-collision.md) when tuning
   drag, bounce or max velocity, shaping hitboxes with `setSize`/`setCircle`/`setOffset`,
   filtering pairs with collision categories or a process callback, reading `touching` vs
   `blocked`, or listening for `worldbounds` events.
@@ -123,12 +136,18 @@ return {
 
 ## Version notes
 
-Last verified: 2026-11-30 against Phaser 4.2.1 (npm `latest`, published 2026-07-09).
+Last verified: 2026-12-14 against Phaser 4.3.0. The moving-platform, tilemap-overlap and
+group-default gotchas were run in 4.3.0 on 2026-12-27.
 
-- Checked in the v4.2.1 source: `arcade.fps` defaults to 60 and `fixedStep` to true; bodies,
+- 4.3 can separate group collisions in a different order. For simultaneous pickups, collect
+  unique pairs, then resolve ties by a stable game ID if the order changes the outcome.
+  Group factories now honor the config passed alongside existing children. Recheck inherited
+  body settings. The new Matter resting thresholds have no effect on Arcade.
+- Checked in the v4.3.0 source: `arcade.fps` defaults to 60 and `fixedStep` to true; bodies,
   static bodies and static groups start in category 1 with mask 1; a dynamic group's mask is
   `2147483647` (bits 0–30), so the 32nd category `nextCategory()` allows (bit 31) is outside
   it; drag applies only at zero acceleration.
-- Sources: [Arcade World.js](https://github.com/phaserjs/phaser/blob/v4.2.1/src/physics/arcade/World.js),
-  [Arcade Body.js](https://github.com/phaserjs/phaser/blob/v4.2.1/src/physics/arcade/Body.js),
+- Sources: [Arcade World.js](https://github.com/phaserjs/phaser/blob/v4.3.0/src/physics/arcade/World.js),
+  [Arcade Body.js](https://github.com/phaserjs/phaser/blob/v4.3.0/src/physics/arcade/Body.js),
+  [4.3 changes](https://github.com/phaserjs/phaser/releases/tag/v4.3.0),
   `npm view phaser dist-tags`.

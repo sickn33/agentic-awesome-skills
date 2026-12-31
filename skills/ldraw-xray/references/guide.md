@@ -1,5 +1,40 @@
 # ldraw-xray
 
+## Before you start
+
+```sh
+ldraw-xray doctor          # "renders": true means you can render
+```
+
+- If `renders` is false, read `errors`: LeoCAD, the LDraw library (`LDRAW_DIR`) or both are missing. Ask the user to install or configure them (see [Install](#install)). Don't download the library or install LeoCAD yourself unless asked.
+- `sections`, `palette` and `mosaic` work without LeoCAD or a library.
+- Inside the ldraw-xray source checkout, prefix commands with `uv run` (or use `.venv/bin/ldraw-xray`). Projects that install it locally call that path instead (ldraw-nova uses `bin/ldraw-xray`). `python -m ldraw_xray` is the same as `ldraw-xray`.
+
+## The contract
+
+- Every command prints **one JSON object** on stdout. Paths in it are absolute.
+- Errors are JSON on stderr: `{"error": "..."}`. Error messages say what to change.
+
+| Exit | Meaning |
+|---|---|
+| 0 | done; the JSON result is on stdout |
+| 1 | execution failed (LeoCAD, files); the error is JSON on stderr |
+| 2 | bad input or setup: missing file, unknown section, bad selector, no library; fix the command |
+
+- Renders and boards return `images[]` (each with `image`, `shows`, `view`, `step`, `notes`, `warnings`) and, for boards with 2–12 images, `mosaic`. **Open those files to see the result.** Read `notes` and `warnings`: empty selections and skipped parts are reported there, not as failures.
+- An output directory that already holds results is refused: use a new one. Only use `--force` after confirming the exact files to replace. Unrelated files in the folder are kept.
+- Each image takes a few seconds. Ask for the views you need, not all seven.
+
+Output layout:
+
+```
+out/
+├── panels/          # one PNG per image: 01-home-view.png, 02-front-view.png, ...
+├── mosaic.png       # boards with 2-12 images
+├── recipe.json      # replay with `ldraw-xray board run`
+└── manifest.json    # what each image shows, notes, versions, source hash
+```
+
 ## Workflow
 
 1. **List sections:** `ldraw-xray sections model.mpd`. Each has `name`, `kind`, `placements`, `steps` and `parents`. Pass the exact `name` to `--section`, single-quoted (names often have spaces). Without `--section` you get the root model.
@@ -25,7 +60,7 @@
 | How does it move? | `board pivot M --section S --point X Y Z --direction X Y Z --moving SEL [--hardware SEL] [--angles 0 45 90] -o OUT` |
 | Is it connected? | `connections M --section S` → contacts, groups, overlap candidates |
 
-4. **Anything else:** edit the `recipe.json` saved next to any result (or write one) and run `ldraw-xray board run recipe.json -o OUT`. See [recipes-and-python](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/recipes-and-python/SKILL.md).
+4. **Anything else:** edit the `recipe.json` saved next to any result (or write one) and run `ldraw-xray board run recipe.json -o OUT`. See [recipes-and-python](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/recipes-and-python/SKILL.md).
 
 ## Selectors
 
@@ -69,27 +104,17 @@ Step numbers are the file's own, empty steps included (`sections` reports `empty
 
 ## Install
 
-ldraw-xray needs three things it can't install for you:
+**In ldraw-nova you install nothing but LeoCAD:** `./setup.sh` provides `bin/ldraw-xray`, the parts library in `data/ldraw` and the shadow library in `data/offLibShadow`. Use the `bin/ldraw-xray ... --library data/ldraw --shadow data/offLibShadow` form there. The steps below are for using ldraw-xray on its own.
+
+Outside ldraw-nova, ldraw-xray needs three things it can't install for you:
 
 1. **LeoCAD** (tested with 25.09) from [leocad.org](https://www.leocad.org). macOS: move `LeoCAD.app` to `/Applications`. Linux/Windows: put `leocad` on `PATH` or `export LEOCAD=/opt/leocad/LeoCAD-Linux-25.09-x86_64.AppImage`.
 2. **The LDraw parts library:**
 
-   ```sh
-   mkdir -p ~/ldraw-lib && cd ~/ldraw-lib
-   curl -LO https://library.ldraw.org/library/updates/complete.zip
-   unzip complete.zip                      # creates ~/ldraw-lib/ldraw
-   export LDRAW_DIR=~/ldraw-lib/ldraw      # e.g. in ~/.zshrc
-   ```
-
+   Obtain the official archive from [LDraw](https://library.ldraw.org/library/updates/complete.zip) after approval. Verify its origin and archive paths before extracting to a new directory. Point `LDRAW_DIR` at the extracted library.
 3. **Python 3.12+ and [uv](https://docs.astral.sh/uv/)** (or `pipx`).
 
-Then install the wheel from the [latest release](https://github.com/anteloc/ldraw-xray/releases/latest) (for version `X.Y.Z`):
-
-```sh
-uv tool install https://github.com/anteloc/ldraw-xray/releases/download/vX.Y.Z/ldraw_xray-X.Y.Z-py3-none-any.whl
-# or
-pipx install https://github.com/anteloc/ldraw-xray/releases/download/vX.Y.Z/ldraw_xray-X.Y.Z-py3-none-any.whl
-```
+Select an exact [ldraw-xray release](https://github.com/anteloc/ldraw-xray/releases). Check the wheel against the publisher’s integrity information and review its dependencies. Install only the approved version in an isolated environment.
 
 Optional: the LDCad shadow library (a directory with `parts/`, or a ZIP / CSL file) makes `connections`, `axes` and connection overlays find more joints: `export LDRAW_SHADOW=~/LDCad/shadow` (several: separate with `:`, `;` on Windows).
 
@@ -106,23 +131,23 @@ Flags win over environment variables. Check the result with `ldraw-xray doctor`:
 
 | Task | Subskill |
 |---|---|
-| Images of a section: views, in its parent, highlighted, x-rayed, build steps, stud map | [render-views](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/render-views/SKILL.md) |
-| Ready-made labelled boards: overview, stud-map, xray, pivot, cutaway | [inspection-boards](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/inspection-boards/SKILL.md) |
-| Rotation axes, poses, contacts, connected groups, overlaps | [pivots-and-connections](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/pivots-and-connections/SKILL.md) |
-| Custom compositions, cameras, style, `board run`, Python `Session` | [recipes-and-python](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/recipes-and-python/SKILL.md) |
+| Images of a section: views, in its parent, highlighted, x-rayed, build steps, stud map | [render-views](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/render-views/SKILL.md) |
+| Ready-made labelled boards: overview, stud-map, xray, pivot, cutaway | [inspection-boards](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/inspection-boards/SKILL.md) |
+| Rotation axes, poses, contacts, connected groups, overlaps | [pivots-and-connections](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/pivots-and-connections/SKILL.md) |
+| Custom compositions, cameras, style, `board run`, Python `Session` | [recipes-and-python](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/recipes-and-python/SKILL.md) |
 
 ## Subskills
 
 Read the one that matches your task:
 
-- [render-views](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/render-views/SKILL.md): Renders a model or section with ldraw-xray render: --section, --view (home front back left right top bottom), --parent to see where a section is mounted, --highlight and --ghost to pick out parts, --xray to see through a shell, --steps for one image per source build step, --stud-map to colour parts by stud direction, plus --output, --force, --keep-intermediates and building a mosaic from render panels. Use when you need images of a section from given sides, its mounting in the parent, specific highlighted parts, what is hidden behind a shell, its build sequence or which way its studs point.
-- [inspection-boards](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/inspection-boards/SKILL.md): Builds ready-made inspection boards with ldraw-xray board: overview (section in its parent and alone, optional --steps), stud-map, xray (as built vs x-rayed from three sides, --select, --colour Xray_Glass), pivot (axis marker and poses with one fixed camera) and cutaway (--view, --depths), plus mosaic.png layout, --no-mosaic, the 2-12 image limit and ldraw-xray mosaic. Use when you want several labelled views of a section on one image, a first orientation board, or a board to hand over as visual evidence.
-- [pivots-and-connections](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/pivots-and-connections/SKILL.md): Finds rotation axes and checks connections: ldraw-xray axes (candidate point/direction from coaxial pins, axles and holes), board pivot (--point, --direction, --moving, --hardware, --angles, fixed shared camera), connections (contacts, connected groups, box-overlap candidates), and the recipe layers pose, axis, contacts, collisions and components, with their limits (Technic pin/axle mating not paired, boxes overestimate rotated parts, shadow library improves coverage). Use when showing how a part moves, locating a hinge axis, or checking whether parts touch, float or overlap.
-- [recipes-and-python](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/recipes-and-python/SKILL.md): Reference for ldraw-xray recipes and the Python API: recipe.json fields (source, section, title, mosaic, mode, columns, panel_width, legend, style, panels), ordered layers and their options (highlight, ghost, steps, xray, recolour, stud_map, pose, axis, closeup, cutaway, components, contacts, collisions), scope, colours and swatches, views and explicit cameras (fixed, position/target/up/fov/orthographic, zplanes), pinned style defaults, stud-map colours, renderer limits, board run, and Session.render / Session.board with Style, Camera, XrayConfig and compose_mosaic. Use when a CLI flag cannot express the composition, when editing or replaying a saved recipe.json, or when scripting renders from Python.
+- [render-views](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/render-views/SKILL.md): Renders a model or section with ldraw-xray render: --section, --view (home front back left right top bottom), --parent to see where a section is mounted, --highlight and --ghost to pick out parts, --xray to see through a shell, --steps for one image per source build step, --stud-map to colour parts by stud direction, plus --output, --force, --keep-intermediates and building a mosaic from render panels. Use when you need images of a section from given sides, its mounting in the parent, specific highlighted parts, what is hidden behind a shell, its build sequence or which way its studs point.
+- [inspection-boards](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/inspection-boards/SKILL.md): Builds ready-made inspection boards with ldraw-xray board: overview (section in its parent and alone, optional --steps), stud-map, xray (as built vs x-rayed from three sides, --select, --colour Xray_Glass), pivot (axis marker and poses with one fixed camera) and cutaway (--view, --depths), plus mosaic.png layout, --no-mosaic, the 2-12 image limit and ldraw-xray mosaic. Use when you want several labelled views of a section on one image, a first orientation board, or a board to hand over as visual evidence.
+- [pivots-and-connections](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/pivots-and-connections/SKILL.md): Finds rotation axes and checks connections: ldraw-xray axes (candidate point/direction from coaxial pins, axles and holes), board pivot (--point, --direction, --moving, --hardware, --angles, fixed shared camera), connections (contacts, connected groups, box-overlap candidates), and the recipe layers pose, axis, contacts, collisions and components, with their limits (Technic pin/axle mating not paired, boxes overestimate rotated parts, shadow library improves coverage). Use when showing how a part moves, locating a hinge axis, or checking whether parts touch, float or overlap.
+- [recipes-and-python](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/recipes-and-python/SKILL.md): Reference for ldraw-xray recipes and the Python API: recipe.json fields (source, section, title, mosaic, mode, columns, panel_width, legend, style, panels), ordered layers and their options (highlight, ghost, steps, xray, recolour, stud_map, pose, axis, closeup, cutaway, components, contacts, collisions), scope, colours and swatches, views and explicit cameras (fixed, position/target/up/fov/orthographic, zplanes), pinned style defaults, stud-map colours, renderer limits, board run, and Session.render / Session.board with Style, Camera, XrayConfig and compose_mosaic. Use when a CLI flag cannot express the composition, when editing or replaying a saved recipe.json, or when scripting renders from Python.
 
 ## Source docs
 
-Verbatim copies, for details not covered above:
+Additional documentation in the pinned upstream tree:
 
-- [AGENTS.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/references/AGENTS.md)
-- [README.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/references/README.md)
+- [AGENTS.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/references/AGENTS.md)
+- [README.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-xray/references/README.md)

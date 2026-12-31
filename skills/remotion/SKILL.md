@@ -63,8 +63,8 @@ Run `list_tools` to identify available MCP servers and their prefixes:
      - Screen title and description for text overlays
 
 4. **Asset download**:
-   - Use `web_fetch` or `Bash` with `curl` to download screenshots
-   - Save to a staging directory: `assets/screens/{screen-name}.png`
+   - Check the approved asset host and require HTTPS through every redirect. Reject a destination that is a directory, symlink or existing file.
+   - Stage each response in a fresh private directory under the project. Verify the download succeeded and the bytes decode as the expected image before moving it to `assets/screens/{screen-name}.png`. On failure discard only this attempt’s temporary file.
    - Organize assets in order of the intended walkthrough flow
 
 ### Step 3: Set Up Remotion Project

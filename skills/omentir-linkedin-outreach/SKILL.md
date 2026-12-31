@@ -49,6 +49,8 @@ If LinkedIn is not connected or Workspace is empty, stop and tell the user to fi
 
 ## Finding people
 
+- For a permitted people search, inspect `omentir_find_linkedin_search_leads` results before importing a minimized CSV with `importSource: "search"`. Get explicit permission for the import. Keep excluded profiles out of it and confirm the exact scope before applying `omentir_add_restrictions`.
+
 - Classic finder: `omentir_create_agent` with a prompt plus titles, industries, locations, and keywords. `omentir_draft_agent_setup` fills those from Workspace. Show the config and wait for a yes before creating.
 - Steal Customers: `mode: "steal_customers"` plus competitor or founder URLs. Workspace must already be set.
 - Outreach only: `mode: "outreach"` plus `csvContents` or `omentir_import_csv_leads`. Pass `steps` for a custom sequence.
@@ -59,7 +61,7 @@ If LinkedIn is not connected or Workspace is empty, stop and tell the user to fi
 
 Default to research and drafts only. Do not send, enroll, or reply unless the user asks in this session.
 
-If they do ask to send, Omentir's planner owns timing unless they ask to send now (`omentir_run_scheduled_action_now`). Read `omentir_list_scheduled_actions` for committed send times. Stay inside `omentir_get_context` remaining invite and message allowance. Stop one lead with `omentir_stop_lead_outreach`.
+If they do ask to send, Omentir's planner owns timing unless they ask to send now (`omentir_run_scheduled_action_now`). Read `omentir_list_scheduled_actions` for committed send times. Stay inside `omentir_get_context` remaining invite and message allowance. Stop one lead with `omentir_stop_lead_outreach`. To change a queued message, obtain approval for the revised text and recipient before `omentir_edit_scheduled_message`. For an explicit workspace-wide pause, confirm the workspace, set `outreachPaused` via `omentir_update_settings` and verify the saved state.
 
 Replies go through `omentir_reply_to_lead` on a captured thread, or `omentir_reply_to_chat` on a live inbox chat (attachments allowed). List live chats with `omentir_list_inbox`.
 

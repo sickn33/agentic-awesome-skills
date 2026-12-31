@@ -57,11 +57,10 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 ## Verify
 
 1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. Probe the lighting state in the running page. Expose `renderer` and `scene` on `window`
-   (`Object.assign(window, { renderer, scene })`). Then pass this expression to Playwright's
-   `page.evaluate` as a string, so it runs in the page and not in Node (the smoke script in
-   `threejs-scene-setup` works), or ask the user to paste it into the browser console and
-   report the output:
+2. Probe the running **test build**. Make `renderer` and `scene` available to a temporary
+   test entry point (`Object.assign(window, { renderer, scene })`). After scene loading,
+   run the expression below through Playwright `page.evaluate`. Inspect the returned
+   values alongside a rendered frame. Keep test globals out of the release build.
 
 ```js
 (() => {
@@ -91,7 +90,19 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 ## Gotchas
 
 - **Mesh is pure black** → a lit material with no light and no `scene.environment`. Add one;
-  confirm the geometry with `MeshNormalMaterial`.
+  confirm the geometry with `MeshNormalMaterial`. Before r188 a full metal also stayed black
+  under only an `AmbientLight` or `HemisphereLight`; it needed an environment map.
+- **Metals, wet or glossy dark surfaces turn brighter or greyer after upgrading to r188** →
+  ambient and hemisphere lights now reflect on standard and physical materials. Lower that
+  light's `intensity`. A smooth metal shows the hemisphere as a hard sky/ground line; give it
+  an environment map instead.
+- **`aoMap` looks weaker after upgrading to r188** → occlusion now lets light bounce, so pale
+  surfaces and bright metals darken less. Darken or re-bake the map; keep `aoMapIntensity` at
+  1 or below.
+- **`SSAOPass`, `SAOPass`, `GTAOPass`, `SSRPass`, `TAARenderPass`, `Refractor` or `Water2` no
+  longer imports** → r188 removed them from the addons. Stay on r187, or move to
+  `WebGPURenderer`, which has `GTAONode`, `SSAONode` and `SSRNode`. `SSAARenderPass` replaces
+  `TAARenderPass`. `UnrealBloomPass`, `OutputPass`, `Reflector` and `Water` are still there.
 - **Too dark even with lights** → intensities from pre-r155 tutorials. Raise the key light to
   about 2 to 3 or add an environment map.
 - **No shadows** → one of the three switches is missing: `renderer.shadowMap.enabled`,
@@ -116,26 +127,34 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 
 ## References
 
-- Read [[`references/materials-lights-table.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-materials-lighting/references/materials-lights-table.md)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-materials-lighting/references/materials-lights-table.md) when
+- Read [`references/materials-lights-table.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-materials-lighting/references/materials-lights-table.md) when
   choosing among materials, looking up light parameters and units, fixing transparency
   sorting or `alphaTest` cutouts, building IBL from `RoomEnvironment` without an HDR file, or
   choosing a tone mapping curve with post-processing.
 
 ## Related skills
 
+- `game-visuals` can help identify which highlight, reflection or shadow the player wants.
 - `threejs-scene-setup`: renderer, camera and loop.
-- `threejs-gltf-loading`: models arrive with PBR materials this skill tunes.
+- For a black imported model, use `threejs-gltf-loading` to inspect the mesh materials in
+  `gltf.scene`. Try a known light and environment before replacing the original textures.
 - `shader-programming`: custom shader effects as a technique.
 
 ## Version notes
 
-Last verified: 2026-11-11 against three r187 (npm `three@0.187.0`, published 2026-10-30).
+Last verified: 2026-12-27 against three r188 (npm `three@0.188.0`, published 2026-12-21). The
+patterns ran on r187 and r188 side by side in headless Chromium.
 
 - r155 made physically based lighting the default; r163 added `scene.environmentIntensity`;
   r180 deprecated `RGBELoader` in favour of `HDRLoader`; r182 made `PCFShadowMap` soft; r183 repositioned
   `RoomEnvironment`; r187 rebuilt PMREMs on cube render targets and removed
   `CubeUVReflectionMapping`, so IBL looks slightly different after an upgrade.
-- Shadow `mapSize` still defaults to 512 in r187.
-- Sources: [r187 release notes](https://github.com/mrdoob/three.js/releases/tag/r187),
-  [Migration Guide 186→187](https://github.com/mrdoob/three.js/wiki/Migration-Guide#186--187),
-  [r187 source](https://github.com/mrdoob/three.js/tree/r187/src).
+- r188 made ambient and hemisphere lights reflect
+  ([#35580](https://github.com/mrdoob/three.js/pull/35580)), softened ambient occlusion
+  ([#35586](https://github.com/mrdoob/three.js/pull/35586)) and stopped `LightProbe` from
+  lighting anything (use `scene.environment`). Lambert and Phong materials, directional light
+  and shadows render as in r187.
+- Shadow `mapSize` still defaults to 512 in r188.
+- Sources: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
+  [Migration Guide 187→188](https://github.com/mrdoob/three.js/wiki/Migration-Guide#187--188),
+  [r188 source](https://github.com/mrdoob/three.js/tree/r188/src).

@@ -3,12 +3,12 @@ name: draft-my-comments
 description: "Write a LinkedIn comment that adds something the post did not have, not agreement. Use when someone asks what to comment, wants to engage with creators, or says their comments go nowhere."
 category: marketing
 risk: safe
-source: "https://github.com/prateeks367/voicemoat-skills/tree/7623a3effbee426554e8c5df55e77f3479fd0ec0/skills/draft-my-comments"
+source: "https://github.com/prateeks367/voicemoat-skills/tree/6f43119c1ad8ba163689dfd3f4ea3ab699d276f1/skills/draft-my-comments"
 source_repo: prateeks367/voicemoat-skills
 source_type: official
 date_added: "2026-10-04"
 license: MIT
-license_source: "https://github.com/prateeks367/voicemoat-skills/blob/7623a3effbee426554e8c5df55e77f3479fd0ec0/LICENSE"
+license_source: "https://github.com/prateeks367/voicemoat-skills/blob/6f43119c1ad8ba163689dfd3f4ea3ab699d276f1/LICENSE"
 author: prateeks367
 tags: [linkedin, comments, engagement, social-media]
 tools: [claude, cursor, gemini, codex]
@@ -131,4 +131,4 @@ throwaway:
 - `get_post_ideas` turns a gap you found in someone else's post into your own
   post, which is usually the better use of it.
 
-VoiceMoat is at voicemoat.com. The connector needs the Pro or Enterprise plan, or the $5 Pro trial.
+For Claude, select VoiceMoat in Customize → Connectors and sign in to the intended account. VoiceMoat is at voicemoat.com. The connector needs the Pro or Enterprise plan, or the $5 Pro trial.

@@ -2,22 +2,22 @@
 name: "threejs-materials-lighting"
 description: "Lights and shades three.js r187 scenes: standard, physical and unlit materials, lights, shadows, HDR environment lighting and tone mapping."
 risk: "critical"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-materials-lighting/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-materials-lighting/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # three.js materials and lighting
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-materials-lighting/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-materials-lighting). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-materials-lighting/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-materials-lighting). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
 
 Makes three.js surfaces read correctly: the right material, a light rig, working shadows and
-image-based lighting (IBL). Patterns target **r187**. Lighting has been physically based
+image-based lighting (IBL). Patterns target **r188**. Lighting has been physically based
 since r155, so intensities from older tutorials look far too dark.
 
 ## When to use
@@ -38,13 +38,14 @@ since r155, so intensities from older tutorials look far too dark.
    matches glTF's PBR model. Use `MeshPhysicalMaterial` only for clearcoat, transmission or
    sheen, and `MeshBasicMaterial` for unlit UI, sprites and flat colour.
 3. **Light the scene**: an environment map or a hemisphere fill, plus one directional key
-   light. Start the key at about 2 to 3.
+   light. Start the key at about 2 to 3. With an environment map, leave the fill out or keep
+   it low: since r188 both reflect on standard and physical materials.
 4. **Turn on shadows in three places**: the renderer, the light, and each mesh's
    `castShadow` / `receiveShadow`. Then fit the light's shadow camera to the play area.
 5. **Tag colour textures sRGB** and leave data maps (normal, roughness, metalness) linear.
 6. **Choose a tone mapping curve** once, and finish any post-processing chain with
    `OutputPass`.
-7. **Verify** with [Verify](#verify).
+7. **Verify** with [Verify](references/guide.md#verify).
 
 ## Patterns
 

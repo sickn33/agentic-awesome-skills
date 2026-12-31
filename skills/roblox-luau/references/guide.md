@@ -126,7 +126,7 @@ per-context divergence.
 
 ## Resources
 
-- Read [`references/client-server.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-luau/references/client-server.md) when you need the replication timing details,
+- Read [`references/client-server.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-luau/references/client-server.md) when you need the replication timing details,
   `WaitForChild` behavior, Bindables, Attributes and CollectionService tags, or Studio test modes.
 
 ## Related skills
@@ -138,7 +138,7 @@ per-context divergence.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Roblox API notes verified 2026-11-30. Local tool versions checked 2026-12-14.
 
 - Luau's New Type Solver reached general release in November 2025 for nocheck and non-strict
   scripts. Strict-mode places opt in with `Workspace.UseNewLuauTypeSolver = Enabled`;
@@ -146,7 +146,13 @@ Last verified: 2026-11-30.
 - `SignalBehavior.Default` currently behaves as `Immediate`; Roblox states it will become
   `Deferred`.
 - `Player:LoadCharacter()` is deprecated in favour of `LoadCharacterAsync()`.
-- Tool versions checked: Rojo 7.7.1, selene 0.32.0, luau-lsp 1.70.1, Luau 0.748.
+- Tool versions checked: Rojo 7.7.1, selene 0.33.0, luau-lsp 1.71.0, Luau 0.750.
+- [selene 0.33.0](https://github.com/Kampfkarren/selene/releases/tag/0.33.0) parses
+  `while local` and `while const`. For a syntax error confined to lint, check the parser version.
+- [luau-lsp 1.71.0](https://github.com/JohnnyMorganz/luau-lsp/releases/tag/1.71.0)
+  switched `analyze` to the new solver by default. Check pinned CI and Studio settings
+  before changing code to silence a new diagnostic. Compare with
+  `--flag:LuauSolverV2=false` if reproducing an older solver's result.
 - To re-check an API: append `.md` to its Creator Hub URL, or start from
   `https://create.roblox.com/docs/llms.txt`.
 

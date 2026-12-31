@@ -49,6 +49,8 @@ akf inspect <file>       # See detailed trust scores
 
 ## Advisory Metadata Checks
 
+Use a stamp as a quick index to what the last reviewer actually checked. Compare its scope and revision with the current file before relying on the note. Recheck any changed claim or missing evidence, regardless of the recorded score.
+
 The following upstream-style command examples inspect metadata fields. Their output cannot certify regulatory compliance; verify applicability and requirements separately.
 
 ```bash

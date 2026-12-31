@@ -121,9 +121,9 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
    half-loaded.
 4. Grep the save path for engine objects (`Node`, `Resource`, `var_to_str`, `store_var` with
    objects allowed); there should be none.
-5. Ask the user to save mid-level, quit the game fully, relaunch, load, and report anything that
-   differs (position, inventory, flags, quest state). For Steam Cloud, ask them to repeat it on a
-   second machine and report whether the save arrived.
+5. Save mid-level in a disposable profile, quit fully and reload twice. Compare position,
+   inventory, flags, quest state and the exact seed. Keep cloud sync disabled unless the
+   user has authorized an isolated cross-device test.
 
 ## Gotchas
 
@@ -151,7 +151,7 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 
 ## References
 
-- [`references/versioning-and-migration.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/save-systems/references/versioning-and-migration.md): read when evolving a schema (additive, rename and
+- [`references/versioning-and-migration.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/save-systems/references/versioning-and-migration.md): read when evolving a schema (additive, rename and
   removal migrations), keeping a save corpus, rotating backups, choosing JSON vs binary,
   writing load-time validation, finding where saves live per engine, or setting up Steam Cloud.
 

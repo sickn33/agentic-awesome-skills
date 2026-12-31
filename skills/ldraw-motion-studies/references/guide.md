@@ -1,8 +1,19 @@
 # ldraw-motion-studies
 
+## Start
+
+```sh
+./ldraw-agent knowledge search 'worm drive support'
+./ldraw-agent examples --family mechanism
+```
+
+Read the returned lesson and limits: a rack carriage can need a parent pinion, a gearbox cutaway can lack bearings. Pattern skills: [transmissions](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/transmissions/SKILL.md), [engines](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/engines/SKILL.md), [suspension-steering](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/suspension-steering/SKILL.md), [lifts-and-linkages](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/lifts-and-linkages/SKILL.md).
+
+**Static vs motion.** For a static construction, review pose, connections, supports, clearance and assembly sequence with the build checks and `technic trace`. Scope fixed-rigidity contracts to stationary supports; joint scope can test named moving-part mounts in one pose; never require a complete mechanism to be rigid. When motion is requested, build the interface graph below, then animate it with ldraw-mecha. Test off-rest configurations and asymmetric inputs. Rendered poses alone do not verify travel, engagement or strength.
+
 ## Starter: supported gear drive
 
-`examples/gear-drive/`: an original 23-part 8:24 drive with a fixed base, bonded bearing rails, two 8L axles, four round bearings, gear stops and outer retaining bushes. The output turns at `-input/3`.
+`examples/gear-drive/` is an original 23-part 8:24 drive: a fixed base with bonded bearing rails, two 8L axles, four round bearings, gear stops and outer retaining bushes. One input drives the output at `-input/3`.
 
 ```sh
 .venv/bin/python examples/gear-drive/build.py --output output/my-gear-drive
@@ -10,17 +21,21 @@
 ./ldraw-agent technic catalog --model output/my-gear-drive/gear-drive.mpd --connectors --output output/my-gear-drive/parts.json
 ```
 
-- Pitch spacing 40 LDU; shaft centres at Y = -62; bearing rails at Z = ±40; gear hubs between half bushes at ±15; outer full bushes at ±60. The 24-tooth shaft starts at 7.5° for tooth phase.
-- Its three MPD groups deliberately match one fixed frame and two rigid shafts. Do not infer rigidity from the hierarchy of an arbitrary imported model.
+- Pitch spacing 40 LDU; shaft centres at Y = -62; bearing rails at Z = ±40; gear hubs between half bushes at ±15; outer full bushes at ±60. The 24-tooth shaft (axle and bushes) starts at 7.5° for tooth phase. Rail caps bond each pair of bearing bricks.
+- Its three MPD groups deliberately match one fixed frame and two rigid shafts. Never infer rigidity from the hierarchy of an arbitrary imported model.
 - `--contacts none` skips contact discovery explicitly; it does not declare the model collision-free.
 
-In `ldraw-mecha` (set `LDRAW_DIR` and, if needed, `BLENDER_BIN`; use a new directory when rebuilding):
+**Motion evidence.** ldraw-mecha's [`scripts/gear_drive.py`](https://github.com/anteloc/ldraw-mecha/blob/v0.5.0/scripts/gear_drive.py) prepared the motion plan from the same MPD bytes (SHA-256 `7dc910cf…`), and Blender animated it. Reports and posed views are in `examples/gear-drive/motion/`; Nova review records in `examples/gear-drive/review/`.
 
-```sh
-.venv/bin/python scripts/gear_drive.py --output output/gear-drive
-./ldraw-mecha check output/gear-drive --require-reviewed --require-constrained --set drive=0.731
-./ldraw-mecha rig output/gear-drive --require-constrained --animate --reopen
-```
+| Check | Result |
+|---|---|
+| Source, transforms, BOM | 23 parts, 9 references; Python and LeoCAD BOMs agree |
+| Mechanical checks | 25: 14 finite coaxial fits, 10 keyed rigid relations, 1 signed 8:24 phase relation |
+| Pure motion | 97 positions across -6π…6π plus 0.731 rad; `output = -input/3` |
+| Blender | six diagnostic poses and 33 timeline positions passed, again in a fresh process |
+| Tooth surfaces | no crossings in 1,019 samples over -6π…6π at 0.037 rad, zero inward shrink |
+
+Limits: contact discovery is skipped; surface tests do not establish containment, manufactured fit, load capacity or collision freedom between samples; backlash, bush friction and hub clearance are not simulated.
 
 ## Find parts and inspect occupied interfaces
 
@@ -37,19 +52,19 @@ For each occupied interface record occurrence ID, part-local point and axis, wor
 
 | Interface | Motion to permit or constrain |
 |---|---|
-| Cross axle in matching cross hole | Lock relative twist; establish insertion and axial retention separately |
-| Axle in round hole | Permit rotation; constrain bearing axis and finite engagement |
-| Mixed pin/axle | Inspect the section inside each neighbour; one end can be keyed while the other is a bearing |
-| Gear contact | Constrain phase/ratio in the carrier frame; check axes, contact geometry and tooth overlap |
-| Link pivot | Close pivot centres and preserve link length; keep intended rotation freedom |
-| Cam/follower | Establish occupied cam hole, surface contact, follower direction and travel |
-| Sliding CV coupling | Check articulation, shaft phase and finite insertion separately |
+| Cross axle in matching cross hole | lock relative twist; establish insertion and axial retention separately |
+| Axle in round hole | permit rotation; constrain bearing axis and finite engagement |
+| Mixed pin/axle | inspect the section inside each neighbour; one end can be keyed while the other is a bearing |
+| Gear contact | constrain phase/ratio in the carrier frame; check axes, contact geometry and tooth overlap |
+| Link pivot | close pivot centres and preserve link length; keep intended rotation freedom |
+| Cam/follower | establish occupied cam hole, surface contact, follower direction and travel |
+| Sliding CV coupling | check articulation, shaft phase and finite insertion separately |
 
 Pitfalls:
 
 - LDCad connector axes are local **Y** of the connector frame. Ordinary Technic axles run along part-local X; many gears use local Z. Multiply by the full occurrence matrix: an upright-looking part does not tell you its world shaft axis.
 - An alias can change orientation and colour: `6575.dat` wraps `6575a.dat` with a 180° Y rotation. Compose it before using canonical frames.
-- Primitive inference can duplicate features or mistake a hole for a male axle. SNAP `rotate`/`slide` flags describe placement metadata, not torque transmission.
+- Primitive inference can duplicate features or mistake a hole for a male axle. SNAP `rotate`/`slide` flags are placement metadata, not torque transmission.
 
 ## Partition by rigidity, then choose inputs
 
@@ -74,28 +89,23 @@ c = (left + right) / 2
 planet_relative = sign * Ns/Np * (left - right) / 2
 ```
 
-Parent the planet to its carrier; determine its sign from the selected contact and axis. A Cardan joint at fixed bend: `phi = atan2(cos(beta)*sin(theta), cos(theta))`, with continuous phase unwrapping. A phased equal-bend pair cancels variation at the output; the intermediate shaft direction is `normalize(input_axis + output_axis)`, and the centring mechanism must enforce it.
+Parent the planet to its carrier; equal side rates give zero relative planet spin while the planet still travels with the carrier. Determine its sign from the selected contact and axis.
 
-`ldraw-mecha` provides `linkages.gear_pair`, `differential`, `universal_joint` and `double_cardan`, emitting ordinary plan signals. The double-Cardan helper assumes fixed articulation and correct fork phase.
+A Cardan joint at fixed bend has nonuniform output: `phi = atan2(cos(beta)*sin(theta), cos(theta))`, with continuous phase unwrapping. A phased equal-bend pair cancels the variation at the final output; the intermediate shaft still varies, its direction is `normalize(input_axis + output_axis)`, and the centring mechanism must enforce it. A double-Cardan study at a fixed articulation also needs the correct fork phase; model and check its centring linkage separately.
 
 ## Check geometry as well as expressions
 
-- Keep the source pose intact and report fit residuals. Search tolerances are not permission to reshape a model.
-- In `ldraw-mecha`, add executable `rigid`, `coaxial`, `rotation` and `distance` checks. A gear signal agreeing with its own driver proves only program execution.
-
-  ```sh
-  ./ldraw-mecha check output/study --require-reviewed --require-constrained
-  ./ldraw-mecha rig output/study --require-constrained --animate --reopen
-  ```
-
-- Test off-grid angles, both signs, multiple revolutions and asymmetric inputs. Deliberately break one coupling and require a failure: a gear animated independently of its axle can pass at rest.
-- `--require-constrained` detects bodies without a cross-body check; it does not prove sufficient constraints. Reopen the animation in a fresh Blender process and assess clearance.
-- Record supported motion, unresolved contacts and untested effects separately. `technic check` is for fixed supports, not a motion solver.
-- Nominal fit and sampled motion are not physical certification. Animations and `.blend`/`.glb` files are not default deliverables ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
+- Keep the source pose intact and report fit residuals. Search tolerances are not permission to reshape a model. Preserve phase offsets when driving keyed groups.
+- Back each relation with an executable check (rigid, coaxial, rotation, distance) that measures occurrence transforms and closure, including fixed parts. A gear signal agreeing with its own driver proves only program execution.
+- Test off-grid angles, both signs, multiple revolutions and asymmetric inputs. When animating, sample the saved timeline with animation active. Deliberately break one coupling and require a failure: a gear animated independently of its keyed axle can pass at rest.
+- Finding no body without a cross-body check does not prove sufficient constraints. Reopen the demonstration in a fresh process and assess clearance.
+- Record supported motion, unresolved contacts and untested effects separately. `technic check` is for fixed supports, not a motion solver for the whole machine.
+- Nominal fit and sampled motion are not physical certification. Animations and `.blend`/`.glb` files are not default deliverables ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
 
 ## Source docs
 
-Verbatim copies, for details not covered above:
+Additional documentation in the pinned upstream tree:
 
-- [docs/agent/guides/mechanisms.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/motion-studies/references/docs-agent-guides-mechanisms.md)
-- [examples/gear-drive/README.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/motion-studies/references/examples-gear-drive-README.md)
+- [docs/agent/guides/mechanisms.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/motion-studies/references/docs-agent-guides-mechanisms.md)
+- [examples/gear-drive/README.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/motion-studies/references/examples-gear-drive-README.md)
+- [examples/gear-drive/validation.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/motion-studies/references/examples-gear-drive-validation.md)

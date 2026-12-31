@@ -9,7 +9,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -63,7 +63,7 @@ document-app check
 - `emails.md` — notification path, templates, retry/backoff, failure visibility.
 - `cron.md` — scheduled-work inventory, idempotency, internal-call auth.
 - `seo.md` — SPA preview approach, route coverage, metadata sanitization.
-- `automation.md` — embedded agents/automations: trigger, tool surface, steering vs. hard guardrails, output contract, app-owned side effects, approval gates.
+- `automation.md` — embedded agents/automations, each agent as its card (`embedded-agents` § The agent card): trigger, tool surface, steering vs. hard guardrails, output contract, app-owned side effects, approval gates.
 
 **Describe the current state honestly, without being paranoid.** Skip conditional documents that do not apply and say so. Add a "Related Documents" reference in `architecture.md` for each doc produced. The test-coverage map, `tests.md`, is produced separately by the `derive-tests` skill.
 
@@ -127,4 +127,4 @@ Every core doc exists or is listed as absent with the reason. Each claim points 
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/document-app).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/document-app).

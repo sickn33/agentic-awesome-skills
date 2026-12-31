@@ -101,6 +101,8 @@ For the full catalog of frameworks with examples, see [frameworks.md](references
 
 ## Subject Lines
 
+Test a clear three-to-seven-word subject against a truthful personalized version. Read it alongside the first sentence as a single inbox summary. Make the reason for contact clear even if the rest is collapsed. Never imply a prior conversation or a relationship that does not exist.
+
 Short, clear, truthful and relevant. The subject line's only job is to get the email opened — not to sell.
 
 - 2-4 words, lowercase, no punctuation tricks

@@ -30,7 +30,7 @@ the size of the whole public archive when no filter is given, not "signals today
 | `history.entryPrice` | Price at entry (equals `price` unless recalibrated) |
 | `history.currentPrice` | Last tracked price; may be null on a fresh signal |
 | `history.highestPrice` / `lowestPrice` | Extremes seen since entry on 1-minute data |
-| `history.resolution` | `{ status, price, time }` once resolved; `price` is the level that was hit, so the level-to-entry price move = (resolution.price − entryPrice) / entryPrice, sign-flipped for sells |
+| `history.resolution` | `{ status, at, price, stopAt? }` once resolved; `price` is the level that was hit, so the level-to-entry price move = (resolution.price − entryPrice) / entryPrice, sign-flipped for sells |
 
 Interpretation notes:
 
@@ -57,7 +57,9 @@ The 4h and 8h windows are small samples; treat single-digit `total` as noise.
 - Tracking window = 1×, 4× and 24× the signal timeframe (1h → 1h/4h/1d; 4h → 4h/16h/4d).
 - TP and SL are judged on 1-minute highs/lows starting the minute after entry; on a same-minute
   ambiguity the stop is recorded first (conservative).
-- TP2 and TP3 count only after TP1; after TP1 a later stop touch does not downgrade the result.
+- TP2 and TP3 count only after TP1. Once price touches the stop the signal is over, even after a
+  take-profit: the status stays at the level already reached, `stopAt` records the touch, and
+  targets reached later do not count.
 - `profit_locked` is set when a trend-exhaustion check fires before TP1 and locks a partial gain.
 - Only a subset of signals is ever marked `expired`; a signal that finishes its window untouched
   can stay `pending` indefinitely. Treat old `pending` rows as unresolved/stale with unknown economic outcome, not as flat returns or open ideas.

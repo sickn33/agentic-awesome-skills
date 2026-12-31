@@ -63,9 +63,9 @@ Run these before submitting, on the exported build, not the editor:
    --dry-run` check from `itch-publish`.
 4. **Rules check.** Re-read the rules block in `JAM.md` against the build: platforms, controls
    (keyboard and mouse if required), credits and asset licences on the page, AI rule.
-5. **Ask the user** to play the extracted build through once, start to restart, and report
-   any soft-lock; then to submit and confirm the entry appears on the jam's entries page.
-   Uploading to a game page alone does not enter it.
+5. Extract into a fresh folder and play through to a restart. Check for soft locks.
+   Keep submission separate. With the user’s authorization, confirm the entry appears
+   on the jam’s entries page. Uploading to a game page alone does not enter it.
 
 ## Gotchas
 

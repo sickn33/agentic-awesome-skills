@@ -177,11 +177,11 @@ instead of a tween; transitions fire only for changes made through the styling s
 
 ## Resources
 
-- Read [`references/responsive-layout.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-ui/references/responsive-layout.md) when a screen must adapt across viewports or a layout
+- Read [`references/responsive-layout.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-ui/references/responsive-layout.md) when a screen must adapt across viewports or a layout
   defect appears: layout primitives, flex, insets, density, and the required viewport matrix.
-- Read [`references/input-navigation.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-ui/references/input-navigation.md) when implementing gamepad or touch focus, modals,
+- Read [`references/input-navigation.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-ui/references/input-navigation.md) when implementing gamepad or touch focus, modals,
   Input Action System bindings for screen actions, or motion preferences.
-- Build [`assets/inventory-quality-test.project.json`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-ui/assets/inventory-quality-test.project.json) with Rojo when you need an editable Instance
+- Build [`assets/inventory-quality-test.project.json`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-ui/assets/inventory-quality-test.project.json) with Rojo when you need an editable Instance
   fixture for layout review: `rojo build assets/inventory-quality-test.project.json -o inventory-test.rbxlx`
   from the skill directory. It is a test baseline, not a style to ship.
 

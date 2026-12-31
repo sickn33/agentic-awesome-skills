@@ -22,7 +22,7 @@ Bob builds only what is reachable from `game.project`; `/builtins/...` ships wit
 
 A collection places instances and can override script properties per instance; a game object
 lists file components and embedded components (escaped `data:` strings). Full verified
-files are in [`references/file-formats.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/defold-core/references/file-formats.md).
+files are in [`references/file-formats.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/defold-core/references/file-formats.md).
 
 ```text
 # main.collection (excerpt): place player.go and override its script's speed
@@ -201,14 +201,14 @@ version; do not migrate unless asked.
 
 ## References
 
-- Read [`references/file-formats.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/defold-core/references/file-formats.md) before writing or repairing editor files by hand, or
+- Read [`references/file-formats.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/defold-core/references/file-formats.md) before writing or repairing editor files by hand, or
   when a Bob error names a generated file: verified minimal `game.project`, `.collection`,
   `.go`, `.atlas`, `.input_binding` and script files, and how to trace errors to a source.
-- Read [`references/build-and-run.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/defold-core/references/build-and-run.md) when you build, bundle or smoke-test: Java and
+- Read [`references/build-and-run.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/defold-core/references/build-and-run.md) when you build, bundle or smoke-test: Java and
   `bob.jar` downloads, Bob commands, platforms and variants, the headless smoke test with
   timeout and log checks, ports, and manual pointers for GUI, sprites, tilemaps and
   collision objects.
-- Run [`scripts/check_defold_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/defold-core/scripts/check_defold_project.py) after editing resource files (workflow step 3);
+- Run [`scripts/check_defold_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/defold-core/scripts/check_defold_project.py) after editing resource files (workflow step 3);
   `--help` lists every check.
 
 ## Related skills

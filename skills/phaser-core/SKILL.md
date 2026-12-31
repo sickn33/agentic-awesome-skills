@@ -2,24 +2,24 @@
 name: "phaser-core"
 description: "Sets up and debugs Phaser 4 games (and pinned Phaser 3.90): Game config, Scene lifecycle, the loader, scene transitions and Phaser 3 to 4 migration."
 risk: "critical"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/phaser-core/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/phaser-core/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Phaser 4 core
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/phaser-core/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/phaser-core). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/phaser-core/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/phaser-core). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
 
 Builds the foundation of a Phaser game: one `Phaser.Game`, a scene per screen, assets loaded
 per scene into a global cache, and a clear split between game rules and the scenes that draw
-them. New projects target **Phaser 4.2**. A project pinned to Phaser 3.90 stays on 3.x unless
-the user asks for a migration.
+them. New projects target **Phaser 4.3**. Keep the locked version, including 3.90 or 4.2,
+unless the user asks for a migration.
 
 ## When to use
 
@@ -46,7 +46,7 @@ the user asks for a migration.
    see Patterns 4) and share data through `this.registry` or a scene's `events`.
 6. **Pick where UI lives.** A score or health readout fits a parallel HUD scene. Text-heavy
    menus and settings work better as HTML over the canvas (`this.add.dom` or a plain overlay).
-7. **Verify** with the build and the headless smoke check in [Verify](#verify).
+7. **Verify** with the build and the headless smoke check in [Verify](references/guide.md#verify).
 
 ## Patterns
 
@@ -71,7 +71,6 @@ const config = {
 };
 
 const game = new Phaser.Game(config);
-Object.assign(window, { game }); // for the smoke check and console debugging (TS-safe)
 ```
 
 ## Continue the workflow
