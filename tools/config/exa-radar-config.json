@@ -50,8 +50,6 @@
     {"name": "Docker", "domains": ["docs.docker.com"], "skillIds": ["odoo-docker-deployment", "container-security-hardening", "environment-setup-guide"]},
     {"name": "Playwright", "domains": ["playwright.dev"], "skillIds": ["playwright-java"]},
     {"name": "Blender", "domains": ["blender.org"], "skillIds": ["blender-supreme", "blenderapi-cycles-render", "blender-medical-animation"]},
-    {"name": "Remotion", "domains": ["remotion.dev"], "skillIds": ["dotlottie-bundle-validation"]},
-    {"name": "SwiftUI", "domains": ["developer.apple.com"], "skillIds": ["design-it/typography-first", "design-it/y2k-design"]},
     {"name": "Stripe API", "domains": ["docs.stripe.com"], "skillIds": ["monetization", "saas-mvp-launcher"]},
     {"name": "Model Context Protocol MCP specification", "domains": ["modelcontextprotocol.io"], "skillIds": ["mcp-security-check", "mcp-security-evidence-audit", "mcp-token-cost-audit"]},
     {"name": "Angular", "domains": ["angular.dev", "blog.angular.dev"], "skillIds": ["angular", "angular-best-practices", "angular-state-management", "angular-ui-patterns"]},

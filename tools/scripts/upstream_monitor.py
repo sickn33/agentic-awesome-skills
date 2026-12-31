@@ -137,6 +137,8 @@ def validate_tracking(sid, row):
     watch = t.get("watch", "skill")
     if watch not in ("skill", "repository", "project", "availability"):
         raise ValueError(f"{sid}: invalid watch")
+    if watch != "skill" and ("holdReason" in t or "rejectedAt" in t or REJECTED_OIDS.intersection(t)):
+        raise ValueError(f"{sid}: revision holds require watch=skill")
     if t.get("entry", "SKILL.md") not in ("SKILL.md", "skill.yaml"):
         raise ValueError(f"{sid}: invalid entry")
     paths = ["upstreamPath", "licensePath"]

@@ -98,6 +98,11 @@ class Exa:
         self.ceiling = min(self.limit, self.spent + dollars(limit))
         self.budget_blocked = False
 
+    def remaining(self, unit):
+        if not self.enabled or self.stopped or unit <= 0:
+            return 0
+        return max(0, int((self.ceiling - self.spent) // unit))
+
     def telemetry(self):
         return dict(exaEnabled=self.enabled, exaReason=self.reason, exaCalls=self.calls,
                     exaCostDollars=float(self.spent), exaMaxCostUsd=float(self.limit),
@@ -151,14 +156,15 @@ class Exa:
                        excludeDomains=exclude_domains, category=category, contents=contents)
         reserve = SEARCH + PAGE * max(0, num_results - 10)
         if contents:
-            reserve += PAGE * num_results * sum(k in contents for k in ("text", "highlights", "summary"))
+            reserve += PAGE * num_results * sum(contents.get(k) not in (None, False)
+                                                for k in ("text", "highlights", "summary"))
         return self._post("search", {k: v for k, v in payload.items() if v is not None}, reserve)
 
-    def contents(self, urls, text=True, highlights=None, summary=None, livecrawl="fallback"):
+    def contents(self, urls, text=True, highlights=None, summary=None, max_age_hours=None):
         urls = list(dict.fromkeys(url for url in urls if public_url(url)))
         if not urls:
             return []
-        payload = dict(urls=urls, text=text, highlights=highlights, summary=summary, livecrawl=livecrawl)
+        payload = dict(urls=urls, text=text, highlights=highlights, summary=summary, maxAgeHours=max_age_hours)
         fields = sum(v is not None and v is not False for v in (text, highlights, summary))
         reserve = PAGE * len(urls) * max(1, fields)
         return self._post("contents", {k: v for k, v in payload.items() if v is not None}, reserve)

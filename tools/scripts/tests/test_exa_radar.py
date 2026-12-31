@@ -89,7 +89,7 @@ class ClientTests(Offline):
                          startPublishedDate="date", includeDomains=["github.com"], excludeDomains=["foo.com"],
                          category="news", contents={"highlights": True}))
         self.assertEqual(json.loads(contents.data), dict(urls=["https://github.com/x/a"], text=False,
-                         highlights=True, summary=True, livecrawl="fallback"))
+                         highlights=True, summary=True))
 
     def test_caps_and_lost_responses_keep_reservations(self):
         self.open.side_effect = [io.BytesIO(b" " * (api.CAPS[k] + 1)) for k in ("search", "contents")]

@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 # python -I omits the script directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from exa_client import ROOT, Exa, cell, clean, config, dollars, excerpt, public_url, safe_link, since
+from exa_client import PAGE, ROOT, Exa, cell, clean, config, dollars, excerpt, public_url, safe_link, since
 
 MODES = {"discovery": "discovery", "security": "security", "docs-drift": "docsDrift", "seo": "seo"}
 WARNING = "Untrusted external candidate — manual review required"
@@ -83,13 +83,18 @@ def catalog(root, scan):
     ids = set()
     index = {k: defaultdict(set) for k in ("npm", "pypi", "mcp", "domains")}
     base = root / "skills"
+    base_resolved = base.resolve()
     for path in base.rglob("SKILL.md"):
         if path.is_symlink() or not path.is_file():
+            continue
+        if not path.resolve().is_relative_to(base_resolved):
             continue
         sid = path.parent.relative_to(base).as_posix()
         ids.add(sid)
         if scan:
-            index_skill(index, sid, path.read_text(encoding="utf-8", errors="replace"))
+            with path.open("rb") as fh:
+                content = fh.read(1_000_000).decode("utf-8", errors="replace")
+            index_skill(index, sid, content)
     ledger = json.loads((root / "data/source-credits.json").read_text(encoding="utf-8"))
     return ids, ledger, index
 
@@ -179,8 +184,16 @@ def enrich(client, rows, prompt):
     # Match only requested URLs. Never trust the order or a redirected result.
     targets = {row["url"]: row for row in rows}
     urls = list(targets)
-    for i in range(0, len(urls), 10):
-        batch = urls[i:i + 10]
+    unit = PAGE * 2
+    idx = 0
+    while idx < len(urls):
+        affordable = client.remaining(unit) if hasattr(client, "remaining") else 10
+        if not isinstance(affordable, int):
+            affordable = 10
+        if affordable <= 0:
+            break
+        batch = urls[idx:idx + min(10, affordable)]
+        idx += len(batch)
         for result in client.contents(batch, text=False, highlights={"maxCharacters": 800},
                                       summary={"query": prompt}):
             if result["url"] in batch:
@@ -423,10 +436,11 @@ def main(argv=None):
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "radar-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (args.output / "radar-report.md").write_text(render(report), encoding="utf-8")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps({"seen": prune(seen, now)}) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    if not args.dry_run:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(json.dumps({"seen": prune(seen, now)}) + "\n", encoding="utf-8")
+        tmp.replace(path)
     print(json.dumps({key: report[key] for key in ("catalog", "telemetry")}))
 
 

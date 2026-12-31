@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import difflib
 import hashlib
 import html
@@ -78,15 +78,17 @@ class Exa:
                 raw = response.read(cap + 1)
             if len(raw) > cap:
                 raise ValueError
-            data = json.loads(raw)
+            data = json.loads(raw, parse_float=Decimal)
             if not isinstance(data, dict):
                 raise ValueError
             cost = data.get("costDollars")
             total = cost.get("total") if isinstance(cost, dict) else None
-            if isinstance(total, (float, int)) and not isinstance(total, bool) and 0 <= total < float("inf"):
-                reported = Decimal(str(total))
-                self.spent += reported - estimate
-                self.reserved += reported - reserve
+            if isinstance(total, (Decimal, int)) and not isinstance(total, bool):
+                reported = Decimal(total)
+                if reported.is_finite() and reported >= 0:
+                    self.spent += reported - estimate
+                    if reported > reserve:
+                        self.reserved += reported - reserve
             if not isinstance(data.get("results"), list):
                 raise ValueError
             return [r for r in data["results"] if isinstance(r, dict)]
@@ -105,7 +107,7 @@ def clean(text):
 
 def cell(text):
     value = html.escape(clean(str(text)), quote=False)
-    return re.sub(r"([\\|`\[\]*~])", r"\\\1", value)
+    return re.sub(r"([\\|`\[\]*~])", r"\\\1", value).replace("@", "&#64;")
 
 
 def safe_link(url):
@@ -561,21 +563,31 @@ def api_key(env_file):
     return key
 
 
+def parse_dollars(value):
+    try:
+        amount = Decimal(str(value).strip())
+    except InvalidOperation as exc:
+        raise argparse.ArgumentTypeError("invalid dollar amount") from exc
+    if not amount.is_finite() or not 0 <= amount <= Decimal("1000000"):
+        raise argparse.ArgumentTypeError("dollar amount must be finite and between 0 and 1000000")
+    return amount
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report-dir", type=Path, required=True)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--ledger", type=Path, default=ROOT / "data/source-credits.json")
-    parser.add_argument("--max-contents", type=int, default=os.getenv("EXA_MAX_CONTENTS") or "250")
-    parser.add_argument("--max-search", type=int, default=os.getenv("EXA_MAX_SEARCH") or "60")
-    parser.add_argument("--max-summaries", type=int, default=os.getenv("EXA_MAX_SUMMARIES") or "25")
-    parser.add_argument("--max-cost-usd", type=Decimal, default=os.getenv("EXA_MAX_COST_USD") or "3.00")
+    parser.add_argument("--max-contents", type=int, default=(os.getenv("EXA_MAX_CONTENTS") or "").strip() or "250")
+    parser.add_argument("--max-search", type=int, default=(os.getenv("EXA_MAX_SEARCH") or "").strip() or "60")
+    parser.add_argument("--max-summaries", type=int, default=(os.getenv("EXA_MAX_SUMMARIES") or "").strip() or "25")
+    parser.add_argument("--max-cost-usd", type=parse_dollars,
+                        default=(os.getenv("EXA_MAX_COST_USD") or "").strip() or "3.00")
     parser.add_argument("--force", action="store_true", help="Bypass successful page cooldowns")
     parser.add_argument("--dry-run", action="store_true", help="Write local reports without requests or state changes")
     parser.add_argument("--env-file", type=Path)
     args = parser.parse_args(argv)
-    if (min(args.max_contents, args.max_search, args.max_summaries) < 0 or not args.max_cost_usd.is_finite()
-            or args.max_cost_usd < 0):
+    if min(args.max_contents, args.max_search, args.max_summaries) < 0:
         parser.error("Budgets must be finite and nonnegative")
     directory = args.report_dir
     report = read(directory / "report.json", None)
