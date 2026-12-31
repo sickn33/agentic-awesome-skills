@@ -37,7 +37,7 @@ Smallest change first, one category at a time, so the next measurement shows wha
 
 - **glTF/GLB with embedded images** (`gltf-embedded-texture`): glTFast ships them uncompressed,
   and they have no Texture Importer to fix. Run the checker's `fix:` command, or move the images
-  out; read [references/gltf-textures.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-build-size/references/gltf-textures.md) before the first one.
+  out; read [references/gltf-textures.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-build-size/references/gltf-textures.md) before the first one.
 - **Textures** (`uncompressed-texture`, `texture-max-size`): Compression Normal Quality and a lower
   Max Size, per platform if needed (Pattern below). An override with an explicit Format ignores
   Compression, so set that Format to Automatic or a compressed one. For download size on
@@ -70,7 +70,7 @@ Smallest change first, one category at a time, so the next measurement shows wha
 ## Gotchas
 
 - **Texture settings look fine but the build is still huge** → the textures sit inside `.glb`/`.gltf`
-  models. Run the checker; [`references/gltf-textures.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-build-size/references/gltf-textures.md) has the fixes.
+  models. Run the checker; `references/gltf-textures.md` has the fixes.
 - **Textures in the Build Report are far larger than their `.meta` settings allow** → the Build
   Profiles window's Asset Import Overrides set Texture Compression to Force Uncompressed (or Force
   No Crunch). They are a local iteration shortcut the checker cannot see; clear them before a
@@ -172,7 +172,7 @@ This skill works with files and the Editor log alone. When they are installed, t
 - `scripts/check_unity_build_size.py --help`: the project check. `--json` for tools, `--strict` to
   fail on warnings.
 - `scripts/build_report.py --help`: Build Report summary; `--top`, `--json`, `--budget-mb`.
-- [references/gltf-textures.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-build-size/references/gltf-textures.md): glTFast embedded images, size table,
+- [references/gltf-textures.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-build-size/references/gltf-textures.md): glTFast embedded images, size table,
   the two fixes, heavy geometry.
 - Unity manual: [Reducing the file size of a build](https://docs.unity.com/en-us/engine/6000.3/manual/building-and-publishing/reducing-filesize),
   [Reserved folder names](https://docs.unity3d.com/6000.3/Documentation/Manual/SpecialFolders.html),

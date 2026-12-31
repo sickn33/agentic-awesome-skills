@@ -2,7 +2,7 @@
 name: "roblox-networking"
 description: "Roblox client-server networking and anti-exploit: RemoteEvent and RemoteFunction contracts, server authority, rate limits, hit validation and replication."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-networking/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-networking/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -18,7 +18,7 @@ Roblox client-server networking and anti-exploit: RemoteEvent and RemoteFunction
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-networking/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-networking). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-networking/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-networking). Match the project’s engine version. Test the smallest playable case before integrating.
 
 The server decides authoritative state; clients send input or intent. This skill owns the request
 contract across that boundary: what is sent, who validates it, who receives the result, and how it
@@ -48,13 +48,11 @@ is tested with more than one client.
 8. **Run the abuse matrix and capture Output from every side.** With the Studio MCP server
    connected (`list_roblox_studios` returns a place), start play with `start_stop_play`, drive the
    pure validator from `execute_luau` on the `Server` datamodel with valid, malformed, NaN, wrong
-   Instance and burst inputs, then read `get_console_output`. `start_stop_play` is one solo client,
-   so for targeted versus broadcast delivery and two-player cases ask the user to run Server &
-   Clients with two clients and paste the server and both client Output panes. Report each case as
-   executed, prepared but not run, or unverified.
+   Instance and burst inputs, then read `get_console_output`. The solo client cannot prove
+   targeted delivery. Check Server & Clients with two players if available. Observe which
+   client received each message. If Studio access is limited, test the routing logic in
+   isolation and identify which server and client checks remain unverified.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Choose the transport · Pattern: validate before resolving gameplay · Pattern: token bucket at the boundary

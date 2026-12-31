@@ -64,6 +64,11 @@ later-edited project config fails closed until it is reviewed and written again 
 | `warp` | warp-delegate | `oz` | model, timeout |
 | `zcode` | zcode-delegate | `zcode` | permissionMode, timeout, readOnly |
 
+A separately reviewed CodeNeter relay may also support a `codeneter` lane.
+Check its installed schema before proposing one. Use the exact `provider/model`
+and a supported effort for that model. Reject effort without a model. CodeNeter
+can edit files in every mode, so exclude it from read-only assignments.
+
 ZCode carries its `--mode` as `permissionMode`, and only `plan` and `yolo` are accepted: ZCode also
 documents `build` and `edit`, but a headless run has no permission client, so those two block every
 write tool and exit 0 having changed nothing. ZCode has no `--model` flag — the model is chosen in

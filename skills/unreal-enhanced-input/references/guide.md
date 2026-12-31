@@ -53,10 +53,11 @@ Say which of these you ran.
    `InjectInputForAction`) and assert the pawn moved. Run it with
    `UnrealEditor-Cmd <Project>.uproject -ExecCmds="Automation RunTest Project.Functional Tests;Quit" -unattended -nullrhi -ReportExportPath="<dir>"`
    (swap `-nullrhi` for `-RenderOffscreen` if the map needs a renderer).
-4. **Ask the user** to start PIE, open the console, run `showdebug enhancedinput`, press the
-   keys in question and report which contexts are active, their priorities and the action
-   values. `Input.+key <Key>` injects a key press from the console when no device is handy.
-   For multiplayer bugs, ask them to repeat it on a client window.
+4. **Test the binding itself.** Injecting an action skips its physical mapping. In PIE
+   use `showdebug enhancedinput` to inspect active contexts, priorities and values.
+   Try a press and release, then remove and re-add the context. Verify one response per
+   intended event. Repeat in the owning client's window for multiplayer bugs. State
+   which devices or bindings still need a physical check.
 
 ## Gotchas
 
@@ -80,7 +81,7 @@ Say which of these you ran.
 
 ## References
 
-- Read [`references/cpp-setup.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-enhanced-input/references/cpp-setup.md) for a complete third-person Character (header, source,
+- Read `references/cpp-setup.md` for a complete third-person Character (header, source,
   Build.cs, the IMC asset checklist) and the runtime rebinding steps with
   `UEnhancedInputUserSettings`.
 - Epic docs: [Enhanced Input](https://dev.epicgames.com/documentation/unreal-engine/enhanced-input-in-unreal-engine),
@@ -94,11 +95,15 @@ Say which of these you ran.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Reviewed the 5.9 release notes on 2026-12-14. The examples are based on 5.8
+documentation. Check the specified engine version in the editor before shipping.
 
-- Current release: UE 5.8 (5.8.4 hotfix, October 2026); UE 5.9 is in Preview.
-- 5.8: Common UI and Enhanced Input are unified (no duplicate input data assets) with a new
-  Input Debugger; the Combo trigger is deprecated; boolean actions on touch keys now follow the
-  pressed state; triggers and modifiers keep their state when mappings are rebuilt.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
+- In 5.9, Common UI activatable widgets can change active Enhanced Input modes.
+  When input disappears after a menu, log focus and mappings before opening it,
+  while it owns focus and after closing it twice. Check whether the controller
+  still receives menu-mode input before adding another mapping context.
+- 5.8 unified Common UI with Enhanced Input, deprecated Combo and fixed boolean
+  touch actions. Triggers and modifiers retain state across mapping rebuilds.
+- [UE 5.9 release notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes?application_version=5.9),
+  [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [Enhanced Input docs, debug commands and injecting input](https://dev.epicgames.com/documentation/unreal-engine/enhanced-input-in-unreal-engine).

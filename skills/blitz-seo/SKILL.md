@@ -9,13 +9,13 @@ source_type: "community"
 license: "MIT"
 license_source: "https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license"
 author: "Ilias Ism"
-upstream_commit: "a158c36a1c2c84a44ee7a1ae69c009caf73e1a35"
+upstream_commit: "2a9cbc690e88c286841500484602b854fc593de1"
 date_added: "2026-11-21"
 ---
 
 # Blitz SEO: a 30-day sprint to rank one page
 
-Put 30 days of effort into ranking one page for one money keyword (3 at most). Most SEO work is spread across too many pages. Use the site’s own rankings and conversion data to choose the page and set a baseline.
+Put 30 days of effort into ranking one page for one money keyword (3 at most). Most SEO work is spread across too many pages. Use the site’s own rankings and conversion data to choose the page and set a baseline. Check whether the domain already has search visibility before comparing its progress with the upstream example of a page moving from position 11 to page one by day 17. That timeline is not a forecast.
 
 ## Initial assessment
 
@@ -88,4 +88,4 @@ A pricing page averages position 14 for a high-intent query. In week 1, record t
 
 A 30-day interval is a planning horizon. Rankings and revenue are uncertain and movement cannot be attributed to a single edit. Confirm scope before changing a live page, buying services, contacting prospects or posting publicly. Avoid paid links intended to manipulate rankings.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/blitz-seo).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/blitz-seo).

@@ -304,6 +304,10 @@ After designing an API:
 - [ ] Naming follows consistent conventions across all endpoints
 - [ ] API documentation or types are committed alongside the implementation
 
+### Retrying a payment
+
+Reserve the idempotency key before charging. Store a definitive decline as a failed response so retries replay it. After a timeout or dropped connection, keep the request in progress and reconcile it with the provider before another charge.
+
 ## Limitations
 
 - Use this skill only when the task clearly matches its upstream source and local project context.

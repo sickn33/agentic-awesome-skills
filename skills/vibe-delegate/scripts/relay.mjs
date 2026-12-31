@@ -340,7 +340,7 @@ function parseDuration(duration) {
 
 function gitTouchedFiles(cwd) {
   try {
-    const output = execFileSync("git", ["status", "--porcelain"], {
+    const output = execFileSync("git", ["status", "--porcelain", "-z"], {
       cwd,
       encoding: "utf8",
       timeout: 10_000,
@@ -348,7 +348,23 @@ function gitTouchedFiles(cwd) {
       stdio: ["ignore", "pipe", "ignore"],
       maxBuffer: 64 * 1024 * 1024,
     });
-    return output.split("\n").map((line) => line.trimEnd()).filter(Boolean);
+    // Porcelain -z emits the destination first and a separate source for R/C.
+    const fields = output.split("\0");
+    if (fields.pop() !== "") return null;
+    const lines = [];
+    for (let i = 0; i < fields.length; i++) {
+      const field = fields[i];
+      if (field.length < 4 || field[2] !== " ") return null;
+      const status = field.slice(0, 2);
+      if (/[RC]/.test(status)) {
+        const source = fields[++i];
+        if (!source) return null;
+        lines.push(`${status} ${source} -> ${field.slice(3)}`);
+      } else {
+        lines.push(field);
+      }
+    }
+    return lines;
   } catch {
     return null;
   }
@@ -762,7 +778,12 @@ function printSummary(result, resultPath) {
     lines.push("touched files: git unavailable - inspect the working tree directly");
   } else {
     lines.push(`touched files: ${touched.length}`);
-    for (const file of touched.slice(0, 40)) lines.push(`  ${file}`);
+    for (const file of touched.slice(0, 40)) {
+      // Keep raw paths in the JSON record, but escape controls on the terminal.
+      const display = file.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu,
+        (ch) => `\\u{${ch.codePointAt(0).toString(16)}}`);
+      lines.push(`  ${display}`);
+    }
     if (touched.length > 40) lines.push(`  ... and ${touched.length - 40} more`);
   }
   if (result.stderrTail && result.stderrTail.length) {

@@ -2,7 +2,7 @@
 name: "threejs-gltf-loading"
 description: "Loads glTF/GLB models into three.js r187 and plays their animations: GLTFLoader, DRACO, Meshopt and KTX2 decoders, AnimationMixer cross-fades and SkeletonUtils clones."
 risk: "critical"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-gltf-loading/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-gltf-loading/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,10 +14,10 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-gltf-loading/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-gltf-loading). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-gltf-loading/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-gltf-loading). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
 
 Loads `.gltf` / `.glb` models, including compressed geometry (DRACO, Meshopt) and textures
-(KTX2), and plays their animation clips. Patterns target **r187**; an existing project keeps
+(KTX2), and plays their animation clips. Patterns target **r188**; an existing project keeps
 its pinned release unless the user asks to upgrade. glTF is the runtime format to default
 to: OBJ has no scene graph or animation, and FBX is heavy to parse in a browser.
 
@@ -44,7 +44,7 @@ to: OBJ has no scene graph or animation, and FBX is heavy to parse in a browser.
    `mixer.update(seconds)` every frame.
 5. **Attach decoders** for the extensions found in step 1. Since r185 `DRACOLoader` and
    `KTX2Loader` find their bundled decoder files without a path.
-6. **Verify** with [Verify](#verify).
+6. **Verify** with [Verify](references/guide.md#verify).
 
 ## Patterns
 
@@ -81,5 +81,3 @@ renderer.setAnimationLoop(() => {
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Verify · Gotchas · References

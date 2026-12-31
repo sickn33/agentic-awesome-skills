@@ -2,7 +2,7 @@
 name: "game-feel"
 description: "Adds engine-neutral juice to a working mechanic: trauma-based screen shake, hit-stop, eased tweens, squash and stretch, and knockback."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-feel/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/game-feel/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,12 +14,11 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-feel/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-feel). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/game-feel/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/game-feel). Match the project’s engine version. Test the smallest playable case before integrating.
 
-Feedback sells an action: several small, brief, exaggerated responses fired together on one
-event. This skill adds that layer on top of a working mechanic. It never changes the
-simulation, so shake moves the camera and hit-stop scales time; neither moves bodies or stalls
-gameplay logic.
+Make a working action feel as good as it plays. A footfall sound, a moment of stillness
+or a small puff of dust can tell the player exactly when they landed. Keep visual changes
+off collision bodies. Hit-stop changes simulation time, so test input and timers too.
 
 ## When to use
 
@@ -34,23 +33,26 @@ offset this skill writes), mixing and ducking (`audio-design`), shader dissolves
 
 ## Workflow
 
-1. **Find the event hooks.** Juice attaches to discrete events (`hit`, `landed`, `picked_up`,
-   `died`). If the mechanic emits none, add signals or C# events first; never poll for them.
-2. **Assign each event a tier** (table below), then fire that tier's bundle from one
-   `feedback(tier, pos)` call so the whole game stays proportional.
-3. **Start with 2-3 channels per event** (sound, particles, shake), play, and add channels
-   until the event reads. Hit-stop and shake are the strongest and most abused; keep them for
-   impacts.
-4. **Ease everything that moves.** Overshoot (`back`) for pops, ease-out for settling,
-   ease-in only for anticipation.
-5. **Decide what runs during hit-stop.** Time scale slows timers, tweens and `_process`/`Update`
-   delta. Shake decay and UI tweens should usually use real time; the frozen pose should not.
-6. **Ship accessibility toggles**: shake strength 0-100 %, reduce flashing, reduce camera motion.
-7. **Verify with a headless check, then by eye.** Fire the event twice 30 ms apart and assert
-   time scale is back to 1.0 after the longer stop, trauma reaches 0 within `1 / decay`
-   seconds, and every scale tween ends at exactly its rest value. Then ask the user to play it
-   and report whether the hit reads, whether anything feels nauseating and whether input still
-   registers during the freeze.
+1. **Find the event.** Try the interaction with effects off. Does the input register
+   on time? Can the player tell whether it worked? Hook a real state change such as `hit`,
+   `landed` or `picked_up`. If the mechanic emits none, add a signal or C# event first
+   instead of polling. If prediction or rollback replays it, suppress duplicate cues.
+2. **Give each event a tier** (table below) and fire that tier's bundle from one
+   `feedback(tier, pos)` call, so the whole game stays proportional. Start with 2-3
+   channels and add one at a time until the event reads. A tiny change in pose can do more
+   for a jump than a camera shake. Save hit-stop and strong shake for the medium and large tiers.
+3. **Ease everything that moves.** Overshoot (`back`) for pops, ease-out for settling,
+   ease-in only for anticipation. Keep direct control responsive. During a freeze, shake
+   decay and UI tweens run on real time. The frozen pose does not.
+4. **Ship accessibility toggles**: shake strength 0-100 %, reduce flashing and reduce camera
+   motion ([recipes](references/feedback-recipes.md)). With all three reduced, and with
+   sound muted, the outcome must still read.
+5. **Verify headless, then by eye.** Fire the event twice 30 ms apart. Assert that time
+   scale is back to its pre-hit value (1.0 in normal play) once the longer stop ends,
+   trauma reaches 0 within `1 / decay` real seconds even at time scale 0, and every scale
+   tween ends at its rest value. Change scenes mid-effect and check the same values. Then
+   ask the user to play and report whether the hit reads, whether anything feels nauseating
+   and whether a late input during the freeze registers when play resumes.
 
 ## Tiers
 
@@ -65,5 +67,3 @@ offset this skill writes), mixing and ducking (`audio-design`), shader dissolves
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Gotchas · References · Related skills

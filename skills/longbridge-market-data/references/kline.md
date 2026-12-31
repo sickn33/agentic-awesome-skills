@@ -1,6 +1,6 @@
 # longbridge-kline
 
-Historical candlesticks and today's intraday curve for Longbridge-supported securities (HK / US / A-share / Singapore). Does **not** support options, warrants, or indices — defer to `longbridge-derivatives` (derivatives) or `longbridge-quote` (indices).
+Historical candlesticks and today's intraday curve for Longbridge-supported securities (HK / US / A-share; Singapore K-lines are not available via API / CLI / MCP). Does **not** support options, warrants, or indices — defer to `longbridge-derivatives` (derivatives) or `longbridge-quote` (indices).
 
 ## Subcommands
 

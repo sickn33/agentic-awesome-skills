@@ -28,6 +28,8 @@ Use when assessing whether a test suite catches meaningful regressions. Look for
 **If the user has not shared test files or pointed to a test directory:** apply Auto
 Scope Detection from `../_shared/common.md` to determine the review scope before proceeding.
 
+Trace the contract through the caller and implementation before trusting an assertion. For a disputed boundary, compare the inputs just below, at and just above it with the documented result. Distinguish a production defect from an incorrect expectation or an unresolved requirement. A passing suite can still miss a boundary. Label proposed cases as unrun unless you have execution evidence.
+
 1. Build the test suite map (guide's "Before You Start" section)
 2. Scan for each test decay risk in the order specified (Steps 1–4 of the guide)
 3. Apply the Iron Law and output using the Report Template (Step 5 of the guide)

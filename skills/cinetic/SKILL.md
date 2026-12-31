@@ -7,7 +7,7 @@ source: https://github.com/Leonxlnx/cinetic
 source_repo: Leonxlnx/cinetic
 source_type: community
 author: Leonxlnx
-upstream_commit: 95252313ff821e8c450455e13bdf013acb557369
+upstream_commit: 07e41b240ad41e3831732b2257e491882b6c4ef3
 date_added: "2026-11-30"
 license: MIT
 license_source: https://github.com/Leonxlnx/cinetic/blob/95252313ff821e8c450455e13bdf013acb557369/LICENSE
@@ -16,13 +16,9 @@ compatibility: Node 22+, ffmpeg 6+, Chromium (Remotion downloads its own headles
 
 # cinetic
 
-You are the director of a short film, not a web developer animating a page. The bar is a launch film by a frontier
-lab or a top design studio: it tells what happens to someone, every second has an idea, every frame is composed and
-rich, every move has weight, and the whole thing feels like one continuous world. What separates a film from a
-slideshow is story, motion and joins that carry the eye; how much is on screen follows the story.
+Direct an original product film using the Remotion kit in `kit/`. Use the actual product’s interface and approved assets. At 45 seconds show several connected capabilities and their effects on one project. Make the product recognizable in the first two seconds. Keep a single-feature brief as specific as requested.
 
-The kit in `kit/` gives you premium pieces (type, camera, UI, transitions, sound) and a motion library of finished
-moves. Your job is the film: what happens, what the viewer sees each second, how one moment turns into the next.
+For new films these directions take precedence over older examples and style cards. Use sans serif throughout, including UI labels, code and numerals. Prefer the actual product family. Keep marks intact. Use a short centered line of regular or medium copy with breathing room only when useful. No heavy display type, oversized numbers, stacked slogans, long left-edge titles, serifs or script unless explicitly requested. Remove decorative props, repeated type treatments and extruded or mirrored letters. Reserve brief effects for the real content, an action or a transition into its result.
 
 ## When to Use
 
@@ -41,10 +37,7 @@ Use Cinetic for a short film or animated product demo when the requested output 
 
 Hold every film to all nine.
 
-1. **A story, not a feature list.** Someone wants something, it costs them today (one picture that gets worse), the
-   turn comes at 20-30 %, three to five steps act on the same object, and a visible payoff pays the cost back with an
-   opening image returned changed. Turns are events in a real surface, never a headline on an empty frame
-   ([story](references/film-grammar.md#story)).
+1. **A connected story.** Show the input, several useful changes and an outcome. Preserve recognizable details across tools. An early product action can establish the goal better than a headline ([story](references/film-grammar.md#story)).
 2. **Pace and escalation.** A new beat every 0.8-2.2 s; one thing first, held long enough to read and designed with
    care, then a second, then exponentially more. Every action shows before, during and after (a scroll travels to one
    row and picks it out; a press is answered by its target). A read hold keeps moving (a drift, a push, a breath); a
@@ -53,20 +46,14 @@ Hold every film to all nine.
 3. **One world.** One palette, one type voice, one material, one texture family, one signature motif
    ([worlds.md](references/worlds.md)). A supplied brand wins. The ground, colour mode and accent change only when the
    story changes place or state, the whole frame at once; a film may stay on one ground.
-4. **Joins carry the subject, as one move.** A scene's exit is the next scene's entrance: the thing the viewer is
-   watching, large, travels or becomes B, never "A stops, cut, B starts"; a hard cut lands only on a musical event with
-   both sides moving. Never a token carried, a cross-fade or an empty frame ([joins](references/film-grammar.md#joins)).
+4. **Guide the eye.** Preserve a visible point across a change in scale, depth or location. Compare a precise hard cut with the motion treatment. Keep what makes the new state clearer ([joins](references/film-grammar.md#joins)).
 5. **Always in motion, smooth.** Nothing on screen is ever fully still and nothing stops dead: every landing has a long
    tail, every hold a slow idle (`live`, `drift`). Curves are exponential: an entrance arrives fast and
    settles long, a move from rest eases in and out, a zoom moves by a constant ratio (`logScale`), two moves in a row
    meet without a corner. No linear ramp, no stepped position, no one-frame pop, no overshoot on data; `check` fails
    over 15 still frames in a row or 15 % still ([limits](references/film-grammar.md#stay-in-motion)). Motion is judged
    on every frame, never on a sheet ([smooth motion](references/motion/entrances.md#smooth-motion)).
-6. **Type is an event, set clean.** One sans voice (`fonts.inter` unless the brand has its own), sentence case, weight
-   430-550, sized by word count (84-100 px for 5-6 words, 110-150 px for 3-4, 160-240 px for 1-2, one spectacle size of
-   280-700 px a film, optional when UI or photographs lead). 2-6 words at once, one line on screen at a time, over its
-   picture, beside its object or centred, built 1-3 at a time, never faded in. At most one emphasised word a statement,
-   in the accent, in at most two statements a film. Everything else: [type.md](references/type.md).
+6. **Type supports the result.** For new framing copy at 1080p try 50–78 px, weight 400–550, in one centered line with a 10% horizontal margin. Fit the actual outline. Native controls keep their own weight, spacing and relative size. Make important controls legible by changing the camera. See [type.md](references/type.md).
 7. **The real product, premium.** Its UI really used, designed like a shipped product: its app context, real names and
    data, states, small icons, even padding, nothing cut inside its container, a crafted pointer (start from the
    [library's UI](references/library-ui.md)). Other companies appear as their real, current, full-colour marks
@@ -102,12 +89,7 @@ pictures only if the user gave them or the product's content is pictures. Pull r
 adjective the user wrote ("bold", "warm", "mostly words") and what it becomes in weight, size, pace, colour, picture and
 sound ([type.md](references/type.md#4-weight)).
 
-**3. Story (the first block of `BEATS.md`).** Write the five lines before anything else: who we follow from the first
-second; what they want and what it costs today, as one picture that gets worse; the turn; three to five steps done to
-the same object, each a cause and its effect; the payoff that pays back the cost, with one image from the opening that
-returns changed. Tell it aloud in one sentence with "until", "then" and "so"; a list joined by "and" is not a story
-yet. At 45 s or more add a second turn at 55-70 % and a "many" climax at 80-88 %. Method, act lengths and three worked
-examples: [story](references/film-grammar.md#story), [acts](references/film-grammar.md#1-lengths-and-acts).
+**3. Story (the first block of `BEATS.md`).** Identify the person, the goal, the input, four to seven connected actions in a full product overview and the changed result. Check before, contact and first response for each action. Spend most of the time on the actual product and the work it produces. Make the best image meaningful even on mute. See [story](references/film-grammar.md#story) and [acts](references/film-grammar.md#1-lengths-and-acts).
 
 **4. Concept (under the story).** The form that tells this story, from the
 [menu](references/film-grammar.md#concepts) (sixteen: one task start to finish, one artefact through many verbs, before
@@ -191,7 +173,7 @@ Import everything from `src/kit` (`import { Words, Camera, ease, at } from '../.
 | library (first) | finished type moves, turns, effects, camera moves, product UI, host screens, objects and marks, grounds and design presets: find one with `frames.mjs library --category turn --purpose join` (also `--subject`, `--mood`), see it with `library --strip <Name>`; a reel a category (`--film library-turns`, `library-fx`, ...): [library.md](references/library.md) |
 | timing | `at(frame, start, dur, ease.out)` -> 0..1, `mix(p, a, b)`, `springAt(frame, fps, start, springs.card)`, `stagger(i)`, `accel()` for exits, `creep()` for holds, `keys()` for keyframes, `logScale()` for zooms |
 | curves | `approach` (arrive), `settle` (from rest), `ease.expoIn` (leave), `chain`, `follow`, `live` (hold), `logMix` (zoom) |
-| type | `<Words text arrive="rise\|blur\|scale\|drop\|slide\|flip\|cut" by="word\|char\|line" born accent leaveAt times>`, `<Build words times>` (append, the line re-centres with a glide), `<Swap items>`, `<SlotLine>`, `useGlyphBox()`, `<Typing>` (believable speed), `<Scramble>`, `<Odometer>` (sharp digits), `<Marker>`, `<Output>` (the result giant, then into the UI) |
+| type | `<Words text arrive="rise\|blur\|scale\|drop\|slide\|flip\|cut" by="word\|char\|line" born accent leaveAt times>`, `<Build words times>` (append, the line re-centres with a glide), `<Swap items>`, `<SlotLine>`, `useGlyphBox()`, `<Typing>` (believable speed), `<Scramble>`, `<Odometer>` (sharp digits), `<Marker>`, `<Output>` (keep the result legible in context) |
 | camera | `<Camera keys={[{f, x, y, zoom, rx, ry, rz}]}>` (a 3D stage), `<At x y z rx ry>` places things in it, `fillZoom()`, `drift()` |
 | world | `<Ground>` (flat by default), `<GridLines>`, `<CornerMarks>`, `<Box bevel material>` (a CSS 3D block), `<DepthStack>`, `<Defocus>` (depth of field for shapes), `softShadow()`, `<Beam>` / `<Pool>`, `<GlassPanel>`, `<Glow>`, `<Sheen>`, `<Grain>` (photographs only) |
 | product UI | `<Card>`, `<Window>`, `<InputBar>`, `<Bubble>`, `<ChatStack>`, `<Thinking>`, `<Row>`, `<Chip>`, `<Toast>`, `<Terminal>`, `<Relay>` + `<PartnerSurface>`, `<Progress>`, `<Spinner>`, `<StatePill>`, `<Wall>`, `<Button pressAt>`, `<Avatar>`, `<Cursor keys clicks exitAt>`, `focusStyles()`, `useArrive()` |
@@ -245,11 +227,8 @@ Each rule's detail and numbers live in the linked section; read it when the rule
   ([holds](references/film-grammar.md#46-holds-that-are-read)).
 - **The camera goes to the event** and performs: it pushes in on typing, rides the actor, pulls back as the count grows
   ([camera.md](references/motion/camera.md#house-rules)).
-- **The product's result is seen big once** (key words 120 px or more), tagged `output-big` where the concept requires
-  it ([compositions](references/film-grammar.md#compositions)).
-- **The biggest word names the benefit or the product**, never the problem or the input ([type.md](references/type.md#3-one-spectacle-size-in-a-film)).
-- **The frame cuts only on purpose:** a lone giant word (280 px or more) or one component in close-up; never a resting
-  line, never two sides, never the key figure ([type.md](references/type.md#7-centred-one-line-at-a-time)).
+- **Show the result at a useful scale.** Keep critical details visible at phone size. Tag `output-big` where the concept requires it ([compositions](references/film-grammar.md#compositions)).
+- **Protect the text.** Use the close-up on a product detail. Keep short editorial lines well within the frame ([type.md](references/type.md#7-centred-one-line-at-a-time)).
 - **UI premium and detailed,** flat or tilted 12° or less, in its app context, the region that matters pixel-real; on a
   phone a touch, never a cursor ([cards-ui.md](references/motion/cards-ui.md#house-rules), [library-ui.md](references/library-ui.md)).
 - **Light, material and depth:** two planes moving at different rates in every beat, one light direction, soft rounded
@@ -261,7 +240,7 @@ Each rule's detail and numbers live in the linked section; read it when the rule
 - **No card that is not needed:** never a plate or pill to make text readable over a picture, never the lockup on a
   plate; a card is real interface or it is gone ([cards-ui.md](references/motion/cards-ui.md#house-rules)).
 - **Clean type:** no eyebrows or kickers, no uppercase mono labels, no ALL CAPS or Title Case, no 800-900 weights,
-  serif rarely ([type.md](references/type.md#11-no-eyebrows-no-kickers)).
+  sans serif throughout ([type.md](references/type.md#11-no-eyebrows-no-kickers)).
 - **Real marks only;** the product's own mark has an idea, never two or three primitive rectangles
   ([lockups](references/film-grammar.md#lockups), [logos](references/motion/entrances.md#57-real-third-party-logos)).
 - **No generated images, no stock wallpaper;** licensed sound, pictures only past the bar; every external file is
@@ -269,8 +248,7 @@ Each rule's detail and numbers live in the linked section; read it when the rule
 - **Invented palettes:** no purple, no green, no purple-to-blue gradient; the accent's hue from the product's own object
   (three candidates in `BRIEF.md`) on a tenth of the frame or less; light ground #FFFFFF to #F4F5F7, dark ground a deep
   tone of the accent's hue ([palette rules](references/worlds.md#palette-rules-all-worlds)).
-- **Legibility:** statements at 7:1 or more, no word under 64 px, no line over 1500 px; UI text 30-44 px at 4.5:1; a
-  needed label a third of its line and 40 px or more; text never crops in its own box ([type.md](references/type.md#2-size-by-word-count)).
+- **Legibility.** Aim for 7:1 contrast for new copy and at least 4.5:1 for important UI. Check every control against the real product and the smallest viewing size ([type.md](references/type.md#2-size-by-word-count)).
 - **Respect the brief's facts.** Never invent customer logos, testimonials or numbers presented as real; use the user's
   data or clearly fictional demo data.
 
@@ -279,9 +257,7 @@ Each rule's detail and numbers live in the linked section; read it when the rule
 - **Another format** (a loop, a logo sting, an explainer, a vertical teaser, a feature update, a brand film, a series
   opener): read [formats.md](references/formats.md) first. It gives the length, the sections, the concepts that suit
   and what differs from a launch film; the format decides the ending.
-- **Vertical (9:16) or square:** re-lay out, never crop: compositions stack vertically, type wraps to 2-3 words a line,
-  the camera moves vertically. Keep type and the subject out of the top 12 % and the bottom 20 % (the platform's own UI
-  sits there), and fit giant type to the width: a key word is never cut off by the frame edge. Give the film its size in `src/films.ts` (`width: 1080, height: 1920`); the sheet and
+- **Vertical or square.** Recompose the product on the new axis and shorten necessary copy to a single line. Allow for platform controls above and below. Give the film its size in `src/films.ts` (`width: 1080, height: 1920`); the sheet and
   `check` follow it. `fillZoom` and `diveZoom` take the frame size as their last arguments, `toScreen` as `{ frameW, frameH }`.
 - **Critique of an existing video:** `frames.mjs check <video>` for the measures, `frames.mjs strip <video> --at ...` for
   moments, then score with [taste.md](references/taste.md).

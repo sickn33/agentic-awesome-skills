@@ -2,7 +2,7 @@
 name: "procedural-gen"
 description: "Engine-neutral procedural generation in Python with Godot and Unity mappings: seeded RNG, dungeon layouts, wave function collapse, noise terrain and loot tables."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/procedural-gen/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,7 +14,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/procedural-gen/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/procedural-gen). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Generate levels, terrain and drops from rules and a seed. The property that matters most is
 **determinism**: one seed reproduces one world, so bugs replay and players can share seeds.
@@ -58,14 +58,13 @@ room_count = rng.randint(5, 12)
 sub = random.Random(rng.getrandbits(64))   # derive a child stream per system or per chunk
 ```
 
-Engine equivalents: Godot 4.7 `var rng := RandomNumberGenerator.new(); rng.seed = s` (save
-`rng.state` to resume mid-sequence); Unity `new Unity.Mathematics.Random(seed)` (a non-zero
-`uint`) or `new System.Random(seed)`. Avoid `UnityEngine.Random.InitState` for generation: it
-seeds the one global generator every other script also draws from. Derive child seeds per
-system (layout, loot, decoration) so adding a decoration roll does not reshuffle the layout.
+Engine equivalents: Godot 4.7 `var rng := RandomNumberGenerator.new(); rng.seed = s` (to resume
+mid-sequence save `rng.state`, as text in JSON, and on load set `seed` first, then `state`);
+Unity `new Unity.Mathematics.Random(seed)` (a non-zero `uint`) or `new System.Random(seed)`.
+Avoid `UnityEngine.Random.InitState` for generation: it seeds the one global generator every
+other script also draws from. Derive child seeds per system (layout, loot, decoration) so adding
+a decoration roll does not reshuffle the layout.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Check it · Gotchas · References

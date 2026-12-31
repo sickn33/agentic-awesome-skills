@@ -1,5 +1,7 @@
 # Reviewing a built product's look
 
+Stage screenshots with synthetic data in an isolated workspace. Never write to shared test accounts or the owner’s workspace to create a scene. Compare matching before and after views at phone and desktop widths in each supported theme. Inspect computed text sizes for accidental differences under one pixel and verify that state remains clear without colour alone.
+
 ## Full phase visual checks
 
 Run the walkthrough, the rendered-screen pass against `screens.md` § What to verify visually, the app-screen screenshot critique and the scored Impeccable-style audit. Critique at 1440, 768 and 390, with three rounds at most. Both critique and audit run from the `collections.md` checklists without installing the collections.

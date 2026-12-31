@@ -33,6 +33,8 @@ This tracked bundle includes the two references and their CC-BY-SA-4.0 notice/li
 
 Devcontainers execute image/feature/lifecycle/build code and mount host files; they are not a strong boundary for hostile repositories by default. Avoid Docker socket, host credentials, privileged mode and NET_ADMIN. Agent-writable firewall rules are not an independent network boundary. Scope persistent volumes per project/user and consider retained credentials. Install/configuration/marketplace changes require authorization. Validate from a disposable trusted checkout before opening an untrusted project.
 
+Review the effective mounts and environment before starting the container. Mount the reviewed `.devcontainer/` read-only at the actual workspace path and check for a second writable alias. Check whether bubblewrap and socat are available and whether sandboxing is active. Their presence alone proves no isolation. Remove automatic forwarding of `CLAUDE_CODE_OAUTH_TOKEN` and `ANTHROPIC_API_KEY` from `remoteEnv`. Do not expose host secrets, home configuration or shared credential volumes to build and lifecycle code.
+
 ## Workflow
 
 ```mermaid

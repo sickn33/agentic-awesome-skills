@@ -80,9 +80,10 @@ void main() {
    shows no edge colour and at 1 discards everything; a vignette at `strength` 0 leaves the image
    unchanged. Read the maths off the code, or render a test quad in the engine and read pixels
    back.
-3. **Ask the user to look on the target hardware** and report specific things: "Does the dissolve
-   show specks at 0? Is the outline cut off at the sprite edge? Does the effect shimmer or band on
-   your phone? Is the texture upside down?" Desktop drivers forgive things mobile GPUs do not.
+3. **Compare frames on the target hardware** where available. Check dissolve at 0
+   and 1, sprite-edge clipping, texture orientation and shimmer during motion. Report
+   desktop and phone results separately. A desktop capture cannot establish mobile GPU
+   compatibility.
 
 ## Gotchas
 
@@ -113,12 +114,13 @@ void main() {
 
 ## References
 
-- [`references/effects.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/shader-programming/references/effects.md): read when you need the GLSL-to-HLSL mapping table, clip-space and
+- `references/effects.md`: read when you need the GLSL-to-HLSL mapping table, clip-space and
   matrix-order notes for porting, the full 2D outline, vignette and colour-grading shaders,
   per-engine notes (Godot, Unity URP, Unreal, three.js, PixiJS), or the performance checklist.
 
 ## Related skills
 
+- `game-visuals` can help translate a desired look into an effect and compare it in motion.
 - `godot-shaders`: Godot shading language, built-ins, render modes and a compile check.
 - `threejs-materials-lighting`, `pixijs-rendering`: web material and filter wiring.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.
@@ -132,7 +134,7 @@ Last verified: 2026-11-30.
   under `#version 330`, and under `#version 300 es` once uniform initializers are removed; with
   initializers the ES compile fails with "cannot initialize this type of qualifier"
   (https://github.com/KhronosGroup/glslang/releases/tag/16.6.0).
-- three.js r187 (npm 0.187.0): `WebGPURenderer` runs node materials only.
+- three.js r188 (npm 0.188.0, checked 2026-12-27): `WebGPURenderer` runs node materials only.
 - PixiJS 8.23.0: `Filter.from` passes `gl` to `GlProgram.from`, whose options type requires
   `vertex` and `fragment`; `defaultFilterVert` is exported from `src/filters/index.ts`
   (https://github.com/pixijs/pixijs/tree/v8.23.0/src/filters).

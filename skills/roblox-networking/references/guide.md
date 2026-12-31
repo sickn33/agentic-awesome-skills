@@ -159,7 +159,7 @@ a side effect of another task; report it as an option instead.
 
 ## Resources
 
-- Read [`references/validation-and-testing.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-networking/references/validation-and-testing.md) when writing or changing a remote contract, or
+- Read `references/validation-and-testing.md` when writing or changing a remote contract, or
   investigating an exploit or desync: payload rules, validation order, and the full multi-client
   abuse matrix.
 

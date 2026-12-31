@@ -20,9 +20,11 @@ News, filings, community topics, and SEC document analysis via Longbridge.
 > **Response language**: match the user's input language — English / Simplified Chinese / Traditional Chinese.
 > **RULE: Response language priority**: English is the default when language is ambiguous. If the user input is only a slash command, command name, ticker / symbol, or contains no natural-language language signal, you MUST respond in English. Do not infer Chinese from trigger keywords, skill metadata, or examples.
 
+> **Tool path**: if Longbridge MCP tools are already available in this session (for example this skill was loaded from the Longbridge MCP server, or the client has no shell, as on claude.ai), call those MCP tools directly and skip the CLI steps below. Match tools by capability from the server's tool list; do not assume a fixed name prefix such as `mcp__longbridge__`, because each client names MCP tools differently. Otherwise use the `longbridge` CLI first and fall back to MCP as described below.
+
 > **Data-source policy**: Prefer the authorized Longbridge connection for its data; material regulatory/filing claims must be checked against primary regulator/exchange/issuer sources and cited with dates.
 
-## When to use
+## When to Use
 
 Trigger when user asks about: latest news for a stock, company announcements / regulatory filings, community discussion topics, SEC EDGAR filings (10-K annual, 10-Q quarterly, 8-K material events, proxy statement) for narrative analysis (risk factors, MD&A) — for structured insider trade data use `longbridge-research`, or financial regulatory rules (A-share price limits, HK T+0, US PDT rule, circuit breakers, margin requirements).
 
@@ -84,6 +86,10 @@ longbridge-content/
     ├── news.md · filing.md · topic.md
     └── sec-filings.md · regulatory-kb.md
 ```
+
+## Example
+
+For a request about recent company news, identify the ticker and date range, then list each headline with its publisher and publication time. Flag duplicate stories.
 
 ## Limitations
 

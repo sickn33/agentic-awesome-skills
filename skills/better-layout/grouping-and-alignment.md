@@ -4,8 +4,6 @@ Recipes for grouping, control distinction, shared edges, logical properties and 
 
 ## Group with space, not lines
 
-Reach for each tool only where the one before it can't carry the structure:
-
 1. **Negative space**, the default.
 2. **Background shapes**, a card or filled container, where a group must read as one unit such as a selectable row or a draggable card.
 3. **Separator lines**, for dense data where space costs too much, such as tables and long settings lists.

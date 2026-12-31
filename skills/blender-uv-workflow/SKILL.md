@@ -2,7 +2,7 @@
 name: "blender-uv-workflow"
 description: "Production UV unwrapping for seam placement, UV packing, texel density, UDIM, lightmap UVs, and modular UV layouts. Use when preparing meshes for texturing and engine export in Blender via MCP."
 risk: "safe"
-source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/uv-workflow/SKILL.md"
+source: "https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/uv-workflow/SKILL.md"
 source_repo: "arjun988/blender-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,7 +14,7 @@ license_source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c977
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/uv-workflow/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/uv-workflow). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
+Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/uv-workflow/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/uv-workflow). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
 
 Efficient UV layouts with consistent texel density. Seams at hidden edges. Engine-ready.
 
@@ -48,7 +48,9 @@ Never place seams on:
 
 ## Texel Density
 
-**Formula:** `Texel Density = Texture Resolution / UV Island Size in UV space`
+`Area-equivalent texel density (px/m) = resolution × sqrt(UV area / physical area)`
+
+For a square texture, resolution is the number of pixels per side. Measure the island's UV area in unit tiles (the full 0–1 tile has area 1) and the corresponding surface area in m².
 
 Target consistency across visible surfaces:
 
@@ -147,5 +149,5 @@ Second UV channel requirements:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
-| Texel density calc | [`references/texel-density.md`](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/uv-workflow/references/texel-density.md) | Hero assets |
-| Trim sheets | [`references/trim-sheets.md`](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/uv-workflow/references/trim-sheets.md) | Modular kits |
+| Texel density calc | [`references/texel-density.md`](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/uv-workflow/references/texel-density.md) | Hero assets |
+| Trim sheets | [`references/trim-sheets.md`](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/uv-workflow/references/trim-sheets.md) | Modular kits |
