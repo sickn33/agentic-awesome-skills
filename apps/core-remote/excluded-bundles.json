@@ -1768,7 +1768,7 @@
     "reason": "The guide includes operational database extraction and authentication bypass examples."
   },
   "sql-safety-and-tuning": {
-    "fingerprint": "sha256-7d47d5b9885cf42f3d22b230665010ca8f3952af246aea22b0f29b17c0c071fc",
+    "fingerprint": "sha256-475b4025c52c0e8a206369d6245886a6577111254167d7c08e3ae7d7fe4e8649",
     "reason": "Database tuning includes consequential writes and rollback planning on live data."
   },
   "sqlmap-database-pentesting": {

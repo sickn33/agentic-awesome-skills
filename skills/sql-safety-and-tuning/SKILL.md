@@ -26,9 +26,9 @@ discipline that prevents all three.
 
 ## When NOT to use
 
-- Schema changes and online DDL — [`database-migration`](../database-migration).
-- General application performance work (profiling, caching, hot paths in app code) — [`performance-optimization`](../performance-optimization).
-- Designing tables from scratch — [`database-migration`](../database-migration) and the relevant stack skill.
+- Schema changes and online DDL — [`database-migration`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/database-migration/SKILL.md).
+- General application performance work (profiling, caching, hot paths in app code) — [`performance-optimization`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/performance-optimization/SKILL.md).
+- Designing tables from scratch — [`database-migration`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/database-migration/SKILL.md) and the relevant stack skill.
 
 ## The write safety gate
 
@@ -196,11 +196,12 @@ support it.
 
 ## Interaction with other skills
 
-- [`database-migration`](../database-migration) — schema changes, online DDL,
+- [`database-migration`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/database-migration/SKILL.md) — schema changes, online DDL,
   backfill-as-migration patterns. This skill covers the data statements inside
   them.
-- [`performance-optimization`](../performance-optimization) — application-level
+- [`performance-optimization`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/performance-optimization/SKILL.md) — application-level
   profiling and hot paths once the query itself is sound.
+
 ## Scope, locks, and irreversible statements
 
 - **Clarify ambiguous scope before anything else.** If the request doesn't pin down exactly which rows ("inactive users", "old orders", "clean up duplicates"), stop and ask for the definition — status values, cutoff date, tenant, exceptions — and restate the predicate you will use. Never guess a scope and then preview your own guess; a preview of the wrong set is still the wrong set. A tautological predicate (`WHERE 1 = 1`, `WHERE Id = Id`) is a whole-table write in disguise and gets the same gate as no `WHERE`.
