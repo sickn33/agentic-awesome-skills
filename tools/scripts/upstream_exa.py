@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import difflib
 import hashlib
 import html
@@ -26,7 +26,11 @@ import upstream_monitor as mon
 ROOT = Path(__file__).resolve().parents[2]
 DAY = 86400
 PAGE = Decimal("0.001")
-SEARCH = Decimal("0.004")
+SEARCH = Decimal("0.005")
+# Allow for the public auto rate even when the OSS estimate is lower.
+SEARCH_RESERVE = Decimal("0.007")
+SUMMARY_QUERY = ("Summarize breaking changes, CLI/API changes, license changes, and security risks "
+                 "in at most 3 concise bullet points.")
 DOMAINS = ["github.com", "gitlab.com", "codeberg.org", "huggingface.co"]
 ENDPOINTS = {"contents": ("https://api.exa.ai/contents", 2_000_000),
              "search": ("https://api.exa.ai/search", 256_000)}
@@ -45,6 +49,8 @@ class Exa:
         self.key = key
         self.limit = limit
         self.spent = Decimal(0)
+        self.reserved = Decimal(0)
+        self.contents = 0
         self.calls = 0
         self.stopped = False
         self.opener = build_opener(NoRedirect())
@@ -52,31 +58,37 @@ class Exa:
     def remaining(self, unit):
         if not self.enabled or self.stopped:
             return 0
-        return max(0, int((self.limit - self.spent) / unit))
+        return max(0, int((self.limit - self.reserved) / unit))
 
     def post(self, endpoint, payload):
         url, cap = ENDPOINTS[endpoint]
         estimate = PAGE * len(payload["urls"]) if endpoint == "contents" else SEARCH
-        if estimate <= 0 or not self.remaining(estimate):
+        reserve = estimate if endpoint == "contents" else SEARCH_RESERVE
+        if estimate <= 0 or not self.remaining(reserve):
             return None
         request = Request(url, data=json.dumps(payload).encode(),
                           headers={"x-api-key": self.key, "Content-Type": "application/json"})
         self.calls += 1
-        self.spent += estimate  # Reserve even when the response is lost or unreadable.
+        if endpoint == "contents":
+            self.contents += len(payload["urls"])
+        self.spent += estimate
+        self.reserved += reserve  # Keep the reservation on a lost or unreadable response.
         try:
             with self.opener.open(request, timeout=15) as response:
                 raw = response.read(cap + 1)
             if len(raw) > cap:
                 raise ValueError
-            data = json.loads(raw)
+            data = json.loads(raw, parse_float=Decimal)
             if not isinstance(data, dict):
                 raise ValueError
             cost = data.get("costDollars")
             total = cost.get("total") if isinstance(cost, dict) else None
-            if isinstance(total, (float, int)) and not isinstance(total, bool) and 0 <= total < float("inf"):
-                reported = Decimal(str(total))
-                if reported > estimate:
+            if isinstance(total, (Decimal, int)) and not isinstance(total, bool):
+                reported = Decimal(total)
+                if reported.is_finite() and reported >= 0:
                     self.spent += reported - estimate
+                    if reported > reserve:
+                        self.reserved += reported - reserve
             if not isinstance(data.get("results"), list):
                 raise ValueError
             return [r for r in data["results"] if isinstance(r, dict)]
@@ -95,7 +107,7 @@ def clean(text):
 
 def cell(text):
     value = html.escape(clean(str(text)), quote=False)
-    return re.sub(r"([\\|`\[\]*~])", r"\\\1", value)
+    return re.sub(r"([\\|`\[\]*~])", r"\\\1", value).replace("@", "&#64;")
 
 
 def safe_link(url):
@@ -294,18 +306,90 @@ def monitor_web(items, state, exa, maximum, force, now):
 
 
 def recover(items, state, exa, maximum):
+    if state.get("searchType") != "auto" and maximum > 0 and exa.remaining(SEARCH_RESERVE):
+        state.update(searchType="auto", searches={})
     searches = state.setdefault("searches", {})
     for item in sorted(items, key=lambda i: (i["priority"], not i["new"])):
         if item["watch"] in ("web", "hosted") or item["status"] not in ("missing", "unknown"):
             continue
         mark = item["fingerprint"]
-        if mark not in searches and maximum > 0 and exa.remaining(SEARCH):
+        if mark not in searches and maximum > 0 and exa.remaining(SEARCH_RESERVE):
             maximum -= 1
             query = " ".join([item["repo"], item["path"], *sorted(item["skills"])])[:400]
-            results = exa.post("search", dict(query=query, type="lite", numResults=5, includeDomains=DOMAINS))
+            results = exa.post("search", dict(query=query, type="auto", numResults=5, includeDomains=DOMAINS))
             if results is not None:
                 searches[mark] = candidates(results)
         item["exaCandidates"] = candidates(searches.get(mark, []))
+
+
+def summary_url(item, imports):
+    # Reports may be stale. Derive destinations only from currently enrolled sources.
+    for sid in item["skills"]:
+        row = imports.get(sid, {})
+        tracking = row.get("monitor") or {}
+        if tracking.get("watch", "skill") != item["watch"] or not tracking:
+            continue
+        if item["watch"] == "web":
+            if tracking.get("url") == item["path"] and mon.public_url(item["path"]):
+                return item["path"]
+        elif item["watch"] == "hosted":
+            if mon.HOSTED.get(sid) == item["path"] == row.get("source"):
+                return item["path"]
+        else:
+            repo = tracking.get("canonicalRepo", row.get("source"))
+            if (repo == item["repo"] and mon.REPO.fullmatch(repo)
+                    and repo.split("/")[1] not in (".", "..")):
+                return f"https://github.com/{repo}/releases"
+    return None
+
+
+def summarize(items, imports, state, exa, max_contents, max_summaries):
+    cache = state.get("summaries", {})
+    current = {}
+    grouped = defaultdict(list)
+    pages, repos = [], []
+    for item in sorted(items, key=lambda i: (i["priority"], not i["new"])):
+        item.pop("exaSummary", None)
+        web = item["watch"] in ("web", "hosted")
+        if item["status"] == "web_pending":
+            # Keep the last summary during the text observation cooldown.
+            page = state.get("pages", {}).get(item["path"], {})
+            mark = page.get("fingerprints", {}).get(item["key"])
+            if mark in cache:
+                current[mark] = mon.plain_text(cache[mark], 400)
+            continue
+        if item.get("dismissed") or item["status"] in ("missing", "unknown", "held"):
+            continue
+        if (web and item["status"] != "document") or (not web and item["priority"] > 1):
+            continue
+        url = summary_url(item, imports)
+        if not url:
+            continue
+        mark = item["fingerprint"]
+        summary = mon.plain_text(cache.get(mark), 400)
+        if summary:
+            current[mark] = item["exaSummary"] = summary
+        else:
+            if url not in grouped:
+                (pages if web else repos).append(url)
+            grouped[url].append(item)
+
+    # Group shared sources before applying the repository cap. Text observations
+    # and summary-only requests draw from the same per-run page allowance.
+    todo = pages + repos[:max_summaries]
+    while todo:
+        size = min(50, max_contents - exa.contents, exa.remaining(PAGE))
+        if size <= 0:
+            break
+        batch, todo = todo[:size], todo[size:]
+        results = exa.post("contents", {"urls": batch, "summary": {"query": SUMMARY_QUERY}})
+        for result in results or []:
+            url = result.get("url")
+            summary = mon.plain_text(result.get("summary"), 400)
+            if summary and url in batch:
+                for item in grouped[url]:
+                    current[item["fingerprint"]] = item["exaSummary"] = summary
+    state["summaries"] = current
 
 
 KINDS = {"skill": "githubPath", "repository": "githubRepo",
@@ -356,7 +440,7 @@ def coverage(items, inventory):
 def triage(items):
     queue, anomalies = [], []
     for item in items:
-        if item["priority"] >= 3 or item.get("dismissed"):
+        if item["status"] == "held" or item["priority"] >= 3 or item.get("dismissed"):
             continue
         kind, status = item["watch"], item["status"]
         source = item["path"] if kind in ("web", "hosted") else item["repo"] + "/" + item["path"]
@@ -370,12 +454,23 @@ def triage(items):
                          riskFlags=item["flags"], diffUrl=item.get("compareUrl"),
                          diffExcerpt=item.get("diffExcerpt", ""),
                          suggestedAction=ACTIONS[kind, status, adaptation], fingerprint=item["fingerprint"])
+            if item.get("exaSummary"):
+                entry["exaSummary"] = mon.plain_text(item["exaSummary"], 400)
             queue.append(entry)
             if status in ("unknown", "missing"):
                 anomalies.append(dict(entry, exaCandidates=item.get("exaCandidates", [])))
     def order(row):
         return row["priority"], row["state"], row["source"], row["skillIds"]
     return sorted(queue, key=order), sorted(anomalies, key=order)
+
+
+def held_rows(items):
+    return [dict(priority=3, state="new" if i["new"] else "seen", status="held",
+                 skillIds=sorted(i["skills"]), sourceKind=i["watch"], source=i["repo"] + "/" + i["path"],
+                 riskFlags=i["flags"], diffUrl=i.get("compareUrl"), fingerprint=i["fingerprint"],
+                 head=i.get("head"), observedTree=i.get("observedTree"), observedLicense=i.get("observedLicense"),
+                 holdReasons=[mon.plain_text(reason, 240) for reason in i["holdReasons"]])
+            for i in items if i["status"] == "held"]
 
 
 def fenced(excerpt):
@@ -398,6 +493,7 @@ def markdown(data, metrics, history):
         header.append(f"| {label} | {c[key]} |")
     header += ["", f'{total - c["untrackedDiscovery"]}/{total} enrolled or native. '
                f'Pending web checks · {metrics["status"].get("web_pending", 0)}. '
+               f'Held revisions · groups {len(data.get("held", []))} · skills {metrics["status"].get("held", 0)}. '
                f'GitHub runs in history · {len(history)}.', "",
                "## New skills to review now", "",
                "P0 first. Project activity and recovery candidates alone do not establish an update.", "",
@@ -419,6 +515,8 @@ def markdown(data, metrics, history):
             flags = cell(", ".join(row["riskFlags"]) or "none")
             body = (f'- **P{row["priority"]} {row["state"]}** {names} · {row["adaptationType"]} · '
                     f'{row["reason"]} · {cell(row["source"])}{link} · Flags {flags}. {row["suggestedAction"]}')
+            if row.get("exaSummary"):
+                body += f'\n  - Untrusted external summary (Exa) · {cell(row["exaSummary"])}'
             if row["diffExcerpt"]:
                 body += "\n\n" + fenced(row["diffExcerpt"]) + "\n"
             details.append(body)
@@ -465,20 +563,31 @@ def api_key(env_file):
     return key
 
 
+def parse_dollars(value):
+    try:
+        amount = Decimal(str(value).strip())
+    except InvalidOperation as exc:
+        raise argparse.ArgumentTypeError("invalid dollar amount") from exc
+    if not amount.is_finite() or not 0 <= amount <= Decimal("1000000"):
+        raise argparse.ArgumentTypeError("dollar amount must be finite and between 0 and 1000000")
+    return amount
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report-dir", type=Path, required=True)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--ledger", type=Path, default=ROOT / "data/source-credits.json")
-    parser.add_argument("--max-contents", type=int, default=os.getenv("EXA_MAX_CONTENTS") or "100")
-    parser.add_argument("--max-search", type=int, default=os.getenv("EXA_MAX_SEARCH") or "15")
-    parser.add_argument("--max-cost-usd", type=Decimal, default=os.getenv("EXA_MAX_COST_USD") or "0.50")
+    parser.add_argument("--max-contents", type=int, default=(os.getenv("EXA_MAX_CONTENTS") or "").strip() or "250")
+    parser.add_argument("--max-search", type=int, default=(os.getenv("EXA_MAX_SEARCH") or "").strip() or "60")
+    parser.add_argument("--max-summaries", type=int, default=(os.getenv("EXA_MAX_SUMMARIES") or "").strip() or "25")
+    parser.add_argument("--max-cost-usd", type=parse_dollars,
+                        default=(os.getenv("EXA_MAX_COST_USD") or "").strip() or "3.00")
     parser.add_argument("--force", action="store_true", help="Bypass successful page cooldowns")
     parser.add_argument("--dry-run", action="store_true", help="Write local reports without requests or state changes")
     parser.add_argument("--env-file", type=Path)
     args = parser.parse_args(argv)
-    if (min(args.max_contents, args.max_search) < 0 or not args.max_cost_usd.is_finite()
-            or args.max_cost_usd < 0):
+    if min(args.max_contents, args.max_search, args.max_summaries) < 0:
         parser.error("Budgets must be finite and nonnegative")
     directory = args.report_dir
     report = read(directory / "report.json", None)
@@ -503,6 +612,7 @@ def main(argv=None):
                 break
     monitor_web(enrolled, state, exa, args.max_contents, args.force, int(time.time()))
     recover(items, state, exa, args.max_search)
+    summarize(items, ledger.get("imports", {}), state, exa, args.max_contents, args.max_summaries)
     active_urls = {i["path"] for i in enrolled}
     if isinstance(state.get("pages"), dict):
         state["pages"] = {u: v for u, v in state["pages"].items() if u in active_urls}
@@ -523,7 +633,7 @@ def main(argv=None):
     report["telemetry"] = telemetry
     queue, anomalies = triage(items)
     data = dict(generatedAt=generated, scope=metrics["scope"], coverage=counts,
-                telemetry=telemetry, queue=queue, anomalies=anomalies)
+                telemetry=telemetry, queue=queue, anomalies=anomalies, held=held_rows(items))
     summary = markdown(data, metrics, history)
     for name, value in (("report.json", report), ("triage-queue.json", data)):
         mon.write_atomic(directory / name, json.dumps(value, indent=2) + "\n")

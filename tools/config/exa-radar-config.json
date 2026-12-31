@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "budgets": {
+    "globalMaxCostUsd": 12.00,
+    "discovery": 4.00,
+    "security": 3.00,
+    "docsDrift": 2.50,
+    "seo": 2.00,
+    "xContext": 0.15
+  },
+  "discovery": {
+    "domains": ["github.com", "gitlab.com", "codeberg.org"],
+    "queries": [
+      "Claude Code SKILL.md open source developer workflows MIT",
+      "Codex CLI agent skills SKILL.md developer tooling Apache-2.0",
+      "Cursor Agent Skills SKILL.md reusable engineering recipes",
+      "Google Antigravity SKILL.md agent skills open source repository",
+      "GitLab open source SKILL.md agents CI/CD automation",
+      "Codeberg libre coding assistant skills SKILL.md repository",
+      "agent skills SKILL.md accessibility testing frontend BSD license",
+      "open source SKILL.md data engineering analytics skills collection",
+      "agent skills SKILL.md infrastructure Kubernetes cloud operations MIT",
+      "Claude Codex SKILL.md reproducible research scientific workflows CC-BY",
+      "MCP developer tools SKILL.md agent skills integration examples",
+      "open source mobile development Android iOS agent SKILL.md plugin"
+    ],
+    "licenses": ["MIT", "Apache-2.0", "BSD", "CC-BY"],
+    "reject": ["wallet drainer", "wallet-drainer", "paid-only wrapper", "paid only wrapper", "buy followers", "spam bot", "seed phrase stealer"]
+  },
+  "security": {
+    "domains": ["github.com", "nvd.nist.gov", "socket.dev", "snyk.io", "osv.dev", "bleepingcomputer.com", "thehackernews.com"],
+    "templates": {
+      "npm": "\"{name}\" npm malicious package takeover supply chain CVE advisory",
+      "pypi": "\"{name}\" PyPI malware compromised package CVE advisory",
+      "mcp": "\"{name}\" MCP server compromised malicious dependency CVE advisory"
+    },
+    "maxPackages": 48
+  },
+  "docsDrift": [
+    {"name": "Next.js", "domains": ["nextjs.org"], "skillIds": ["react-nextjs-development", "nextjs-seo-indexing"]},
+    {"name": "React", "domains": ["react.dev"], "skillIds": ["react-nextjs-development", "react-flow-architect"]},
+    {"name": "Tailwind CSS", "domains": ["tailwindcss.com"], "skillIds": ["react-nextjs-development", "codebase-aware-ui-prompts"]},
+    {"name": "FastAPI", "domains": ["fastapi.tiangolo.com"], "skillIds": ["python-fastapi-development"]},
+    {"name": "Python", "domains": ["python.org"], "skillIds": ["python-development", "python-sqlite-transaction-control", "python-argparse-forwarded-options", "super-code/python"]},
+    {"name": "TypeScript", "domains": ["devblogs.microsoft.com", "typescriptlang.org"], "skillIds": ["typescript-isolated-declaration-exports", "super-code/typescript"]},
+    {"name": "Rust", "domains": ["blog.rust-lang.org", "doc.rust-lang.org"], "skillIds": ["rust-migration", "rust-cargo-feature-unification", "rust-cargo-package-verification", "rust-cargo-patch-resolution"]},
+    {"name": "Go", "domains": ["go.dev"], "skillIds": ["grpc-golang", "temporal-golang-pro"]},
+    {"name": "PostgreSQL", "domains": ["postgresql.org"], "skillIds": ["postgresql-optimization"]},
+    {"name": "Supabase", "domains": ["supabase.com"], "skillIds": ["supabase-edge-function-caller-auth"]},
+    {"name": "Docker", "domains": ["docs.docker.com"], "skillIds": ["odoo-docker-deployment", "container-security-hardening", "environment-setup-guide"]},
+    {"name": "Playwright", "domains": ["playwright.dev"], "skillIds": ["playwright-java"]},
+    {"name": "Blender", "domains": ["blender.org"], "skillIds": ["blender-supreme", "blenderapi-cycles-render", "blender-medical-animation"]},
+    {"name": "Stripe API", "domains": ["docs.stripe.com"], "skillIds": ["monetization", "saas-mvp-launcher"]},
+    {"name": "Model Context Protocol MCP specification", "domains": ["modelcontextprotocol.io"], "skillIds": ["mcp-security-check", "mcp-security-evidence-audit", "mcp-token-cost-audit"]},
+    {"name": "Angular", "domains": ["angular.dev", "blog.angular.dev"], "skillIds": ["angular", "angular-best-practices", "angular-state-management", "angular-ui-patterns"]},
+    {"name": "Astro", "domains": ["astro.build"], "skillIds": ["astro"]},
+    {"name": "SvelteKit", "domains": ["svelte.dev"], "skillIds": ["sveltekit"]},
+    {"name": "Bun", "domains": ["bun.com", "bun.sh"], "skillIds": ["bun-development"]},
+    {"name": "Electron", "domains": ["electronjs.org"], "skillIds": ["electron-development"]},
+    {"name": "Kubernetes", "domains": ["kubernetes.io"], "skillIds": ["kubernetes-deployment", "kubernetes-crd-storage-version-audit", "kubernetes-node-drain-inventory-review", "kubernetes-pdb-eviction-feasibility-review"]},
+    {"name": "Terraform", "domains": ["developer.hashicorp.com", "hashicorp.com"], "skillIds": ["terraform-infrastructure", "terraform-aws-modules", "terraform-provider-lock-platform-audit"]},
+    {"name": "GitHub Actions", "domains": ["github.blog"], "skillIds": ["github-actions-advanced", "github-actions-debugger"]},
+    {"name": "Cloudflare Workers", "domains": ["developers.cloudflare.com"], "skillIds": ["cloudflare-workers-expert"]},
+    {"name": "Android Jetpack Compose", "domains": ["developer.android.com"], "skillIds": ["android-dev", "android-jetpack-compose-expert"]},
+    {"name": "Kotlin", "domains": ["kotlinlang.org"], "skillIds": ["kotlin-coroutines-expert", "super-code/kotlin"]},
+    {"name": ".NET", "domains": ["devblogs.microsoft.com", "learn.microsoft.com"], "skillIds": ["dotnet-backend", "super-code/csharp"]},
+    {"name": "Laravel", "domains": ["laravel.com"], "skillIds": ["laravel-expert", "laravel-security-audit"]},
+    {"name": "WordPress", "domains": ["wordpress.org"], "skillIds": ["wordpress", "wordpress-theme-development", "wordpress-plugin-development"]},
+    {"name": "Shopify", "domains": ["shopify.dev"], "skillIds": ["shopify-development", "odoo-shopify-integration"]},
+    {"name": "Claude Code", "domains": ["code.claude.com", "anthropic.com"], "skillIds": ["claude-code-expert", "claude-monitor"]},
+    {"name": "Godot", "domains": ["godotengine.org"], "skillIds": ["godot-4-migration"]}
+  ],
+  "seo": {
+    "brands": ["aaskills.tech", "agentic-awesome-skills", "antigravity-awesome-skills"],
+    "peers": ["skills.sh", "smithery.ai", "glama.ai", "awesome-claude-skills"],
+    "queries": [
+      "best agent skills directories comparison for developers",
+      "top Claude Code skills GitHub collections guide",
+      "where to find Codex skills and Cursor agent workflows",
+      "developer thread favorite MCP tools and skill registries",
+      "new AI agent skills ecosystem trends developer adoption"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+name: Exa intelligence radar
+on:
+  schedule:
+    - cron: '25 8 * * 0'
+      timezone: 'Europe/Rome'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [all, discovery, security, docs-drift, seo]
+        default: all
+        description: Radar mode
+      max_cost_usd:
+        type: string
+        default: '12.00'
+        description: Maximum accounted spend in USD
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exa-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    if: github.repository == 'sickn33/agentic-awesome-skills' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/scripts/exa_client.py
+            /tools/scripts/exa_radar.py
+            /tools/config/exa-radar-config.json
+            /data/source-credits.json
+            /skills
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        with:
+          path: .tmp/exa-radar-state
+          key: exa-radar-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            exa-radar-v1-
+      - name: Run read-only radar
+        env:
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          MODE: ${{ inputs.mode || 'all' }}
+          MAX_COST: ${{ inputs.max_cost_usd || '12.00' }}
+        run: |
+          python3 -I tools/scripts/exa_radar.py --mode="$MODE" --max-cost="$MAX_COST" \
+            --output .tmp/exa-radar-report --state .tmp/exa-radar-state/radar-state.json
+      - name: Show review queue
+        if: always()
+        run: |
+          if test -f .tmp/exa-radar-report/radar-report.md; then
+            cat .tmp/exa-radar-report/radar-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: exa-radar-${{ github.run_id }}
+          path: .tmp/exa-radar-report/
+          retention-days: 14
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        if: ${{ !cancelled() && hashFiles('.tmp/exa-radar-state/radar-state.json') != '' }}
+        with:
+          path: .tmp/exa-radar-state
+          key: exa-radar-v1-${{ github.run_id }}-${{ github.run_attempt }}
