@@ -38,7 +38,7 @@ ShipSkeptic is distinct because it audits the public repository as a first-time 
 - Use when a README, demo, quickstart, release, or onboarding path needs a cold-visitor review across the whole repository.
 - Use when the user wants claims, proof, and trust signals checked against an exact commit or immutable release.
 - Use when the user wants prioritized fixes for why visitors may not understand, trust, or successfully try a project.
-- Do not use as a substitute for a security audit, penetration test, production deploy review, legal review, or live-service quality assurance. Prefer `launch-check` for a live URL, `pre-release-review` for a deployment diff, and `project-skill-audit` for a skill package.
+- Do not use as a substitute for a security audit, penetration test, production deploy review, legal review, or live-service quality assurance. ShipSkeptic does not invoke or delegate to other skills; if the request is primarily about a live URL, a deployment diff, or a skill package, explain that boundary and suggest a suitable specialist workflow.
 
 ## Prerequisites
 
@@ -107,22 +107,32 @@ Do not inflate the number of findings with style preferences. Deduplicate sympto
 
 ### 5. Assign a bounded verdict
 
-Use one of the following verdicts:
+Use one of the following four verdicts:
 
 - `BLOCKED`: at least one P0 finding exists.
 - `NEEDS_FIXES`: no P0 was found, but at least one P1 finding exists.
-- `READY_FOR_HUMAN_REVIEW`: no P0 or P1 findings were found within the inspected scope.
+- `INCOMPLETE`: no P0 or P1 was found, but required evidence could not be inspected.
+- `READY_FOR_HUMAN_REVIEW`: no P0 or P1 findings were found and the required evidence was inspected.
 
-Always state what `READY_FOR_HUMAN_REVIEW` does and does not mean. It means only that the reviewed public surface did not reveal a P0 or P1 under this rubric. It is not an approval to launch, a security certification, a legal opinion, or proof of product-market fit.
+Required evidence means the pinned revision, the repository root README or other entry signal, the first-run instructions, and any cited proof artifact needed to decide a central claim. Optional material that does not determine the conclusion, such as a hosted demo that is not the core proof, belongs in Unverified coverage but does not by itself make the review `INCOMPLETE`.
 
-If required evidence could not be inspected, prefer `NEEDS_FIXES` or explicitly report an incomplete review rather than claiming readiness.
+Use the first applicable verdict in this order:
+
+1. `BLOCKED` if any P0 exists.
+2. `NEEDS_FIXES` if no P0 exists but any P1 exists.
+3. `INCOMPLETE` if no P0 or P1 exists but required evidence remains uninspected.
+4. `READY_FOR_HUMAN_REVIEW` only when the required evidence was inspected and no P0 or P1 was found.
+
+When a P0 or P1 is already established, use the higher-priority verdict even if some required evidence remains uninspected, and record the gap under Unverified coverage.
+
+Always state what `READY_FOR_HUMAN_REVIEW` does and does not mean. It means only that the required public surface was inspected and did not reveal a P0 or P1 under this rubric. It is not an approval to launch, a security certification, a legal opinion, or proof of product-market fit.
 
 ### 6. Deliver a compact report
 
 Write the report in the user's requested language and use this structure:
 
 1. **Scope:** repository, full SHA, local or remote, evidence reviewed, and explicit limits.
-2. **Verdict:** one of the three verdicts with a one-sentence justification.
+2. **Verdict:** one of the four verdicts with a one-sentence justification.
 3. **First-visit path:** a short table mapping each step to status (`verified`, `missing`, or `unverified`) and evidence.
 4. **Prioritized findings:** P0 first, then P1, then P2, with evidence and the minimum fix for each.
 5. **Verified strengths:** only observable strengths supported by inspected evidence.
@@ -169,6 +179,19 @@ Confidence: high.
 Unverified coverage: the hosted demo returned HTTP 403 during a read-only check; this is "could not verify," not a confirmed broken link.
 ```
 
+The following is a fabricated example showing when missing required evidence produces `INCOMPLETE`:
+
+```text
+Scope: example-org/example-tool @ abcdef0123456789abcdef0123456789abcdef01
+Source: public remote checkout; README, manifest, and release notes inspected.
+Limits: the README's central performance claim cites a benchmark report behind an owner-only dashboard, which the reviewer cannot inspect.
+Verdict: INCOMPLETE - no P0 or P1 was established, but required proof for the central claim could not be inspected.
+
+Verified strengths: the project purpose, audience, and local quickstart are clear at the reviewed SHA.
+Unverified coverage: the benchmark report is not publicly inspectable, so the performance claim remains unverified.
+Recommended next edit: publish the benchmark methodology and results in the repository or another public artifact at the reviewed revision.
+```
+
 ### Example 3: Useful follow-up wording
 
 ```text
@@ -183,7 +206,7 @@ Turn the P0 and P1 findings into a minimal README patch plan. Do not change file
 - It cannot prove maintenance health, adoption, endorsement, or future reliability from stars, forks, downloads, badges, or commit counts alone.
 - A different audience or primary action can change finding priority. If the audience is assumed rather than supplied, state that assumption.
 - Visual design, copywriting quality, and user comprehension need human or real-user testing for strong conclusions.
-- A limited or inaccessible revision may produce an incomplete review; absence of a finding is not evidence that the issue does not exist.
+- Limited or inaccessible required evidence may produce an `INCOMPLETE` verdict; absence of a finding is not evidence that the issue does not exist.
 
 ## Safety and side effects
 
@@ -197,16 +220,12 @@ Turn the P0 and P1 findings into a minimal README patch plan. Do not change file
 - **Honest claims:** never invent proof, results, users, testimonials, stars, followers, or endorsements. Do not recommend engagement manipulation, reciprocal boosting, or deceptive promotion.
 - **Disclosure:** when review output is shared publicly, accurately disclose AI assistance where relevant and consistent with the project's rules. Do not present generated analysis as an independent human endorsement.
 
-## Sources and related skills
+## Sources and independence
+
+Adjacent skill names in this document are used only to explain scope boundaries. ShipSkeptic works independently: it does not read, invoke, enumerate, or delegate to other installed skills. Its workflow and sources are self-contained.
 
 - ShipSkeptic project: <https://github.com/forrestsweet/shipskeptic>
 - Reviewed upstream release: <https://github.com/forrestsweet/shipskeptic/releases/tag/v0.3.2>
 - Pinned upstream license: <https://github.com/forrestsweet/shipskeptic/blob/7131bbe3a12ca830f3130fcc6afcb8dafd67c900/LICENSE>
-- Related skill: [`launch-check`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/launch-check/SKILL.md) for live URL checks involving secrets, backend exposure, layout, discoverability, and performance.
-- Related skill: [`pre-release-review`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/pre-release-review/SKILL.md) for deploy-diff readiness, migrations, rollout order, and rollback risk.
-- Related skill: [`release-gate`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/release-gate/SKILL.md) for production release process and evidence gates.
-- Related skill: [`readme`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/readme/SKILL.md) for writing and restructuring README content.
-- Related skill: [`github-presence`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/github-presence/SKILL.md) for profile, repository presentation, and discoverability.
-- Related skill: [`project-skill-audit`](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/project-skill-audit/SKILL.md) for auditing an agent skill bundle.
 
 Origin: original ShipSkeptic skill prose, distributed under the MIT license in this directory. No third-party source files are bundled.
