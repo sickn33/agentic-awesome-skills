@@ -227,6 +227,10 @@
     "fingerprint": "sha256-8b772ce1dfab3e93e1b2d4547f3db9eadd24c9a0427bee14f0059bdbe46e0080",
     "reason": "The MCP server can enumerate personal recordings, download media and write clips through local programs."
   },
+  "automated-triage": {
+    "fingerprint": "sha256-ca53e489903ed3c159f780596b38edd515476d0a5734d43138f03f80d6fc5f04",
+    "reason": "Troubleshooting can sample private warehouse data and consume credits. Status writes, notifications and feedback that recalibrates incident detectors require an authorized operator."
+  },
   "awesome-tools": {
     "fingerprint": "sha256-34c7c3ac026addd1ac9b291bba45a5becf3f6d430abf3f2972275741e0f19d95",
     "reason": "Directory submission stores real contact details and budget information and directs users to publish a reciprocal link or request paid placement. Keep this commercial workflow discovery-only."
@@ -1938,6 +1942,10 @@
   "shapers-x402": {
     "fingerprint": "sha256-b9aa810bc0707a8d33f93a0a6953b3857d8f429989a613c213823018e5cebc34",
     "reason": "Paid candidate searches require a wallet and settle actual USDC on Base mainnet."
+  },
+  "shipping-and-launch": {
+    "fingerprint": "sha256-ef2403f11cc9e0e154e93032a876960e399cd3eb27845d8e5202d618cb313b4e",
+    "reason": "Production rollouts, user-facing flag changes, database restoration and incident notifications require privileged operational supervision."
   },
   "shodan-reconnaissance": {
     "fingerprint": "sha256-18d928cd8e7b5f8cdef0a697be5161b087bac487fdbd0caea546d59897f508d9",

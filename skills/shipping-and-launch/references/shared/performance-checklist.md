@@ -16,9 +16,9 @@ Quick reference checklist for web application performance. Use alongside the `pe
 
 | Metric | Good | Needs Work | Poor |
 |--------|------|------------|------|
-| LCP (Largest Contentful Paint) | ≤ 2.5s | ≤ 4.0s | > 4.0s |
-| INP (Interaction to Next Paint) | ≤ 200ms | ≤ 500ms | > 500ms |
-| CLS (Cumulative Layout Shift) | ≤ 0.1 | ≤ 0.25 | > 0.25 |
+| LCP (Largest Contentful Paint) | ≤ 2.5s | > 2.5s and ≤ 4.0s | > 4.0s |
+| INP (Interaction to Next Paint) | ≤ 200ms | > 200ms and ≤ 500ms | > 500ms |
+| CLS (Cumulative Layout Shift) | ≤ 0.1 | > 0.1 and ≤ 0.25 | > 0.25 |
 
 ## TTFB Diagnosis
 
@@ -99,7 +99,7 @@ When TTFB is slow (> 800ms), check each component in DevTools Network waterfall:
 - [ ] `Seq Scan` on a large table understood: index missing, unusable, or genuinely not worth it
 - [ ] Estimated vs actual `rows=` within an order of magnitude (if not, refresh statistics before touching indexes)
 - [ ] No `Sort` node that a composite index could absorb
-- [ ] Plan re-checked after the change — an index that did not change the plan gets reverted
+- [ ] Plan re-checked after the change — check the workload and constraints before proposing changes
 
 #### Index strategy
 - [ ] Composite index column order is equality first, then range/sort
@@ -109,7 +109,7 @@ When TTFB is slow (> 800ms), check each component in DevTools Network waterfall:
 - [ ] Expression index used where the query applies a function (`lower(email)`)
 - [ ] Full-text or trigram index used for leading-wildcard search, not a B-tree
 - [ ] Write cost measured on write-heavy tables (every index taxes every `INSERT`/`UPDATE`)
-- [ ] Unused and duplicate indexes dropped (they cost writes and buy nothing)
+- [ ] Unused and duplicate indexes reviewed for constraints, other workloads and write cost before proposing removal
 
 #### Connection pooling
 - [ ] One pool per process, not per request or per module
@@ -205,18 +205,19 @@ For a shared cache, the same idea needs a distributed lock, or `stale-while-reva
 ```
 
 ```javascript
-// Web Vitals in code
+// Local synthetic fixture only. Avoid raw entries or selectors from real visitors.
 import { onLCP, onINP, onCLS } from 'web-vitals';
-onLCP(console.log);
-onINP(console.log);
-onCLS(console.log);
+const logMetric = ({ name, value }) => console.log(name, value);
+onLCP(logMetric);
+onINP(logMetric);
+onCLS(logMetric);
 
 // INP with interaction-level detail (attribution build). The attribution build
 // exports the same names, so alias it when both builds share a module.
 import { onINP as onINPWithAttribution } from 'web-vitals/attribution';
 onINPWithAttribution(({ value, attribution }) => {
-  const { interactionTarget, inputDelay, processingDuration, presentationDelay } = attribution;
-  console.log({ value, interactionTarget, inputDelay, processingDuration, presentationDelay });
+  const { inputDelay, processingDuration, presentationDelay } = attribution;
+  console.log({ value, inputDelay, processingDuration, presentationDelay });
 });
 ```
 
@@ -227,14 +228,14 @@ onINPWithAttribution(({ value, attribution }) => {
 | N+1 queries | Linear DB load growth | Use joins, includes, or batch loading |
 | Unbounded queries | Memory exhaustion, timeouts | Always paginate, add LIMIT |
 | Missing indexes | Slow reads as data grows | Add indexes for filtered/sorted columns |
-| Indexing without reading the plan | Write cost paid, read gain unproven | `EXPLAIN ANALYZE` before and after; revert if the plan is unchanged |
-| Redundant / unused indexes | Every write pays for them | Audit usage stats, drop what nothing reads |
+| Indexing without reading the plan | Write cost paid, read gain unproven | `EXPLAIN ANALYZE` before and after; assess impact on other workloads |
+| Redundant / unused indexes | Every write pays for them | Check dependencies and representative usage first |
 | Connection pool per request | Exhausts `max_connections` under load | One pool per process; proxy for serverless |
 | Cache key missing the viewer | One user's data served to another | Key on tenant, viewer, locale, permissions |
 | Unbounded cache | Memory leak wearing an optimization's clothing | Set eviction policy and a memory ceiling |
 | Cache stampede on a hot key | Origin takes full concurrent load at expiry | Coalesce misses, or `stale-while-revalidate` |
 | Layout thrashing | Jank, dropped frames | Batch DOM reads, then batch writes |
-| Unoptimized images | Slow LCP, wasted bandwidth | Use WebP, responsive sizes, lazy load |
+| Unoptimized images | Slow LCP, wasted bandwidth | Use responsive sizes, defer only offscreen images |
 | Large bundles | Slow Time to Interactive | Code split, tree shake, audit deps |
 | Blocking main thread | Poor INP, unresponsive UI | Chunk long tasks with `scheduler.yield()` / `yieldToMain`, offload to Web Workers |
 | Memory leaks | Growing memory, eventual crash | Clean up listeners, intervals, refs |
