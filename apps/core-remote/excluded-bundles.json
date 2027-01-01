@@ -328,8 +328,8 @@
     "reason": "Offensive proxy exercises include live credential and injection testing."
   },
   "carbium-solana-api": {
-    "fingerprint": "sha256-c5cae37a639d4693be23a2087fcf5016855ff481449307d3f7f4bde1410935ed",
-    "reason": "Uses authenticated Solana mainnet services to request swap quotes and unsigned financial transactions."
+    "fingerprint": "sha256-affa740fc45cbfc9ced9e00d8b2e7b2ec52ce00b65814c0722afe3929c1fde60",
+    "reason": "Builds unsigned Solana mainnet swaps for wallet handoff and can change paid account webhooks."
   },
   "carbonmark-carbon-retirement": {
     "fingerprint": "sha256-1d4fb6031d261cac6c903a3756e9495930fd21e9d9253fa3873920ccb5e96911",
@@ -1534,6 +1534,10 @@
   "parlayapi-archive-coverage": {
     "fingerprint": "sha256-02bcb6ba558147d144d51f4c8081831c18759f479f30d3bb4343b228a0c148e0",
     "reason": "Historical sportsbook odds and provider coverage are gambling-related data unsuitable for a teen-facing endpoint."
+  },
+  "parrotrank": {
+    "fingerprint": "sha256-ea9c88c2911bc68e2b85300e580dcef6137264beddbe4dd193c0a37497765ce5",
+    "reason": "The local audit invokes downloaded npm code and the remote ranking workflow includes metered checks, recurring monitoring and checkout links."
   },
   "party-planning": {
     "fingerprint": "sha256-fec1cea0babb073fcde874ad5a6d79def4da4914911b497fd2326f8d9e1801ec",
