@@ -27,7 +27,7 @@ EARS provides a small set of sentence templates; you choose one by asking what *
 - **One response per requirement.** If the response clause contains "and", you probably have two requirements — split them.
 
 ## Worked Example
-The same need, written in each relevant pattern (original examples):
+Independent examples for a fictional controller. These illustrate sentence structure only. They are neither operating instructions nor validated safety limits. Do not combine them into a specification without resolving mode conflicts.
 - *Ubiquitous:* "The pump controller shall maintain outlet pressure within ±0.2 bar of the setpoint."
 - *Event-driven:* "When the operator presses Start, the pump controller shall ramp the motor to the target speed within 3 seconds."
 - *State-driven:* "While in Maintenance mode, the pump controller shall inhibit motor commands."
