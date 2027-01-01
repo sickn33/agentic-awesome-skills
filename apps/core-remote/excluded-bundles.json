@@ -475,6 +475,10 @@
     "fingerprint": "sha256-f6e9c3a50720e1ef2a65b4a18bf2ab222076c926af87dd248f660fe1939d3124",
     "reason": "Installs external packages and sends scripts to remote TTS and LLM services for video generation."
   },
+  "cocomem": {
+    "fingerprint": "sha256-2e50c06351da47e67d337a9322e173f423549ba4b0aa5715b12013e61ae0f511",
+    "reason": "Raw session reads and cross-project SQL examples expose historical prompts and adjacent tool results beyond the requested project."
+  },
   "code-simplification": {
     "fingerprint": "sha256-2051f2a8fb539576a713fd28ffb69c40e4634452eec87da47966b247de05de32",
     "reason": "The refactoring guide reproduces Addy Osmani’s examples but links to a moving MIT license without including the copyright and permission notice in the delivered file."
@@ -2238,6 +2242,10 @@
   "traderspy-smart-money": {
     "fingerprint": "sha256-0f267ddaf51df4b48d8668294e27d7f0a325140150405a23d85ac058acb6f1c5",
     "reason": "The leaderboard workflow profiles individual crypto derivatives accounts by leverage, balances and open positions for copy-trading comparisons."
+  },
+  "traderspy-technical-analysis": {
+    "fingerprint": "sha256-e2073530bb9a5610893063b9db962752f481a9515ee38fb8a16101702f705f88",
+    "reason": "Even in read-only mode the guide evaluates entries, invalidation levels and leveraged crypto futures positioning. The upstream MIT notice is also absent."
   },
   "traderspy-trading-signals": {
     "fingerprint": "sha256-4b1fecea253c024da19a2d5c78c548fc5dfd5c07d1f3e3665a3a62b250d4eb06",

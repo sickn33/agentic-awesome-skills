@@ -14,7 +14,7 @@ Complete JSON-LD examples for common schema types.
 - LocalBusiness
 - Event
 - Multiple Schema Types
-- Implementation Example (Next.js)
+- Implementation Example (Next.js Pages Router)
 
 ## Organization
 
@@ -394,7 +394,10 @@ Combine multiple schema types using @graph.
     },
     {
       "@type": "BreadcrumbList",
-      "itemListElement": [...]
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://example.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://example.com/blog"}
+      ]
     }
   ]
 }
@@ -402,9 +405,11 @@ Combine multiple schema types using @graph.
 
 ---
 
-## Implementation Example (Next.js)
+## Implementation Example (Next.js Pages Router)
 
 ```jsx
+import Head from "next/head";
+
 export default function ProductPage({ product }) {
   const schema = {
     "@context": "https://schema.org",
