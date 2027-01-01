@@ -9,12 +9,10 @@
 
 ## Setup
 
-Review the platform scripts, downloads and any system package changes before running setup. Install **LeoCAD** separately (from [leocad.org](https://www.leocad.org/)); setup never installs it. Then:
+AAS revision 2027-01-01. Start from a verified environment with [LeoCAD](https://www.leocad.org/) installed separately. Report missing dependencies. Provisioning is a separate task requiring approval of the downloads and any system changes. Review the platform scripts and verify all artifacts against trusted digests before installation. The upstream installer downloads an unversioned parts archive and external tools without enforcing those checks. Even its `--check` option can run a test render and replace `.cache/setup-render-check`. Keep that directory disposable.
 
 ```sh
 ./ldraw-agent doctor    # once per task; reports missing tools
-./setup.sh --check      # checks and lists what would be installed; changes nothing
-./setup.sh              # only after reviewing the scripts and approving the changes
 ```
 
 - `./setup.sh` runs `scripts/setup-macos.sh`, `scripts/setup-linux.sh` or `scripts/setup-win-wsl.sh` (Windows inside WSL2), then the shared `scripts/setup-core.sh`. The tool layout is project-local. On Debian or Ubuntu, setup may also offer to install missing system packages. Decline those changes unless separately approved.
@@ -38,7 +36,7 @@ export LDRAW_ANNOTATOR_DB="$PWD/data/ldraw-info.db"
 
 ## Build a model
 
-1. **Brief and timing.** Start recording stage timings before planning ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)). Write down subject, scale, silhouette, required features, palette and delivered poses. Run `./ldraw-agent doctor` once; if it reports missing tools, review the setup plan and obtain installation approval.
+1. **Brief and timing.** Start recording stage timings before planning ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)). Write down subject, scale, silhouette, required features, palette and delivered poses. Run `./ldraw-agent doctor` once and report missing tools.
 2. **Find a construction** for each role the brief needs, and read the best result ([find-constructions-and-parts](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/find-constructions-and-parts/SKILL.md)):
 
    ```sh
@@ -47,7 +45,7 @@ export LDRAW_ANNOTATOR_DB="$PWD/data/ldraw-info.db"
    ```
 
    Adapt a lesson's principle to your subject; do not copy a whole example. Look up parts for specific needs, not to design piece by piece.
-3. **Write the plan** in `output/TASK/model.plan.json`, or a `generate.py` that writes it ([write-plans](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/write-plans/SKILL.md)). **Build sideways (SNOT) by default** ([snot-construction](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/snot-construction/SKILL.md)). For a Technic brief (beams, pins, axles, gears or mechanisms) use [technic](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/SKILL.md) instead. A construction preference stated in the brief overrides this default.
+3. **Write the plan** in `output/TASK/model.plan.json`, or a reviewed `generate.py` that writes it ([write-plans](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/write-plans/SKILL.md)). **Build sideways (SNOT) by default** ([snot-construction](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/snot-construction/SKILL.md)). For a Technic brief (beams, pins, axles, gears or mechanisms) use [technic](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/SKILL.md) instead. A construction preference stated in the brief overrides this default.
 4. **Build and fix:**
 
    ```sh
@@ -55,16 +53,16 @@ export LDRAW_ANNOTATOR_DB="$PWD/data/ldraw-info.db"
    ./ldraw-agent review output/TASK/model.plan.json --outdir output/TASK/review --draft
    ```
 
-   `build` prints errors with the placements they concern, warnings grouped by code, and the next step. A failing build leaves `ai-NAME.draft.mpd`; `review --draft` renders it. Fix the first error and rebuild ([fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md)).
+   `build` prints errors with the placements they concern, warnings grouped by code, and the next step. A failed build may leave `ai-NAME.draft.mpd` if it produced geometry. The review rebuilds the plan and can render a draft. Fix the first error and rebuild ([fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md)).
 5. **Review** with the same command once `build` passes (`--draft` only matters while checks fail). Open the previews, compare them with the brief, and look closely at every placement a warning names.
    - Every geometry iteration: `review PLAN --no-render` for fast MuJoCo interference checks. After mounting a section, check its parent too.
    - Stability doubts: `review PLAN --mujoco`. On a failed hold, open the reported xray mosaic and close-ups, locate the moving copies, repair the plan and rerun.
 6. **Soften vehicle silhouettes** (mandatory for every car, truck, plane, spacecraft, ship…): where the subject is rounded, replace blocky straight-edged bricks with curves mounted by SNOT ([vehicles](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/design-models/vehicles/SKILL.md)).
-7. **Finalize and deliver.** Run `finalize`, then `review output/TASK/ai-NAME.mpd --final`. Require a passing whole-model hold, open all seven final views, and deliver only the three mandatory items below ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
+7. **Finalize and deliver.** Confirm the rights holder permits the delivery profile and the imported terms are compatible. Otherwise keep a private draft and explain the limitation. On an approved working copy run `./ldraw-agent finalize output/TASK/ai-NAME.mpd`, then `review output/TASK/ai-NAME.mpd --final`. Require a passing whole-model hold, open all seven final views, and deliver only the three mandatory items below ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
 
 When iterating: build the smallest uncertain interface first; use `review --section NAME` for a local dependency closure. After two unsuccessful local corrections, inspect the isolated interface and change the approach or the available space. A section check excludes parent and sibling interactions, so finish with a whole-model review, including hidden joins and the underside.
 
-## A complete small example
+## A small build example before delivery metadata
 
 Save as `output/stack.plan.json`:
 
@@ -94,7 +92,7 @@ Save as `output/stack.plan.json`:
 
 ## LDraw facts
 
-- **-Y is up.** A stud is 20 LDU wide; a brick body is 24 LDU tall, a plate body 8.
+- **-Y is up.** Adjacent stud centres are 20 LDU apart. A brick body is 24 LDU tall and a plate body 8.
 - Most parts have their origin at the top of the body, centred. `./ldraw-agent part CODE` states where it is and lists the studs and sockets on each face.
 - Stack by body height, never by bounding box: bounds include the studs.
 - Use proper rotations only; never scale or mirror a part. `orient` and `on` produce rotations for you.

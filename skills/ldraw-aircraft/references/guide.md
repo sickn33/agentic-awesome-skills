@@ -35,7 +35,7 @@ Measured sources (`examples/aircraft-atlas/measure.py`; studs, parts as placed):
 | 9394 airframe (B model) | studless Technic | 583 | 66% | 54 × 60 × 16 | mains 21 at 6 track, tail wheel 54, outer wing 19–27 |
 | 10226 Sopwith Camel | display SNOT biplane | 811 + 400 segments | 8% | 59 × 50 × 23 | upper wing 5–18, dish wheels under the nose |
 
-Read ratios, not numbers: an airliner's span is about 1.1× its length with engines at a third and a half of the semi-span; a jet is 1.2× longer than its span with engines at the tail; a floatplane or biplane is wider than long; a Technic trainer puts the propeller on the nose and the wheels at a third of the length.
+AAS clarification, 2027-01-01. Use ratios from the selected study. The 7893 airliner spans about 1.1 times its length, with engines at roughly one third and one half of the semi-span. The 5892 jet is about 1.2 times as long as its span, with engines near the tail. Compare other airframes against their own dimensions.
 
 ## Airframe roles
 
@@ -87,7 +87,7 @@ Brief (type, scale, pose datum, moving features, style) → **spine** (spar beam
 
 Open the images and answer before delivery:
 
-- **Silhouette:** reads as the type at thumbnail size? Span-to-length in the measured range; wing at the station the type needs (a third of the length for a jet, mid-fuselage for a high-wing prop)?
+- **Silhouette:** reads as the type at thumbnail size? Span-to-length in the measured range; wing position consistent with the chosen airframe and datum?
 - **Symmetry:** wings, engines, gear legs and tailplane halves mirrored by placement, not reflected parts; paired engines at the same station and height.
 - **Stance:** parked tyres meet Y=0, nose level or slightly up, propeller/nacelles clear the ground.
 - **Interfaces:** every module on a real connector (pin, stud, towball, hinge), not a bounding box. Render the bare spine with mounts before closing the skins.

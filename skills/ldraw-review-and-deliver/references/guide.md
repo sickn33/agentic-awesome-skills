@@ -58,7 +58,7 @@ bin/ldraw-xray render output/task/model.mpd --section 'wing.ldr' \
 | Replay inspection | `board run recipe.json -o NEW_OUT` |
 
 - Selectors (quote them): `all`, `section`, `line:12,20-24`, `step:3-5`, `part:3001*`, `colour:15,4`, `ref:wing.ldr`; `|` unions, `!` removes (applied last). `--section` needs the exact name from `sections`; bare `--parent` needs a unique parent.
-- `--ghost` requires `--highlight`; `--steps` cannot combine with `--parent`, `--highlight` or `--ghost`; `--stud-map` and `--xray` are exclusive. Keep every board at **12 panels or fewer** so it has its mandatory `mosaic.png`. Existing results need a new output directory or `--force`.
+- `--ghost` requires `--highlight`; `--steps` cannot combine with `--parent`, `--highlight` or `--ghost`; `--stud-map` and `--xray` are exclusive. Use **2–12 panels** for each delivery board so it has a `mosaic.png`. Keep single renders as stills. Use a fresh output directory for each run.
 - Read the JSON's `images`, `notes` and `warnings`, then open `mosaic.png` and the full-size panels. Exit 2 = bad input/setup, 1 = execution failure. Magenta = highlight/new step, pale grey = ghosted context; contacts and box overlaps are clues, not proofs. Stud maps show orientation, not a verified mating.
 - Source steps when construction is unclear: `manual prepare FILE --section NAME --outdir DIR` (`mechanism prepare` adds operation notes; `--overview`, `--no-render`); `manual review DIR --images IMAGE ... --note TEXT` records the images actually opened.
 
@@ -80,6 +80,8 @@ Plans, generators, review reports, BOMs, xray recipes/manifests and notes stay i
 - If thinking time or another measurement is not exposed, write `unavailable` with the reason. Elapsed minus tool time is not thinking time. Label estimates and their method. Parallel durations are cumulative: do not add them to wall time as if sequential.
 
 ### MPD metadata
+
+AAS clarification, 2027-01-01. Use this upstream delivery profile only if the rights holder has authorized CC-BY-NC for the new model and all imported material permits the intended use. Keep the original credits and licence notices. If the terms conflict or permission is unknown, leave the original intact, skip finalization and report the constraint. Confirm the working copy before the in-place command.
 
 - Plan `author`: the actual contributing agent/model names and versions (record `version unavailable` if not exposed; never invent one); `license`: `CC-BY-NC`. Override section authors when contributions differ; the root header lists all contributors.
 - Prefix the root section's `description` with `[AI-GENERATED] ` exactly once; it becomes `0 [AI-GENERATED] <model title>` right after the main `0 FILE` line. Keep the filename, section names, `Name:` fields and references unchanged; renaming after finalizing means finalizing and reviewing again.

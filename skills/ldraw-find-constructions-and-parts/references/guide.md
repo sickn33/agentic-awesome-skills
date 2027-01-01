@@ -37,6 +37,7 @@ When curated knowledge lacks a role, search parts, models or submodels. Whole mo
 ./ldraw-agent discover search parts 'jet engine housing' --engine fts --limit 6
 ./ldraw-agent discover search models 'a passenger train with a locomotive and carriages' --engine fts \
   --limit 5 --report output/train-inspiration.json
+./ldraw-agent discover search submodels 'street lamp' --engine fts --limit 5 --report output/lamps.json
 ./ldraw-agent discover parts output/lamps.json --limit 12
 ```
 
@@ -51,9 +52,11 @@ When curated knowledge lacks a role, search parts, models or submodels. Whole mo
 
   Require a successful exit, a nonempty result and a positive `stats.api_calls`. If it fails, say why and continue with **explicit** `--engine fts` (there is no silent fallback); record that results are keyword/BM25 ranked.
 - `--construction` picks the filter deliberately: `system` (default for raw discovery), `technic-structure` (static Technic supports), `mechanism` (includes partial assemblies such as a rack whose pinion is in the parent), `all`. Never infer a technique from the subject.
-- Filters: `--min-parts`, `--max-parts`, `--max-technic-share` (default 0.5; `0` for none), `--parent-cap`, `--all-families`. `--pool 60` and `--candidates 500` (3000 broadens; 0 scores all) bound the search. For hard roles supply both `--yes` and `--no` criteria.
+- Filters: `--min-parts`, `--max-parts`, `--max-technic-share` (default 0.5; `0` for none), `--parent-cap`, `--all-families`. `--pool 60` and `--candidates 500` (3000 broadens; 0 scores all) bound the search. Choose a bounded candidate count. For hard roles supply both `--yes` and `--no` criteria.
 
 ### Compare actual images and dimensions
+
+AAS example updated 2027-01-01. Start with a fresh output directory. Use a submodel ID from the saved lamp search in place of the sample ID throughout, and review its real images before writing the decision.
 
 ```sh
 ./ldraw-agent discover catalog output/lamps.json --outdir output/lamp-references --jobs 2

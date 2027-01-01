@@ -82,10 +82,10 @@ Record image paths, findings and revisions. Keep `physical_validity: not_proven`
 
 Required for every vehicle (cars, trucks, buses, motorcycles, boats and ships, aircraft and spacecraft, System bodywork on a Technic chassis). Straight-edged parts give a stepped outline: once the construction builds and its first review is open, round off blocky edges with SNOT where the subject is rounded.
 
-**1. Inspect the outline at thumbnail size** (front, back, side, top). ldraw-xray draws a traced outline; a stud map shows which side-stud faces already exist:
+**1. Inspect the outline at thumbnail size** (front, back, side, top). Use a fresh output directory. Compare all four views and check existing side-stud faces with a stud map. AAS revised the view list on 2027-01-01.
 
 ```sh
-bin/ldraw-xray render output/TASK/review/model.mpd --view front --view right --view top \
+bin/ldraw-xray render output/TASK/review/model.mpd --view front --view back --view right --view top \
   -o output/TASK/xray/silhouette-before
 bin/ldraw-xray mosaic output/TASK/xray/silhouette-before/manifest.json \
   --output output/TASK/xray/silhouette-before/mosaic.png

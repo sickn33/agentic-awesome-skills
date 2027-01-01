@@ -1279,14 +1279,6 @@
     "fingerprint": "sha256-91eb310d339850520e45d1282a75cbe4a61aff1bfa78d49b8562f15c5766fc69",
     "reason": "Even with written consent, owner_check actively tests anonymous access to live Supabase or Firebase data."
   },
-  "ldraw-nova": {
-    "fingerprint": "sha256-dbd788c4c7439187dedb39af75024823e6de7f9272890737c9f03b1a8ccd8e11",
-    "reason": "Step one calls external setup.sh to install binaries and libraries despite separate confirmation requirements."
-  },
-  "ldraw-xray": {
-    "fingerprint": "sha256-6319527daccb1882478a0548bf008e06edc90da3b33028148c51edac0dd0ed88",
-    "reason": "The workflow downloads a mutable archive and installs an external wheel without integrity checks."
-  },
   "leadsets-decision-makers": {
     "fingerprint": "sha256-2bd3d39c949d8863f6a0e9d9c3d236466d36908cbc9c70d5213b28da8771bf04",
     "reason": "Profiles identifiable employees by seniority and role through a commercial prospecting and enrichment service."
