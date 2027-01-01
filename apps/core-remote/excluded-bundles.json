@@ -335,6 +335,10 @@
     "fingerprint": "sha256-1d4fb6031d261cac6c903a3756e9495930fd21e9d9253fa3873920ccb5e96911",
     "reason": "The retirement flow spends USDC on an irreversible carbon credit transaction, even with confirmation."
   },
+  "career-ops": {
+    "fingerprint": "sha256-d561a49be3532fd1ad61891768742a6c35eafa35e2bc3e05119aab7af4320d62",
+    "reason": "The adapted job-search router links to an upstream MIT license without distributing the notice and routes private CV data through application workflows."
+  },
   "cargurus-used-car-listings": {
     "fingerprint": "sha256-790adb22a0f2a96c4023e545d44da8ed32b0943ebad1e37d8ec364e16be6177f",
     "reason": "The author-operated vehicle listing Actor bills the connected Apify account."
@@ -530,6 +534,10 @@
   "doc-coauthoring": {
     "fingerprint": "sha256-3e188e1b0757dc7f9e07dde557f4d119fc2e5cef6708f2e14a745fd2d20124e8",
     "reason": "The matched Anthropic guide lacks individual terms. Upstream PR 2341 has not established redistribution permission."
+  },
+  "domain-modeling": {
+    "fingerprint": "sha256-a58e8c2cd0825bd12a678123dc0e2e6e90813678c9cc956f938e1d916637dddd",
+    "reason": "The glossary and ADR templates identify Matt Pocock’s MIT source but the standalone package does not carry its copyright and permission notice."
   },
   "domain-name-finder": {
     "fingerprint": "sha256-696110a63204f9da44bbd7f2bf4348f4ed2de99bb2af99af278fc4e1d1c0d66c",
