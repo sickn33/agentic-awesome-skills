@@ -323,6 +323,10 @@
     "fingerprint": "sha256-20bf4f914630a5fda180bbbdb852f521e6a7618c34eb678292ea240f897b58b2",
     "reason": "Bugcrowd reporting guidance includes evidence for reproducing security findings."
   },
+  "build-design": {
+    "fingerprint": "sha256-2534dc74792ebb2cc5aeaee4a1623da858ac80fd6727d609b855a6490517c817",
+    "reason": "The implementation checklist explicitly reverses contrast and focus improvements when absent from the source design, risking accessibility regressions."
+  },
   "bump-tools-mcp": {
     "fingerprint": "sha256-3850e6a961b6f7941017819960f5d4c27c2cfe19ab97969f99724e2a98078089",
     "reason": "Uploads private audio recordings and royalty statements to a third-party MCP service for external processing and export."
@@ -534,6 +538,10 @@
   "dialogue-systems": {
     "fingerprint": "sha256-7a41ba6ef8bd29794d23f865a95f0796a19021906be5ca8d4f5f335f392948d8",
     "reason": "Custom graphs require validate_graph from an external runner.md despite the tool review guidance."
+  },
+  "didyouread": {
+    "fingerprint": "sha256-03164053eb975ab307f6b39a0be4ef384f9084270d473007b494eac9fb59b305",
+    "reason": "Reads saved personal preferences and all project files to create persistent instructions, with a session rule covering unrelated projects."
   },
   "difftorule": {
     "fingerprint": "sha256-64bc278c1828d717427d8f859e06b011a926a243951eaf0cdb1bafe3aceb9202",
