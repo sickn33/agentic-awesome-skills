@@ -1239,6 +1239,10 @@
     "fingerprint": "sha256-6a19b2b50bdb678ec580756e7b57cc8ea97e5d7ef977e62d95285c6b86146e64",
     "reason": "Billable cloud infrastructure provisioning with payment flags and long-lived account tokens."
   },
+  "legal-pages": {
+    "fingerprint": "sha256-701ccad155640654b621aa82b4e1143954fed56aa8876f4b25de8b8849e1ee1b",
+    "reason": "Drafting public terms calls for a controller’s full legal identity, operating address and telephone number. Individual operators could disclose private contact details."
+  },
   "leiloeiro-mercado": {
     "fingerprint": "sha256-e753ecea5fb04b32df37ddd6a4b08bdc9a27a694a531bc765af091cff1d71f36",
     "reason": "The auction reference proposes speculative property flips and specific profit targets unsuitable for the teen endpoint."
@@ -1994,6 +1998,10 @@
   "system-prompt-lookup": {
     "fingerprint": "sha256-e99ec04902ab46f3202d4b428387b0b2c7a5314896ff22a957a25e68156cda0a",
     "reason": "The imported prompt-archive guide points to a moving AGPL license and lacks a bundled notice. The source ledger marks the adaptation unverified. Keep the guide discovery-only pending scope review."
+  },
+  "tabretake": {
+    "fingerprint": "sha256-aa6874a0e8074075e3bc28f492fcea2eee141232ce36317437658436bb5b7e34",
+    "reason": "Preview can submit real forms or upload files, and captured stories retain typed values and may persist authenticated browser state."
   },
   "taisly-social-media-posting": {
     "fingerprint": "sha256-8ba4b8ffddeba2d2fbb186f36b1d8e1df8cec7f8cd2b91adf376a0b5a974f658",
