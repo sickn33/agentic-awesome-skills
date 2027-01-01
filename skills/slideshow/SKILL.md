@@ -56,10 +56,10 @@ A slideshow is a normal composition (the `/hyperframes` contract applies) plus o
 </script>
 ```
 
-- `sceneId` equals a scene's `data-composition-id` (or give `startTime`/`endTime`). `notes` are presenter-only. `ttsScript`, `ttsAudioUrl` and `ttsDurationMs` are reserved and not wired yet.
+- `sceneId` equals a scene's `data-composition-id` (or give `startTime`/`endTime`). `notes` are shown in the presenter view. They are still readable in the delivered source. `ttsScript`, `ttsAudioUrl` and `ttsDurationMs` are reserved and not wired yet.
 - **Fragments are absolute timeline times** (the same clock as `data-start`, not offsets inside the slide) within the slide's `[start, end]`. Navigation seeks, it never plays: each hold state must look right when the timeline is seeked straight to that time. A slide without fragments enters at a rest frame inside it.
 - **Branch slides** are ordinary scenes listed only in `slideSequences`, never in the main `slides` array. A hotspot's `target` is a sequence `id`; `region` is a percentage box (omit it for a full-slide button). Back returns to the slide that held the hotspot.
-- Text the audience must read is at least 40 px at 1920×1080. Before hand-building any named visual, search `npx hyperframes catalog --query "<the visual, in English>" --json`: it ranks the whole registry with nothing installed.
+- Text the audience must read is at least 40 px at 1920×1080. If catalog access is authorized, use the reviewed project CLI and a nonsensitive query, e.g. `hyperframes catalog --query "line chart" --json`. Keep the deck and presenter notes private.
 
 ## Porting an existing page
 
@@ -72,8 +72,8 @@ A slideshow is a normal composition (the `/hyperframes` contract applies) plus o
 ## Present and hand off
 
 - **Never render a deck to MP4**: `render` keeps only the first scene and truncates silently. For stills, `snapshot --at` each slide.
-- Run `npx hyperframes check --json` until it is clean. The slideshow rule checks that every `sceneId` resolves, every hotspot `target` exists, fragments sit inside their slide, and main-line slides don't overlap.
-- Serve it with `npx hyperframes present <project-dir>` and hand over the URL it prints: "Click Present, or press P, to open the audience tab."
+- Use the pinned installation. Run `hyperframes check --json` until it is clean. The slideshow rule checks that every `sceneId` resolves, every hotspot `target` exists, fragments sit inside their slide, and main-line slides don't overlap.
+- Use `hyperframes present .` from the project directory only after verifying a loopback-only server. Hand over the local URL with this instruction. "Click Present, or press P, to open the audience tab."
 - The project's root `index.html` should open as a working deck: `<hyperframes-slideshow>` around `<hyperframes-player src="…">`, with the raw composition in a subfolder if needed. The component owns Present (P), Prev/Next, the counter, global mute, fullscreen, swipe, hotspots, presenter notes (editable, kept per deck) and stopping media on slide exit. Don't build your own versions of any of these.
 - Screen sharing: in Google Meet share the audience **tab**, which keeps rendering in the background. In Zoom drag the audience tab into its own window and share that; a fully covered window freezes.
 - A deck opened from the bare player bundle without `present` needs workarounds: `references/standalone-harness.md`.
