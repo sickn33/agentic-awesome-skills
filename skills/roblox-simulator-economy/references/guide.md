@@ -5,11 +5,11 @@
 | Quantity | Formula | Notes |
 |---|---|---|
 | Price of the next level | `floor(baseCost * costGrowth ^ owned)` | 1.07-1.15 for upgrades bought many times; 1.5-3 for rare large ones |
-| Cost from level a to b | `baseCost * g^a * (g^(b-a) - 1) / (g - 1)` | Players pay the floored per-level sum, slightly less |
+| Cost from level a to b | `baseCost * g^a * (g^(b-a) - 1) / (g - 1)` | For g = 1 use baseCost times (b − a). Players pay the floored per-level sum, slightly less |
 | Buy max | walk real prices until the next exceeds the balance or `maxLevel` | Safer than the log formula with floored prices |
 | Rebirth requirement k | `baseRequirement * requirementGrowth ^ k` | |
 | Rebirth multiplier | `1 + k * multiplierPerRebirth` | Additive grows slowly; multiplicative (`q ^ k`) grows exponentially |
-| Offline income | `floor(min(away, maxHours * 3600) * rate * efficiency)` | Away time of 0 or less (clock went back) pays 0 |
+| Offline income | `floor(clamp(away, 0, maxHours * 3600) * rate * efficiency)` | Away time of 0 or less (clock went back) pays 0 |
 
 Read [references/formulas.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy/references/formulas.md) when you need a derivation, want to solve
 for a parameter instead of trying values, or must explain the calculator's output.
@@ -121,13 +121,12 @@ the numbers.
 
 ## Resources
 
-Script paths are relative to the skill directory.
+Optional script paths refer to the pinned upstream folder. Review all source and dependencies before use.
 
 - `scripts/balance.luau`: run it (`--help` first) whenever you choose or change economy numbers.
   Prints per-level price, total, income and wait; per-rebirth requirement, multiplier, wait and
   ratio; offline maximum.
-- `scripts/economy_math.luau`: copy it unchanged into a ModuleScript; read it only to look up a
-  function's arguments. Formulas, `trySpend`, sanitizers, odds and `formatNumber`.
+- `scripts/economy_math.luau`: inspect the complete module before integration. Formulas, `trySpend`, sanitizers, odds and `formatNumber`.
 - `scripts/test_economy_math.luau`: run it after any change to the maths module (exits 1 on
   failure).
 - [references/formulas.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy/references/formulas.md): read when you need a derivation or the
@@ -146,7 +145,7 @@ Script paths are relative to the skill directory.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Upstream verification: 2026-11-30.
 
 - Rechecked 2026-12-14 with Lune 0.11.2. All 13 tests passed and the default JSON
   round trip produced a balance table. Luau 0.750 compiled all three scripts. The worked

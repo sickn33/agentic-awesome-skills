@@ -1896,8 +1896,8 @@
     "reason": "The workflow proposes position sizing, stop levels and hedges for trading portfolios despite excluding broker orders."
   },
   "roblox-simulator-economy": {
-    "fingerprint": "sha256-2dc7703d579a6f04061f7da8424df7f6da7a12989db4730bed0969668e7b80c3",
-    "reason": "The guide sets up randomized Robux purchases and odds modifiers despite discussing restrictions and disclosure."
+    "fingerprint": "sha256-0673186760b0a9af4a967af111c29449050aadf5dedf0a9d886d1e93a26c8d55",
+    "reason": "The paid egg workflow covers randomized Robux rewards, luck boosts and odds modifiers even though testing uses synthetic balances."
   },
   "romania-supplier-due-diligence": {
     "fingerprint": "sha256-38357d44c814bc8cf522296ff13c7f6f9f70fc9e01421b4517bd2e7f4284d502",
