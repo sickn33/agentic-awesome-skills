@@ -23,19 +23,15 @@ scores your answers, and gets sharper the more you use it. Persist state to `coa
 
 ## Package availability
 
-This AAS entry contains the guide, not the 23-command implementation. `/coach` is an external package/host convention; discover actual availability before claiming it ran. Basic coaching can proceed directly with supplied role, CV and examples. Verify current company process/salary sources and dates; never invent achievements, hiring steps or ATS scores. Avoid unnecessary transcript identifiers and ask before third-party uploads.
+This AAS entry contains a standalone guide. `/coach` is an external package/host convention; discover actual availability before claiming it ran. Basic coaching can proceed directly with supplied role, CV and examples. Verify current company process/salary sources and dates; never invent achievements, hiring steps or ATS scores. Avoid unnecessary transcript identifiers and ask before third-party uploads.
 
 ## Direct coaching workflow
 
 Without the optional command package, start with the supplied job description, CV and target interview. Extract five role requirements and map each to a verified example or a stated gap. Ask one behavioral question at a time; after the answer, assess relevance, concrete evidence, personal contribution, structure and reflection using a stated rubric. Draft a STAR revision using only supplied facts, then repeat the weakest portion as a drill. Return a short preparation plan and unresolved research questions. Coaching scores reflect that rubric, not an employer’s actual assessment or an ATS prediction.
 
-## Install
+## Optional command package
 
-```bash
-# Review an immutable upstream revision/license, then install only into the explicitly authorized workspace/host path.
-```
-
-Then type `/coach` → `kickoff`.
+Review the upstream revision, license and host requirements before installing anything in an explicitly authorized location. The current [command registry](https://github.com/dbhat93/job-search-os/blob/19a5ee805b4d3f65b09bf212726d615849c2f920/COACH.md) retires `kickoff`. Ask the intake questions directly and use only commands available in the installed version.
 
 ## When to Use This Skill
 
@@ -53,19 +49,16 @@ Then type `/coach` → `kickoff`.
 - **Transcript analysis** — paste from Otter/Zoom/Grain, auto-detected format
 - **Storybank** — STAR stories with earned secrets, retrieval drills, portfolio optimization
 - **Comp + negotiation** — pre-offer scripting, offer analysis, exact negotiation scripts
-- **Upstream advertises 23 commands** across the full search lifecycle; not bundled here
 
 ## Examples
 
 ### Example 1: Start your job search
 
 ```
-/coach
-kickoff
+Help me prepare for a product manager interview next week.
 ```
 
-The coach asks for your resume, target role, and timeline — then builds
-your profile and gives you a prioritized action plan.
+Ask for the target role, interview stage, timeline and a redacted resume or short experience summary. Use those details to prioritize drills and identify missing evidence.
 
 ### Example 2: Prep for a specific company
 
@@ -84,7 +77,7 @@ up mock interview questions tailored to Stripe's process.
 analyze
 ```
 
-Paste a raw transcript from Otter, Zoom, or any tool. The coach
+Provide a redacted transcript with permission from the participants. The coach
 auto-detects the format, scores each answer across five dimensions,
 and gives you a drill plan targeting your specific gaps.
 

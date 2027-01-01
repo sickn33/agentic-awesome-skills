@@ -436,7 +436,7 @@ public class ItemAdapter extends ListAdapter<Item, ItemAdapter.ItemViewHolder> {
 ```
 
 - Always use **ViewBinding** (not `findViewById`, not DataBinding for simple cases)
-- Enable in `build.gradle.kts`: `viewBinding { enable = true }`
+- Enable [View Binding](https://developer.android.com/topic/libraries/view-binding) in the module's `build.gradle.kts` with `android { buildFeatures { viewBinding = true } }`
 - Null `binding` in `onDestroyView()` to prevent Fragment memory leaks
 
 ---

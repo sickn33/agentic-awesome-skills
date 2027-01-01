@@ -252,16 +252,18 @@ except ValueError as e:
 ```python
 # ❌ LBYL (look before you leap) when EAFP is cleaner
 if os.path.exists(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = f.read()
 
 # ✅ (EAFP)
 try:
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = f.read()
 except FileNotFoundError:
     data = None
 ```
+
+This example reads UTF-8 text. Specify the file's actual encoding when porting code. [Python 3.15 enables UTF-8 mode by default](https://docs.python.org/3.15/whatsnew/3.15.html), so an implicit `open(path)` can decode legacy files differently after an upgrade.
 
 ```python
 # ❌ Re-raising with raise e (adds a re-raise frame)

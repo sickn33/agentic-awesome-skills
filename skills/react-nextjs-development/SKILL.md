@@ -20,7 +20,7 @@ Specialized workflow for building React and Next.js 14+ applications with modern
 
 Use this workflow when:
 - Building new React applications
-- Creating Next.js 14+ projects with App Router
+- Creating App Router projects on a [supported Next.js release](https://nextjs.org/support-policy) or migrating an existing Next.js 14 app
 - Implementing Server Components
 - Setting up TypeScript with React
 - Styling with Tailwind CSS
@@ -41,13 +41,13 @@ Read the existing package/lockfile and installed framework documentation before 
 #### Actions
 1. Choose project type (React SPA, Next.js app)
 2. Select a supported framework/build tool (for example Next.js or Vite); do not choose deprecated Create React App for a new project
-3. Scaffold project structure
+3. Check the target release's runtime and compiler requirements before scaffolding. [Next.js 16](https://nextjs.org/docs/app/guides/upgrading/version-16) requires Node.js 20.9.0 or later and, for TypeScript projects, TypeScript 5.1.0 or later.
 4. Configure TypeScript
 5. Set up ESLint and Prettier
 
 #### Copy-Paste Prompts
 ```
-Use @app-builder to scaffold a new Next.js 14 project with App Router
+Use @app-builder to scaffold an App Router project on the active Next.js LTS with compatible React and React DOM versions
 ```
 
 ```
@@ -133,7 +133,7 @@ Use @nextjs-app-router-patterns to implement Server Components data fetching
 
 #### Actions
 1. Set up file-based routing
-2. Create dynamic routes
+2. Create dynamic routes. In async Server Component pages, await `params` and `searchParams` before reading their fields. Next.js 15 allowed temporary synchronous access and 16 removed it.
 3. Implement nested routes
 4. Add route guards
 5. Configure redirects
@@ -208,8 +208,8 @@ Use @vercel-deployment to deploy Next.js app to production
 
 | Category | Technology |
 |----------|------------|
-| Framework | Next.js 14+, React 18+ |
-| Language | TypeScript 5+ |
+| Framework | Supported Next.js release with matching React and React DOM dependencies |
+| Language | TypeScript compatible with the selected Next.js release |
 | Styling | Tailwind CSS v4 |
 | State | Zustand, React Query |
 | Forms | React Hook Form, Zod |
@@ -220,7 +220,7 @@ Use @vercel-deployment to deploy Next.js app to production
 
 - [ ] TypeScript compiles without errors
 - [ ] All tests passing
-- [ ] Linting clean
+- [ ] Run ESLint or Biome separately in CI. Next.js 16 removed `next lint` and `next build` no longer runs linting.
 - [ ] Performance metrics met (LCP, CLS, INP) for the chosen measurement setup
 - [ ] Accessibility checked (WCAG 2.1)
 - [ ] Responsive design verified

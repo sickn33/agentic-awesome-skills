@@ -128,8 +128,8 @@ async function graphqlRequest(shop, accessToken, query, variables = {}) {
 **Create Product:**
 
 ```graphql
-mutation CreateProduct($input: ProductInput!) {
-  productCreate(input: $input) {
+mutation CreateProduct($product: ProductCreateInput!) {
+  productCreate(product: $product) {
     product {
       id
       title
@@ -147,7 +147,7 @@ Variables:
 
 ```json
 {
-  "input": {
+  "product": {
     "title": "New Product",
     "productType": "Apparel",
     "vendor": "Brand",
@@ -159,8 +159,8 @@ Variables:
 **Update Product:**
 
 ```graphql
-mutation UpdateProduct($input: ProductInput!) {
-  productUpdate(input: $input) {
+mutation UpdateProduct($product: ProductUpdateInput!) {
+  productUpdate(product: $product) {
     product {
       id
       title
@@ -261,7 +261,7 @@ In `shopify.app.toml`:
 
 ```toml
 [webhooks]
-api_version = "2025-01"
+api_version = "2026-01"
 
 [[webhooks.subscriptions]]
 topics = ["orders/create"]
@@ -280,6 +280,8 @@ uri = "/webhooks/app/uninstalled"
 compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
 uri = "/webhooks/privacy"
 ```
+
+This matches the example app configuration. Before deployment, select a [supported webhook version](https://shopify.dev/docs/api/usage/versioning) and test its payloads. Check `X-Shopify-Api-Version` on deliveries to detect a fallback after the requested version expires.
 
 ### Webhook Handler
 

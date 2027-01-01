@@ -27,7 +27,7 @@ A comprehensive guide for building production-quality Android applications using
 
 ### 1. Project Setup & Dependencies
 
-Ensure your `libs.versions.toml` includes the necessary Compose BOM and libraries.
+These version catalog entries illustrate the aliases. Import the [Compose BOM](https://developer.android.com/develop/ui/compose/bom) with `implementation(platform(libs.androidx.compose.bom))` in the module before adding the versionless Compose libraries. With Kotlin 2.0+, apply [`org.jetbrains.kotlin.plugin.compose`](https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler) at the Kotlin version in every Compose module.
 
 ```toml
 [versions]
@@ -56,6 +56,7 @@ data class UserUiState(
 )
 
 // ViewModel
+@HiltViewModel
 class UserViewModel @Inject constructor(
     private val userRepository: UserRepository
 ) : ViewModel() {
@@ -119,7 +120,7 @@ The dependency versions above are historical examples, not a current recommended
 
 ### Example 1: Type-Safe Navigation
 
-Using the new Navigation Compose Type Safety (available in recent versions).
+The typed `composable<T>` and `toRoute<T>()` APIs require [Navigation Compose 2.8.0 or later](https://developer.android.com/guide/navigation/design/type-safety) and Kotlin serialization.
 
 ```kotlin
 // Define Destinations
@@ -148,7 +149,7 @@ fun AppNavHost(navController: NavHostController) {
 
 ## Best Practices
 
-- ✅ **Do:** Use `remember` and `derivedStateOf` to minimize unnecessary calculations during recomposition.
+- ✅ **Do:** Cache expensive calculations with `remember`, using all inputs as keys. Use [`derivedStateOf`](https://developer.android.com/develop/ui/compose/side-effects) when inputs change more often than the UI needs to update, such as a scroll position crossing a threshold.
 - ✅ **Do:** Use `@Immutable`/`@Stable` only when the type actually honors that contract; do not annotate a mutable collection to hide instability. Prefer immutable data and inspect compiler reports ([Android guidance](https://developer.android.com/develop/ui/compose/performance/stability/fix)).
 - ✅ **Do:** Use `LaunchedEffect` for one-off side effects (like showing a Snackbar) triggered by state changes.
 - ❌ **Don't:** Perform expensive operations (like sorting a list) directly inside the Composable function body without `remember`.

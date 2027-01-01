@@ -103,6 +103,8 @@ Common scopes:
 
 ---
 
+For legacy REST gift card integrations, [from February 1, 2027](https://shopify.dev/changelog/posts/rest-admin-api-gift-card-customer-assignments-will-require-write_customers-starting-february-1-2027), creating with `customer_id` or `recipient_id`, or updating with `customer_id` (even unchanged or null), requires `write_customers` and the corresponding staff permission. Omit those fields when no assignment is intended.
+
 ## GraphQL patterns (example API 2026-01)
 
 ### Query Products
@@ -261,7 +263,7 @@ function GiftMessage() {
   <a href="{{ product.url }}">
     {% if product.featured_image %}
       <img
-        src="{{ product.featured_image | img_url: 'medium' }}"
+        src="{{ product.featured_image | image_url: width: 360 | escape }}"
         alt="{{ product.title | escape }}"
         loading="lazy"
       >
@@ -323,7 +325,7 @@ uri = "/webhooks/privacy"
 
 - Cache API responses when data doesn't change frequently
 - Use lazy loading in extensions
-- Optimize images in themes using `img_url` filter
+- Use [`image_url`](https://shopify.dev/docs/api/liquid/filters/image_url) with a width or height for theme images. Shopify deprecated `img_url`.
 - Monitor GraphQL query costs in the response extensions.cost object
 
 ---
@@ -381,7 +383,7 @@ For detailed implementation guides, read these files:
 - Shopify CLI Reference: https://shopify.dev/docs/api/shopify-cli
 - Polaris Design System: https://polaris.shopify.com
 
-API Version: 2026-01 (quarterly releases, 12-month deprecation window)
+These examples target 2026-01. Check [Shopify’s support schedule](https://shopify.dev/docs/api/usage/versioning) before reuse. An expired version can silently fall forward to a different schema.
 
 ## When to Use
 Use when changing a Shopify application, theme or extension. Confirm the API version, development store and authorized permissions before testing.

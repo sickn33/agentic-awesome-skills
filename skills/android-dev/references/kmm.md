@@ -156,6 +156,8 @@ class MyApp : Application() {
 
 ## Key Gradle Dependencies (shared/build.gradle.kts)
 
+The example uses `androidTarget()` with the legacy `com.android.library` plugin. With [`com.android.kotlin.multiplatform.library`](https://developer.android.com/kotlin/multiplatform/plugin), configure the Android target inside `kotlin` using `android { ... }` on AGP 8.12.0+ or `androidLibrary { ... }` on earlier supported versions.
+
 ```kotlin
 kotlin {
     androidTarget()
