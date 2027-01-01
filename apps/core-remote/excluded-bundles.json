@@ -1091,6 +1091,10 @@
     "fingerprint": "sha256-8624b2ed11d0732d22c567b7f70064f08bc1c17d4670df41214fa12560ddd6d7",
     "reason": "The mobile screenshot helper enables browser access across local files and inserts the input path directly into an HTML frame."
   },
+  "imagera-media": {
+    "fingerprint": "sha256-06d9e8d7bee8b9fc35691326e997f102d70e6168a01eff0db14f3bca86299a3b",
+    "reason": "Paid generation sends reference images to Imagera and can reuse saved likenesses or voices. It requires separate spending authority and subject consent."
+  },
   "instagram": {
     "fingerprint": "sha256-9205f0263903ad11bb8dc407dc154445d29bb203f7c3fb5c8e579dc62b8a113b",
     "reason": "The 31-file account toolkit retains plaintext tokens and includes an upload path for local media. Disabled scheduling and preview defaults reduce exposure but the package still needs account-level safeguards."
@@ -1746,6 +1750,10 @@
   "scrapingrabbit": {
     "fingerprint": "sha256-8e385c72a959eb7e2827fb1e4ba610d6d06ecb57c6880da74b1d77c1227e69c5",
     "reason": "Paid third-party web scraping API exposing large-scale social-profile collection and personal-data processing endpoints."
+  },
+  "scribiz": {
+    "fingerprint": "sha256-51d1eeb6e7345fe1aa8d088c3a2933117a6a34d31cef069bc31267ed481b8594",
+    "reason": "The transcription workflow suggests browser cookies for Instagram and can transfer local recordings and on-screen text to a metered provider."
   },
   "sculta": {
     "fingerprint": "sha256-6c68c05cfc14f1cb0ab6333f79bf6e14050793f52a0a95648f87135728147df4",
