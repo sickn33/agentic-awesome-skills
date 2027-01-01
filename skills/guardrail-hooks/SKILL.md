@@ -35,7 +35,7 @@ An agent keeps breaking a rule ('it did it again', 'make this impossible', 'add 
 | a command the agent may run, recognisable by its prefix | a permission rule in settings: `permissions.ask: ["Bash(gh repo delete *)"]`, or `permissions.deny` | checked against every subcommand, inside `$()` and loop bodies too, and still prompts in auto mode (read `2026-10-24`). No script to maintain |
 | what a command does when its text alone can't tell: code in a heredoc, a script it runs, the value of an argument | a PreToolUse hook | `scripts/guard_one_way_doors.py`, `scripts/block_wrong_identity.py` |
 | how your own tool may be used | a required argument, or a refusal inside the tool | a search-analytics tool: pulls paginate and write a manifest of the exact window, and the report refuses to run without one |
-| what a commit may contain | a git pre-commit hook in the repository, switched on per clone (`git config core.hooksPath .githooks`, set by a session-start hook) | refusing a commit that empties or halves a bookkeeping file |
+| what a commit may contain | a reviewed pre-commit hook enabled per clone with authorization, preserving existing hook settings | refusing a commit that empties or halves a bookkeeping file |
 | what must be true before the agent says it is done | a Stop hook returning `decision: "block"` with the reason | tests ran; the release log has every step |
 | what the agent must know when it starts | a SessionStart hook returning `additionalContext` | git state checked by code: a shallow clone deepened before any ancestry check; a warning when the session started on a machine-named branch |
 | a derived file that must track its source | a PostToolUse hook that runs the sync | a one-way mirror of the skills folder for agents that read another path, re-synced on every write; it always exits 0 so a sync hiccup never blocks a tool |
@@ -71,6 +71,8 @@ Each rule came from a receipt.
 | `scripts/block_wrong_identity.py` | exits 2 when a forbidden address is set as a git identity (`user.email`, `-c user.email=`, `GIT_AUTHOR_EMAIL=` and friends) or passed as a commit's `--author`; searching for it is allowed | `blocked_emails` in `CONFIG`, or `BLOCKED_GIT_EMAILS=a@x,b@y`; `GIT_IDENTITY_HINT` for what to use instead |
 | `scripts/test_hooks.py` | pipes sample payloads into both and checks exit codes and decisions: the triggers, the look-alikes, each mode, a config file, a Git Bash `/c/` path and a non-ASCII rule | replace the cases with yours |
 
+The AAS templates require Python 3.10+ and a trusted, stable test directory. Bind only to shell events. These heuristics do not parse shell grammar or prove a command safe. Keep host restrictions active and verify the configured Git author independently. Use a reviewed, owner-controlled configuration with simple bounded patterns. Malformed input, invalid settings, and detected scripts that cannot be inspected safely block with exit 2. Payloads and script reads are capped at 1 MiB. Script paths are checked against the command directory with no fallback to another checkout. Test coverage and failure behavior in the target host before relying on any hook.
+
 Install for Claude Code:
 
 1. **Copy the scripts into the project or your machine's hooks directory.** Use `.claude/hooks/` for one project, committed, or `~/.claude/hooks/` for every project on your machine; cloud sessions don't read it.
@@ -96,7 +98,7 @@ Install for Claude Code:
 ```
 
    In `~/.claude/settings.json`, give the absolute path with forward slashes; there is no project directory. Use `python3` where `python` is Python 2 or missing.
-4. **Check both hooks in `/hooks`, then run the canaries.** Ask the agent to run `true guard-canary`, then `true user.email=<an address you blocked>`. `true` does nothing, so nothing runs whether or not the hooks are wired. The one-way-door guard answers its canary whatever its rules: a prompt labelled `[settings]` (ask mode) or a refusal naming the canary (deny or block mode) means it fired; decline the prompt. The identity hook refuses the second by its text, which also proves it holds an address. Anything else means that hook is not wired, or, for the identity hook, has no address. **Never test a guard with a real one-way door:** when the hook is not wired, it runs.
+4. **Check both hooks in `/hooks`, then run the canaries.** Ask the agent to run `true guard-canary`, then `true user.email=wrong@example.com`. Use the synthetic address in a disposable test configuration. `true` does nothing, so nothing runs whether or not the hooks are wired. The one-way-door guard answers its canary whatever its rules: a prompt labelled `[settings]` (ask mode) or a refusal naming the canary (deny or block mode) means it fired; decline the prompt. The identity hook refuses the second by its text, which also proves it holds an address. Anything else means that hook is not wired, or, for the identity hook, has no address. **Never test a guard with a real one-way door:** when the hook is not wired, it runs.
 
 When checking a hook update, include empty heredocs followed by a guarded command and a relative script name present in two working directories. Verify that the hook inspects the file in the command's working directory first. Use inert command strings as fixtures.
 

@@ -851,6 +851,10 @@
     "fingerprint": "sha256-4b034c663ea5d1a9c5162842dbd70b11034ff5a10bc27d40b5a0123206464a68",
     "reason": "Connects to authenticated Google Search Console, GA4, and Bing Webmaster accounts via an external MCP server."
   },
+  "guardrail-hooks": {
+    "fingerprint": "sha256-038ccafabc8a80a48c80046bbf1b0b1ae4f5f419a2645058873b4f2d54cf8333",
+    "reason": "These hooks change host command approvals, inspect shell input and local scripts, and can affect every project. Installing and validating them requires a trusted administrator and host-specific testing."
+  },
   "guest-post-price-check": {
     "fingerprint": "sha256-11188946742a609eac78b3b88105923179e686bfa37a434929f7461084c272d5",
     "reason": "Commercial comparisons specifically cover adult content, iGaming and CBD."

@@ -43,7 +43,7 @@ def run(script, payload, env=None, cwd=None):
             full_env.pop(key, None)
     # Run where a hook runs, the session's folder, so a project's own cleanup.py is never read.
     p = subprocess.run([sys.executable, script], input=stdin, capture_output=True,
-                       encoding="utf-8", errors="replace", env=full_env, cwd=cwd or None)
+                       encoding="utf-8", errors="replace", env=full_env, cwd=cwd or None, timeout=10)
     decision = None
     if p.stdout.strip():
         decision = json.loads(p.stdout)["hookSpecificOutput"]["permissionDecision"]
@@ -51,7 +51,15 @@ def run(script, payload, env=None, cwd=None):
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="guard-test-")
+    with tempfile.TemporaryDirectory(prefix="guard-test-") as tmp:
+        return check_examples(os.path.realpath(tmp))
+
+
+def check_examples(tmp):
+    alternate = os.path.join(tmp, "other")
+    os.mkdir(alternate)
+    with open(os.path.join(alternate, "cleanup.py"), "w", encoding="utf-8") as fh:
+        fh.write("# inert alternate")
     with open(os.path.join(tmp, "cleanup.py"), "w", encoding="utf-8") as fh:
         fh.write("from client import Client\nClient().delete_post(42)\n")
     with open(os.path.join(tmp, "notes.py"), "w", encoding="utf-8") as fh:
@@ -83,7 +91,11 @@ def main():
         ("this guard's own test runner passes", "python " + os.path.join(HERE, "test_hooks.py"), None, 0, None),
         ("deny mode denies", "gh gist delete 123", {"ONE_WAY_DOORS_MODE": "deny"}, 0, "deny"),
         ("block mode exits 2", "npm publish", {"ONE_WAY_DOORS_MODE": "block"}, 2, None),
-        ("unparseable input passes", "<<not json>>", None, 0, None),
+        ("unparseable input blocks", "<<not json>>", None, 2, None),
+        ("missing script blocks", "python absent.py", None, 2, None),
+        ("outside root blocks", "python ../unapproved.py", None, 2, None),
+        ("invalid mode blocks", "true", {"ONE_WAY_DOORS_MODE": "wrong"}, 2, None),
+        ("missing config blocks", "true", {"ONE_WAY_DOORS_CONFIG": "absent.json"}, 2, None),
     ]
     if os.name == "nt":
         drive, rest = os.path.splitdrive(tmp.replace("\\", "/"))
@@ -119,6 +131,11 @@ def main():
         code, decision, out, err = run(GUARD, payload, env, tmp)
         check("guard: " + name, code == want_code and decision == want_decision,
               f"exit {code}, decision {decision}, stdout {out!r}, stderr {err!r}")
+
+    code, decision, _, _ = run(GUARD, pre_tool_use("python cleanup.py", tmp), cwd=alternate)
+    check("guard: use command directory instead of hook directory", code == 0 and decision == "ask", decision)
+    code, _, _, _ = run(IDENTITY, "<<not json>>", identity_env)
+    check("identity: malformed input blocks", code == 2, code)
 
     config = os.path.join(tmp, "doors.json")
     with open(config, "w", encoding="utf-8") as fh:

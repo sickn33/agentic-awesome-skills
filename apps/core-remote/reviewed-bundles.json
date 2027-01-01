@@ -1576,7 +1576,6 @@
   "growth-engine": "sha256-38eac27339cd57b351b385bb1e012d0aefa4827aabc1cd1bc0b1af98c66e1e83",
   "growth-loops": "sha256-7b73e91c0669856c9bfc324f605ddfc85eef18e374749329980b7cea781470d1",
   "grpc-golang": "sha256-8507c3774b96eadf9f0c3e9c8febe046fc82cff6ed179487e463eb03e187411a",
-  "guardrail-hooks": "sha256-103a19db0c15e745a35af4444d20ac7dc0d46d2c80e5a725a4f45df518f0cd60",
   "guest-posting-opportunity-finder": "sha256-4721dd9a6bfb8965eea4124582ea9d3b0c0c70f90250e8898d9b9640e49a3f01",
   "gxp-validation-csa": "sha256-bf9b63e2aff22e852adf7545494aa5baf974ba79b7eb3bf551493c73de2753ae",
   "handoff": "sha256-9ffd2c889250162e08f02d05cf0c114d50ec3455106ebdbcb2ce263a0791c7bc",
