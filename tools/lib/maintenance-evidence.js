@@ -39,7 +39,7 @@ function readReports(dir = home, now = Date.now()) {
 }
 
 function advisory(reports, trees) {
-  const ids = new Set(trees.map(t => path.posix.basename(t.root)));
+  const ids = new Set(trees.flatMap(t => [path.posix.basename(t.root), t.root.replace(/^skills\//, "")]));
   const matches = [];
   for (const { source, run, sha, findings } of reports) {
     for (const { section, index, observations, priority, skills } of findings) {
@@ -51,4 +51,25 @@ function advisory(reports, trees) {
   return { advisoryOnly: true, sources: reports.map(r => r.source), total: matches.length, matches: matches.slice(0, 30) };
 }
 
-module.exports = { refresh, readReports, advisory };
+// Independently generated from public catalog text. Never send PR data.
+function relatedGuides(trees, dir = home, now = Date.now()) {
+  try {
+    const file = path.join(dir, "related.json");
+    const stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.size > 4000000 || (stat.mode & 0o077)) return [];
+    const { observed, sha, related } = JSON.parse(fs.readFileSync(file, "utf8"));
+    const age = now - Date.parse(observed);
+    if (!(age >= 0 && age < 14 * 86400000) || typeof sha !== "string" || !/^[a-f0-9]{40}$/.test(sha)) return [];
+    const valid = id => typeof id === "string" && id.length < 500 &&
+      id.split("/").every(p => /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,149}$/.test(p));
+    const roots = new Set(trees.map(t => t.root.replace(/^skills\//, "")));
+    return [...roots].filter(id => valid(id) && Object.hasOwn(related, id)).flatMap(id =>
+      related[id].slice(0, 3).filter(r => valid(r.id) && r.id !== id &&
+        Number.isFinite(r.score) && r.score >= 0 && r.score <= 1)
+        .map(r => ({ source: id, candidate: r.id, lexicalSimilarity: r.score, sha, advisoryOnly: true })));
+  } catch {
+    return [];
+  }
+}
+
+module.exports = { refresh, readReports, advisory, relatedGuides };

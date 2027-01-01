@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { advisory, readReports, refresh } = require("../../lib/maintenance-evidence");
+const { relatedGuides, advisory, readReports, refresh } = require("../../lib/maintenance-evidence");
 const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "aas-evidence-"));
 try {
   assert.equal(refresh(".", dir), undefined);
@@ -21,6 +21,17 @@ try {
     fs.writeFileSync(file, JSON.stringify([{ ...entry, ...unsafe }]));
     assert.deepEqual(readReports(dir), []);
   }
+  const trees = [{ root: "skills/nested/demo" }];
+  const lab = path.join(dir, "related.json");
+  const pair = { id: "another/skill", score: 0.81 };
+  fs.writeFileSync(lab, JSON.stringify({ ...entry,
+    related: { "nested/demo": [pair, { ...pair, id: "../escape" }, { ...pair, score: 3 }] }
+  }), { mode: 0o600 });
+  assert.equal(relatedGuides(trees, dir).length, 1);
+  assert.equal(relatedGuides(trees, dir)[0].candidate, pair.id);
+  assert.deepEqual(relatedGuides(trees, dir, Date.now() + 15 * 86400000), []);
+  assert.deepEqual(relatedGuides([{ root: "skills/demo" }], dir), []);
+  assert.equal(advisory([{ ...entry, findings: [{ ...finding, skills: ["nested/demo"] }] }], trees).total, 1);
   fs.writeFileSync(file, "invalid");
   assert.deepEqual(readReports(dir), []);
 } finally {

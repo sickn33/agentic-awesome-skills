@@ -3,7 +3,7 @@
   "budgets": {
     "globalMaxCostUsd": 12.00,
     "discovery": 4.00,
-    "security": 3.00,
+    "security": 10.00,
     "docsDrift": 2.50,
     "seo": 2.00,
     "xContext": 0.15
@@ -34,7 +34,7 @@
       "pypi": "\"{name}\" PyPI malware compromised package CVE advisory",
       "mcp": "\"{name}\" MCP server compromised malicious dependency CVE advisory"
     },
-    "maxPackages": 48
+    "maxPackages": 600
   },
   "docsDrift": [
     {"name": "Next.js", "domains": ["nextjs.org"], "skillIds": ["react-nextjs-development", "nextjs-seo-indexing"]},

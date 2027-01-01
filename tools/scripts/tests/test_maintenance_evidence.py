@@ -17,15 +17,27 @@ class EvidenceTests(unittest.TestCase):
                                 dict(total_count=count, workflow_runs=rows))
 
     def test_including_manual_runs(self):
-        self.assertEqual(self.allowance(), "5.50")
-        self.assertEqual(self.allowance(workflow="upstream-monitor.yml"), "3.00")
+        self.assertEqual(self.allowance(), "50.00")
+        self.assertEqual(self.allowance(workflow="upstream-monitor.yml"), "9.00")
         self.assertEqual(self.allowance(requested="0.35"), "0.35")
         for value in ("0", "-1", "NaN", "Infinity"):
             self.assertEqual(self.allowance(requested=value), "0")
         self.assertEqual(self.allowance(count=6), "0")
         self.assertEqual(self.allowance(attempt=2), "0")
         self.assertEqual(self.allowance(count=0), "0")
-        self.assertLessEqual(5 * sum(map(float, budget.LIMITS.values())), 42.50)
+        self.assertLessEqual(5 * sum(map(float, budget.LIMITS.values())), 295)
+
+    def test_fresh_pair_only(self):
+        day = "2027-01-03"
+        runs = dict(workflow_runs=[dict(created_at=day + "T08:00:00Z")])
+        def total(receipt):
+            return sum(budget.daily_share(w, day, receipt, runs) for w in budget.LIMITS)
+        for grant in ["", "2027-01-02:5900", day + ":NaN", day + ":-1", day + ":0"]:
+            self.assertEqual(total(grant), 0)
+        self.assertEqual(total(day + ":9999"), 59)
+        self.assertEqual(total(day + ":2500"), 25)
+        runs["workflow_runs"] *= 2
+        self.assertEqual(total(day + ":5900"), 0)
 
     def test_no_paid_project(self):
         for plan in ("free_extended", "free", "launch", "scale", None):
