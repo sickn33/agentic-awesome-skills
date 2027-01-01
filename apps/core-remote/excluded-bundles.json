@@ -659,6 +659,10 @@
     "fingerprint": "sha256-cd579fb91b982c1d783922c3cac42808f851efc606adbc4fef6eb4a76714922e",
     "reason": "The matrix covers offensive assessment of remote access appliances."
   },
+  "environments": {
+    "fingerprint": "sha256-60b365fd22a86257f63f5aa085603ba5f860a85eee30197154da41ee4da800c6",
+    "reason": "The runbooks guide production DNS changes, secret rotation, public previews and schema migrations. These require control of operator credentials and deployment infrastructure."
+  },
   "ethalys-payment-guard": {
     "fingerprint": "sha256-092ecdeb18e8dd77312fdb9d0712592272a2aedadbb45453b41eabfadd851f3e",
     "reason": "Evaluates payment and cryptocurrency transfer requests against spending limits and recipient allowlists."
@@ -1360,8 +1364,8 @@
     "reason": "Alongside public quotes, the references compare leveraged FX carry scenarios and cover private IPO order history, profit and loss and session subscriptions."
   },
   "longbridge-quant": {
-    "fingerprint": "sha256-eba13bd2d3232338ed54d074525354ecb28a3e224878c65c1aafabc8d93c930d",
-    "reason": "The pairs-trading and optimization references produce trade signals and position guidance, including sizing and stops. A research disclaimer does not remove this risk for the public teen audience."
+    "fingerprint": "sha256-3bc4b196d4826a04bf88576306b76b72de6bef479ce12c2bcad736c7f8861cdf",
+    "reason": "The quant command uploads indicator scripts, and the pairs and hedge references model positions, futures and option protection. Keep this trading workflow out of public Core for minors."
   },
   "longbridge-research": {
     "fingerprint": "sha256-1761757404a463f1a89632ffcd2c44e44d7add20c7e42e59fd97a9d283e496db",
