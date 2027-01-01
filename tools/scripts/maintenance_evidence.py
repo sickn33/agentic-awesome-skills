@@ -21,6 +21,11 @@ SOURCES = {
 ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,149}")
 
 
+def skill_path(value):
+    return isinstance(value, str) and len(value) <= 500 and all(
+        ID.fullmatch(part) for part in value.split("/"))
+
+
 def require(ok):
     if not ok:
         raise ValueError("Unverified maintenance evidence")
@@ -39,7 +44,7 @@ def normalize(source, report):
     for section in SOURCES[source][1]:
         require(isinstance(report[section], list))
         for index, item in enumerate(report[section]):
-            skills = sorted({s for s in item.get("skillIds", []) if ID.fullmatch(s)})
+            skills = sorted({s for s in item.get("skillIds", []) if skill_path(s)})
             # Keep stable identifiers and artifact offsets, never raw external text.
             identity = [section, item.get("fingerprint") or item["url"],
                         item.get("package"), item.get("kind"), item.get("technologies")]

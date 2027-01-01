@@ -12,7 +12,7 @@ on:
         description: Radar mode
       max_cost_usd:
         type: string
-        default: '5.50'
+        default: '50.00'
         description: Maximum accounted spend in USD
 
 permissions:
@@ -49,8 +49,9 @@ jobs:
       - name: Reserve monthly Exa allowance
         id: budget
         env:
+          EXA_PAIR: ${{ vars.AAS_EXA_PAIR }}
           GH_TOKEN: ${{ github.token }}
-          MAX_COST: ${{ inputs.max_cost_usd || '5.50' }}
+          MAX_COST: ${{ inputs.max_cost_usd || '50.00' }}
         run: python3 -I tools/scripts/exa_monthly_budget.py exa-radar.yml
       - name: Run read-only radar
         env:

@@ -52,16 +52,17 @@ jobs:
       - name: Reserve monthly Exa allowance
         id: budget
         env:
+          EXA_PAIR: ${{ vars.AAS_EXA_PAIR }}
           GH_TOKEN: ${{ github.token }}
         run: python3 -I tools/scripts/exa_monthly_budget.py upstream-monitor.yml
       - name: Enrich report with Exa and build triage queue
         if: always() && steps.github_monitor.outcome != 'cancelled'
         env:
           EXA_API_KEY: ${{ steps.budget.outputs.amount && steps.budget.outputs.amount != '0' && secrets.EXA_API_KEY || '' }}
-          EXA_MAX_COST_USD: "3.00"
+          EXA_MAX_COST_USD: ${{ steps.budget.outputs.amount || '0' }}
           EXA_MAX_SEARCH: "60"
           EXA_MAX_CONTENTS: "250"
-          EXA_MAX_SUMMARIES: "25"
+          EXA_MAX_SUMMARIES: "80"
         run: |
           if test -f .tmp/monitor-report/report.json; then
             python3 -I tools/scripts/upstream_exa.py --report-dir .tmp/monitor-report --state .tmp/monitor-state-exa/exa-state.json

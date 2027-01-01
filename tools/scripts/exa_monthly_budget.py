@@ -3,11 +3,25 @@ import datetime as dt
 import decimal
 import json
 import os
+import re
 import subprocess
 import sys
 
 REPO = "sickn33/agentic-awesome-skills"
-LIMITS = {"exa-radar.yml": "5.50", "upstream-monitor.yml": "3.00"}
+LIMITS = {"exa-radar.yml": "50.00", "upstream-monitor.yml": "9.00"}
+
+
+def daily_share(workflow, today, grant, listing):
+    # A controller checks the prepaid balance. Publish only the allowed pair
+    # size in cents, never billing data, a key, or a carry-forward allowance.
+    match = re.fullmatch(r"(\d{4}-\d{2}-\d{2}):([1-9]\d{0,3})", grant)
+    if not match or match[1] != today:
+        return decimal.Decimal(0)
+    if sum(row["created_at"][:10] == today for row in listing["workflow_runs"]) != 1:
+        return decimal.Decimal(0)
+    cents = min(5900, int(match[2]))
+    upstream = min(900, cents // 5)
+    return decimal.Decimal(upstream if workflow == "upstream-monitor.yml" else cents - upstream) / 100
 
 
 def allowance(workflow, requested, run_id, attempt, month, listing):
@@ -31,7 +45,8 @@ def allowance(workflow, requested, run_id, attempt, month, listing):
 
 def main():
     workflow = sys.argv[1]
-    month = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m")
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    month = today[:7]
     try:
         path = (f"repos/{REPO}/actions/workflows/{workflow}/runs"
                 f"?branch=main&created=%3E%3D{month}-01&per_page=6")
@@ -39,6 +54,11 @@ def main():
         amount = allowance(workflow, os.getenv("MAX_COST", LIMITS[workflow]),
                            int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"]),
                            month, listing)
+        share = daily_share(workflow, today, os.environ.get("EXA_PAIR", ""), listing)
+        if not any(row["id"] == int(os.environ["GITHUB_RUN_ID"]) and
+                   row["created_at"][:10] == today for row in listing["workflow_runs"]):
+            share = decimal.Decimal(0)
+        amount = str(min(decimal.Decimal(amount), share))
     except (OSError, KeyError, TypeError, ValueError, AttributeError,
             decimal.InvalidOperation, subprocess.SubprocessError):
         amount = "0"

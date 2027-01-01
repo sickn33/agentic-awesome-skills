@@ -27,7 +27,7 @@ error counts, disabled status and budget flags before interpreting an empty queu
 | Mode | Evidence | Review action |
 | --- | --- | --- |
 | `discovery` | Twelve queries across GitHub, GitLab and Codeberg. Excludes known repositories and matching skill IDs. Enriches up to 20 novel candidates. | Check ownership, exact license text, bundled files, installation steps and overlap. License keywords are preliminary signals. A red flag lowers rank, and explicit reject terms exclude candidates. |
-| `security` | Static references from nested and top-level guides. Up to 48 package searches across npm, PyPI and MCP, ordered by distinct skill count within each group. | Read the advisory and compare the affected package, version range and actual guidance in each listed skill. P0 flags CVE, malware or compromise language. A reference alone cannot establish exposure. |
+| `security` | Static references from nested and top-level guides. Up to 600 package searches across npm, PyPI and MCP, ordered by distinct skill count within each group. | Read the advisory and compare the affected package, version range and actual guidance in each listed skill. P0 flags CVE, malware or compromise language. A reference alone cannot establish exposure. |
 | `docs-drift` | Recent results on configured official domains for 32 technologies, with summaries and exact IDs from the ledger's `nonUpstream` set. Previously seen release URLs are suppressed. | Confirm the release date and changed behavior against the cited documentation. Review the mapped guide before proposing an edit. |
 | `seo` | SEO/GEO/AEO monitoring of current and historical names, peer directories, developer guides and recurring title terms. | Check citations and possible outreach gaps on the original pages. An excerpt can omit a brand. Topic frequency is a lead, without search volume or ranking data. |
 
@@ -70,13 +70,20 @@ before writing a post. The helper has no X credentials or posting step.
 
 ## Cost and state
 
-The two hosted maintenance workflows reserve at most five first attempts each
-per UTC calendar month. Radar clamps manual and scheduled runs to $5.50 and
-upstream enrichment uses $3.00, a combined $42.50 reservation. Manual runs
-consume slots. A rerun, missing current run, unreadable GitHub Actions history
-or exhausted allocation disables Exa. Keep run history intact. Local tools,
-X context and other API consumers are separate. Reservations are not a provider
-billing guarantee. Keep automatic purchases off and use prepaid-only access.
+The two hosted monitors require a fresh, owner-controlled repository variable
+`AAS_EXA_PAIR` with the UTC date and allowed cents, e.g. `2027-01-03:1200`.
+Check prepaid funds and expiry before granting a pair. Withhold at least $50
+for personal use plus a buffer for unmetered calls and other consumers. Never
+assume that sponsored credits renew. With no valid grant the reports run without
+Exa. Each workflow allows one first attempt on that date and at most five
+monthly attempts including dispatches. A rerun, missing current run, unreadable
+history or exhausted allocation disables Exa. Keep run history intact.
+
+The pair is capped at $59. Upstream gets one fifth capped at $9, including
+up to 80 GitHub summaries. Radar gets the rest capped at $50. The resulting
+$295 monthly maximum leaves $5 for separate context requests within $300.
+The local CLI retains its own lower defaults. These reservations do not
+control other keys, external spending or provider billing. Leave auto recharge off.
 
 The client reserves a conservative amount before every request. It keeps that
 reservation on failure or a lower reported charge and reconciles higher charges
@@ -131,3 +138,13 @@ Use the run ID to inspect the relevant artifact before acting. Counts are
 observations, not confirmations. A partial radar run may omit whole sections.
 An unavailable refresh leaves the previous snapshot subject to the same age
 limit. Neither availability nor findings affect approval or protected checks.
+
+## Optional related guides
+
+The private dossier can read a 0600 `related.json` in the same private directory.
+It contains the UTC observation time `observed`, source commit `sha` and a
+`related` object mapping canonical relative skill paths to arrays of candidates
+with `id` and lexical cosine `score` in [0,1]. At most three local suggestions
+per path are shown for 14 days. The reader runs no remote queries and neither
+enables nor depends on paid compute. Verify the source revision, compare the
+current guides and check their individual use cases before acting.

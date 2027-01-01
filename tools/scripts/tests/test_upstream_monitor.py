@@ -315,7 +315,7 @@ class MonitorTest(unittest.TestCase):
         self.assertEqual(job["env"]["SCOPE"], "weekly")
         env = next(step["env"] for step in job["steps"] if "EXA_API_KEY" in step.get("env", {}))
         self.assertEqual([env["EXA_MAX_" + key] for key in ("COST_USD", "SEARCH", "CONTENTS", "SUMMARIES")],
-                         ["3.00", "60", "250", "25"])
+                         ["${{ steps.budget.outputs.amount || '0' }}", "60", "250", "80"])
         self.assertNotIn("github.event.schedule", workflow)
 
     def test_observation_is_never_an_adoption(self):
