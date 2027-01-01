@@ -130,6 +130,15 @@ class Secur0RemediationTests(unittest.TestCase):
         self.assertNotIn(f">{payload}<", output)
         self.assertNotIn('title: ""; globalThis.metaPwned', output)
         self.assertEqual(module.tsx_href("javascript:alert(1)"), '{"#"}')
+        self.assertEqual(module.safe_href("//external.invalid"), "#")
+        config = {"pricing": {"plans": [{"price": None}, {"price": 0}, {}]}}
+        for render in (module.generate_html, module.generate_tsx):
+            page = render(config)
+            self.assertEqual(page.count("Custom"), 2)
+            self.assertEqual(page.count("$0/mo"), 1)
+            self.assertNotIn("$None", page)
+            with self.assertRaises(ValueError):
+                render({"pricing": {"plans": [{"price": "unverified"}]}})
 
     def test_notebooklm_url_metadata_and_output_boundaries(self):
         module = load_module("notebooklm_input_security", "skills/notebooklm/scripts/input_safety.py")

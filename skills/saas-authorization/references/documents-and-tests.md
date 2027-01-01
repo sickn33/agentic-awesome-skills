@@ -17,11 +17,11 @@ Updated in the same change as any route, role or permission. Read it before addi
 
 1. **Identity and ownership.**
    - Member sessions prove workspace membership. The anonymous cookie, if there is one, proves only that the same visitor returned.
-   - Public actions never use session claims as identity; member actions never read the anonymous cookie; no route carries both.
+   - Public actions never use session claims as identity; member actions never read the anonymous cookie; each handler authorizes with one credential even if both arrive.
    - Name the module that verifies sessions behind the session seam, and the three functions by their real names.
    - State the workspace model: an organization, or one user.
    - In the organization shape, the active-organization claim says where the caller is acting, never who owns what they asked for. Resolve from the URL, then check membership, and answer a stranger with the same 404 as a missing id.
-   - List any other first-party cookie (a theme preference, for instance) with its attributes and the statement that it carries no identifier and needs no consent.
+   - List any other first-party cookie (a theme preference, for instance) with its attributes, purpose, identifiers and applicable consent requirements.
    - List the identity provider's cookies too, **measured on a signed-out visit**: a provider loaded in the root layout sets them for every visitor, not only members (on Clerk: `clerk-production § What to record about Clerk`).
 2. **Roles and capabilities.**
    - A table of **capability × actor**. The actors are every actor the product has: the anonymous public, each role, and **a member of *another* workspace**. The capabilities are every one it has or is going to have. Each cell names the permission string that gates it.
@@ -43,7 +43,7 @@ Updated in the same change as any route, role or permission. Read it before addi
 The architecture doc documents what exists. What is planned is a backlog row, never a paragraph there.
 
 - **Stack and boundaries.** Say explicitly what is *not* there. On this stack: no browser database key, no identity token forwarded to the database, no realtime subscription. Also: all live reads dynamic and uncached, the CSP and how it is made, framing denied (and any surface that must be framed, with its own policy), and pages reached by an unguessable id `noindex`.
-- **Routes.** A table of route · behaviour and access: the permission it checks, or *public*. Missing and not-owned return the same 404. The health route is public and returns a count, never a row.
+- **Routes.** A table of route · behaviour and access: the permission it checks, or *public*. Missing and not-owned return the same 404. The public health route reports minimal status without tenant counts or data.
 - **Ownership and authorization.** It covers:
   - the workspace table;
   - the three functions by their real names;
@@ -99,17 +99,17 @@ Every flow that reaches a provider names the variable pair it needs and what hap
 
 ## Authorization test matrix
 
-**Prove cross-tenant refusal on every data route.** Run the other tests where the change uses or affects the corresponding mechanism.
+**Prove cross-tenant refusal on every private data route.** Check public routes against the field allowlist. Run the other tests where the change uses or affects the corresponding mechanism.
 
 | Test | Where to run it | What it proves |
 |---|---|---|
-| Cross-tenant | Every route that touches data | A member of A, holding B's ids, is refused, with the same 404 as a missing id. |
+| Cross-tenant | Every private data route | A member of A, holding B's ids, is refused, with the same 404 as a missing id. |
 | The invariant | Once-only actions and quotas | The once-only action is refused the second time. For a quota, ten simultaneous creates against a limit of one leave exactly one winner. |
 | The sanitizer | Rendering untrusted text | `<script>alert(1)</script>` renders as text. |
 | Idempotency | Retried or replayed requests and jobs | Two runs act once. |
 | Token scope | Routes and tools that accept tokens | A token does only what its scope and its workspace allow. |
 
-The invariants and races run against the real database through the real SQL functions, with identity faked behind the same seam as the identity provider. A browser suite signed in as **each role from one organization**, beside the anonymous public, exercises the matrix with real members. Which harness makes what real, and the gate: `test-harness`. The identity provider's half of a real-session suite: `clerk-production § The authenticated mile`.
+In a separate authorized test run, prove invariants and races on a disposable database with synthetic tenants through the real SQL functions, with identity faked behind the same seam as the identity provider. A browser suite signed in as **each role from one organization**, beside the anonymous public, exercises the matrix with dedicated test members. Which harness makes what real, and the gate: `test-harness`. The identity provider's half of a real-session suite: `clerk-production § The authenticated mile`.
 
 ## Rules that came from bugs
 

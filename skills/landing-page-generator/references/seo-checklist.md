@@ -32,26 +32,28 @@ This checklist ensures landing pages are optimized for search engine visibility 
 
 - [ ] **Organization schema**: Company name, logo, social profiles
 - [ ] **Product schema**: Name, description, price, availability (for product pages)
-- [ ] **FAQ schema**: Match visible content and current eligibility; rich results are not guaranteed
+- [ ] **FAQ schema**: Use only where needed for other consumers. Google Search retired the FAQ rich result.
 - [ ] **Breadcrumb schema**: Navigation path for deep pages
-- [ ] **Review schema**: Aggregate rating if testimonials present (use carefully per guidelines)
-- [ ] **Validate**: Test all structured data with Google Rich Results Test
+- [ ] **Review schema**: Use genuine eligible review data only. Testimonials alone do not establish an aggregate rating.
+- [ ] **Validate**: Use a schema validator and the Rich Results Test for supported features on approved public URLs
 
 ## Core Web Vitals Targets
 
-### Largest Contentful Paint (LCP) - Target: < 2.5s
+Measure [field performance](https://web.dev/articles/vitals) at the 75th percentile for mobile and desktop separately. Track tighter internal budgets independently.
+
+### Largest Contentful Paint (LCP) - Target: ≤ 2.5s
 - [ ] Optimize hero image (WebP format, proper dimensions)
 - [ ] Preload critical resources (`<link rel="preload">`)
 - [ ] Use CDN for static assets
 - [ ] Minimize render-blocking CSS and JavaScript
 
-### Interaction to Next Paint (INP) - Target: < 200ms
+### Interaction to Next Paint (INP) - Target: ≤ 200ms
 - [ ] Defer non-critical JavaScript
 - [ ] Break up long tasks (>50ms)
 - [ ] Minimize third-party script impact
 - [ ] Use `requestAnimationFrame` for visual updates
 
-### Cumulative Layout Shift (CLS) - Target: < 0.1
+### Cumulative Layout Shift (CLS) - Target: ≤ 0.1
 - [ ] Set explicit width/height on images and videos
 - [ ] Reserve space for dynamic content (ads, embeds)
 - [ ] Use `font-display: swap` for web fonts
@@ -81,7 +83,7 @@ This checklist ensures landing pages are optimized for search engine visibility 
 - [ ] **Format**: Use WebP with JPEG/PNG fallback
 - [ ] **Compression**: Lossy compression for photos, lossless for graphics
 - [ ] **Dimensions**: Serve at exact display size (no CSS resizing)
-- [ ] **Alt text**: Descriptive, 125 characters max, natural keyword inclusion
+- [ ] **Alt text**: Describe meaningful images in context and leave decorative alt text empty
 - [ ] **File names**: Descriptive, hyphenated (e.g., `product-dashboard-screenshot.webp`)
 - [ ] **Lazy loading**: Apply to images below the fold (`loading="lazy"`)
 - [ ] **Responsive images**: Use `srcset` for different viewport sizes
@@ -117,7 +119,7 @@ This checklist ensures landing pages are optimized for search engine visibility 
 ## Content Quality Signals
 
 - [ ] **Unique content**: No duplicate content from other pages
-- [ ] **Content depth**: Sufficient content for topic coverage (500+ words for SEO pages)
+- [ ] **Content depth**: Cover the topic clearly. Google specifies [no minimum word count](https://developers.google.com/search/docs/fundamentals/seo-starter-guide).
 - [ ] **Readability**: Grade level 6-8 for broad audiences
 - [ ] **Freshness**: Last modified date reflects recent updates
 - [ ] **E-E-A-T signals**: Author expertise, company authority, trust indicators

@@ -24,9 +24,9 @@ Every multi-tenant app has these classes, whatever it does. Each section gives t
 - **Validate shape on the client and on the server** (zod on this stack), and **escape on render**. Everything a person or a model wrote is rendered as plain text or sanitized markdown, never trusted as an instruction.
 - **A CSP header**, with framing denied. On this stack the nonce policy is written by Clerk's middleware, never by hand (`clerk-production § The CSP header`).
 
-### The origin check on every mutation
+### The origin check on cookie-authenticated browser mutations
 
-Read `Sec-Fetch-Site` first. Accept `same-origin` and refuse any other value. Compare `Origin` against the app's own URL only when the browser sends no fetch metadata.
+Keep server-side authentication, authorization and [CSRF protections](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) in place. Reject missing or null origins when the fallback cannot verify the caller. Authenticate webhooks and non-browser clients separately. Read `Sec-Fetch-Site` first. Accept `same-origin` and refuse any other value. Compare `Origin` against the app's own URL only when the browser sends no fetch metadata.
 
 - **Why `Sec-Fetch-Site` and not `Origin`:** a page served with `Referrer-Policy: no-referrer`, or a sandboxed frame, posts with `Origin: null`, even from a same-origin form or `fetch`. An Origin-equals-host check then refuses every real user, while a unit test sending a tidy `Origin` stays green. The browser sets `Sec-Fetch-Site` whatever the referrer policy, and it is `cross-site` for a form another site submits.
 - **Test with the header set captured from the deployed app**, not a clean `Origin`:
@@ -37,11 +37,13 @@ Read `Sec-Fetch-Site` first. Accept `same-origin` and refuse any other value. Co
 
 ### One body-reading helper, with its own byte ceiling
 
-A route handler reads its body through one helper that counts bytes while the body streams, before any schema sees it:
+A JSON handler reads its body through one helper that counts bytes while the body streams, before any schema sees it:
 
 - `415` when the body is not JSON;
 - `413` past the ceiling;
 - `400` when it is not valid JSON.
+
+For signed webhook endpoints, cap raw bytes before verifying the signature over the original payload, then parse the verified body.
 
 **Why a helper, and not the schema or the framework:**
 
@@ -75,7 +77,7 @@ A route handler reads its body through one helper that counts bytes while the bo
 
 ### On Netlify (as documented 2026-10)
 
-- **Why `POST`:** in an App Router app every write is a Server Action, sent as a `POST` to the page the caller is on, and every read is a `GET`. So limiting `POST` limits writes without moving anything under `/api/`.
+- **Why `POST`:** in the example app all writes used Server Actions sent as `POST` requests. Cover other mutation methods and expensive reads separately where present. So limiting `POST` limits writes without moving anything under `/api/`.
 - **The rule is a passthrough edge function**, because `method`, `excludedPath` and `onError` exist only in an edge function's inline `config`, never in `netlify.toml`:
 
   ```ts
@@ -102,16 +104,12 @@ A route handler reads its body through one helper that counts bytes while the bo
   - Fall back to loopback only when the app URL is local. Refuse a deployed request with no usable address, rather than giving it a shared bucket.
   - Store a daily keyed hash, never the address.
   - (`2026-10-01`, a live Q&A product's anonymous start limits.)
-- **Verify on the deploy, because nothing runs locally.** `next dev` has no edge.
-  - The proof is the deploy log plus a smoke test against the URL. It trips the member rule with write-free `POST`s and checks that the health route and the other surface still answer.
-  - The smoke runs **last**, because it refuses your own address for a minute.
-  - Re-run it after every deploy: across deploys of byte-identical configuration, the same rule has been seen to enforce, stop enforcing and enforce again (`2026-09-17` and `2026-09-18`).
-  - The release procedure is `release-gate`.
+- **Check the deployed rule configuration and logs.** Local development does not reproduce the hosted edge. For a separate, approved validation use isolated staging with synthetic traffic and a fixed test budget. Never generate floods or throttle shared users. Record unverified coverage explicitly.
 
 ## Cross-tenant access
 
 - **Every query is scoped by workspace through the three functions** (`model.md § The three functions`).
-- **A cross-tenant test on every route that touches data.** A member of workspace A, holding B's ids, gets the same 404 as a missing id.
+- **Test every private data route with synthetic tenants.** Check public data separately against its allowlist. A member of workspace A, holding B's ids, gets the same 404 as a missing id.
 - **Row-level security is not the isolation on this stack.** It is deny-all, a backstop (`supabase-production`).
 - **A denial test must prove it reached the check.** On PostgREST, a call that matches no function (missing, not yet in the schema cache, or called with other argument names) answers `404` (`PGRST202`) before Postgres checks anything. A test expecting only a 404 for a foreign id therefore passes against a schema without the function. Assert status, error code and message together, and call with the real argument names (`documents-and-tests.md § Rules that came from bugs`).
 
@@ -161,7 +159,7 @@ List every table that holds something a person wrote. The privacy page has to na
 
 ## Anonymous identity
 
-**The anonymous token *is* the visitor.** Without it, every action mints a new visitor, so a once-only action can be repeated and a ban means nothing.
+**The anonymous token identifies a browser session.** A new cookie can represent the same person. Require a verified account for per-person limits or bans.
 
 - A surface that needs enforceable identity says so and refuses to work without a cookie.
 - It must also say what the cookie is *for*. "Enable cookies" alone reads like a tracking demand.
@@ -170,8 +168,8 @@ List every table that holds something a person wrote. The privacy page has to na
 ## Webhooks
 
 - **Verify signatures** (Clerk signs through Svix), **handle replays idempotently**, and **process only events you own**.
-- **The PII trigger:** before the first paying customer or the first deletion request, consume the identity provider's deletion events (`user.deleted`, `organization.deleted` on Clerk). Delete or anonymize what the workspace owns. Until then, no webhook route exists and its secret stays empty.
-- **Until that handling exists, turn off the identity provider's own deletion paths**: an admin deleting the organization, a user deleting their own account. Either cuts the members off while the workspace's rows stay stored and its public pages stay up. (`2026-10-21` and `2026-10-24`, a monitoring product turned both off on each instance; on Clerk: `clerk-production § Webhooks and personal data`.)
+- **The PII trigger:** before collecting real personal data, implement an auditable deletion process and consume the identity provider's deletion events (`user.deleted`, `organization.deleted` on Clerk). Resolve the verified event to its exact tenant. A single user deletion must not erase a shared workspace. Apply the documented retention rules and verify completion. Until then, no webhook route exists and its secret stays empty.
+- **Until automated cleanup is verified, provide a supported manual request path and reconciliation.** Account or organization deletion at the provider alone is insufficient. Check for orphaned rows and public content after access ends. (`2026-10-21` and `2026-10-24`, a monitoring product turned both off on each instance; on Clerk: `clerk-production § Webhooks and personal data`.)
 - Exclude the webhook path from the member surface's edge rule (§ Abuse and floods).
 
 ## Scheduled work
@@ -187,25 +185,25 @@ List every table that holds something a person wrote. The privacy page has to na
 
 - **Never in the repo, a URL, a log line, or a client bundle.**
 - **`server-only` on every module that imports one**, so a client import fails the build.
-- **Only variables marked public (`NEXT_PUBLIC_*`) reach the browser.** The env schema refuses a secret-shaped value in a public variable at build time, not at boot, because the value is inlined into the bundle when the build runs.
+- **Treat `NEXT_PUBLIC_*` and [all values in `next.config.js` env](https://nextjs.org/docs/app/api-reference/config/next-config-js/env) as public.** Also inspect serialized props and responses. The env schema refuses a secret-shaped value in a public variable at build time, not at boot, because the value is inlined into the bundle when the build runs.
   - (`2026-10-10`, a product's `.env` held the Clerk secret key in the publishable variable; caught before anything was built with it.)
   - The Clerk specifics: `clerk-production § Variables`. The schema's contract: `environments`.
-- **A value you generate** (a cookie secret, a token pepper, a seal secret) **is generated when it is added**, written into `.env` and named in the summary. Nobody can look it up, so an empty placeholder is a boot failure with no instruction attached.
-- **A leaked key:** the planned-rotation order, done at once: the new value beside the old, every holder updated and redeployed, then the old revoked. If it is being used against you, revoke first and accept that every holder fails until it has the new value. Write it down in the product's environment log. The full order, and the keys it cannot rotate, are in the `environments` skill (§ Rotating).
+- **A value you generate** (a cookie secret, a token pepper, a seal secret) **is generated when it is added**, stored in an approved secret manager or private ignored local environment file. Report only the variable name. Nobody can look it up, so an empty placeholder is a boot failure with no instruction attached.
+- **A leaked key:** contain the incident promptly. Revoke exposed access under the incident plan, replace the key across every holder and verify recovery. Log only the affected variable names and actions. The full order, and the keys it cannot rotate, are in the `environments` skill (§ Rotating).
 - **A planned rotation runs the other way round**, so nothing breaks: the new value made beside the old where the provider allows two, put into every holder and each one deployed, checked working, and only then the old value revoked. Every runtime that holds a copy is a holder, not only the app's host. The procedure, and the list of holders it needs, is the `environments` skill's. (`2026-10-24`, a monitoring product rotated its identity provider's production secret on the app's host while a separately deployed worker still held the old key. It still worked, so nothing failed: half done, and set to break the worker's email the moment the old key was deleted.)
 
 ## Calls to customer-supplied addresses
 
 A product that fetches an address a customer typed (a webhook target, the base URL of their API, a page to scan) makes that request from inside your network, with your server's reach. That is server-side request forgery when the address points inward. Treat every such address as hostile:
 
-- **Allow `https` only**, on the ports the feature needs; `http` only where the product truly must.
+- **Allow `https` only**, on the ports the feature needs.
 - **Resolve the name and refuse every address that is not public:** loopback, the private ranges (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), link-local (`169.254/16`, which holds the cloud metadata address `169.254.169.254`, and `fe80::/10`), shared address space (`100.64/10`), `0.0.0.0`, and the IPv4-mapped IPv6 form of each.
 - **Connect to the address you checked.** A second lookup at connect time can answer differently (DNS rebinding), so the check and the connection use one answer: on Node, a custom `lookup` given to the HTTP client's agent that validates the address it returns. TLS still verifies the certificate against the hostname.
 - **Follow no redirect automatically.** Check each hop's address the same way, with a small hop limit.
 - **Cap the time and the size** of every response, and read only what the feature needs.
-- **Send nothing of yours:** no cookies, no internal headers, no credential but the customer's own.
+- **Use no ambient credentials.** Send a customer credential only to the exact approved HTTPS origin for that credential. Never forward cookies, authorization headers or secrets across redirects. Prefer [disabling redirects](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
 - **Report a failure in the customer's terms**, never the raw network error, which maps your network for whoever asks.
-- **Test the refusals:** a name that resolves to `127.0.0.1`, a redirect to the metadata address, and a name that answers a public address on the first lookup and a private one on the second.
+- **Test the refusals with a fake resolver and mock transport, without network access:** a name that resolves to `127.0.0.1`, a redirect to the metadata address, and a name that answers a public address on the first lookup and a private one on the second.
 
 (`2026-10-30`, an evals product: calls to customer-supplied base URLs were day-one work, and no skill covered them.)
 

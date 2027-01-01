@@ -134,13 +134,13 @@ Use only real consented testimonials/logos and verifiable numbers/certifications
 - Use single-column layouts for forms
 
 ### Smart Defaults
-- Pre-fill country based on IP
-- Auto-detect company from email domain
-- Default to most popular plan
+- Ask for country only when needed
+- Avoid enriching addresses or inferring employer without authorization
+- Require deliberate selection before paid commitments
 
 ### Inline Validation
-- Validate fields on blur, not on submit
-- Show success states (green checkmark)
+- Show accessible errors on blur and on submit. Always validate on the server.
+- Pair icons and colors with text feedback
 - Provide helpful error messages
 
 ### Multi-Step Forms
@@ -185,6 +185,6 @@ Test these elements in order of expected impact:
 ### Testing Best Practices
 - Test one variable at a time for clear attribution
 - Predefine metric, allocation, minimum effect, power/sample size and stopping rule; account for business cycles and multiple comparisons
-- Use 95% statistical significance threshold
+- Set the significance level in advance, for example α = 0.05
 - Document all test results for institutional knowledge
 - Winner becomes new control for next test iteration
