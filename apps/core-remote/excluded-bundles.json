@@ -1259,6 +1259,10 @@
     "fingerprint": "sha256-f7fa9471f27f67c8ca036595921675aae0aa7e200328f08b41ecca9b14afb5e5",
     "reason": "Commercial outreach workflow covering unsolicited prospecting, pricing negotiation, and payment/account handover."
   },
+  "logbrew-debug-production": {
+    "fingerprint": "sha256-aba0e90185eb435138f1640914f465cb0745f330f163f3b7ce13778c0e9920bb",
+    "reason": "The fallback asks for production stack traces and a six-minute log window without requiring redaction before sharing. Sensitive customer data could enter the conversation."
+  },
   "loki-mode": {
     "fingerprint": "sha256-90768387757c3b13c65151c5b98b7e0ccf3e7b73d9ed8fedcdad6b55aad09462",
     "reason": "The package includes benchmark patches with separate GPL and third-party notices and an autonomous execution workflow. Both dashboard screenshots were checked, but redistribution terms for the combined bundle remain unresolved."
