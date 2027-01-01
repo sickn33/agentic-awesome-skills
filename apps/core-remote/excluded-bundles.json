@@ -1671,6 +1671,10 @@
     "fingerprint": "sha256-fb748a31baff3b299a00b5f3ed93750776435f21fa75c1f23b6b1f10bf194ff3",
     "reason": "Parametric builds export manufacturing files and involve a remote CAD service and physical print checks."
   },
+  "paid-ads": {
+    "fingerprint": "sha256-2d49fd25ca221db0666a0b53da93e37b4afde0510c00bbda33b7503639a278bd",
+    "reason": "Campaign activation and budget scaling can spend account funds. Retargeting also involves tracking pixels and customer list uploads."
+  },
   "parcel-coupon": {
     "fingerprint": "sha256-6a842761fae0a56666dd7df3115b0e2222fe0598258c9eca8b9780299e3ba853",
     "reason": "The parcel coupon helper retrieves third-party promotional offers with optional tracking identifiers."
