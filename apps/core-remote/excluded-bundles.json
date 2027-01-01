@@ -2335,10 +2335,6 @@
     "fingerprint": "sha256-7a41ea6044190a93085f3383ad1cf49bf6a7ef0f6fb5f2776c061ea87ade5d5b",
     "reason": "Two external Python scripts read the project and logs. A generated repair command can overwrite textures."
   },
-  "unity-csharp-scripting": {
-    "fingerprint": "sha256-219a91cce2caa77ed189b816ac5b4c063742e8b1b5be8286d7995fe183ecba1d",
-    "reason": "The guide runs external check_unity_project.py as a black box and discourages reading its code."
-  },
   "unity-scriptableobjects": {
     "fingerprint": "sha256-ab88428c0fc0f6555dc93cacd112461d89f606ee2cea4b0a12f3694fdcca6634",
     "reason": "GUID checks require an unbundled check_unity_project.py from unity-csharp-scripting without explicit review."
