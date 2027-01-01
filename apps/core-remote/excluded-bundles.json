@@ -143,6 +143,10 @@
     "fingerprint": "sha256-11bf98524cb1be095feeb910ed80ffe63b1302a7c8886cf91ff7ff91a191533a",
     "reason": "Guide-specific license explicitly marked Unknown by K-Dense. Redistribution permission is unconfirmed."
   },
+  "analytics": {
+    "fingerprint": "sha256-b6a9f9bab74c374a0515190e74797613bafaf1eaf64efb2e47cf3d2a3a986f7e",
+    "reason": "GA4, cross-domain tracking and ad audience integrations can collect visitor activity or export it to marketing accounts. Consent and publication require a responsible property administrator."
+  },
   "anti-reversing-techniques": {
     "fingerprint": "sha256-9f7b8859f8c84ad896d5d5a057f2f9c2cb69173405af86bf73d37fb85bdcae08",
     "reason": "The anti-debugging playbook includes bypass and patching guidance beyond safe introductory material."
@@ -1740,8 +1744,8 @@
     "reason": "The transfer guide includes a large collection of third-party rclone documentation. The Apache metadata for the wrapper does not establish redistribution terms for all 175 files, and the package lacks a corresponding license notice."
   },
   "rea-video": {
-    "fingerprint": "sha256-7cb7b831e1c455fdfd310cddcc92389b80ded8ce3037ebf1437cdf6caa7dbb62",
-    "reason": "The attached guide extends analysis to reconstructing and replacing video subjects, raising identity and rights concerns."
+    "fingerprint": "sha256-1d7c4e31a7f683d84b38a6d7907e642c2c685b62e531617156a3a37350172d6e",
+    "reason": "Frame and voice extraction, remote video analysis and paid remakes need individual consent, asset rights and supervised provider accounts."
   },
   "readanydoc-document-parsing": {
     "fingerprint": "sha256-05747dd69b586f640773bc57367efc01c2a7aef794d20a2cdabb06f65fc4db3e",

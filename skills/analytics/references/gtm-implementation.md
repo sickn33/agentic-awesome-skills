@@ -1,6 +1,6 @@
 # Google Tag Manager Implementation Reference
 
-Detailed guide for implementing tracking via Google Tag Manager.
+Use synthetic events in a test container. Configure consent before any measurement, including for non-Google tags. Keep all identifiers out of the examples and validate received payloads against a field allowlist.
 
 ## Contents
 - Container Structure (tags, triggers, variables)
@@ -81,7 +81,7 @@ View - Pricing Page
 Custom - signup_completed
 
 Variables:
-DL - user_id
+DL - user_type
 JS - Current Timestamp
 LT - Campaign Source Map
 ```
@@ -114,7 +114,6 @@ dataLayer.push({
   'contentGroup': 'products',
   'user': {
     'loggedIn': true,
-    'userId': '12345',
     'userType': 'premium'
   }
 });
@@ -128,8 +127,8 @@ A DOM submit event is an attempt, not proof of backend success. Emit the complet
 document.querySelector('#contact-form')?.addEventListener('submit', function() {
   dataLayer.push({
     'event': 'form_submit_attempted',
-    'formName': 'contact',
-    'formLocation': 'footer'
+    'form_name': 'contact',
+    'form_location': 'footer'
   });
 });
 ```
@@ -140,8 +139,8 @@ document.querySelector('#contact-form')?.addEventListener('submit', function() {
 document.querySelector('.cta-button')?.addEventListener('click', function() {
   dataLayer.push({
     'event': 'cta_clicked',
-    'ctaText': this.innerText,
-    'ctaLocation': 'hero'
+    'cta_id': 'start_trial',
+    'cta_location': 'hero'
   });
 });
 ```
@@ -211,55 +210,22 @@ dataLayer.push({
 - Send page view: Checked (for pageviews)
 - User Properties: Add any user-level dimensions
 
-**Trigger:** All Pages
+**Trigger:** Only on eligible pages after the configured consent checks pass
 
 ### GA4 Event Tag
 
 **Tag Type:** Google Analytics: GA4 Event
 
 **Settings:**
-- Configuration Tag: Select your config tag
-- Event Name: {{DL - event_name}} or hardcode
+- Measurement ID: match the reviewed Google tag destination
+- Event Name: map each allowed event explicitly, e.g. signup_completed to sign_up
 - Event Parameters: Add parameters from dataLayer
 
 **Trigger:** Custom Event with event name match
 
-### Facebook Pixel - Base
+### Third-party pixels
 
-**Tag Type:** Custom HTML
-
-```html
-<script>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', 'YOUR_PIXEL_ID');
-  fbq('track', 'PageView');
-</script>
-```
-
-**Trigger:** All Pages
-
-### Facebook Pixel - Event
-
-Use a reviewed template or safely encoded allowlisted values; never interpolate untrusted data-layer text directly into a Custom HTML script. The placeholder below assumes a controlled constant.
-
-**Tag Type:** Custom HTML
-
-```html
-<script>
-  fbq('track', 'Lead', {
-    content_name: '{{DL - form_name}}'
-  });
-</script>
-```
-
-**Trigger:** Custom Event - form_submitted
+Use only a vetted template and an approved test destination. Require the relevant marketing consent in addition to the event trigger. Verify no requests before permission or after withdrawal. Map a confirmed form success to a fixed event name and approved constants. Never interpolate page text or data-layer variables into Custom HTML.
 
 ---
 
@@ -380,22 +346,11 @@ Tag Configuration > Advanced Settings > Tag Sequencing
 
 ### Custom JavaScript Variables
 
+Prefer a lookup table with a fixed set of allowed values. This example returns a coarse category. It excludes free text, identifiers, URL parameters and cookies. In a GTM custom JavaScript variable, use the function expression itself.
+
 ```javascript
-// Get URL parameter
-function() {
-  var params = new URLSearchParams(window.location.search);
-  return params.get('campaign') || '(not set)';
-}
-
-// Get cookie value
-function() {
-  var match = document.cookie.match('(^|;) ?user_id=([^;]*)(;|$)');
-  return match ? match[2] : null;
-}
-
-// Get data from page
-function() {
-  var el = document.querySelector('.product-price');
-  return el ? parseFloat(el.textContent.replace('$', '')) : 0;
-}
+(function () {
+  var page = document.documentElement.getAttribute('data-page-type');
+  return ['pricing', 'product', 'home'].indexOf(page) >= 0 ? page : 'other';
+})
 ```
