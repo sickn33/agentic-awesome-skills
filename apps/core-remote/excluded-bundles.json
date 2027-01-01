@@ -16,7 +16,7 @@
     "reason": "The tracker loads alongside the existing tracker without checking visitor consent."
   },
   "accesslint-audit": {
-    "fingerprint": "sha256-a15519b5f7333f54d4b33184de0df2624a8d0d2865cb307122398bc1adaf0d2d",
+    "fingerprint": "sha256-22b549b9d2e08eb05a05d97f57a5a770fdcabf9fde6e9ca349e12a04954c6933",
     "reason": "The AccessLint audit instructions have an upstream MIT declaration but lack a complete redistribution notice."
   },
   "accesslint-diff": {
@@ -54,6 +54,10 @@
   "agent-reach": {
     "fingerprint": "sha256-f29095406c38bb990aa0d02ea9b50f6a392ddb6cdea08eb4290e4e4aa887cde4",
     "reason": "Social channel searches and account-linked platform sessions can expose minors to unfiltered third-party content."
+  },
+  "agent-storefront-lint": {
+    "fingerprint": "sha256-196e56f43ec92db9f4c1c2aad38fc2b8686a882ae9b2db211af8f44940e4e3a7",
+    "reason": "The checker reads billing and authentication documents and can follow up to 40 advertised URLs. A public teen request cannot establish ownership of those live destinations."
   },
   "agentapigate-web-data-mcp": {
     "fingerprint": "sha256-42825c715f92543392050ef91851e484c7682c46e88e20fe1ef3cf9a8a5754aa",
@@ -1143,6 +1147,10 @@
     "fingerprint": "sha256-e753ecea5fb04b32df37ddd6a4b08bdc9a27a694a531bc765af091cff1d71f36",
     "reason": "The auction reference proposes speculative property flips and specific profit targets unsuitable for the teen endpoint."
   },
+  "lifecycle": {
+    "fingerprint": "sha256-3286c507b6132eb3888217033c3d1cc042128b47a4e971e303a824589d96414f",
+    "reason": "Continuous work can modify operator-owned servers and prepare public applications. Payload approval alone cannot establish authority over live systems for younger users."
+  },
   "light-rsi": {
     "fingerprint": "sha256-4f05b880d936d923ec4dd33a2f00fbb0b2e9de67e84648c2cc81bf959e5373df",
     "reason": "Delegated test runs can change project databases and services and persist reviewer memory across sessions."
@@ -1378,6 +1386,10 @@
   "openclaw-github-repo-commander": {
     "fingerprint": "sha256-494fa6d076d704b3da4f0de1a0a9e12e86949341f85995660ba5ca37fddb72d3",
     "reason": "The guide declares MIT but the accompanying repository audit script has no clear notice establishing its scope."
+  },
+  "openingsfirst-job-search": {
+    "fingerprint": "sha256-da06fb8b303d28daa4597434f35be9bbedeafd0197ca0c51de60cc9b6237123e",
+    "reason": "The authenticated search sends job preferences to a commercial service with a metered first run and a paid membership boundary."
   },
   "openshorts-local-clip-pipeline": {
     "fingerprint": "sha256-27b15c55eb4332df31ffc22cd116e24ed4c8b433d98209489e76a53ab8bd2579",
