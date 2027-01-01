@@ -463,6 +463,10 @@
     "fingerprint": "sha256-2e50c06351da47e67d337a9322e173f423549ba4b0aa5715b12013e61ae0f511",
     "reason": "Raw session reads and cross-project SQL examples expose historical prompts and adjacent tool results beyond the requested project."
   },
+  "cold-email": {
+    "fingerprint": "sha256-dcd0d3d02cef14c574429c1458150a4dcad0c5021be6dbca32f255c4fb932ae1",
+    "reason": "The sequence templates guide unsolicited commercial prospecting, personalization and repeated contact using real professional data. Campaign eligibility and opt-outs require adult oversight."
+  },
   "compare-ai-chats": {
     "fingerprint": "sha256-2a49cf04d543ca52c7b161240be99113f46c630a6a013d791245e686f34a1f91",
     "reason": "Signed-in browser automation transmits attachments to multiple providers and can incur account charges."
