@@ -1479,6 +1479,10 @@
     "fingerprint": "sha256-bd8fe3d6f236fed4cdb8f80c5ff76c72d6d4c33e88c522ded6219ab8d6f3c4d1",
     "reason": "External listings and handoffs can expose young users to unverified freelance or marketplace contacts."
   },
+  "neon-object-storage": {
+    "fingerprint": "sha256-670c2001c5b798b6c2731a7e2e88d73d6764ca260ecde83ebe37f94eb3636fee",
+    "reason": "The deployment provisions public buckets and pulls credentials that can access descendant branches with inherited production objects."
+  },
   "network-101": {
     "fingerprint": "sha256-e3c73558d716c2a1fe8d9b2f82479763ce00f0ad96b6e69716cd8efc45de4cd3",
     "reason": "The network lab includes deliberately insecure writable shares and broad access settings with operational setup commands."
