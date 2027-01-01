@@ -111,7 +111,7 @@ Leaf text nodes only, so a wrapper's inherited size is not counted as its own st
 }
 ```
 
-Sorted by usage, so the body size usually comes first and the one-offs last. Derive the ratio between adjacent sizes. A consistent ratio is a scale, and scattered values are hard-coded sizes.
+Sorted by usage, so the body size usually comes first and the one-offs last. Derive the ratio between adjacent sizes. A consistent ratio suggests a scale. Irregular sizes alone cannot establish hard-coding.
 
 ## The spacing rhythm
 
@@ -198,12 +198,12 @@ Compare against the framework defaults. Tailwind v3 ships `640px`, `768px`, `102
 })
 ```
 
-`variable: true` means one file covers a weight range. A class on `<html>` beside a `prefers-color-scheme` query means a toggle that can override the system setting.
+A declared weight range suggests variable font support. Check the actual font before asserting it. A class plus a color-scheme query is only a clue to theme switching.
 
 ## Reading a second state
 
 Everything above reads one state at one width. Before writing the explanation, at minimum:
 
 - Resize to 375px and re-run the spacing and type scale recipes. The values that change are what is fluid.
-- Toggle the theme and re-run the token recipe. Tokens whose `computed` value changes are the themed layer, and the ones that do not are the primitives.
+- Only compare theme states in a disposable preview where changes cannot persist to the user’s account. Report which values differ without inferring the purpose of unchanged values.
 - Tab to the first interactive control and read its `:focus-visible` styles, which a page at rest never shows.
