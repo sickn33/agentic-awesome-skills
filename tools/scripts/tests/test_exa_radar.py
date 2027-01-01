@@ -318,6 +318,14 @@ class ContextTests(Offline):
         self.assertEqual(result["telemetry"]["exaReportedDollars"], 0.015)
         self.assertEqual(result["telemetry"]["exaCostDollars"], 0.03)
 
+    def test_local_env_file_ignored_in_ci(self):
+        env_file = self.root / ".env.local"
+        env_file.write_text("# comment\nEXA_API_KEY='local-secret'\n")
+        with patch.object(context, "ROOT", self.root), patch.dict("os.environ", {"EXA_API_KEY": ""}, clear=True):
+            self.assertEqual(context.api_key(), "local-secret")
+        with patch.object(context, "ROOT", self.root), patch.dict("os.environ", {"EXA_API_KEY": "", "CI": "true"}, clear=True):
+            self.assertEqual(context.api_key(), "")
+
 
 if __name__ == "__main__":
     unittest.main()
