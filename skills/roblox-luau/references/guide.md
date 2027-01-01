@@ -84,9 +84,10 @@ Rate limits, Instance arguments, yields inside handlers, and multi-client testin
 
 ```lua
 local RunService = game:GetService("RunService")
-RunService.Heartbeat:Connect(function(dt: number)   -- after physics, every frame
+local rotation = RunService.Heartbeat:Connect(function(dt: number)   -- after physics, every frame
     spinner.CFrame *= CFrame.Angles(0, math.rad(90) * dt, 0)
 end)
+spinner.Destroying:Once(function() rotation:Disconnect() end)
 ```
 
 ```lua

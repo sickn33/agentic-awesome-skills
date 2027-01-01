@@ -18,6 +18,8 @@ class SplitMix64:
         return z ^ (z >> 31)
 
     def below(self, n: int) -> int:            # 0 <= result < n, without modulo bias
+        if not 1 <= n <= self.MASK + 1:
+            raise ValueError("expected a bound in 1..2**64")
         limit = self.MASK - (self.MASK + 1) % n
         while (x := self.next_u64()) > limit:
             pass
@@ -58,9 +60,10 @@ for a guaranteed rate use a bag or pity timer (`references/dungeon-generation.md
 ```python
 import hashlib, json, random, statistics
 
-def sweep(generate, seeds=range(200), spawn=None):
+def sweep(generate, reachable_floor, seeds=range(200), spawn=None):
     """generate(rng) -> grid (0 wall, 1 floor, solid border). Prints and returns a report."""
-    bad, ratios, digests = [], [], set()
+    seeds = list(seeds)
+    bad, ratios, digests = [], [], {}
     for seed in seeds:
         grid = generate(random.Random(seed))
         if grid != generate(random.Random(seed)):
@@ -74,17 +77,17 @@ def sweep(generate, seeds=range(200), spawn=None):
         if len(reachable_floor(grid, start)) != len(floor):   # from dungeon-generation.md
             bad.append((seed, "unreachable floor"))
         ratios.append(len(floor) / (len(grid) * len(grid[0])))
-        digests.add(hashlib.sha1(json.dumps(grid).encode()).hexdigest())
+        digests[seed] = hashlib.sha256(json.dumps(grid).encode()).hexdigest()
     report = {"seeds": len(seeds), "failure_count": len(bad), "failures": bad[:10],
-              "distinct_maps": len(digests),
+              "distinct_maps": len(set(digests.values())), "digests_by_seed": digests,
               "floor_ratio": (min(ratios), statistics.median(ratios), max(ratios)) if ratios else None}
     print(report)
     return report
 
-# report = sweep(lambda rng: drunkard(40, 30, rng)); raise SystemExit(report["failure_count"] > 0)
+# report = sweep(lambda rng: drunkard(40, 30, rng), reachable_floor); raise SystemExit(report["failure_count"] > 0)
 ```
 
-Run it twice in separate processes and compare the digests too: that catches hash-randomized
+Supply a flood-fill function that accepts the grid and start cell and returns the reachable cells. Run it twice in separate processes and compare the digests too: that catches hash-randomized
 set order and other per-process state that a same-process rerun cannot see. Add the checks your
 game needs (spawn not in a hazard, exit reachable, key before its door) as more `bad.append`
 lines.
