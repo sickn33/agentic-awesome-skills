@@ -339,6 +339,10 @@
     "fingerprint": "sha256-67e78f40af210cbda1f6499df2a9e41974d63bebf53ee50e182e327ed73cfc53",
     "reason": "The authentication guide includes operational credential attacks inappropriate for the public teen endpoint."
   },
+  "brooks-audit": {
+    "fingerprint": "sha256-cd04220dbf08f80c6e066bdbfcc52064bc5d49457b36e2b42a841efc987d9047",
+    "reason": "The architecture and onboarding guides lack the upstream MIT notice and the shared reading plan required for scoring."
+  },
   "brooks-debt": {
     "fingerprint": "sha256-7c8aa4017bb99f67d6af0d1a74d88b16ecb9da8d65d57c1ffeb2b5113f7db674",
     "reason": "The Brooks-Lint debt guide and assessment reference an upstream MIT license without including the copyright and permission notice in the bundle."
@@ -736,8 +740,8 @@
     "reason": "External software inventory queries expose installed versions and return untrusted remediation commands."
   },
   "flatkey-media": {
-    "fingerprint": "sha256-8ba0121243e3e3e2d534a3f98478fcb574ac2feb6eb99618c486dcc62c49bc85",
-    "reason": "Uploads user media to a generation service and can submit paid image and video jobs through its CLI."
+    "fingerprint": "sha256-ffaa3cd6947945a6462e4a9a82722fa53a531d39c38b086c61cfdd6e1446961a",
+    "reason": "Flatkey sends reference frames to external model providers and spends prepaid credit on each generation, including retries."
   },
   "foliyo": {
     "fingerprint": "sha256-aec12c793e713be7be7c8b4d09416e319b48020ee44f8f9683cfbdb2759bc57a",
@@ -2154,6 +2158,10 @@
   "testimonial-video": {
     "fingerprint": "sha256-067cc8695e844910a3eb734370af927c1115917b3f04b40352db4f47a4639ad7",
     "reason": "The guide requires reviewer names, roles and employers without checking consent for advertising reuse."
+  },
+  "testmu-embody": {
+    "fingerprint": "sha256-5db8ae1235f9572a945898cc7dd676810a6696e1512fe26080d9f31b2585e8c6",
+    "reason": "Embody leases bill idle time and transfer application builds, typed text and device logs to third-party hardware."
   },
   "text-message-animation": {
     "fingerprint": "sha256-1118767db097adbb259f35f141b13e628b753c4308d7235799b73283d74631f1",
