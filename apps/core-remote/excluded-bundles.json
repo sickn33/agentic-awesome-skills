@@ -1571,6 +1571,10 @@
     "fingerprint": "sha256-670c2001c5b798b6c2731a7e2e88d73d6764ca260ecde83ebe37f94eb3636fee",
     "reason": "The deployment provisions public buckets and pulls credentials that can access descendant branches with inherited production objects."
   },
+  "neon-postgres": {
+    "fingerprint": "sha256-4022a0cf4cdc31e3b9973b865bbf942d0f104028e8d5b38ff656236247e3f4cc",
+    "reason": "Neon initialization creates an API key and modifies client integrations. Branch creation can clone live personal data and the bundle lacks an Apache license copy."
+  },
   "network-101": {
     "fingerprint": "sha256-e3c73558d716c2a1fe8d9b2f82479763ce00f0ad96b6e69716cd8efc45de4cd3",
     "reason": "The network lab includes deliberately insecure writable shares and broad access settings with operational setup commands."

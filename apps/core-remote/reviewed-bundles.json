@@ -2143,7 +2143,6 @@
   "native-data-fetching": "sha256-8941f00a4b61f5c7dc888a2147930e84e9d46c94fe6b2ff7e58ec1ed78a7153f",
   "neo-brutalism": "sha256-e9e6b3865ad710d7068b037a31bc94be442274f523e8238bc0c62133535af2dc",
   "neon-functions": "sha256-b72b83cdfdb034cb9ac94293a96cf41f0bb0a2ff31f26295d3a8303b6d76f04c",
-  "neon-postgres": "sha256-f788c8b87caf5b3a50364e0d02ad42107897a9142fc8032ad48d822f1b592684",
   "neon-postgres-branches": "sha256-061898777b748afc2a1e1f770d80e9f52a4cf00e270428cc478f46d84a6016e0",
   "neon-postgres-egress-optimizer": "sha256-26363210166c4f477a769848d3cb8eb3f4e96d027d75e38fdab3d60339c44fa1",
   "nerdzao-elite": "sha256-cadb3253c3da6e8dc7392fbcf3d47119f0a46fff9040a54289d39b1de8997e44",
