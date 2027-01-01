@@ -8,31 +8,10 @@
  * every omp-specific mechanic lives in here, which keeps the skill
  * orchestrator-agnostic.
  *
- * Trust posture: relay.mjs itself makes no network calls, reads or writes no
- * credentials, and sends no telemetry; it has no dependencies (Node built-ins
- * only). It shells out only to `omp` and `git`, plus the platform
- * process-termination utility when a Windows process-tree kill requires one.
- * The `omp` process it launches does authenticate — exactly as you do at the
- * terminal. Read this file before you run it.
- *
- * The brief is piped to omp on stdin, so it never appears in the host process
- * list and no argv size cap applies. Keep secrets out of the brief anyway on
- * shared machines — reference workspace files or environment variables instead.
- *
- * It deliberately does NOT commit. Committing is always the orchestrator's job
- * — after it reviews the diff and re-runs the project gates.
- *
- * Autonomy: omp has no sandbox. Print mode has no approval UI, so a write run
- * passes `--yolo` (`tools.approvalMode: yolo`) and executes without prompts.
- * `--read-only` restricts the callable tool surface to `read,grep,glob`.
- * Installed extension code still runs with the user's host permissions when
- * project resources are trusted. The relay passes `--no-extensions --no-skills
- * --no-rules` unless `--approve` explicitly trusts project `.omp` resources.
- * The diff reported in `touchedFiles` is the record of what changed.
- *
- * omp is a native binary (bun / install script / Homebrew), including on
- * Windows, so this relay never launches it through a shell. Only
- * token-validated flag values ride argv (the brief never does).
+ * The CLI, git and optional lane resolver inherit the environment.
+ * Use an isolated, reviewed profile and checkout. Default to read tools.
+ * Only request file changes under separate authorization. The caller
+ * runs approved gates after review. Keep credentials out of the brief.
  *
  * Usage:
  *   node relay.mjs --brief <file> [options]
@@ -51,10 +30,8 @@
  *   --session <id>          Resume a specific omp session; send only the delta brief.
  *   --resume-last           Continue the most recent omp session for this cwd
  *                           (`omp --continue`); send only the delta brief.
- *   --approve               Trust project-local .omp extensions, skills, and
- *                           rules. By default the relay passes --no-extensions
- *                           --no-skills --no-rules.
- *   --read-only             Restrict omp to read,grep,glob (no write/edit/bash).
+ *   --allow-write           Request authorized file changes in an isolated task.
+ *   --read-only             Restrict omp to read,grep,glob (default).
  *   --timeout <dur>         Relay-side watchdog (default: 30m). Durations use
  *                           h/m/s strings. omp's --max-time is not forwarded.
  *   --out-dir <dir>         Where to write run artifacts (default: a fresh dir
@@ -86,7 +63,6 @@ import {
   mkdtempSync,
   readFileSync,
   renameSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -178,7 +154,7 @@ function applyFleetLane(opts, flagged) {
   const r = spawnSync(
     process.execPath,
     [script, "resolve", "--cwd", opts.cd, "--lane", opts.lane, "--implementer", IMPLEMENTER_KEY],
-    { encoding: "utf8", env: process.env },
+    { encoding: "utf8", env: process.env, timeout: 10_000, killSignal: "SIGKILL" },
   );
   if (r.error) fail(`lane resolve failed: ${r.error.message}`);
   if (r.status !== 0) {
@@ -193,21 +169,14 @@ function applyFleetLane(opts, flagged) {
   }
   opts.laneSource = resolved.source;
   for (const [field, value] of Object.entries(resolved.dials || {})) {
-    if (flagged.has(field)) continue;
-    if (field === "autonomy" && (flagged.has("autonomy") || flagged.has("sandbox") || flagged.has("readOnly"))) continue;
-    if (field === "agent" && (flagged.has("agent") || flagged.has("readOnly"))) continue;
-    if (field === "sandbox" && (flagged.has("sandbox") || flagged.has("readOnly"))) continue;
-    if (field === "permissionMode" && (flagged.has("permissionMode") || flagged.has("readOnly"))) continue;
-    if (field === "planOnly" && (flagged.has("planOnly") || flagged.has("readOnly"))) continue;
-    if (field === "readOnly" && flagged.has("readOnly")) continue;
-    if (field === "force" && flagged.has("force")) continue;
-    if (field === "effort") {
-      if (flagged.has("thinking")) continue;
-      opts.thinking = value;
-      continue;
+    if (!["timeout", "model", "provider", "readOnly", "effort"].includes(field)) fail("unsupported lane setting");
+    if (typeof value !== (field === "readOnly" ? "boolean" : "string")) fail("invalid lane setting");
+    if (field === "readOnly") {
+      if (value) opts.readOnly = true;
+    } else {
+      const key = field === "effort" ? "thinking" : field;
+      if (!flagged.has(key)) opts[key] = value;
     }
-    if (field === "thinking" && flagged.has("thinking")) continue;
-    opts[field] = value;
   }
 }
 
@@ -245,7 +214,7 @@ function parseArgs(argv) {
     session: null,
     resumeLast: false,
     readOnly: false,
-    approve: false,
+    allowWrite: false,
     timeout: DEFAULT_TIMEOUT,
     outDir: null,
   };
@@ -253,7 +222,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     const next = () => {
       const value = argv[i + 1];
-      if (value === undefined) fail(`${arg} requires a value`);
+      if (!value?.trim() || /^\s*-/.test(value) || /[\p{Cc}\p{Cf}]/u.test(value)) fail(`${arg} requires a safe non-option value`);
       i += 1;
       return value;
     };
@@ -272,7 +241,7 @@ function parseArgs(argv) {
       case "--session": opts.session = next(); break;
       case "--resume-last": opts.resumeLast = true; break;
       case "--read-only": opts.readOnly = true; flagged.add("readOnly"); break;
-      case "--approve": opts.approve = true; break;
+      case "--allow-write": opts.allowWrite = true; break;
       case "--timeout": opts.timeout = next(); flagged.add("timeout"); break;
       case "--out-dir": opts.outDir = resolve(next()); break;
       default:
@@ -280,6 +249,9 @@ function parseArgs(argv) {
     }
   }
   applyFleetLane(opts, flagged);
+  if (opts.readOnly && opts.allowWrite) fail("read-only runs prohibit --allow-write");
+  opts.readOnly = !opts.allowWrite;
+  if (opts.session && !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(opts.session)) fail("use a session ID, never a path");
   if (opts.resumeLast && opts.session) {
     fail("--resume-last and --session are mutually exclusive; pass only one");
   }
@@ -440,9 +412,9 @@ function buildArgv(opts) {
   if (opts.thinking) argv.push("--thinking", opts.thinking);
   if (opts.session) argv.push("--session", opts.session);
   else if (opts.resumeLast) argv.push("--continue");
-  if (!opts.readOnly) argv.push("--yolo");
-  if (opts.readOnly) argv.push("--tools", READ_ONLY_TOOLS);
-  if (!opts.approve) argv.push("--no-extensions", "--no-skills", "--no-rules");
+  argv.push("--approval-mode", opts.readOnly ? "always-ask" : "write");
+  argv.push("--tools", opts.readOnly ? READ_ONLY_TOOLS : READ_ONLY_TOOLS + ",edit,write");
+  argv.push("--no-extensions", "--no-skills", "--no-rules", "--no-context-files");
   return argv;
 }
 
@@ -459,9 +431,6 @@ function prepareRunDir(opts, brief) {
     stderrPath: join(outDir, "stderr.txt"),
     resultPath: join(outDir, "result.json"),
   };
-  // The new private directory contains no prior artifacts.
-  rmSync(run.finalPath, { force: true });
-  rmSync(run.resultPath, { force: true });
   writeFileSync(run.briefPath, brief, { encoding: "utf8", mode: 0o600, flag: "wx" });
   writeFileSync(run.eventsPath, "", { encoding: "utf8", mode: 0o600, flag: "wx" });
   writeFileSync(run.stderrPath, "", { encoding: "utf8", mode: 0o600, flag: "wx" });
@@ -480,8 +449,8 @@ function makeResultWriter(opts, version, run) {
       model: opts.model,
       thinking: opts.thinking,
       readOnly: opts.readOnly,
-      yolo: !opts.readOnly,
-      projectTrusted: opts.approve,
+      yolo: false,
+      projectTrusted: false,
       resumed: Boolean(opts.resumeLast || opts.session),
       ompVersion: version,
       startedAt: run.startedAt,
@@ -494,7 +463,7 @@ function makeResultWriter(opts, version, run) {
     };
     // Atomic write: a polling orchestrator never reads a half-written result.
     const temporary = `${run.resultPath}.${process.pid}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
+    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
     renameSync(temporary, run.resultPath);
     return result;
   };
@@ -601,6 +570,8 @@ function dispatchToOmp(opts, brief, run, writeResult) {
       sessionId = event.id;
     }
     if (event.type === "message_end" && event.message && event.message.role === "assistant") {
+      assistantError = null;
+      stopReason = null;
       const content = event.message.content;
       if (typeof content === "string") textChunks.push(content);
       if (Array.isArray(content)) {
@@ -628,7 +599,7 @@ function dispatchToOmp(opts, brief, run, writeResult) {
   });
 
   child.stderr.on("data", (chunk) => {
-    process.stderr.write(chunk);
+    // Keep untrusted stderr in the private artifact.
     appendFileSync(run.stderrPath, chunk);
     const text = stderrDecoder.write(chunk);
     for (const line of text.split("\n")) {
@@ -645,7 +616,7 @@ function dispatchToOmp(opts, brief, run, writeResult) {
 
   const assembleFinal = () => {
     const message = textChunks.join("\n\n");
-    if (message) writeFileSync(run.finalPath, message, { encoding: "utf8", mode: 0o600 });
+    if (message && !existsSync(run.finalPath)) writeFileSync(run.finalPath, message, { mode: 0o600, flag: "wx" });
     return message;
   };
 
@@ -753,7 +724,7 @@ function dispatchToOmp(opts, brief, run, writeResult) {
     if (watchdogFired) killChild(child, "SIGKILL");
     // A timed-out run is failed even if omp handles SIGTERM by exiting 0 —
     // orchestrators key off status and the relay exit code.
-    const assistantFailed = stopReason === "error" || stopReason === "aborted";
+    const assistantFailed = stopReason !== "stop" || Boolean(assistantError);
     const succeeded = code === 0 && !watchdogFired && !assistantFailed;
     const mapped = code ?? (constants.signals[signal] ? 128 + constants.signals[signal] : 1);
     const exitCode = succeeded ? 0 : mapped === 0 ? 1 : mapped;
@@ -810,8 +781,6 @@ function printSummary(result, resultPath) {
   if (result.signal === "SIGKILL" && result.status === "failed") lines.push("hint: the host killed the process (commonly the OOM killer or a supervisor timeout) — this is not an omp error; check host memory and re-dispatch, or split the task into smaller briefs.");
   if (result.signal === "SIGTERM" && result.status === "failed") lines.push("hint: something outside the relay terminated omp (a supervisor, the session ending, or a manual kill) — when the relay itself does the killing it reports status \"timeout\" or \"aborted\" instead; inspect the working tree before re-dispatching.");
   if (result.readOnly) lines.push(`mode: read-only (tools ${READ_ONLY_TOOLS})`);
-  if (result.yolo) lines.push("mode: --yolo (tools.approvalMode yolo)");
-  if (result.projectTrusted) lines.push("mode: project resources trusted (--approve)");
   if (result.resumed) lines.push("mode: resumed an existing session");
   if (result.thinking) lines.push(`thinking: ${result.thinking}`);
   if (result.actualModel) lines.push(`model: ${result.actualProvider ? `${result.actualProvider}/` : ""}${result.actualModel}`);
@@ -840,7 +809,8 @@ function printSummary(result, resultPath) {
   lines.push("");
   lines.push(`result: ${resultPath}`);
   lines.push("relay does not commit. Review the diff, re-run the project gates yourself, then commit from the orchestrator.");
-  process.stdout.write(`${lines.join("\n")}\n`);
+  const display = lines.join("\n").replace(/[\p{Cc}\p{Cf}]/gu, ch => ch === "\n" ? ch : "?");
+  process.stdout.write(display + "\n");
 }
 
 main();

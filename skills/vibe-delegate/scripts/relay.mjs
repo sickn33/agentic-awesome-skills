@@ -8,27 +8,12 @@
  * every Vibe-specific mechanic lives in here, which keeps the skill
  * orchestrator-agnostic.
  *
- * Trust posture: relay.mjs itself makes no network calls, reads or writes no
- * credentials, and sends no telemetry; it has no dependencies (Node built-ins
- * only). It shells out only to `vibe`, `git`, and Windows `taskkill` for
- * process-tree termination. The `vibe` process it launches does authenticate —
- * exactly as you do at the terminal. Read this file before you run it.
- *
- * Note: `vibe --prompt` takes the prompt as a command-line argument, so the
- * brief is visible in the host process list (`ps`, /proc). On a shared machine
- * keep secrets out of the brief — reference them by a path or environment
- * variable the workspace can read.
- *
- * It deliberately does NOT commit. Committing is always the orchestrator's job
- * — after it reviews the diff and re-runs the project gates.
- *
- * Default mode uses Vibe's `accept-edits` agent, which auto-approves its
- * built-in file edits while other tools remain unapproved in headless mode.
- * `--full-access` explicitly opts into `auto-approve`; `--plan-only` selects
- * Vibe's read-only `plan` agent.
- *
- * Upstream Vibe works on Windows but officially supports and targets UNIX. This
- * repository has not smoke-tested the relay's native Windows launch.
+ * The optional lane resolver, git and Vibe inherit the environment. The
+ * brief appears in process listings. Limit credentials, data and cost.
+ * Plan is the default. Use --accept-edits only for authorized changes.
+ * Check configuration and directory trust separately. Review the
+ * working tree and history after every run. Only commit when authorized.
+ * Native Windows launch has not been smoke-tested.
  *
  * Usage:
  *   node relay.mjs --brief <file> [options]
@@ -47,8 +32,7 @@
  *   --resume-last            Resume the most recent Vibe session (--continue);
  *                            send only the delta brief.
  *   --plan-only              Use Vibe's read-only plan agent.
- *   --full-access            Use Vibe's auto-approve agent; all tool executions
- *                            are approved. Mutually exclusive with --plan-only.
+ *   --accept-edits           Allow edits. Mutually exclusive with --plan-only.
  *   --enabled-tools <tool>   Enable only this tool (--enabled-tools). Repeatable.
  *   --disabled-tools <tool>  Disable this tool (--disabled-tools). Repeatable.
  *   --timeout <dur>          Relay-side watchdog (default: 30m). Vibe has no
@@ -79,7 +63,6 @@ import {
   mkdtempSync,
   readFileSync,
   renameSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -126,7 +109,7 @@ function applyFleetLane(opts, flagged) {
   const r = spawnSync(
     process.execPath,
     [script, "resolve", "--cwd", opts.cd, "--lane", opts.lane, "--implementer", IMPLEMENTER_KEY],
-    { encoding: "utf8", env: process.env },
+    { encoding: "utf8", env: process.env, timeout: 10_000, killSignal: "SIGKILL" },
   );
   if (r.error) fail(`lane resolve failed: ${r.error.message}`);
   if (r.status !== 0) {
@@ -141,28 +124,14 @@ function applyFleetLane(opts, flagged) {
   }
   opts.laneSource = resolved.source;
   for (const [field, value] of Object.entries(resolved.dials || {})) {
-    if (flagged.has(field)) continue;
-    if (field === "autonomy" && (flagged.has("autonomy") || flagged.has("sandbox") || flagged.has("readOnly"))) continue;
-    if (field === "agent" && (flagged.has("agent") || flagged.has("readOnly"))) continue;
-    if (field === "sandbox" && (flagged.has("sandbox") || flagged.has("readOnly"))) continue;
-    if (field === "permissionMode" && (flagged.has("permissionMode") || flagged.has("readOnly"))) continue;
-    if (
-      field === "planOnly" &&
-      (flagged.has("planOnly") || flagged.has("readOnly") || flagged.has("fullAccess"))
-    ) {
-      continue;
+    if (field === "readOnly" || field === "planOnly") {
+      if (typeof value !== "boolean") fail("invalid lane permission");
+      if (value) opts.planOnly = true;
+    } else if (field === "timeout" && typeof value === "string") {
+      if (!flagged.has(field)) opts.timeout = value;
+    } else {
+      fail("unsupported lane setting");
     }
-    if (
-      field === "readOnly" &&
-      (flagged.has("readOnly") || flagged.has("fullAccess"))
-    ) {
-      continue;
-    }
-    if (field === "force" && flagged.has("force")) continue;
-    if (!["maxTurns", "maxPrice", "maxTokens", "timeout", "planOnly"].includes(field)) {
-      fail(`unsupported fleet lane dial: ${field}; permission changes require explicit CLI flags`);
-    }
-    opts[field] = value;
   }
 }
 
@@ -184,7 +153,7 @@ function parseArgs(argv) {
     session: null,
     resumeLast: false,
     planOnly: false,
-    fullAccess: false,
+    acceptEdits: false,
     enabledTools: [],
     disabledTools: [],
     timeout: DEFAULT_TIMEOUT,
@@ -194,7 +163,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     const next = () => {
       const value = argv[i + 1];
-      if (value === undefined) fail(`${arg} requires a value`);
+      if (!value?.trim() || /^\s*-/.test(value) || /[\p{Cc}\p{Cf}]/u.test(value)) fail(`${arg} requires a safe non-option value`);
       i += 1;
       return value;
     };
@@ -237,12 +206,7 @@ function parseArgs(argv) {
       case "--session": opts.session = next(); break;
       case "--resume-last": opts.resumeLast = true; break;
       case "--plan-only": opts.planOnly = true; flagged.add("planOnly"); flagged.add("readOnly"); break;
-      case "--full-access":
-        opts.fullAccess = true;
-        flagged.add("fullAccess");
-        flagged.add("planOnly");
-        flagged.add("readOnly");
-        break;
+      case "--accept-edits": opts.acceptEdits = true; break;
       case "--enabled-tools": opts.enabledTools.push(next()); break;
       case "--disabled-tools": opts.disabledTools.push(next()); break;
       case "--timeout": opts.timeout = next(); flagged.add("timeout"); break;
@@ -256,9 +220,10 @@ function parseArgs(argv) {
     fail("--resume-last and --session are mutually exclusive; pass only one");
   }
   if (opts.session !== null && !opts.session.trim()) fail("--session must not be empty");
-  if (opts.planOnly && opts.fullAccess) {
-    fail("--plan-only and --full-access are mutually exclusive");
+  if (opts.planOnly && opts.acceptEdits) {
+    fail("planning and read-only lanes prohibit --accept-edits");
   }
+  if (!opts.acceptEdits && opts.enabledTools.length) fail("cannot enable extra tools in plan mode");
   if (opts.enabledTools.some((tool) => !tool.trim())) fail("--enabled-tools must not be empty");
   if (opts.disabledTools.some((tool) => !tool.trim())) fail("--disabled-tools must not be empty");
   // The watchdog is relay-only (vibe has no timeout flag), so a malformed
@@ -271,13 +236,7 @@ function parseArgs(argv) {
   } catch {
     fail(`--cd directory not found: ${opts.cd}`);
   }
-  if (opts.outDir && existsSync(opts.outDir)) {
-    try {
-      if (!statSync(opts.outDir).isDirectory()) fail(`--out-dir is not a directory: ${opts.outDir}`);
-    } catch {
-      fail(`cannot inspect --out-dir: ${opts.outDir}`);
-    }
-  }
+  if (opts.outDir && existsSync(opts.outDir)) fail("--out-dir requires a fresh private directory");
   return opts;
 }
 
@@ -399,16 +358,13 @@ function timestamp() {
 }
 
 function agentName(opts) {
-  if (opts.planOnly) return "plan";
-  if (opts.fullAccess) return "auto-approve";
-  return "accept-edits";
+  return opts.acceptEdits ? "accept-edits" : "plan";
 }
 
 function buildArgv(opts, brief) {
   const argv = [
     "--output", "streaming",
     "--agent", agentName(opts),
-    "--trust",
   ];
   if (opts.maxTurns != null) argv.push("--max-turns", String(opts.maxTurns));
   if (opts.maxPrice != null) argv.push("--max-price", String(opts.maxPrice));
@@ -437,7 +393,7 @@ function extractFromEvent(obj, textChunks) {
               .map((c) => (typeof c.text === "string" ? c.text : ""))
               .join("")
           : "";
-    if (content) {
+    if (content.trim()) {
       textChunks.length = 0;
       textChunks.push(content.slice(-MAX_BUFFERED_CHARS));
     }
@@ -463,8 +419,6 @@ function prepareRunDir(opts, brief) {
     stderrPath: join(outDir, "stderr.txt"),
     resultPath: join(outDir, "result.json"),
   };
-  rmSync(run.finalPath, { force: true });
-  rmSync(run.resultPath, { force: true });
   writeFileSync(run.briefPath, brief, "utf8");
   writeFileSync(run.eventsPath, "", "utf8");
   writeFileSync(run.stderrPath, "", "utf8");
@@ -495,7 +449,7 @@ function makeResultWriter(opts, version, run) {
       ...extra,
     };
     const temporary = `${run.resultPath}.${process.pid}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, "utf8");
+    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
     renameSync(temporary, run.resultPath);
     return result;
   };
@@ -588,7 +542,7 @@ function dispatchToVibe(opts, brief, run, writeResult, onReady) {
   });
 
   child.stderr.on("data", (chunk) => {
-    process.stderr.write(chunk);
+    // Keep untrusted stderr in the private artifact.
     appendFileSync(run.stderrPath, chunk);
     const text = stderrDecoder.write(chunk);
     for (const line of text.split("\n")) {
@@ -599,7 +553,7 @@ function dispatchToVibe(opts, brief, run, writeResult, onReady) {
 
   const assembleFinal = () => {
     const message = textChunks.at(-1) || "";
-    if (message) writeFileSync(run.finalPath, message, "utf8");
+    if (message && !existsSync(run.finalPath)) writeFileSync(run.finalPath, message, { mode: 0o600, flag: "wx" });
     return message;
   };
 
@@ -799,7 +753,8 @@ function printSummary(result, resultPath) {
   lines.push(
     "relay does not commit. Review the diff, re-run the project gates yourself, then commit from the orchestrator.",
   );
-  process.stdout.write(`${lines.join("\n")}\n`);
+  const display = lines.join("\n").replace(/[\p{Cc}\p{Cf}]/gu, ch => ch === "\n" ? ch : "?");
+  process.stdout.write(display + "\n");
 }
 
 main();

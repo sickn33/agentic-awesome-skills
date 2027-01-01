@@ -15,7 +15,7 @@ omp models            # list models this install can run; then pass one id as --
 
 Do **not** run `omp --list-models`. That flag is a hard error.
 
-Install with `bun install -g @oh-my-pi/pi-coding-agent`. Authenticate with `/login` inside omp
+Verify the trusted installation and support for all flags below with `omp --help`. Authenticate with `/login` inside omp
 (subscription providers) or an API-key environment variable; omp stores credentials in `~/.omp/`.
 
 ## Dispatching
@@ -37,7 +37,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 | `--session <id>` | Resume a specific omp session (`--session` / `--resume`); send only the delta brief. A value is required — bare `--resume` would open omp's picker and hang. |
 | `--resume-last` | Continue the most recent omp session for this cwd (`omp --continue`); send only the delta brief. |
 | `--read-only` | Restrict omp to `--tools read,grep,glob`. |
-| `--approve` | Load project-local `.omp` extensions, skills, and rules. The default passes `--no-extensions --no-skills --no-rules`. |
+| `--allow-write` | Opt in to authorized edits. Conflicts with read-only requests and lanes. |
 | `--timeout <dur>` | Relay watchdog (default: `30m`; h/m/s strings). The relay does not forward omp's `--max-time`. |
 | `--out-dir <dir>` | New nonexistent directory whose parent exists; existing directories refused (default: a fresh private temporary directory). |
 | `-h`, `--help` | Print the relay's header help. |
@@ -45,11 +45,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 `--session` and `--resume-last` are mutually exclusive. The child cwd pins the workspace; omp's
 `--cwd` is not passed. omp has no sandbox, so reachability is simply the filesystem.
 
-A run without `--read-only` can write and execute anything the user account can: the relay passes
-`--yolo` so print mode does not stall on tool approval. `--read-only` removes write/edit/bash (and
-the rest of omp's default tool surface) from the callable tools; installed extension code still
-runs with the user's host permissions when `--approve` is set.
-
+Read-only mode is the default. Keep the host sandbox and a reviewed profile with MCP disabled in both modes. Resolve session identity independently.
 The relay never forwards `--api-key`.
 
 ## Artifacts and result fields
@@ -102,7 +98,7 @@ A pre-run usage error exits 2 and writes no result. A missing `omp` exits 127 an
   authenticate, and re-dispatch.
 - **`status: "failed"`:** read `stderrTail`, `stderrPath`, and the tail of `events.jsonl`. Common
   causes: an unknown `--model`, an expired login, or a provider error.
-  A final assistant event with `stopReason: "error"` or `"aborted"` is failed even if omp exits zero.
+  A zero exit requires a final assistant event with `stopReason: "stop"` and no error. Check outcomes separately.
 - **`status: "failed"` with an `error` mentioning `version preflight`:** the bounded `omp --version`
   probe failed or hung, so omp was never dispatched. Check the install (`omp --version` yourself).
 - **`status: "aborted"`:** the relay itself was killed (its parent's timeout, a stopped task, a
@@ -135,14 +131,13 @@ work, preserve the tree rather than replaying the log.
 
 The launch is equivalent to:
 
-```bash
+```text
 cat brief.txt | omp --mode json [--provider <name>] [--model <pattern>] [--thinking <level>] \
-  [--session <id> | --continue] [--yolo] \
-  [--no-extensions --no-skills --no-rules] [--tools read,grep,glob]
+  [--session <id> | --continue] --approval-mode always-ask \
+  --no-extensions --no-skills --no-rules --no-context-files --tools read,grep,glob
 ```
 
-`--yolo` is omitted on `--read-only`. The three `--no-*` flags are omitted when `--approve` is
-set.
+With `--allow-write` the relay instead requests `--approval-mode write` and adds `edit,write` to the tool list. Check the [CLI flags](https://github.com/can1357/oh-my-pi/blob/9a8a9b9f1c9530d9302db2aaaa6e6a6777795cf2/packages/coding-agent/src/cli/flag-tables.ts) and installed tool definitions.
 
 The brief rides stdin, so it is not visible in the host process list and no argv size cap
 applies. `omp` is a native binary (bun / install script / Homebrew), so the relay never launches
@@ -152,4 +147,4 @@ so a hung or crashing CLI fails fast and explicitly instead of hanging the run.
 ## The commit boundary
 
 The relay never commits. omp edits the working tree; the orchestrator reviews, re-runs the gates,
-and commits. See [review-and-land.md](review-and-land.md).
+and commits only when authorized. See [review-and-land.md](review-and-land.md).

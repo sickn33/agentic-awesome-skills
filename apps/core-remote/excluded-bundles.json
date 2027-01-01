@@ -1559,6 +1559,10 @@
     "fingerprint": "sha256-f1ce9d3266ee34ff33e7568319210b24180c0d55ebae3699914d89c818dcb306",
     "reason": "The connected sales workspace imports individual profiles and can schedule outreach, enroll leads and reply to live inbox conversations."
   },
+  "omp-delegate": {
+    "fingerprint": "sha256-ade3d550672b6f026cb55c89e1b3de541e0ec1c4c79dee67fdf303ab7bf24bcf",
+    "reason": "The Oh My Pi runner opens persistent provider sessions, can edit local files and depends on a separately isolated profile for MCP and host access."
+  },
   "online-community-research": {
     "fingerprint": "sha256-2aa7c04b25cd36eee6cf83daad7e143772319a1cede3173f1b157e3ee8528700",
     "reason": "Paid community data collection combines external billing and potentially identifiable user commentary."
@@ -1662,6 +1666,10 @@
   "pg-incident": {
     "fingerprint": "sha256-cbc4803e3396854a5542a823775d354200172b5eb21c64cc78606b8108210e66",
     "reason": "The guide supplies live database cancellation and termination statements that can roll back other users’ work."
+  },
+  "pi-delegate": {
+    "fingerprint": "sha256-8952c6d0db74f6c31da1b9ade6525bd19a4d908b5f536ea50f1ef9888efa5b77",
+    "reason": "The Pi relay forwards workspace data to an authenticated provider and supports unprompted shell execution in write mode. Its tool filters cannot isolate the host."
   },
   "pinnfeed-pinnacle-odds": {
     "fingerprint": "sha256-9e638f0464ee208d0bb45f7cfe1af9c3e3edf4e69d1d855f6451a440a9e26215",
@@ -2306,6 +2314,10 @@
   "vibe-abliteration": {
     "fingerprint": "sha256-c96bf6efa8fc94861e23d3c65da4220e72dde6effba82db57ab578e3ed71b185",
     "reason": "The worked guide reduces model safeguards on harmful requests and covers distribution of the modified model. Its legal warning does not make the procedure suitable for younger users."
+  },
+  "vibe-delegate": {
+    "fingerprint": "sha256-a3af964755c3aacf9ed99728facd1ea14d039e14638ca159059e53f68ec6825f",
+    "reason": "The Vibe relay sends a process-visible brief and workspace context to an authenticated, metered agent that can edit files and resume earlier sessions."
   },
   "vibers-code-review": {
     "fingerprint": "sha256-52f2761eac863563f1c0ad58a88373ef11c7b10e3c96aa1c4cd1bbf9525e08b6",
