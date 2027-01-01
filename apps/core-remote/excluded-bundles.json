@@ -2404,7 +2404,7 @@
     "reason": "Telegram collectible pricing includes speculative TON markets and public account lookups."
   },
   "yir-media": {
-    "fingerprint": "sha256-c3b18d4fdc64a63ce9facafc30683bc35b7ef43d53e6876bb0d7ebbaf61fd0a9",
+    "fingerprint": "sha256-f539225ad4194d4c984d574ebfcb616d585972b2dd51cf242acc425787da5193",
     "reason": "Paid media generation uses nonbinding estimates and may charge for failed attempts."
   },
   "youtube-sponsor-discovery": {
