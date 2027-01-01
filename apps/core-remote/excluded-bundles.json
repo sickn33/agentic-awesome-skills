@@ -739,6 +739,14 @@
     "fingerprint": "sha256-7a9a0d8fe9cdd3514062b1d21677ece2ec862905b401f25a6382149c202bfd51",
     "reason": "The service can write usage logs and account data and returns private font URLs with license restrictions."
   },
+  "footval-follow-matches-and-tables": {
+    "fingerprint": "sha256-64f42b7a39005efee7a272b4e00f727336b5dd05526a41227683bf0c4f6a7c99",
+    "reason": "The match guide extends scores into daily ranked predictions for double chance and goal totals with hit rates. The bundled snapshot omits those prediction tools and the MIT notice."
+  },
+  "footval-value-and-compare-players": {
+    "fingerprint": "sha256-faf2e4862b3158ca99dbb9ee4ecd9629805d30f2b967562c5f2009bb677c0d49",
+    "reason": "The player valuation bundle includes a full FootVal v2.1 tool reference with daily prediction picks unrelated to valuation, without a bundled copy of the upstream MIT notice."
+  },
   "foragent-call": {
     "fingerprint": "sha256-f2df0dfa44acf10a89de31f17fd3a76f993cdd1e24dfce78bf468ab288994ca7",
     "reason": "Calls relay private conversation text and project files to another machine or owner through ForAgent, requiring verified recipients and independent sharing consent."
