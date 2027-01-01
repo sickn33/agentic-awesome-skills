@@ -15,9 +15,13 @@
 
 ## 2. Seat parts on its studs
 
+Use this placement array as a single step. AAS added the array delimiters on 2027-01-01.
+
 ```json
-{"id": "core", "ref": "30414.dat", "colour": 71, "at": [0, -24, 0], "yaw": 90},
-{"id": "panel", "ref": "3710.dat", "colour": 15, "on": {"to": "core", "face": "-Z", "stud": 0}}
+[
+  {"id": "core", "ref": "30414.dat", "colour": 71, "at": [0, -24, 0], "yaw": 90},
+  {"id": "panel", "ref": "3710.dat", "colour": 15, "on": {"to": "core", "face": "-Z", "stud": 0}}
+]
 ```
 
 - `face` and `stud` pick the support's stud, in the support's own frame, so they stay correct however the support is turned. Without `face`, the part goes on top.
