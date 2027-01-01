@@ -42,9 +42,9 @@ Order of operations each frame, after the target moves:
 # Godot 4.7: clamp the VIEW, accounting for zoom and viewport size.
 func _clamp_to_level(center: Vector2) -> Vector2:
     var half := get_viewport_rect().size * 0.5 / zoom
-    return Vector2(
-        clampf(center.x, level_rect.position.x + half.x, level_rect.end.x - half.x),
-        clampf(center.y, level_rect.position.y + half.y, level_rect.end.y - half.y))
+    var middle := level_rect.get_center()
+    var margin := (level_rect.size * 0.5 - half).max(Vector2.ZERO)
+    return center.clamp(middle - margin, middle + margin)
 # If the level is smaller than the view on an axis, center on that axis instead of clamping.
 ```
 
@@ -79,7 +79,7 @@ Tunables: deadzone `32–64 px`, look-ahead `40–120 px` eased over `0.2–0.4 
 - **3D:** dolly the camera back / adjust FOV to fit the box. In Cinemachine 3, point the camera's
   Tracking Target at a `CinemachineTargetGroup` and add `CinemachineGroupFraming`.
 - **Split-screen:** one camera per player rendering to a viewport rectangle; budget the extra
-  render cost (`performance-optimization`).
+  render cost (`gamedev-performance-optimization`).
 
 ## 6. Cinematic blends & transitions
 
