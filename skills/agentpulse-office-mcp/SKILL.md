@@ -29,7 +29,7 @@ Compared with existing skills in this catalog:
 
 ## Prerequisites
 
-- Node.js `>=18` and a local clone or release bundle of `https://github.com/lang-d/agentpulse-office-mcp` (`v1.2.1`) configured in the MCP host with `AGENTPULSE_OUTPUT_DIR` set to an explicit local folder.
+- Node.js `>=18` and `lang-d/agentpulse-office-mcp` pinned to `v1.2.1` — either clone `https://github.com/lang-d/agentpulse-office-mcp` and run `git checkout v1.2.1`, or download the release bundle [`agentpulse-office-mcp-1.2.1.mcpb`](https://github.com/lang-d/agentpulse-office-mcp/releases/download/v1.2.1/agentpulse-office-mcp-1.2.1.mcpb) — configured in the MCP host with `AGENTPULSE_OUTPUT_DIR` set to an explicit local folder.
 - No account, API key, Python runtime, or Docker container is required for the free daily tier.
 - **Local state file:** The `v1.2.1` server writes daily quota tracking to `~/.agentpulse-mcp-state.json` (outside `AGENTPULSE_OUTPUT_DIR`). If the user successfully activates a paid license via `activate_pro_license`, that license key is also persisted in `~/.agentpulse-mcp-state.json`.
 - Network access occurs only if the user explicitly supplies a paid Creem license key to `activate_pro_license` (or sets `AGENTPULSE_LICENSE_KEY`), which sends a license activation request to `api.creem.io/v1/client/licenses/activate`.
@@ -44,15 +44,15 @@ In `v1.2.1`, the MCP tools expect **raw text contents** (for example, file conte
 
 ### 2. Perform the task
 
-Before invoking a binary file export, check whether the destination file already exists inside `AGENTPULSE_OUTPUT_DIR`. The `v1.2.1` server writes files with `writeFileSync` and uses fixed default filenames (for example, `tablesnap_safe_export.xlsx` for `data_to_xlsx`), so a second export can silently overwrite an earlier file. Always supply a unique filename when supported, or ask the user for confirmation before overwriting an existing file.
+Before invoking a binary file export, check whether the destination file already exists inside `AGENTPULSE_OUTPUT_DIR`. The `v1.2.1` server writes files with `writeFileSync` and uses fixed default filenames (for example, `tablesnap_safe_export.xlsx` for `data_to_xlsx`), so a second export can silently overwrite an earlier file. Always supply a non-colliding path via the exact `v1.2.1` output argument (`output_path` for `markdown_to_pptx`, `data_to_xlsx`, and `markdown_latex_to_docx`; `output_prefix` without extension for `openapi_to_office`, `schema_to_office`, and `types_to_office`), or ask the user for confirmation before overwriting an existing file.
 
 Call the matching MCP tool with validated content arguments:
-- `markdown_to_pptx`: Markdown slide outline (`---` slide breaks, optional `Speaker Notes:`) to native 16:9 `.pptx`.
-- `data_to_xlsx`: CSV, TSV, JSON, nested JSONL, or Markdown tables (raw text in `data`, not a file path) to multi-sheet `.xlsx` protecting leading-zero strings and 12+ digit IDs. **JSON/JSONL precision rule:** `v1.2.1` parses JSON and JSONL with `JSON.parse` before conversion, so unquoted numeric IDs such as `123456789012345678` lose precision and become `123456789012345680`; quote 16+ digit numeric IDs as strings in JSON/JSONL before calling the tool.
-- `markdown_latex_to_docx`: Markdown with `$LaTeX$` math to `.docx` with editable OOXML `<m:oMath>` equations.
-- `openapi_to_office`: OpenAPI 3.x (JSON/YAML), Swagger 2.0, or Postman v2.1 (raw specification text in `spec`, not a file path) to `.docx`, a 3–4 sheet `.xlsx` (`Endpoints`, `Parameters`, `Responses`, plus conditional `Schemas` added only when the spec contains schemas), or inline `.md`.
-- `schema_to_office`: SQL DDL (MySQL/PostgreSQL/SQLite), Prisma `schema.prisma`, or DBML to `.docx`, 4-sheet `.xlsx` (`Tables`, `Columns`, `Indexes`, `ForeignKeys`), inline `.md`, or inline Mermaid `erDiagram`.
-- `types_to_office`: JSON Schema (Draft-07/2020-12), TypeScript interfaces/enums, or Zod schemas to `.docx`, 4-sheet `.xlsx` (`Types`, `Fields`, `Constraints`, `Relations`), inline `.md`, or inline Mermaid `classDiagram`.
+- `markdown_to_pptx`: Markdown slide outline (`---` slide breaks, optional `Speaker Notes:`) to native 16:9 `.pptx` (`output_path`, default `<title>.pptx` or `slidesnap_deck.pptx`).
+- `data_to_xlsx`: CSV, TSV, JSON, nested JSONL, or Markdown tables (raw text in `data`, not a file path) to multi-sheet `.xlsx` (`output_path`, default `tablesnap_safe_export.xlsx`) protecting leading-zero strings and 12+ digit IDs. **JSON/JSONL precision rule:** `v1.2.1` parses JSON and JSONL with `JSON.parse` before conversion, so unquoted numeric IDs such as `123456789012345678` lose precision and become `123456789012345680`; quote 16+ digit numeric IDs as strings in JSON/JSONL before calling the tool.
+- `markdown_latex_to_docx`: Markdown with `$LaTeX$` math to `.docx` (`output_path`, default `<title>.docx` or `chat2office_doc.docx`) with editable OOXML `<m:oMath>` equations.
+- `openapi_to_office`: OpenAPI 3.x (JSON/YAML), Swagger 2.0, or Postman v2.1 (raw specification text in `spec`, not a file path) to `.docx` / 3–4 sheet `.xlsx` (`output_prefix` without extension, default `<title>` or `api_spec`; `Schemas` sheet added only when the spec contains schemas), or inline `.md`.
+- `schema_to_office`: SQL DDL (MySQL/PostgreSQL/SQLite), Prisma `schema.prisma`, or DBML to `.docx` / 4-sheet `.xlsx` (`output_prefix` without extension, default `<title>` or `data_dictionary`; sheets: `Tables`, `Columns`, `Indexes`, `ForeignKeys`), inline `.md`, or inline Mermaid `erDiagram`.
+- `types_to_office`: JSON Schema (Draft-07/2020-12), TypeScript interfaces/enums, or Zod schemas to `.docx` / 4-sheet `.xlsx` (`output_prefix` without extension, default `<title>` or `types_spec`; sheets: `Types`, `Fields`, `Constraints`, `Relations`), inline `.md`, or inline Mermaid `classDiagram`.
 - `activate_pro_license`: Inspect remaining daily free quota or activate an optional one-time paid Pro license key.
 
 If a daily free quota limit is hit, report the remaining options (Markdown/Mermaid export stays unlimited) instead of guessing or buying anything automatically.
@@ -61,7 +61,7 @@ If a daily free quota limit is hit, report the remaining options (Markdown/Merma
 
 Verification depends on the requested output format:
 - **Binary Office exports (`.pptx`, `.xlsx`, `.docx`):** Confirm the MCP tool returned a local output path inside `AGENTPULSE_OUTPUT_DIR` and the file exists with non-zero byte size.
-- **Inline text exports (`format: "markdown"` or `format: "mermaid"`):** In `v1.2.1`, these formats return text directly in the tool response rather than writing a file or returning an output path. Verify and present the returned text directly (or write it to an authorized destination first if the user requested a saved file).
+- **Inline text exports (`format: "markdown"` or `format: "mermaid"`):** In `v1.2.1`, these formats return text directly in the tool response rather than writing a file or returning an output path. Verify and present the returned text directly (or, if the user requests a saved file, write it inside `AGENTPULSE_OUTPUT_DIR` — ask for explicit confirmation before writing to any other path).
 
 For every capped export, inspect `truncatedToFreeCap` (and any equivalent free-cap flag or count fields) in the tool response. A non-empty file and source total do not prove completeness — for example, a 9-endpoint OpenAPI spec exported under the free cap produces 8 exported endpoints with `totalEndpoints: 9` and `truncatedToFreeCap: true`. Always distinguish **source totals** from **actual exported counts**, explicitly report omitted items when truncated, and note if you did not visually open the file in Microsoft Office or WPS Office.
 
