@@ -8,7 +8,7 @@ License wording is unchanged; text-only trailing whitespace and EOF blank lines 
 
 | Local file | Original upstream path | Original Git blob SHA | Import changes |
 | --- | --- | --- | --- |
-| `scripts/relay.mjs` | `skills/zcode-delegate/scripts/relay.mjs` | `edd888755afe9c2202443267e6dff09289168b06` | AAS refuses shell shims before version probing/dispatch and requires a reviewed Node CLI entry or native executable; shell execution remains disabled. Import-safe refusal checks support local regression review. Original source remains linked for comparison. |
+| `scripts/relay.mjs` | `skills/zcode-delegate/scripts/relay.mjs` | `edd888755afe9c2202443267e6dff09289168b06` | AAS refuses shell shims before version probing/dispatch and requires a reviewed Node CLI entry or native executable; shell execution remains disabled. Import-safe refusal checks support local regression review. Plan default, guarded lane settings, private writes and failure on incomplete responses or uncertain plan checks. Original source remains linked for comparison. |
 
 The relay launches the user-installed, authenticated agent CLI. Write-capable modes can approve child tools automatically; they are not a host sandbox. Invoke only for explicitly authorized delegation, keep credentials out of task briefs, and review the child output and project changes before landing them. This import does not run the CLI.
 

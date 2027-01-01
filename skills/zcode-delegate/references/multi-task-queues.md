@@ -15,7 +15,7 @@ For each task in the queue:
 2. Dispatch.
 3. Wait for `result.json`.
 4. Review: re-run the gates, read the diff, check scope.
-5. Land it — a commit per task, not one commit at the end.
+5. Record the review. Commit only when authorized.
 6. Note anything learned that the next brief needs.
 
 A commit per task is what makes a queue recoverable. When task 6 of 9 goes wrong, you revert one
@@ -52,7 +52,7 @@ Keep a visible checklist — the queue, one line each, marked as landed. Update 
 not after the dispatch. A task is done when it is committed and the gates passed, not when ZCode
 said it finished.
 
-Record the `sessionId` of each task next to its line. If a landed task later turns out to be wrong,
+Record any session identifier separately in private notes. If a landed task later turns out to be wrong,
 that id is the cheapest way back into its context.
 
 ## The end-of-run coherence check
@@ -61,7 +61,7 @@ Individually correct changes can be collectively wrong. When the queue is done, 
 range as one diff:
 
 ```bash
-git diff <commit-before-the-queue>..HEAD
+git diff "${BASE_SHA:?set the verified base}..HEAD"
 ```
 
 Look for what per-task review structurally cannot catch:

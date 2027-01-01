@@ -8,7 +8,7 @@ OpenCode. The single most common failure is a brief that assumes context OpenCod
 
 ## Match the model to the brief
 
-OpenCode has no default model, so every fresh dispatch names one with `--model provider/model`. Which
+The relay requires a model, so every fresh dispatch names one with `--model provider/model`. Which
 model is a two-owner decision: the **human** owns which models are allowed to run; **you, the
 orchestrator**, pick one of them to fit the task in front of you.
 
@@ -22,8 +22,7 @@ orchestrator**, pick one of them to fit the task in front of you.
   a cheap, fast model. A brief whose risk lives in judgment — a concurrency fix, a money or auth path,
   an ambiguous spec — wants a strong one, because the sweep's failure modes (plausible-but-wrong logic,
   swallowed errors) are exactly what a weaker model produces more of.
-- **A resumed run keeps the first run's model.** `--resume-last` / `--session` don't take `--model`; the
-  session already has one. Send only the delta brief.
+- **Verify the session and model before resuming.** Omit `--model` only if the existing selection is verified. Send only the delta brief.
 
 ## The shape that works
 
@@ -31,7 +30,9 @@ OpenCode responds well to compact, block-structured prompts with XML tags rather
 the task, what "done" looks like, how to behave by default, and the few constraints that actually
 matter. Add a block only when the task needs it — don't ship empty ceremony.
 
-```xml
+Use this implementation template only for authorized build tasks and reviewed gates.
+
+```text
 <task>
 One or two sentences: the concrete job and where it lives. Then the specifics — current state, what to
 change, and explicitly what to leave untouched. The "leave untouched" list is what keeps OpenCode from
@@ -68,7 +69,7 @@ profile calls for them:
   first plausible fix) and `<missing_context_gating>` (don't guess missing repo facts; find them or
   state what's unknown).
 - **Review / diagnosis (read-only)** — add `<grounding_rules>` (ground every claim in evidence; label
-  inferences) and dispatch with `--read-only` so OpenCode runs as the `plan` agent and can't edit.
+  inferences) and dispatch with `--read-only` so OpenCode runs as the `plan` agent. Enforce read-only access in the host sandbox.
 - **Research / recommendations** — add `<research_mode>` (separate observed facts, inferences, open
   questions).
 
@@ -139,4 +140,4 @@ Report: (1) the root cause and your fix, (2) files touched, (3) pytest + ruff ou
 ```
 
 Send this with `relay.mjs` (see [dispatch-and-poll.md](dispatch-and-poll.md)); review the result and
-commit it yourself (see [review-and-land.md](review-and-land.md)).
+commit only when authorized (see [review-and-land.md](review-and-land.md)).

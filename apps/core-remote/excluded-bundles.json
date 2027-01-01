@@ -1575,6 +1575,10 @@
     "fingerprint": "sha256-494fa6d076d704b3da4f0de1a0a9e12e86949341f85995660ba5ca37fddb72d3",
     "reason": "The guide declares MIT but the accompanying repository audit script has no clear notice establishing its scope."
   },
+  "opencode-delegate": {
+    "fingerprint": "sha256-8e8ab69c50613345a6b00fd51e18d24e652285df8ba0f2b3fec6ff1535b2f60d",
+    "reason": "OpenCode dispatches a project to a potentially metered provider and can resume prior sessions. The plan agent still uses configurable shell permissions, and build permits edits."
+  },
   "openingsfirst-job-search": {
     "fingerprint": "sha256-da06fb8b303d28daa4597434f35be9bbedeafd0197ca0c51de60cc9b6237123e",
     "reason": "The authenticated search sends job preferences to a commercial service with a metered first run and a paid membership boundary."
@@ -2359,6 +2363,10 @@
     "fingerprint": "sha256-baaadfb4771cf894ec71e1f44fe6469a6225b4443389d3226225948adbf53fa5",
     "reason": "Scans private coding transcripts for credentials and commands and optionally persists local audit checkpoints."
   },
+  "warp-delegate": {
+    "fingerprint": "sha256-271c9c245883de2bceaf58cbe747d0f5099e67615d9f26b0bbbda4df9729b453",
+    "reason": "Warp uses process-visible prompts and server-side conversations. Its local Oz runner can execute shell commands outside the checkout and needs separate host isolation."
+  },
   "web-artifacts-builder": {
     "fingerprint": "sha256-749dee450512c2a69216f99d8fdc84609a12961f995273ba8a662cdec2b556c6",
     "reason": "The component archive contains third-party UI sources whose reuse terms are not established by the Apache notice for the guide."
@@ -2470,6 +2478,10 @@
   "zambo": {
     "fingerprint": "sha256-aeb6942f11f891fc68267879ef2d25a7216432da3451ba7f3d03fde0f67a60ba",
     "reason": "Cross-agent handovers and public receipts may disclose tool arguments and session context even when private logs are omitted."
+  },
+  "zcode-delegate": {
+    "fingerprint": "sha256-ea727dd8fb497a9b11217c49c9d30e764c619ed4136d209005b13ed0f09c5919",
+    "reason": "The ZCode bundle attaches project briefs to a provider session and supports unrestricted execution. Its Git checks cannot contain writes to ignored files or outside the worktree."
   },
   "zhongcao-note-copywriter": {
     "fingerprint": "sha256-94844eec2cd92b0f5f268439dcebb3094057be96e2dbbd8190c848c96532eadf",
