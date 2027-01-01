@@ -2319,6 +2319,10 @@
     "fingerprint": "sha256-c08a066312ff27707d7f9ded4eaf03f929fbebc0f8639d08ff62463001188582",
     "reason": "Bank exports and payment handles contain sensitive financial history and personal identifiers."
   },
+  "uptime-monitoring": {
+    "fingerprint": "sha256-f6aa26b30a10069b5124d653e83fe7e6dbc5006d57b0f6e93efc5025afea4382",
+    "reason": "Staygreen provisioning publishes a status page immediately and the drill sends live workspace alerts. Only the owner can remove the monitor."
+  },
   "url-to-markdown": {
     "fingerprint": "sha256-ad3968edb2470d0f9f441fe6ea8130fe72ffdd40f90ac4d8ea7f1510451c617f",
     "reason": "The workflow forwards complete URLs to a third-party proxy. The bundle declares MIT but omits the corresponding redistribution notice."
