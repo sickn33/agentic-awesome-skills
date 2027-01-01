@@ -9,7 +9,7 @@
 - `warnings`, grouped by code with example placements;
 - `next`, the step to take.
 
-`--quiet` prints one line; `--report FILE` saves the complete report. A failed `build` writes `NAME.draft.mpd` beside the plan, and `review --draft` renders the failing model. `review --no-render` runs the checks with rendering explicitly skipped.
+`--quiet` prints one line; use `--report FILE` with `build` or `validate`. For `review`, inspect `review.json` in the output directory. When a failed build produced a model, look for `NAME.draft.mpd` beside the default output, and `review --draft` renders the failing model. `review --no-render` runs the checks with rendering explicitly skipped.
 
 ## Fix by code
 
@@ -26,9 +26,9 @@
 | `appearance.glass_obstructed` | A part sits right behind or in front of a window pane, so the window looks blocked. |
 | `part.alias_or_internal` | The part number has moved: use `replacement`. |
 | `technic.*` | A Technic rule failed: see the code table in [technic](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/SKILL.md). |
-| `coverage.*` | Something a check could not cover. Not an error, but look at those parts in the images. |
+| `coverage.*` | Check the reported severity. Unsupported features can be errors. Document any missing analysis separately. |
 
-Warnings do not fail a build, but every `appearance.*` and `assembly.*` warning names parts a person will notice. If two repairs of the same interface fail, rebuild that interface alone in a small plan, check it, then put it back.
+Warnings fail `validate --strict`. Review warnings even in the default mode, since every `appearance.*` and `assembly.*` warning names parts a person will notice. If two repairs of the same interface fail, rebuild that interface alone in a small plan, check it, then put it back.
 
 ## Repair by diagnostic family
 

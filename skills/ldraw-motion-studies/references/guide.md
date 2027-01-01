@@ -91,7 +91,7 @@ planet_relative = sign * Ns/Np * (left - right) / 2
 
 Parent the planet to its carrier; equal side rates give zero relative planet spin while the planet still travels with the carrier. Determine its sign from the selected contact and axis.
 
-A Cardan joint at fixed bend has nonuniform output: `phi = atan2(cos(beta)*sin(theta), cos(theta))`, with continuous phase unwrapping. A phased equal-bend pair cancels the variation at the final output; the intermediate shaft still varies, its direction is `normalize(input_axis + output_axis)`, and the centring mechanism must enforce it. A double-Cardan study at a fixed articulation also needs the correct fork phase; model and check its centring linkage separately.
+A Cardan joint at fixed bend has nonuniform output: `phi = atan2(cos(beta)*sin(theta), cos(theta))`, with continuous phase unwrapping. A correctly phased equal-bend pair can cancel this variation at the final output while the intermediate shaft still varies. Derive the intermediate direction from the two joint centres. Only for a centred double-Cardan assembly on the internal angle bisector can you use `normalize(input_axis + output_axis)` with consistently directed, non-opposite unit vectors. Verify the centring linkage and fork phase separately. AAS clarified this constraint on 2027-01-01.
 
 ## Check geometry as well as expressions
 

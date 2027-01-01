@@ -18,14 +18,14 @@ Reads and acts on build, review and validate diagnostics: checks_passed, errors 
 
 ## Limitations
 
-Adapted 2026-12-31 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
+Adapted 2026-12-31 and edited 2027-01-01 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 
 Act on what `build`, `review` and `validate` report: fix the first error, rebuild and repeat; check every warning in the render before delivering. `checks_passed` means no reported errors in the selected profile; **it never means a model is proven buildable**, and every report keeps `physical_validity: not_proven`.
 
 ## Examples
 
 ```bash
-./ldraw-agent validate model.mpd --report out/validate.json
+./ldraw-agent validate model.mpd --geometry --report out/validate.json
 # Fix the first reported placement path (e.g., assembly.body_overlap), rebuild, and re-run validate.
 ```
 
