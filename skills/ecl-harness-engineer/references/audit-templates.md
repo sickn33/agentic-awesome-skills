@@ -344,6 +344,8 @@ go list ./... | grep -v vendor
 
 ## Automated Audit Script
 
+Use this Go-specific inventory only in an isolated trusted, size-bounded checkout without links or special files. It estimates presence with different weights from the manual rubric. Inspect the actual hook registration and applicable tooling separately.
+
 ```go
 // scripts/audit-harness/main.go
 //
@@ -435,7 +437,7 @@ func auditDocumentation() AuditResult {
 		// Exclude index.md from count
 		actualDocs := 0
 		for _, m := range matches {
-			if !strings.HasSuffix(m, "index.md") {
+			if !strings.EqualFold(filepath.Base(m), "index.md") {
 				actualDocs++
 			}
 		}
@@ -457,8 +459,8 @@ func auditDocumentation() AuditResult {
 
 	// Remaining 20 points for AGENTS.md line count
 	if data, err := os.ReadFile("AGENTS.md"); err == nil {
-		lines := len(strings.Split(string(data), "\n"))
-		if lines >= 80 && lines <= 150 {
+		lines := len(strings.Split(strings.TrimSuffix(string(data), "\n"), "\n"))
+		if lines >= 80 && lines <= 120 {
 			r.Score += 20
 			r.Items = append(r.Items, AuditItem{Name: "AGENTS.md size", Score: 20, Max: 20, Notes: fmt.Sprintf("%d lines", lines)})
 		} else if lines < 80 {
@@ -527,7 +529,20 @@ func auditObservability() AuditResult {
 	}
 
 	// Check for observability hook
-	if matches, _ := filepath.Glob("**/observability*.go"); len(matches) > 0 {
+	hookFound := false
+	err := filepath.WalkDir(".", func(name string, entry os.DirEntry, err error) error {
+		if err != nil { return err }
+		if entry.IsDir() {
+			if entry.Name() == ".git" || entry.Name() == "vendor" { return filepath.SkipDir }
+			return nil
+		}
+		if match, _ := filepath.Match("observability*.go", entry.Name()); match && entry.Type().IsRegular() {
+			hookFound = true
+		}
+		return nil
+	})
+	if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(2) }
+	if hookFound {
 		r.Score += 30
 		r.Items = append(r.Items, AuditItem{Name: "observability hook", Score: 30, Max: 30})
 	} else {

@@ -659,6 +659,10 @@
     "fingerprint": "sha256-896859815171fb7bdab05b93a629927a2b107e50239428e4c3e4d475761cd9af",
     "reason": "Practical material on reversing browser risk controls and handling live session data is unsuitable for the public teen endpoint despite the local-fixture restriction."
   },
+  "ecl-harness-engineer": {
+    "fingerprint": "sha256-e1ebb2e0af604567483654c84176b59ad4b68d791420769bb3bcf40f6331113c",
+    "reason": "The templates change repository instructions, CI, hooks and task archives. Applying the PowerShell transition and policy update examples requires maintainer authority, an isolated checkout and independent review."
+  },
   "editroom-mcp-mac-shorts-workflow": {
     "fingerprint": "sha256-f550600ac7697b5679cf63973490d20928edc543ce01055c172ee837d03d1e88",
     "reason": "Installation, local MCP configuration and access to private recordings require operator review on the editing Mac."

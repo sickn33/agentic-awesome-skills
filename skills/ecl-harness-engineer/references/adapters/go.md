@@ -13,7 +13,7 @@ adapter:
     test: "go test ./..."
     lint: "golangci-lint run"
     lint_arch: "make lint-arch"
-    format: "gofmt -w ."
+    format: "gofmt -l ."
     start: null   # Inferred from cmd/ structure or main.go
     dev: null      # Often uses "air" but not assumed
 
@@ -174,14 +174,14 @@ Priority order for detecting the server start command:
 
 1. Existing `harness/config/environment.json` startup command, if present
 2. `cmd/server/main.go` exists → `go run ./cmd/server`
-3. `cmd/api/main.go` exists → `go run cmd/api/main.go`
-4. `main.go` at root with `http` import → `go run main.go`
+3. `cmd/api/main.go` exists → `go run ./cmd/api`
+4. `main.go` at root with `http` import → `go run .`
 5. Fail with actionable error
 
 ## CLI Binary Inference
 
-1. `cmd/cli/main.go` exists → `go build -o bin/cli cmd/cli/main.go`
-2. `cmd/<name>/main.go` exists → `go build -o bin/<name> cmd/<name>/main.go`
+1. `cmd/cli/main.go` exists → `go build -o bin/cli ./cmd/cli`
+2. `cmd/<name>/main.go` exists → `go build -o bin/<name> ./cmd/<name>`
 3. `main.go` at root with `cobra`/`flag` import → `go build -o bin/app .`
 
 ## Testing Patterns

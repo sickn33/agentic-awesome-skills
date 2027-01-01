@@ -198,9 +198,9 @@ If resuming from checkpoint:
    make lint-arch && go build ./...
    ```
 3. If verification fails:
-   - Check which files are corrupted
-   - Restore from checkpoint's expected state
-   - Re-run from last known good state
+   - Compare hashes and inspect the diff against the last confirmed state.
+   - Preserve newer user work. A checkpoint cannot restore missing bytes.
+   - Reconcile the failed step in isolation and rerun validation within scope.
 4. If verification passes:
    - Load context from checkpoint's `context_to_reload`
    - Continue from `next_phase`
@@ -221,7 +221,6 @@ If resuming from checkpoint:
 ### Episodic Memory Implementation
 
 ```json
-// harness/memory/episodes/2026-03-23-auth-implementation.json
 {
   "episode_id": "ep-20260323-auth",
   "task": "Implement JWT authentication",
@@ -428,4 +427,4 @@ When designing a harness, verify:
 - [ ] **Memory architecture:** Does the harness help agents learn across sessions?
 - [ ] **Goal tracking:** Does the harness support goal pursuit, not just prompt response?
 - [ ] **Escalation paths:** Does the harness know when to ask for help?
-- [ ] **Trajectory capture:** Does every run produce usable training data?
+- [ ] **Trajectory capture:** Is any capture or reuse separately authorized, minimized and redacted?

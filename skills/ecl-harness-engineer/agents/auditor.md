@@ -66,8 +66,8 @@ or metrics.
 |-------|-----|---------------|
 | environment.json exists | `test -f harness/config/environment.json` | File exists (if project has external deps) |
 | Setup scripts exist | `test -f harness/scripts/setup-env.sh` | File exists |
-| Scripts are executable | `test -x harness/scripts/*.sh` | Executable |
-| No hardcoded secrets | `grep -r "password\|secret\|key=" harness/config/` | Uses ${VAR} references |
+| Scripts are executable | Check each required script individually with `test -x` for the selected profile | Executable |
+| No hardcoded secrets | Inspect field names and run approved redacted checks locally. Omit values and matching lines. | Uses private references |
 
 ### 5. Integration (Weight: 10%)
 
@@ -94,7 +94,7 @@ or metrics.
 | harness-change script exists | `test -f scripts/harness-change.*` | One selected command-surface implementation exists |
 | lint-ecl exists | `test -f scripts/lint-ecl.*` | One selected command-surface implementation exists |
 | lint-encoding exists | `test -f scripts/lint-encoding.*` | One selected command-surface implementation exists |
-| INDEX.json is generated | Run generated `harness-change reindex` command or dry-run equivalent | Index matches parking/archive |
+| INDEX.json is generated | Compare read-only `harness-change index-json` output to the tracked index | Index matches parking/archive |
 | active is single | Inspect changes dir | No multiple active task directories |
 | archive loading is selective | Read AGENTS.md/docs/ECL.md | History loads through STATUS/INDEX; no default full archive load |
 
@@ -180,12 +180,12 @@ or protocols as gaps.
 
 ## Output Format
 
-Save results to `harness/.analysis/audit.json`:
+Return an in-memory report for read-only audits. With permission, save redacted results to `harness/.analysis/audit.json`. The example uses 485 / 70 rounded to two decimals.
 
 ```json
 {
   "profile": "core",
-  "overall_score": 6.5,
+  "overall_score": 6.93,
   "dimensions": {
     "documentation": {"score": 7, "weight": 25, "checks_passed": 7, "checks_total": 9},
     "linters": {"score": 5, "weight": 20, "checks_passed": 3, "checks_total": 6},
@@ -211,4 +211,4 @@ Save results to `harness/.analysis/audit.json`:
 }
 ```
 
-Also write human-readable audit to `harness/.analysis/audit-summary.md`.
+Only when authorized, also write a human-readable audit to `harness/.analysis/audit-summary.md`.

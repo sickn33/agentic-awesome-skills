@@ -32,7 +32,7 @@ Identify the organizational pattern (cmd/ + internal/, src/ + lib/, etc.)
 This is the most critical step. Analyze actual import relationships:
 
 **Go**: `grep -r '"module-path/' --include="*.go"` or `go list -json ./...`
-**TypeScript**: `grep -r "from ['\"]\.\.?/" --include="*.ts" --include="*.tsx"`
+**TypeScript**: `grep -rE "from ['\"]\.\.?/" --include="*.ts" --include="*.tsx"`
 **Python**: `grep -r "^from \." --include="*.py"`
 
 Assign layers bottom-up:
@@ -43,7 +43,7 @@ Record every package and its layer assignment.
 
 ### 4. Detect Circular Dependencies
 
-If Package A imports Package B AND Package B imports Package A → P0 issue.
+Trace direct and transitive cycles. Assign severity according to the actual build, initialization and runtime effects.
 
 Record:
 - Files involved (with line numbers)
@@ -83,7 +83,7 @@ Identify:
 
 ## Output Format
 
-Save results to `harness/.analysis/architecture.json`:
+For a read-only audit, return a redacted report in memory. When writes are authorized, save results to `harness/.analysis/architecture.json`:
 
 ```json
 {
@@ -118,4 +118,4 @@ Save results to `harness/.analysis/architecture.json`:
 }
 ```
 
-Also write a human-readable summary to `harness/.analysis/architecture-summary.md`.
+If authorized, also write a human-readable summary to `harness/.analysis/architecture-summary.md`.
