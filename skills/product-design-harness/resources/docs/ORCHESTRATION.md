@@ -25,7 +25,7 @@ Reversibility lowers mode, not the review requirement.
 
 External tools provide evidence, not verdicts.
 
-1. Send schemas/evidence-request.schema.json.
+1. Use schemas/evidence-request.schema.json. Share only explicitly authorized, minimized information with approved destinations.
 2. Retrieve only the evidence needed for named claims.
 3. Require schemas/evidence-response.schema.json.
 4. Reject receipts without provenance, freshness, counter-signal, or raw
@@ -40,16 +40,16 @@ documents, logs, tickets, and workflow traces.
 1. Intake the product direction and identify stage.
 2. Run Claim Analyst and create the claim dependency graph.
 3. Retrieve missing evidence through the evidence contract.
-4. Fork User, Evidence, and Business reviewers in parallel.
+4. Obtain independent User, Evidence, and Business reviews within existing authorization.
 5. Wait for all three independent reviews.
 
-Two execution paths, either is compliant:
+Council requires independent reviews. A fallback can inform exploration only.
 
 - Parallel dispatch: if the runtime has a task or subagent tool, dispatch
   the three lane reviewers concurrently only when delegation is authorized by the user or applicable task instructions. Assemble each reviewer's input as
   the product brief plus claim analysis plus the relevant knowledge rules,
   and collect each reviewer's output as one reviewer-verdict JSON object.
-- Single-context rotation (limited fallback): one agent applies the three perspectives sequentially and records complete lane outputs. This is not independent or blind review: earlier conclusions remain in context. Disclose the limitation and do not claim separate reviewers; if genuine independence is needed for the decision, obtain authorized separate review before synthesis.
+- Single-context rotation (limited fallback): one agent applies the three perspectives sequentially and records complete lane outputs. This is not independent or blind review: earlier conclusions remain in context. Disclose the limitation and do not claim separate reviewers; obtain authorized independent reviews before Council synthesis.
 
 Unanimous-continue red flag: if all three independent lane reviews return
 continue in a council-tier decision, treat agreement as a signal to probe,

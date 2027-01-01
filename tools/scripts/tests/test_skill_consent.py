@@ -134,6 +134,24 @@ class HelperConsentTests(unittest.TestCase):
         self.assertIn("fresh disposable", self.invoke("bash", runner, status=2))
         self.assertEqual(json.loads(report.read_bytes()), summary)
 
+    def test_product_review_rejects_gate_and_proof_drift(self):
+        import importlib.util
+        if not all(importlib.util.find_spec(m) for m in ("jsonschema", "referencing")):
+            self.skipTest("Product Design Harness validator dependencies unavailable")
+        resources = SKILLS / "product-design-harness/resources"
+        checker = resources / "scripts/check_review.py"
+        sample = resources / "examples/ux3-council-review.json"
+        self.assertIn("ok", self.invoke(sys.executable, checker, sample))
+        invalid = self.root / "review.json"
+        for change, expected in (("gate", "entire named approval gate"), ("scope", "exact proof_step")):
+            review = json.loads(sample.read_text(encoding="utf-8"))
+            if change == "gate":
+                review["high_risk_actions"][0]["approval_gate"]["condition"] = "Automatic approval"
+            else:
+                review["execution_boundary"]["may_do"].append("Contact customers")
+            invalid.write_text(json.dumps(review), encoding="utf-8")
+            self.assertIn(expected, self.invoke(sys.executable, checker, invalid, status=1))
+
     def test_spline_does_not_recommend_an_unverified_wrapper(self):
         # A wrapper withdrawn from the install guide must not remain a
         # recommendation in the framework selection table.

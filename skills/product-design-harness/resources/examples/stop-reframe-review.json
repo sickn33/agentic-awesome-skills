@@ -49,7 +49,7 @@
       {
         "gate_id": "risk-owner-reframe-approval",
         "accountable_owner": "Product owner",
-        "condition": "Before the reframed question enters a new review."
+        "condition": "Blocked until the reframed direction passes a new review with tier t2 or stronger evidence."
       }
     ]
   },
@@ -118,7 +118,7 @@
     {
       "gate_id": "risk-owner-reframe-approval",
       "accountable_owner": "Product owner",
-      "condition": "Before the reframed question enters a new review."
+      "condition": "Blocked until the reframed direction passes a new review with tier t2 or stronger evidence."
     }
   ],
   "high_risk_actions": [

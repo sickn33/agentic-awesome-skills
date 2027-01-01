@@ -8,11 +8,12 @@ Run a UX3 Product Design Harness council. Do not implement.
 
 1. Identify stage and risk class.
 2. Run claim analysis and create dependency edges.
-3. Retrieve missing evidence with
+3. Use authorized sources only, minimizing disclosed data. Record missing evidence with
    `schemas/evidence-request.schema.json` and
    `schemas/evidence-response.schema.json`.
-4. Fork User, Evidence, and Business reviewers in parallel (or rotate
-   roles in one context with an explicit limitation: this is sequential perspective analysis, not independent blind review). If all three lanes return continue, run `red-team.md` and give
+4. Obtain independent User, Evidence, and Business reviews. Delegate only
+   when authorized. Sequential perspectives in one context cannot satisfy
+   Council. If independent reviews are missing, report that gap and defer synthesis. If all three lanes return continue, run `red-team.md` and give
    its `schemas/red-team-review.schema.json` output to the facilitator as
    council_input.red_team_review before synthesis.
 5. Wait until all three independent reviews validate against
