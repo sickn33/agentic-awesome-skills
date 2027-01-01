@@ -53,11 +53,11 @@ Give content images a `1px` outline inset by `1px`. Use `oklch(0 0 0 / 0.1)` in 
 
 ## Transitions, not keyframes, for interactive state
 
-Drive interactive state changes with CSS transitions or a motion library's springs, which retarget when the user reverses mid-flight. Keyframes run a fixed timeline and cannot reverse, so reserve them for sequences that run once. See [animations.md](animations.md).
+Drive interactive state changes with CSS transitions or a motion library's springs, which retarget when the user reverses mid-flight. CSS keyframes do not automatically retarget on a class change, so reserve them for sequences that run once. See [animations.md](animations.md).
 
 ## Press scales to 0.96
 
-A pressed button scales to `0.96` over `150ms` with `ease-out`, and a disabled one never scales. Give the button an opt-out where the motion would distract, through the component's existing variant API or a `static` prop. See [recipes for CSS, Tailwind and Motion](animations.md#scale-on-press).
+When motion is allowed, a pressed button scales to `0.96` over `150ms` with `ease-out`, and a disabled one never scales. Give the button an opt-out where the motion would distract, through the component's existing variant API or a `static` prop. See [recipes for CSS, Tailwind and Motion](animations.md#scale-on-press).
 
 ## High-frequency interactions respond instantly
 

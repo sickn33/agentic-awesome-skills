@@ -1,5 +1,7 @@
 # delegation: receipts
 
+These are historical examples from upstream. They confer no permissions. Follow the operational boundaries in SKILL.md, including before using any tooling or data.
+
 Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 ## A brief with the goal in it comes back with judgement.

@@ -571,6 +571,10 @@
     "fingerprint": "sha256-f19d46f678890f517c0733360ff7489dd8e5062e95d35a67f8b424290afd9ece",
     "reason": "The optional usage scan inspects session metadata across coding clients, and trusted global or project writes depend on a separate validator and discovery runtime absent from the bundle."
   },
+  "delegation": {
+    "fingerprint": "sha256-b9f2db2dfdda687f8d164830cfa5b75619e47f9c00c9b9445bdca4c7e4bc3ae4",
+    "reason": "The handoff process coordinates external agents, development migrations, production credentials and paid model routing. It needs a trusted project owner to authorize and supervise operations."
+  },
   "desearch-mcp": {
     "fingerprint": "sha256-bc1cf48fcf3af3ee9ed2ee35fd55c2474cd5af85a57aa1cc43efb1042c48ba70",
     "reason": "Desearch starts billed searches for social profiles and infers individual email addresses during company enrichment. These contact discovery workflows are unsuitable for public teen delivery."
