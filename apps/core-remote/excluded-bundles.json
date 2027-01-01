@@ -2284,8 +2284,8 @@
     "reason": "Granting repository access to an external collaborator and installing a workflow requires trusted owner oversight."
   },
   "vidnavigator-watch": {
-    "fingerprint": "sha256-2e00bcf9e334975fe23b0bdeacb8e94dd623b63acd3ada19b4dfe74d0f290830",
-    "reason": "The client combines local file access, API credentials and metered uploads to an external video service. These operations need trusted account oversight."
+    "fingerprint": "sha256-60522e3a6e4ecbc5738f4662c27b607d7fdf43dee1101b0d9704ea17e858d2ee",
+    "reason": "The bundled CLI reads account keys and local argument files and can initiate billable remote video processing. This needs trusted account oversight."
   },
   "vietqr-emv-offline": {
     "fingerprint": "sha256-a5e534c0e06f917f583c3d78f2b147cc5685229596fb785ae83436bcc53e2221",
