@@ -38,6 +38,34 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.10.0] - 2027-01-01 - "From Script to Screen"
+
+Turn a script into a narrated short, plan a bilingual picture book or prepare a series for publication. The catalog now contains 4,098 skills, with 21 additions and 365 updated guides since v23.9.0.
+
+### New skills
+
+- Prepare episodes with `serialized-episode-production`, time scenes with `story-short-video-pipeline`, master speech with `kokoro-82m-local-shorts-voiceover` and check print layouts with `bilingual-picture-book-publishing`.
+- Adapt Bangla copy with `bangla-humanizer`, stage approved posts with `blotato-post-scheduler`, check delivery with `a1lane-social-publishing` and prepare product photos with `ecommerce-image-whitebg-slicer-preflight`.
+- Check a plan against implementation with `planlock-guardrails`, prepare a contribution with `oss-contributor`, track handoffs with `lifecycle` and review release risks with `shipskeptic`.
+- Assess evidence with `scientific-critical-thinking`, work backwards from market expectations with `reverse-dcf`, search employer listings with `openingsfirst-job-search` and produce editable files with `agentpulse-office-mcp`.
+- Refine a dashboard with `unslop-dashboard`, design Android interfaces with `mobile-design-android`, connect a support widget with `alice-and-bot`, audit alerts with `promql-alert-noise-auditor` and verify inference runs with `flagrelease-entrance-flagos`.
+
+### Improvements
+
+- Core recognizes skill IDs written with spaces and checks phrase retries ([#3828](https://github.com/sickn33/agentic-awesome-skills/pull/3828)).
+- The renderer keeps footer credits optional. Project handoffs now cover recovery after missed instructions. Two upstream updates and a catalog review refresh the wider collection ([#3843](https://github.com/sickn33/agentic-awesome-skills/pull/3843), [#3845](https://github.com/sickn33/agentic-awesome-skills/pull/3845), [#3862](https://github.com/sickn33/agentic-awesome-skills/pull/3862)).
+
+### Security and distribution
+
+- Source tracking now records upstream revisions and review holds. Maintainer checks preserve contributor credits and distinguish source changes from availability alerts ([#3835](https://github.com/sickn33/agentic-awesome-skills/pull/3835), [#3836](https://github.com/sickn33/agentic-awesome-skills/pull/3836), [#3839](https://github.com/sickn33/agentic-awesome-skills/pull/3839), [#3844](https://github.com/sickn33/agentic-awesome-skills/pull/3844), [#3847](https://github.com/sickn33/agentic-awesome-skills/pull/3847), [#3848](https://github.com/sickn33/agentic-awesome-skills/pull/3848), [#3850](https://github.com/sickn33/agentic-awesome-skills/pull/3850), [#3867](https://github.com/sickn33/agentic-awesome-skills/pull/3867), [#3871](https://github.com/sickn33/agentic-awesome-skills/pull/3871), [#3873](https://github.com/sickn33/agentic-awesome-skills/pull/3873), [#3874](https://github.com/sickn33/agentic-awesome-skills/pull/3874), [#3875](https://github.com/sickn33/agentic-awesome-skills/pull/3875), [#3880](https://github.com/sickn33/agentic-awesome-skills/pull/3880)).
+
+### Contributors
+
+- Thanks to @forrestsweet, @ivitskiy and @itsmodsiw for the community batch ([#3861](https://github.com/sickn33/agentic-awesome-skills/pull/3861)), Yasir Ahmad Noori for the dashboard guide ([#3879](https://github.com/sickn33/agentic-awesome-skills/pull/3879)), @a47968207-hash for GPT Review ([#3860](https://github.com/sickn33/agentic-awesome-skills/pull/3860)) and the Android design contributors ([#3859](https://github.com/sickn33/agentic-awesome-skills/pull/3859)).
+- Thanks to @Richard-Ewing ([#3878](https://github.com/sickn33/agentic-awesome-skills/pull/3878)), @moneysuperai ([#3877](https://github.com/sickn33/agentic-awesome-skills/pull/3877)), @rhinorescuejason-cpu ([#3876](https://github.com/sickn33/agentic-awesome-skills/pull/3876)), @arpitpatel25 ([#3872](https://github.com/sickn33/agentic-awesome-skills/pull/3872)), @lhxzw777-hue ([#3866](https://github.com/sickn33/agentic-awesome-skills/pull/3866)), @lhxzw777-hue ([#3865](https://github.com/sickn33/agentic-awesome-skills/pull/3865)).
+- Thanks to @lhxzw777-hue ([#3864](https://github.com/sickn33/agentic-awesome-skills/pull/3864)), @lang-d ([#3863](https://github.com/sickn33/agentic-awesome-skills/pull/3863)), @dheerajitbhu ([#3858](https://github.com/sickn33/agentic-awesome-skills/pull/3858)), @orixzhu2025 ([#3857](https://github.com/sickn33/agentic-awesome-skills/pull/3857)), @deokgoo ([#3855](https://github.com/sickn33/agentic-awesome-skills/pull/3855)), @blotato-integrations ([#3854](https://github.com/sickn33/agentic-awesome-skills/pull/3854)).
+- Thanks to @mdanikhasan-me ([#3853](https://github.com/sickn33/agentic-awesome-skills/pull/3853)), @uriva ([#3852](https://github.com/sickn33/agentic-awesome-skills/pull/3852)), @ApexerAI ([#3849](https://github.com/sickn33/agentic-awesome-skills/pull/3849)), @valuedge-app ([#3846](https://github.com/sickn33/agentic-awesome-skills/pull/3846)), @SohamXYZDev ([#3834](https://github.com/sickn33/agentic-awesome-skills/pull/3834)), @SohamXYZDev ([#3830](https://github.com/sickn33/agentic-awesome-skills/pull/3830)).
+
 ## [23.9.0] - 2026-12-31 - "Check the Evidence"
 
 Reconcile an LLM invoice, find evaluation leakage and check a rendered artifact against measurable criteria. This release adds 38 skills and updates 64 existing guides, bringing the catalog to 4,077.
