@@ -1,7 +1,7 @@
 ---
 name: test-harness
 description: 'Writing or running tests, proving a fix, a red or flaky run, a fix that didn''t land, ''is it verified'', ''run the gate'': tests where green means something.'
-risk: safe
+risk: critical
 source: https://github.com/phuryn/product-engineering
 source_repo: phuryn/product-engineering
 source_type: official
@@ -10,7 +10,7 @@ license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28d
 author: Pawel Huryn
 upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
-category: development
+category: testing
 ---
 
 # Test harness — so a green gate means something
@@ -45,7 +45,7 @@ Writing or running tests, proving a fix, a red or flaky run, a fix that didn't l
 | Live agents (only with embedded agents) | the real model with each agent's tools | — | outside the gate: it costs money |
 | Smoke | a deployed URL, write-free | — | after every deploy, last |
 
-**When a product has two halves, ask what is faked per half.** This includes a backend and client, or a host and the vendor tool it drives. Defects needing both real halves, or a restart mid-journey, are invisible when every suite fakes the other side. Build one harness with both halves real that can kill a process mid-journey. Add a compatibility suite that holds an old client working against the new backend.
+**When a product has two halves, ask what is faked per half.** This includes a backend and client, or a host and the vendor tool it drives. Defects needing both real halves, or a restart mid-journey, are invisible when every suite fakes the other side. Build one harness with both halves real that can stop its own disposable child process mid-journey. Add a compatibility suite that holds an old client working against the new backend.
 
 Every row in full, including its target and run placement, is in `references/harnesses.md`. That reference also covers the two-halves harnesses, browser configs, script contract, and authenticated mile.
 
@@ -53,7 +53,7 @@ When an external create lacks an idempotency guarantee, follow `references/exter
 
 ## The gate
 
-Reserve an isolated dataset for the run and record who ran each check, its exit status and the revision. Disable trace, video and screenshots on screens that can reveal secrets. Use synthetic fixtures for visual checks. Combine the fixed capture list with an exploratory pass across changed states and report any coverage left unverified.
+Inspect the actual commands and dependency hooks before running them. Use a disposable sandbox with no production secrets. Confirm the test target and authorized scope for writes and cleanup. Reserve an isolated dataset for the run and record who ran each check, its exit status and the revision. Disable trace, video and screenshots on screens that can reveal secrets. Use synthetic fixtures for visual checks. Combine the fixed capture list with an exploratory pass across changed states and report any coverage left unverified.
 
 **Run the full local gate at phase end and before deploying pushes.** Development deploys need browser coverage too. By default, `gate` runs `typecheck`, `test` (unit + integration), `e2e`, then `e2e:auth`, in that order, as applicable to the product's shape and current stage. Compare the actual script with `references/harnesses.md`'s script contract; a green script can omit a whole suite. The owner decides any narrower gate; record that choice in the plan, with its reason and revisit trigger.
 
@@ -64,12 +64,12 @@ Reserve an isolated dataset for the run and record who ran each check, its exit 
 ## Tests and docs are part of the change, not a later step
 
 - **Budget integration tests in round trips to the real database.** Include fixture setup and cleanup at the target's measured latency. A test needing more than 30 seconds states why and sets its own limit; don't raise the whole suite's timeout. When the builder cannot reach the database or launch the browser, budget one integration-fix pass by the session agent after its first real run. Put that budget in both the brief and stage plan.
-- **A bug fix lands with a regression test run against broken behaviour.** It must fail on the broken behaviour and pass with the fix; run the failing half, don't assume it. Run the new test on the tree before the fix: the parent commit, or the fix reverted. If it passes there, the bug was not what the finding said: revert the fix and keep the assertion. Prove a review finding's fix the same way.
+- **A bug fix lands with a regression test run against broken behaviour.** It must fail on the broken behaviour and pass with the fix; run the failing half, don't assume it. Apply the regression test to an isolated copy of the pre-fix tree. If it passes there, check the fixture, target revision and assertion and refine the reproduction before judging the fix. Never revert unrelated work. Prove a review finding's fix the same way.
 - **Any other behaviour change lands with the tests it owes** (below and in the references). Put each new test in the harness whose Runs column says where it runs: in the gate, outside it, or by hand. **Say which in the summary.**
 - **When a rule must hold for every input, test it as a property.** An example picks inputs with its writer's bias; a generator does not. State what cannot fail: a round trip, an invariant, idempotency, or two implementations agreeing. Let fast-check, Hypothesis or proptest try to break it, with a bounded run count in the gate. Commit each counterexample as a regression test.
 - **When a rewrite must not change behaviour, run old and new on the same inputs.** Every difference is a bug or an approved change. Normalize what does not matter, such as whitespace, and list the approved differences. Inputs come from generators, fixtures or a corpus, never production data.
 - **Each stage lands end-to-end tests of journeys it adds or changes.** Write each flow's test once and commit it with the change; the gate reruns older journeys. A scratchpad script or an exploratory click-through leaves no durable regression check. A mocked session tests data rules, not the signed-in journey. Steps costing money or needing a real inbox stay in the live or operator suite; the gate covers the steps around them. The owner decides exceptions, recorded in the plan with a revisit trigger.
-- **The builder runs its tests and fixes failures before the handoff.** Give it development test access and serialize suites on shared data. Apply `codex-agents` for a Codex build's test-running mode and `delegation` for its boundaries. Where the tool or platform cannot run them, name the concrete blocker and the session agent's checks; budget the fix pass above. A test changed to make it pass is named in the handoff, with why: a loosened assertion or an added fallback can turn a real failure green. The coordinator reruns touched and new tests at stage end and the full gate at phase end.
+- **The builder runs its tests and fixes failures before the handoff.** Use only approved fixture access and serialize suites on shared data. Apply `codex-agents` for a Codex build's test-running mode and `delegation` for its boundaries. Where the tool or platform cannot run them, name the concrete blocker and the session agent's checks; budget the fix pass above. A test changed to make it pass is named in the handoff, with why: a loosened assertion or an added fallback can turn a real failure green. The coordinator reruns touched and new tests at stage end and the full gate at phase end.
 - **Every change updates the doc lines it made false.** If a doc disagrees with code you did not change, say so in the summary and let the owner decide which side moves. When instructions are silent, the skills' defaults apply. When those are silent too, decide and say so in the summary. When a library default conflicts with the product's instructions, the instructions win.
 
 ## When a fix doesn't land
@@ -92,7 +92,7 @@ The fix that lands comes with a test that reproduced the symptom before it, and 
 - **Scoped tokens do only what their scope permits.**
 - **Every page renders once:** A page-level smoke in the browser suites opens each page as each role, with a foreign workspace's id, and signed out. Assert it renders, refuses, or sends to sign-in as its permission row says, never an error page. Per-route tests prove refusals; only this proves every page renders.
 - **Every new database function runs end to end once**, in the integration suite against the applied schema, with the rows it will meet. A migration applying and a catalog check passing prove nothing about a body plpgsql checks only when run (`supabase-production`, `references/gotchas.md`).
-- **Test deletion of a fully populated workspace as one test.** Put a row in every table a member can fill, then delete the workspace. The deletion completes and leaves none.
+- **Test deletion on an isolated synthetic workspace.** Populate test tables, verify ownership and delete only the run’s workspace. Assert expected retention and confirm a separate sentinel workspace survives.
 
 The `saas-authorization` skill explains what each protects and why invariants live in the database rather than code.
 
@@ -119,11 +119,11 @@ Each of these rules has its receipt in the references. They are the ones that co
 - **The developer's `.env` is a harness default.** Pin every optional configuration a suite's meaning depends on in the shared server module. Otherwise, one assertion means different things on different machines.
 - **A DOM assertion cannot see a layout.** Claims about layout need geometry, and a person looks at the captures.
 - **A check that covers a class names who can reach the state.** Before a width, a state or a timing goes into every scene, write down who can reach it. A check of states nobody reaches fails on non-defects.
-- **Nothing else touches the gate's data while it runs.** Run browser suites one at a time: they share a server and test accounts, and each resets what those accounts own. The same holds for every other actor on development. That includes a parallel agent driving a test account and a background worker acting on the suites' fixtures (`references/rules-from-bugs.md § The harness's environment`).
+- **Nothing else touches the gate's data while it runs.** Run browser suites one at a time: they share a server and test accounts, and each resets only its own recorded fixtures. The same holds for every other actor on development. That includes a parallel agent driving a test account and a background worker acting on the suites' fixtures (`references/rules-from-bugs.md § The harness's environment`).
 
   **A deployed worker never stops**. Before the first deploy running one against development's database, scope it away from test-account workspaces or give the suites their own database. That can be a test project or the local stack. Until then, let suites' setup fail loudly when anything outside them has claimed one of their fixtures.
 - **Never test against production data or with production credentials.** Use the development instance, development project, and dedicated test accounts. Only the smoke touches production, and it writes nothing.
-- **A generated file can arrive rewritten by the tooling that wrote it.** A backtick inside `git commit -m "…"` is command substitution: the shell runs the word and replaces it with its output, usually nothing. The text vanishes silently. Commit messages go through a heredoc (`git commit -F -`). A test written through a shell into an interpreter is rewritten the same way. Generate through the fewest layers, using the agent's file-write tool, and read the bytes produced (`references/rules-from-bugs.md § Generated files`).
+- **A generated file can arrive rewritten by the tooling that wrote it.** A backtick inside `git commit -m "…"` is command substitution: the shell runs the word and replaces it with its output, usually nothing. The text vanishes silently. For a shell that supports it, use a heredoc with a quoted delimiter (`git commit -F -`). An unquoted heredoc expands commands too. A test written through a shell into an interpreter is rewritten the same way. Generate through the fewest layers, using the agent's file-write tool, and read the bytes produced (`references/rules-from-bugs.md § Generated files`).
 - **A suite outside the gate rots silently.** A screen's captures are part of its surface. Update visual specs in the same stage, and run the visual suite at phase end when screens changed.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.

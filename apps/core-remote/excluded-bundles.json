@@ -2171,6 +2171,10 @@
     "fingerprint": "sha256-958ab402c041c97cc7a26bddce6ccbefe21f80f58037d1fa90b16a4280183e6e",
     "reason": "Bot templates and scripts post messages, administer chats and register externally accessible webhooks."
   },
+  "test-harness": {
+    "fingerprint": "sha256-a8d2b25875db97f68383660fac90e110f764801945f49ad879434108a74ccadf",
+    "reason": "The integrated harness creates accounts and organizations on an external identity provider and exercises database deletion with privileged development credentials."
+  },
   "testimonial-video": {
     "fingerprint": "sha256-067cc8695e844910a3eb734370af927c1115917b3f04b40352db4f47a4639ad7",
     "reason": "The guide requires reviewer names, roles and employers without checking consent for advertising reuse."
