@@ -46,6 +46,8 @@ Keep the contribution source-only and focused on `skills/<skill-id>/`. Preserve 
 
 The normal fork intake accepts regular non-executable `SKILL.md` files, supported reference/resource/asset files, and bounded text `skills/<skill-id>/LICENSE` files. Exact supported paths, types and limits are enforced by the current preflight. **Scripts, executable files, symlinks, workflow changes and other restricted files need a maintainer review path.** Describe the complete bundle and its purpose in [Discussions Ideas](https://github.com/sickn33/agentic-awesome-skills/discussions/new?category=ideas) before submitting it. Maintainers decide whether to sponsor a protected owner PR or decline the bundle; the ordinary fork check cannot authorize it. Do not rename scripts as data to bypass intake.
 
+We close requests that only advertise an external project. Submit the skill itself or, for a missing credit, identify the existing skill and show how it uses the source. Reserve Inspirations for documented influences on a specific AAS feature.
+
 Do not edit generated catalogs, plugin mirrors or contributor lists. See `tools/scripts/generated_files.js` for the exact classification; not every file in `data/` is generated. Tracked distribution snapshots refresh in protected release PRs and may intentionally lag source `main`.
 
 ## Check your contribution
