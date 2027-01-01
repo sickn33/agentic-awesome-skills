@@ -487,6 +487,10 @@
     "fingerprint": "sha256-b0661a775f7df90b0344950115a7a07fcedc825fc9646dc25e04053a33d85310",
     "reason": "The countdown formula displays 00:01 on the last frame, contradicting the verification step."
   },
+  "coupler-marketing-analytics": {
+    "fingerprint": "sha256-d03cba309a1b7906f51eff4783d0cd8e57bdba7e8c60ff442a2e014ff91bca93",
+    "reason": "The hosted analytics workflow samples every column of live marketing data and suggests dropping filters when troubleshooting. This can surface unrelated personal and financial fields."
+  },
   "cowork-to-code-bridge": {
     "fingerprint": "sha256-9ed80f7c50d6821a43e28d7e3478011810a59208c28e24dd3a647eae73595f4b",
     "reason": "The local queue dispatches scripts and free-form coding tasks to a daemon outside the caller sandbox with the desktop account’s permissions."
