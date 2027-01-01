@@ -1871,6 +1871,10 @@
     "fingerprint": "sha256-c4c9b4944d928687aca865e589afe45cd1558589c360c4a8f3c1e6f2fb7e5a42",
     "reason": "The messaging API reaches real phone numbers using account credentials and webhooks."
   },
+  "seo-autopilot": {
+    "fingerprint": "sha256-1d93b00b1879fb0346a5910a6f084147349b43ec9ea27b2408972593efff2b82",
+    "reason": "The daily workflow directs site changes and redirects, and its weekly report goes to a configured Slack channel without an explicit recipient review."
+  },
   "shapers-x402": {
     "fingerprint": "sha256-b9aa810bc0707a8d33f93a0a6953b3857d8f429989a613c213823018e5cebc34",
     "reason": "Paid candidate searches require a wallet and settle actual USDC on Base mainnet."
@@ -2074,6 +2078,10 @@
   "traderspy-position-check": {
     "fingerprint": "sha256-1b2a056581d411cb8ef5861bce4a7ad7dfd010131ca2c75899be4d1683fd6e56",
     "reason": "The leveraged futures guide gives conflicting instructions about estimating liquidation distance without an exchange price, including in its risk-math reference."
+  },
+  "traderspy-smart-money": {
+    "fingerprint": "sha256-0f267ddaf51df4b48d8668294e27d7f0a325140150405a23d85ac058acb6f1c5",
+    "reason": "The leaderboard workflow profiles individual crypto derivatives accounts by leverage, balances and open positions for copy-trading comparisons."
   },
   "traderspy-trading-signals": {
     "fingerprint": "sha256-96d1370cab56b407f315ff279a6113d0a3d5b98bd62df90e408433803c0152de",
