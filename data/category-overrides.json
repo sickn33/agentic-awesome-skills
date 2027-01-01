@@ -2441,6 +2441,7 @@
     "moatmri": "business",
     "mobbin": "design",
     "mobile-design": "design",
+    "mobile-design-android": "mobile",
     "mobile-developer": "mobile",
     "mobile-friendly-test": "seo",
     "mobile-games": "game-development",
@@ -11721,6 +11722,11 @@
       "ios",
       "react",
       "react-native"
+    ],
+    "mobile-design-android": [
+      "android",
+      "jetpack-compose",
+      "kotlin"
     ],
     "mobile-developer": [
       "android",

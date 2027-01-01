@@ -969,6 +969,7 @@ Hosted skills
 - **[igamingsychov/watch-igaming](https://github.com/igamingsychov/watch-igaming)**: Source for `watch-igaming`.
 - **[imuratalpay/ghost-cursor](https://github.com/imuratalpay/ghost-cursor)**: Source for `ghost-record`.
 - **[imuratalpay/ui-diff](https://github.com/imuratalpay/ui-diff)**: Source for `ui-diff`.
+- **[ivan-magda/mobile-design-skills](https://github.com/ivan-magda/mobile-design-skills)**: Source for `mobile-design-android`.
 - **[jackpan123/architecture-diagram-skill](https://github.com/jackpan123/architecture-diagram-skill)**: Source for `architecture-diagram-svg`.
 - **[jackpas23/pitstop](https://github.com/jackpas23/pitstop)**: Source for `pitstop-queue-review`.
 - **[jcamara-oink/bebee-mcp-docs](https://github.com/jcamara-oink/bebee-mcp-docs)**: Source for `bebee-jobs-salaries`.
