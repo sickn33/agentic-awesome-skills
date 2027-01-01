@@ -1,6 +1,6 @@
 ---
 name: "godot-csharp"
-description: "C# and .NET in Godot 4.7: partial node classes, the PascalCase lifecycle, [Export] and [Signal], signals as C# events, the .csproj and calling GDScript."
+description: "C# and .NET in Godot 4.8: partial node classes, the PascalCase lifecycle, [Export] and [Signal], signals as C# events, the .csproj and calling GDScript."
 risk: "critical"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-csharp/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -48,12 +48,11 @@ the .NET framework. Keep an older project's toolchain unless migration is reques
      then `grep -nE "SCRIPT ERROR|^ERROR:" run.log`. An unhandled exception in a callback is
      logged as an `ERROR:` with its stack trace and the game keeps running, so the exit code
      stays 0.
-   - If `godot-nodes-scenes` is installed, `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
-     catches broken script and scene paths in `.tscn` files and in `GD.Load()`-style calls.
+   - Check script and scene paths in `.tscn` files and `GD.Load()` calls against the project tree.
+     The optional upstream scene checker is absent from the catalog. Never run a similarly named local script by assumption.
    - For behaviour tests in CI, follow `godot-gdscript-headless-testing`; build before the
      test step.
 
-## Patterns
 
 ## Continue the workflow
 

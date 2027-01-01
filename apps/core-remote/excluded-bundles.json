@@ -872,8 +872,8 @@
     "reason": "The ENet test uses a local client but does not explicitly bind its test server to loopback."
   },
   "godot-nodes-scenes": {
-    "fingerprint": "sha256-1f9375b0c51dba25cdaa8c4b3fd0c50929c517f58f2f858f79f7bdd1c18a30c2",
-    "reason": "Scene changes require check_godot_project.py, which is absent from the bundle."
+    "fingerprint": "sha256-2a182a7f4d78e869b5f1c12eb6aea31defaa1543d206516024d874d91d4e78d7",
+    "reason": "The required scene rename and resource UID checks depend on check_godot_project.py distributed separately upstream."
   },
   "godot-physics": {
     "fingerprint": "sha256-f1b00669113496619d6b5c67faab1ecdcd85a45aee444dff5fc4d669ff37011d",
