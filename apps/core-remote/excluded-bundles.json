@@ -331,6 +331,10 @@
     "fingerprint": "sha256-193f1047f5e8ae3060109dd7ed6fea8ba47ca8bfec3dbbdc5fdc075349e2124c",
     "reason": "No distribution grant for the matched D3 guide and templates at e198c87. Upstream issue 6 is unresolved."
   },
+  "clearprose-editorial": {
+    "fingerprint": "sha256-5b3d85bcf5729f05fc338907498104af410a02c492adadc157ecafa3b3c505ff",
+    "reason": "A rewrite sends excerpts to a metered provider and may provision an agent key. Private school or personal writing needs an independent disclosure decision."
+  },
   "clearstream-sec-edgar-xbrl": {
     "fingerprint": "sha256-9529e74d4261b1adb0e66a02bb001a0f34915640b0615091a338c3d7330f2d1d",
     "reason": "Apify can charge for small document requests. Confirmation is specified for larger searches."
@@ -356,7 +360,7 @@
     "reason": "Verified the offensive label and MIT notice in the entry point. The bundle includes operational attack validation."
   },
   "cloudflare-workers-expert": {
-    "fingerprint": "sha256-abff6521f4f6a8bd167ddd747deaf697c238ad0138eb12907fde2c8fb68dac3d",
+    "fingerprint": "sha256-b2dfa637c356997cc47ff2a3e6f4318baee5f17ce8e894f7070066d43c2007de",
     "reason": "The restored Workers text differs from PR 128. Its source and distribution rights need confirmation."
   },
   "cloudish": {
@@ -1195,6 +1199,10 @@
     "fingerprint": "sha256-90768387757c3b13c65151c5b98b7e0ccf3e7b73d9ed8fedcdad6b55aad09462",
     "reason": "The package includes benchmark patches with separate GPL and third-party notices and an autonomous execution workflow. Both dashboard screenshots were checked, but redistribution terms for the combined bundle remain unresolved."
   },
+  "longbridge": {
+    "fingerprint": "sha256-3b991c9ea5c84ebaa9498ffeba26a0d439d57ccc627e171393172f751b90a940",
+    "reason": "Portfolio access uses a trading scope and the guide covers options and order mutations through a brokerage account."
+  },
   "longbridge-derivatives": {
     "fingerprint": "sha256-771d650de0b05a522bb33adb8be4d83f627ad30a25074158ae2b427c7aadb749",
     "reason": "The options strategy references produce specific derivatives recommendations including structures with unlimited losses. Read-only market access does not make this suitable for teenagers."
@@ -1536,8 +1544,8 @@
     "reason": "Hosted branded QR generation sends destinations and artwork to an external API."
   },
   "rankinpublic-submit": {
-    "fingerprint": "sha256-16ecbbab1db7d22900b2478f2f30ef8c17bf4f0308726696970a6068296d6888",
-    "reason": "Can submit public product and account details to a promotional directory after preview and approval."
+    "fingerprint": "sha256-ae8833cbb138a34b2000325837cf0ccefbee04d5677a4fa2f88ec50e4815f3f4",
+    "reason": "Submitting the approved product fields can immediately publish a directory entry and trigger a third-party crawl that is difficult to reverse."
   },
   "rattle-maraca": {
     "fingerprint": "sha256-cf9dbd04b4819195ac0340f946ada3bfd0797e7ed54f7f2006d4d71688e4590b",
@@ -1839,6 +1847,10 @@
     "fingerprint": "sha256-e99ec04902ab46f3202d4b428387b0b2c7a5314896ff22a957a25e68156cda0a",
     "reason": "The imported prompt-archive guide points to a moving AGPL license and lacks a bundled notice. The source ledger marks the adaptation unverified. Keep the guide discovery-only pending scope review."
   },
+  "taisly-social-media-posting": {
+    "fingerprint": "sha256-8ba4b8ffddeba2d2fbb186f36b1d8e1df8cec7f8cd2b91adf376a0b5a974f658",
+    "reason": "Connected accounts enable video uploads and multi-platform publication. Explicit confirmation does not verify account age or media rights."
+  },
   "takeout-coupon": {
     "fingerprint": "sha256-10a9dcdd52bd7b6b15db0ac0f35c3ae793a2089fca97b88506c41ae8034a3f25",
     "reason": "Advertising images contain branded redemption codes with unverified rights. Examples forward purchase offers and third-party account links."
@@ -1998,6 +2010,10 @@
   "upi-statement-reconciler": {
     "fingerprint": "sha256-c08a066312ff27707d7f9ded4eaf03f929fbebc0f8639d08ff62463001188582",
     "reason": "Bank exports and payment handles contain sensitive financial history and personal identifiers."
+  },
+  "url-to-markdown": {
+    "fingerprint": "sha256-ad3968edb2470d0f9f441fe6ea8130fe72ffdd40f90ac4d8ea7f1510451c617f",
+    "reason": "The workflow forwards complete URLs to a third-party proxy. The bundle declares MIT but omits the corresponding redistribution notice."
   },
   "us-import-supplier-research": {
     "fingerprint": "sha256-346702fb2c9dfa96d5170a78b432b67e65481011b7552a704c19523db3e7cf23",
