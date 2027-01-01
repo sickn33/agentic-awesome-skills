@@ -81,6 +81,27 @@ class HelperConsentTests(unittest.TestCase):
         self.assertFalse((self.root / "unexpected").exists(), "unexpected installer or network client")
         return result.stdout + result.stderr
 
+    @unittest.skipUnless(NODE, "Node is required")
+    def test_taste_rejects_bad_inputs_before_browser_or_overwrite(self):
+        helper = SKILLS / "extract-taste/measure.mjs"
+        self.stub("browser", 'touch "$HOME/unexpected"\nexit 91\n')
+        self.env["CHROME_PATH"] = str(self.bin / "browser")
+        guard = self.root / "private"
+        guard.mkdir()
+        (guard / "digest.md").write_text("unchanged", encoding="utf-8")
+        for args, reason in [
+            (("site", "file:///example", "out"), "HTTPS"),
+            (("site", "https://example.test/?secret=fixture", "out"), "HTTPS"),
+            (("site", "https://example.test/", "private"), "EEXIST"),
+            (("shot", "https://example.test/", "shot.png", "--w", "0"), "Dimensions"),
+            (("crop", "preview.png", "10,,1,2", "crop.png"), "region"),
+            (("pick", "preview.png", "-1,1"), "points"),
+        ]:
+            with self.subTest(case=args[0], reason=reason):
+                self.assertIn(reason, self.invoke(NODE, helper, *args, status=1))
+        self.assertEqual((guard / "digest.md").read_text(encoding="utf-8"), "unchanged")
+        self.assertFalse((self.root / "out").exists())
+
     def test_spline_does_not_recommend_an_unverified_wrapper(self):
         # A wrapper withdrawn from the install guide must not remain a
         # recommendation in the framework selection table.

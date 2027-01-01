@@ -687,6 +687,10 @@
     "fingerprint": "sha256-1d966cbc0e17ca360ba95765dd7ad9371e7155f5ee52e958ea917a813804501f",
     "reason": "Distribution compatibility needs review for CC BY-NC adaptations alongside separately licensed code."
   },
+  "extract-taste": {
+    "fingerprint": "sha256-01fcc15baec4b239e4077528e66116502d33c5eb2c832071c960243dfa5cd82a",
+    "reason": "The measurement helper launches a browser on remote pages and local HTML, runs active content and saves captures that can contain sensitive material. Network isolation requires a separate environment."
+  },
   "face-search": {
     "fingerprint": "sha256-f1128e28150f691306836659dc72d6c08b9c4f48817afc6506aac3079365ab6d",
     "reason": "Biometric indexing and selfie search support template retention even with consent requirements."
