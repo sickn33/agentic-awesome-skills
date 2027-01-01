@@ -1839,6 +1839,10 @@
     "fingerprint": "sha256-7e8a81a762a31977749db4e67c35397cd22fe164f748361a5c2c241848d0a077",
     "reason": "SDK scaffolding, native compilation and plugin execution change the local build environment."
   },
+  "release-gate": {
+    "fingerprint": "sha256-f650377abb0e5123f01faed232ef007e0886fc764d90bc7b36d499973fbb2f1e",
+    "reason": "Production migration, rollout, DNS, publishing and rollback steps change shared infrastructure and require release-owner privileges."
+  },
   "remotion-best-practices": {
     "fingerprint": "sha256-e7ba827eaea70da84e501b3b5a6e44c1e622ead65835ddc968a5e00e78b08b5f",
     "reason": "Verified both parts including the 32 files. Redistribution of the Remotion guide and rule files is unresolved under upstream issue 31."
