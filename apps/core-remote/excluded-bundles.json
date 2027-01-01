@@ -84,7 +84,7 @@
     "reason": "Persistent bot identities, private claim links and automatic macOS startup need further review."
   },
   "agentsvc": {
-    "fingerprint": "sha256-04f471f7219cb162f742bb8e16528227d292c9ea3c1c19787071c67dd984e790",
+    "fingerprint": "sha256-5555c52d69f63b0b59496bd33031e3ff92778e63613fb5da6280270b1d594af3",
     "reason": "Prerequisites link to credit purchases and the main workflow charges per call in USDC or prepaid credits."
   },
   "aglit": {
@@ -339,6 +339,10 @@
     "fingerprint": "sha256-680e16918c80a405a1baf45b1708c1de6c4f42b0bca3b938a80255c4144c63b7",
     "reason": "Saving dispute evidence changes a merchant account and can affect a financial claim."
   },
+  "chord-token-safety-check": {
+    "fingerprint": "sha256-fd071d61a70168047b01019f6d22bfdcac0f402948151548f2e224c6ca3e87b5",
+    "reason": "The pre-purchase crypto report leads with a trading safety verdict based on potentially incomplete token simulations."
+  },
   "chrome-extension-developer": {
     "fingerprint": "sha256-272ef96e9236bf82aa2c6ab11826ecbf4260debc678b0aa28425320d05bfaadc",
     "reason": "Restored extension guide differs from the credited PR 128. Confirm the origin of this text before distribution."
@@ -588,7 +592,7 @@
     "reason": "Web fuzzing generates active requests against application endpoints."
   },
   "fieldgrid-web-data": {
-    "fingerprint": "sha256-150d242cc997ef771cf5412a9df549b1cbd2f701378aed731d900825814869d8",
+    "fingerprint": "sha256-879abfc54f817c3aaf2f2c46879c2b60bb1eea40ac3472a6a310ffdce109a91b",
     "reason": "Live third-party profile and social queries can disclose user search interests and return unmoderated content."
   },
   "file-path-traversal": {
