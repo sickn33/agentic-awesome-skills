@@ -15,19 +15,22 @@ public class Chaser : MonoBehaviour
     [SerializeField] private float repathInterval = 0.2f;
     private NavMeshAgent _agent;
     private float _nextRepath;
+    private bool _requested;
 
     private void Awake() => _agent = GetComponent<NavMeshAgent>();
 
     private void Update()
     {
-        if (!target || Time.time < _nextRepath) return;
+        if (!target || !_agent.isActiveAndEnabled || !_agent.isOnNavMesh || _agent.pathPending || Time.time < _nextRepath) return;
         _nextRepath = Time.time + repathInterval;
-        _agent.SetDestination(target.position);
+        _requested = _agent.SetDestination(target.position);
     }
 
     // pathPending guards the frames before the first path exists.
     public bool HasArrived() =>
-        !_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance;
+        target && _requested && _agent.isActiveAndEnabled && _agent.isOnNavMesh &&
+        !_agent.pathPending && _agent.pathStatus == NavMeshPathStatus.PathComplete &&
+        _agent.remainingDistance <= _agent.stoppingDistance;
 }
 ```
 
@@ -37,8 +40,8 @@ public class Chaser : MonoBehaviour
 public static bool CanReach(NavMeshAgent agent, Vector3 destination)
 {
     var path = new NavMeshPath();
-    agent.CalculatePath(destination, path);
-    return path.status == NavMeshPathStatus.PathComplete;   // Partial means another island
+    return agent.isActiveAndEnabled && agent.isOnNavMesh &&
+        agent.CalculatePath(destination, path) && path.status == NavMeshPathStatus.PathComplete;
 }
 ```
 
@@ -63,6 +66,7 @@ public class LevelNav : MonoBehaviour
         Quaternion toLocal = Quaternion.Inverse(transform.rotation);
         link.startPoint = toLocal * (ledge - transform.position);
         link.endPoint = toLocal * (landing - transform.position);
+        link.agentTypeID = surface.agentTypeID;
         link.width = 1f;
         link.bidirectional = false;
         return link;
@@ -103,7 +107,7 @@ Say which path you used.
 - **Agent does not move or warps to the origin.** It is not on the baked mesh, or no surface
   is baked or enabled (only enabled surfaces on active GameObjects load their data). Snap the
   spawn with `NavMesh.SamplePosition` and move it with `agent.Warp`, not the Transform.
-- **`PathPartial`.** The target is on another island. Add a `NavMeshLink` or extend the
+- **`PathPartial`.** The target may be on another island. Check area restrictions first. Add a `NavMeshLink` or extend the
   geometry so one surface covers both; a partial path only reaches the near edge.
 - **Agents ignore new geometry.** The mesh is baked data. Runtime props need a carving
   `NavMeshObstacle` or a `BuildNavMesh()`.
