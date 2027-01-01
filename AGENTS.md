@@ -41,6 +41,8 @@ Every command, script, reviewer, or gate described as mandatory must exist on th
 
 ### Mandatory Maintainer Workflow
 
+During an authorized maintenance sweep, repair verifiable defects yourself. Do not request author edits or wait for replies to earlier requests. If the original PR cannot pass admission, use a maintainer replacement PR for eligible work with original credits and your own evidence. Follow the contribution intake guide for limits and blockers.
+
 For every repository maintenance sweep, PR merge batch, maintainer-side PR repair, canonical synchronization, combined Security/Quality cleanup and merge, or tag/release request, **always invoke and follow the `antigravity-maintainer-batch-release` skill before triage or mutation**. If the client has not installed or discovered that skill, read and follow the repository-canonical copy at `skills/antigravity-maintainer-batch-release/SKILL.md`. This is a hard gate, including when the user asks for direct merges or a direct update to `main`; do not substitute a generic Git or GitHub workflow.
 
 Treat `main` as pull-request-only; use `npm run merge:batch` with strict protection and no admin bypass. Follow [the maintenance contract](docs/maintainers/maintenance-contract.md) for resumable review, release-only snapshots, immutable artifact publication and independent catalog revisions. Ordinary merges generate ephemeral validation data; general tracked distribution refresh belongs to protected release PRs. The maintenance contract defines narrow owner-only exceptions for byte-identical lockfile replica repairs and Codex marketplace manifest hotfixes; all checks and strict protection remain required.
@@ -113,6 +115,6 @@ Every stable release and prerelease requires **zero pending Core reviews**. In a
 
 Before release preparation, verify the full recorded cycle on exact current main. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Explicitly record `--prs none` for a release-only cycle. Follow the [maintenance contract](docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier) for proof and revalidation, and [release finalization](docs/maintainers/release-finalization.md) for hosted verification. Run release steps only when authorized.
 
-Canonical skill-tree PRs must pass mandatory evidence admission in `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops an active merge. Follow [contribution intake](docs/maintainers/contribution-intake.md) for proportionate, author-actionable evidence and restricted bundles.
+Canonical skill-tree PRs must pass mandatory evidence admission in `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops an active merge. Follow [contribution intake](docs/maintainers/contribution-intake.md) for ordinary review, sweep repairs, evidence and restricted bundles.
 
 Use [component validation](docs/maintainers/component-validation.md) for cache trust, full protected checks and timing. For release tooling repairs, follow the contract's isolated `release:rehearse` procedure while preserving any active release and its installed skill.

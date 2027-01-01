@@ -25,3 +25,28 @@ for(const file of files) {
 const sweep=fs.readFileSync(path.join(root,'docs/maintainers/maintainer-sweep.md'),'utf8');
 assert.doesNotMatch(sweep,/attestation only on Jev/i);
 assert.match(sweep,/Review \*\*every\*\* changed skill tree/);
+
+// A sweep owns repairs even if a contributor was previously asked for edits.
+const read=name=>fs.readFileSync(path.join(root,name),'utf8');
+const entryPoints=['AGENTS.md','.github/MAINTENANCE.md',canonical+'/SKILL.md'];
+const guides=['docs/maintainers',canonical+'/references'];
+const policies=guides.flatMap(dir=>['maintenance-cycle.md','maintenance-contract.md','contribution-intake.md'].map(n=>dir+'/'+n));
+for(const file of [...entryPoints,...policies]) {
+ const text=read(file).replace(/\s+/g,' ');
+ assert.match(text,/During an authorized maintenance sweep, repair verifiable defects yourself/i,file);
+ assert.match(text,/Do not request author edits or wait for replies/i,file);
+ assert.match(text,/replacement PR/i,file);
+ assert.doesNotMatch(text,/ask the author to (?:fix|fill)|return (?:substantive author-actionable defects|author-owned corrections)|small maintainer repairs remain discretionary/i,file);
+}
+const intake=guides.map(dir=>read(dir+'/contribution-intake.md'));
+const repairSection=text=>text.split('## Authorized maintenance sweeps\n')[1]?.split('\n## ')[0];
+assert.ok(repairSection(intake[0]));
+assert.equal(repairSection(intake[1]),repairSection(intake[0]));
+for(const text of intake) {
+ assert.match(text,/In ordinary review, contributors correct submission defects/);
+ assert.match(repairSection(text),/preserve authorship, coauthors, licenses and notices/);
+ assert.match(repairSection(text),/provide your own evidence/);
+ assert.match(repairSection(text),/record the specific blocker and continue independent work/);
+ assert.match(text,/Do not manufacture tests, rewrite contributor bodies/);
+}
+assert.match(read(canonical+'/agents/openai.yaml'),/without requesting or waiting for author edits/);

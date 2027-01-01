@@ -90,6 +90,8 @@ npm run maintenance:cycle -- start --state-dir /absolute/private/state --prs 123
 npm run maintenance:cycle -- intake --state-dir /absolute/private/state
 ```
 
+During an authorized maintenance sweep, repair verifiable defects yourself. Do not request author edits or wait for replies to earlier requests. Treat an incomplete submission as a prompt to investigate. Follow the [replacement PR procedure](contribution-intake.md#authorized-maintenance-sweeps) when the original cannot pass admission. Record the original head, repair, replacement and final disposition. Keep unresolved originals in scope.
+
 Intake returns every PR, including each blocker and the required next action.
 A blocked first PR does not suppress the rest. Intake requires an OPEN PR; closed, already-merged or unknown states stop before analysis or workflow approval and never return `prepared`. Exclude closed PRs; for a merged PR, use merge resume to verify ancestry without another write or repeated content review. Read the complete changed skill
 trees once; `npm run maintainer:dossier -- --prs 123,124 --output /absolute/private/dossier.json`
@@ -384,7 +386,7 @@ Record a separate overall start/end covering source review through final
 
 Write/review the changelog against the actual tag diff before pushing its PR;
 exclude pre-existing behavior and maintainer bookkeeping from skill counts.
-Do not create a second correction PR for a known error in an unmerged first PR.
+Fix errors in your own open release PR on its branch. Do not open a second release PR for the same version.
 `release:prepare` already runs its suite. Do not run `release:preflight` first
 unless diagnosing a specific failure: it is now an isolated diagnostic preview
 and discards expected generated drift without modifying source main.
