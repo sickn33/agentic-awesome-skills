@@ -851,17 +851,9 @@
     "fingerprint": "sha256-7bc13f67e53414570ee1723d88eddb20395ee364aec929f4b1c1307d34fd9800",
     "reason": "Mixer verification requires an external check_audio_buses.gd script."
   },
-  "godot-multiplayer": {
-    "fingerprint": "sha256-fae8b9105d8b9ce24ec4cadaf9d0af0d9df5a3f940140bc2edd1e86c50cb61f6",
-    "reason": "The ENet test uses a local client but does not explicitly bind its test server to loopback."
-  },
   "godot-nodes-scenes": {
     "fingerprint": "sha256-2a182a7f4d78e869b5f1c12eb6aea31defaa1543d206516024d874d91d4e78d7",
     "reason": "The required scene rename and resource UID checks depend on check_godot_project.py distributed separately upstream."
-  },
-  "godot-ui-control": {
-    "fingerprint": "sha256-9fd33bbed9fcb6e8898602584127cec0128477df9615608237564a676045a1a6",
-    "reason": "Theme and font changes require an external check_godot_project.py script."
   },
   "greatpages-landing-page": {
     "fingerprint": "sha256-650e1b7f86ffff85dcc33086a4e0ef605250d8eecb1d7cd3aa09215a96eebb52",

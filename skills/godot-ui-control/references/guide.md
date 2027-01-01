@@ -23,8 +23,10 @@ func _ready() -> void:
         if child is Button:
             child.pressed.connect(_on_button_pressed.bind(child.name))
     # Give the first button focus so a gamepad can navigate immediately.
-    if get_child_count() > 0:
-        (get_child(0) as Control).grab_focus()
+    for button in get_children():
+        if button is Button and button.is_visible_in_tree() and not button.disabled and button.focus_mode == Control.FOCUS_ALL:
+            button.grab_focus()
+            break
 
 func _on_button_pressed(which: StringName) -> void:
     match which:

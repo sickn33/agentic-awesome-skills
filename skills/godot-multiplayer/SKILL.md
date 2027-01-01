@@ -1,6 +1,6 @@
 ---
 name: "godot-multiplayer"
-description: "Godot 4.7 high-level multiplayer: ENet host and join, @rpc with rpc_id(), MultiplayerSpawner and MultiplayerSynchronizer, with a two-instance headless test."
+description: "Godot 4.8 high-level multiplayer: ENet host and join, @rpc with rpc_id(), MultiplayerSpawner and MultiplayerSynchronizer, with a two-instance headless test."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-multiplayer/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -33,8 +33,9 @@ work (`PacketPeer`); HTTP requests; Roblox → `roblox-networking`; persistence 
 
 ## Core workflow
 
-1. **Create a peer** (`ENetMultiplayerPeer`), call `create_server(port, max_clients)` or
-   `create_client(address, port)`, check the returned `Error`, and assign it to
+1. **Create a peer** (`ENetMultiplayerPeer`). Bind the test server to loopback with
+   [`set_bind_ip("127.0.0.1")`](https://docs.godotengine.org/en/stable/classes/class_enetmultiplayerpeer.html) before creating it. Call `create_server(port, max_clients)` or
+   `create_client("127.0.0.1", port)`, check the returned `Error`, and assign it to
    `multiplayer.multiplayer_peer`. The server's id is always `1`; clients get random
    positive ids.
 2. **Handle connection signals** on `multiplayer`: `peer_connected(id)`,
@@ -55,15 +56,16 @@ work (`PacketPeer`); HTTP requests; Roblox → `roblox-networking`; persistence 
 7. **Validate on the server.** Clients send intent; the server checks it and broadcasts
    results.
 8. **Check with two headless instances before you finish.** Make the game host or join
-   from command-line user args (Pattern 5), then:
+   from command-line user args (Pattern 5). Run in a fresh test copy with unused log paths and `timeout` available.
 
    ```bash
    timeout 20 godot --headless --path . -- --host > server.log 2>&1 &
    sleep 2
-   timeout 15 godot --headless --path . -- --join 127.0.0.1 > client.log 2>&1
+   timeout 15 godot --headless --path . -- --join > client.log 2>&1
    wait
-   grep -nE "^ *(SCRIPT ERROR|ERROR):" server.log client.log   # no output = pass
-   grep -n "connected" server.log client.log                   # your step-2 prints
+   grep -nE "^ *(SCRIPT ERROR|ERROR):" server.log client.log   # check both logs for errors
+   grep -n "peer_connected " server.log
+   grep -n "connected_to_server" client.log                   # your step-2 prints
    ```
 
    Pass means both logs show the handshake prints and no error lines (RPC "not allowed",

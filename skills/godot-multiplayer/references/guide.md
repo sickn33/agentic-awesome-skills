@@ -10,15 +10,16 @@ const MAX_PLAYERS := 8
 
 func host() -> void:
     var peer := ENetMultiplayerPeer.new()
+    peer.set_bind_ip("127.0.0.1")
     var err := peer.create_server(PORT, MAX_PLAYERS)
     if err != OK:
         push_error("Cannot host: %s" % error_string(err)); return
     multiplayer.multiplayer_peer = peer
     multiplayer.peer_connected.connect(func(id: int): print("peer_connected ", id))
 
-func join(address := "127.0.0.1") -> void:
+func join_local() -> void:
     var peer := ENetMultiplayerPeer.new()
-    var err := peer.create_client(address, PORT)
+    var err := peer.create_client("127.0.0.1", PORT)
     if err != OK:
         push_error("Cannot join: %s" % error_string(err)); return
     multiplayer.multiplayer_peer = peer
@@ -45,7 +46,7 @@ func request_fire() -> void:
     if not multiplayer.is_server():     # ignore copies relayed to other clients
         return
     var sender := multiplayer.get_remote_sender_id()
-    if not _can_fire(sender):           # server-side validation
+    if sender != get_multiplayer_authority() or not _can_fire(sender):           # server-side validation
         return
     spawn_projectile.rpc(sender)        # tell everyone to spawn it
 
@@ -119,8 +120,7 @@ func _ready() -> void:
     if "--host" in args:
         host()
     elif "--join" in args:
-        var i := args.find("--join")
-        join(args[i + 1] if i + 1 < args.size() else "127.0.0.1")
+        join_local()
 ```
 
 ## Gotchas
@@ -178,7 +178,7 @@ func _ready() -> void:
 
 ## Version notes
 
-Last verified: 2026-12-20 against Godot 4.8-stable: the notes below match the 4.8 class
+Upstream verification of the original examples on 2026-12-20 against Godot 4.8-stable: the notes below match the 4.8 class
 reference and `multiplayer_spawner.cpp`, and its GDScript snippets were compile-checked on a 4.8 headless binary,
 with errors only for names your project supplies (API cheat sheets were checked name by name
 against the 4.8 class reference). Patterns 1, 3, 4 and 5 pass the repo's two-instance
