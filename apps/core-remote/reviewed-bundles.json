@@ -3125,7 +3125,7 @@
   "threejs-loaders": "sha256-5a85c88a9c2e6d8e4610ea407ab484c420b6b969d4b91de3402896b4c13e7450",
   "threejs-materials": "sha256-5b69a0843af73d518c41047013ef05597c1ddb03965e6429abb41187c530d1c9",
   "threejs-materials-lighting": "sha256-feca740f7df443c0861a248626172f2d1d2993ababd32deef9c0b287880b1542",
-  "threejs-postprocessing": "sha256-8ef339fa9dc0547e1a1df9c9300966a41dcad865c686cdc8b28df67b96348ea1",
+  "threejs-postprocessing": "sha256-1ccd6227f34c6e7ec2515475b32f9cb08359b15cd3e8bb6efef731be7d431b8e",
   "threejs-scene": "sha256-4e6f8fa10f3f12f018eafdfd52b851387502c2f32a48c42f6e0108483e88c945",
   "threejs-scene-setup": "sha256-7c66d17ac95bd4c722a3217dd9e9712b994e84dc5f3f7b4fd59314f5bf9ae6f6",
   "threejs-shaders": "sha256-01c7e7e38647321e409f19d4d4e7d61a77670ba7094cbe377a2845ae6ff18458",
