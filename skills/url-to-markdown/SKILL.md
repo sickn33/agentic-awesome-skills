@@ -54,7 +54,7 @@ Use `X-Format: markdown` for bare page text. Check `X-RateLimit-Limit`, `X-RateL
 
 ## Workflow
 
-1. Preserve the user-provided target exactly.
+1. Confirm the user authorizes sharing the complete URL and page content with ReplyNodes. Use only a verified public HTTP(S) target free of secrets, tracking identifiers, personal data and private paths. If unsure, skip the proxy. Preserve the approved URL as data and never splice untrusted text into shell syntax.
 2. Request `https://md.replynodes.com/<target>` with a GET.
 3. Use the returned Markdown as source material for the requested task.
 4. Cite or link the original target in the result.

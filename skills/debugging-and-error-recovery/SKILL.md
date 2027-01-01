@@ -105,20 +105,12 @@ Which layer is failing?
 └── Test itself     → Check if the test is correct (false negative)
 ```
 
-**Use bisection for regression bugs:**
-```bash
-# Find which commit introduced the bug
-git bisect start
-git bisect bad                    # Current commit is broken
-git bisect good <known-good-sha> # This commit worked
-# Git checks out midpoint commits and runs this at each one. Exit 0 is good, 125 is
-# "cannot be tested, skip it", any other code up to 127 is bad.
-# Substitute the repository's build and focused-test commands.
-git bisect run sh -c 'npm run build || exit 125; npm test -- path/to/repro.test.js'
-git bisect reset                  # Return to where you started
-```
+**Use bisection for regression bugs.** Work in an authorized disposable clone. Keep the reproducer outside the checkout so historical files cannot overwrite it. Review each revision before execution. Use an isolated environment without credentials or network access. Prefer static comparisons if you cannot isolate the test.
 
-If the reproduction test is new, bisect before you commit it. An untracked file stays in place at every checkout. A committed one is missing from the older commits, so the runner finds no test there, and bisect blames the commit that added the test.
+1. Verify the good and bad endpoints with the same trusted test. Confirm the test actually ran.
+2. Start `git bisect start "$BAD_COMMIT" "$GOOD_COMMIT"` using verified commit IDs. Inspect each selected revision and its dependencies before testing.
+3. Mark `git bisect good` only for a verified pass and `git bisect bad` only for the target regression. Use `git bisect skip` for missing prerequisites, build failures unrelated to the regression or inconclusive results.
+4. Save the evidence, including ambiguous ranges, and finish with `git bisect reset` even after interruption.
 
 ### Step 3: Reduce
 

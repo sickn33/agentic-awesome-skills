@@ -2,7 +2,7 @@
 name: arcmira-find-quotes
 description: "Search indexed YouTube and podcast transcripts for quotes, speakers and clip boundaries with timestamped source links using Arcmira."
 category: research
-risk: safe
+risk: critical
 source: https://github.com/arcmira/mcp/tree/v0.10.6/plugins/arcmira/skills/find-quotes
 source_repo: arcmira/mcp
 source_type: official

@@ -43,7 +43,7 @@ bar become findings.
 - Never report what CI already catches (type errors, lint, formatting, missing imports, failing tests).
   Never report naming, style, or "consider extracting".
 - `evidence` names the trigger (input, state, timing, or config) and the wrong result (output, crash,
-  or violated invariant). Where a grep or a test settles it, run it and quote the command and output.
+  or violated invariant). Use static search and trusted test evidence from the reviewed revision. Never run PR code. Mark missing runtime evidence explicitly and redact secrets.
   If you cannot name the trigger, you do not have a finding.
 - `confidence`. Findings below the pipeline's `min_confidence` (default 0.5) are dropped before debate.
   - `0.9` to `1.0`: you traced the trigger through to the wrong result.

@@ -5,13 +5,13 @@
 ### Step 1: Establish scope and attribution
 
 Inspect authored inputs behind generated changes. Trace callers to effects
-via [behavior checks](../_shared/behavior-checks.md). Compare base and head under their own contracts with
+using static evidence. Compare base and head under their own contracts with
 fixed events. Check internal orders, newly admitted values, old clients and
 compatibility duty. Retire obsolete expectations.
 
 Charge only introduced or worsened patch impact. A new test cannot date a defect.
 Keep unchanged failures, conditional outcomes and unknown origin as unscored.
-For snapshot review score established current causes. Show a discriminating regression.
+For snapshot review report established current causes. Show a discriminating regression.
 
 Replay omitted and explicit fields through supported client versions,
 configuration and fallback handlers. Trace a failed call through retry,
@@ -65,9 +65,9 @@ metadata and generated output. Keep this check local to the change.
 - T1 requires a failure or setup the reader cannot identify even with runner
   diagnostics. Multiple assertions alone are fine.
 
-Refer systemic issues to brooks-test. Score only independent test repairs.
+Refer systemic issues to brooks-test. Report independent test repairs once.
 
 ## Output
 
-Use PR Review, scope and limits, Iron Law and severity order. Give a
+Use the PR Review heading, scope and limits, then findings in severity order. Give a
 short fix order above five findings.

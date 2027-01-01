@@ -152,12 +152,8 @@
     "reason": "Transcript exports and CLI diagnostics may expose private conversations and configuration despite best-effort redaction."
   },
   "aomi-transact": {
-    "fingerprint": "sha256-ffaa48a4b2e4fd44b335e0427052ea6414fe7317ce75793948a820c36e34f178",
+    "fingerprint": "sha256-68f4367ca00f596e31368307493b745c7a940e7dcbede27d66cf93946547f504",
     "reason": "The Aomi workflow goes beyond wallet inspection to signing and broadcasting transactions with real funds."
-  },
-  "api-and-interface-design": {
-    "fingerprint": "sha256-cb3fa600dd5264e23c68f229e1526234f08b8e6fc8e35674ed43c32df98e2948",
-    "reason": "The TaskAPI design examples and interface guide cite an upstream MIT license without including its copyright and permission notice in the package."
   },
   "api-fuzzing-bug-bounty": {
     "fingerprint": "sha256-8f035b63707b6068d117a1748ae476dd4acbb38d20c581e2eeef1d4e2431cd22",
@@ -192,8 +188,8 @@
     "reason": "The connector exposes confidential store earnings and advertising account metrics."
   },
   "arcmira-find-quotes": {
-    "fingerprint": "sha256-09bbd19b18736d5b6940ddff8086f17c86d128672b1627b0cdd073f6db10154d",
-    "reason": "A short quote lookup can charge for a full episode and draw on an on-demand budget after plan credits run out. The safe read label does not reflect this exposure."
+    "fingerprint": "sha256-2965b49a8e55084b3065ab415cc79e430ad25f9312929577c8bc1663a102f038",
+    "reason": "Even a short quote lookup may trigger full-episode transcript charges and consume an on-demand budget after plan credits run out."
   },
   "artifact-renderer": {
     "fingerprint": "sha256-80a367f4bdddf738c63f8262094f495fcaeb5f5974d74abf01fb4b88d37d56e6",
@@ -248,8 +244,8 @@
     "reason": "Paid lead enrichment combines hiring posts and public developer contact information for sales prospecting."
   },
   "babysit-pr": {
-    "fingerprint": "sha256-61a74c5c3d3a1b09dd391ad88c4f6dd2ccc81657a92cd90953b9eb1247e252f6",
-    "reason": "The review loop pushes fixes, posts public replies and resolves remote threads through authenticated forge accounts. The upstream MIT notice is missing."
+    "fingerprint": "sha256-14385a5dbb1aaee33a1122eac87c812e637b2103c02fcfcba8a77e8416482d01",
+    "reason": "The review loop pushes fixes, posts public replies and resolves remote threads through authenticated forge accounts."
   },
   "backend-development-feature-development": {
     "fingerprint": "sha256-bf5e0ff071f2b3337519fa67fbb5ff2a803e1e6485d6fd4bc34fc4fafac81b84",
@@ -343,25 +339,9 @@
     "fingerprint": "sha256-67e78f40af210cbda1f6499df2a9e41974d63bebf53ee50e182e327ed73cfc53",
     "reason": "The authentication guide includes operational credential attacks inappropriate for the public teen endpoint."
   },
-  "brooks-audit": {
-    "fingerprint": "sha256-cd04220dbf08f80c6e066bdbfcc52064bc5d49457b36e2b42a841efc987d9047",
-    "reason": "The architecture and onboarding guides lack the upstream MIT notice and the shared reading plan required for scoring."
-  },
-  "brooks-debt": {
-    "fingerprint": "sha256-7c8aa4017bb99f67d6af0d1a74d88b16ecb9da8d65d57c1ffeb2b5113f7db674",
-    "reason": "The Brooks-Lint debt guide and assessment reference an upstream MIT license without including the copyright and permission notice in the bundle."
-  },
   "brooks-harness": {
-    "fingerprint": "sha256-4c6fc2893d02024818db3ab5afa4b1bf3ed6486c461388943dc531365b5eac2c",
+    "fingerprint": "sha256-d6a01a4b99f4a6ef624d71068d7962d7a85b972c99bfd629681a2b69f18ac998",
     "reason": "The orchestration stages invoke external agent definitions, repository scripts and a release manager absent from this bundle."
-  },
-  "brooks-review": {
-    "fingerprint": "sha256-a9990ab464079349805ab8ef9b64f6eb3cae1621886f65d5b60fe0258e36ba92",
-    "reason": "The second review document references absent shared procedures and the bundle has no retained MIT notice for the upstream review guide."
-  },
-  "brooks-test": {
-    "fingerprint": "sha256-c0f305d381eff60fd874ce105fda5d13ca473cd1699bccc5d6bb5d5547549b40",
-    "reason": "The test-quality bundle lacks the upstream MIT notice and its companion guide labels unmeasured runtime critical despite the main guide requiring measurement."
   },
   "browser-extension-reverse": {
     "fingerprint": "sha256-b1393c97d063a158eb8e1c5b47862370af5a72fe708897330bd64443747f4701",
@@ -404,8 +384,8 @@
     "reason": "The retirement flow spends USDC on an irreversible carbon credit transaction, even with confirmation."
   },
   "career-ops": {
-    "fingerprint": "sha256-d561a49be3532fd1ad61891768742a6c35eafa35e2bc3e05119aab7af4320d62",
-    "reason": "The adapted job-search router links to an upstream MIT license without distributing the notice and routes private CV data through application workflows."
+    "fingerprint": "sha256-bb24690a5b4800b43c2503a7fc42550f8b4f6ddc2a7a0409cf17233dcf385809",
+    "reason": "The job-search router spans credentialed portal scans, application tracking and CV distribution using a separate automation runtime and private employment data."
   },
   "cargurus-used-car-listings": {
     "fingerprint": "sha256-790adb22a0f2a96c4023e545d44da8ed32b0943ebad1e37d8ec364e16be6177f",
@@ -478,10 +458,6 @@
   "cocomem": {
     "fingerprint": "sha256-2e50c06351da47e67d337a9322e173f423549ba4b0aa5715b12013e61ae0f511",
     "reason": "Raw session reads and cross-project SQL examples expose historical prompts and adjacent tool results beyond the requested project."
-  },
-  "code-simplification": {
-    "fingerprint": "sha256-2051f2a8fb539576a713fd28ffb69c40e4634452eec87da47966b247de05de32",
-    "reason": "The refactoring guide reproduces Addy Osmani’s examples but links to a moving MIT license without including the copyright and permission notice in the delivered file."
   },
   "compare-ai-chats": {
     "fingerprint": "sha256-2a49cf04d543ca52c7b161240be99113f46c630a6a013d791245e686f34a1f91",
@@ -564,19 +540,15 @@
     "reason": "Paid lookups cover unlisted personal contacts and property owners without excluding residential addresses."
   },
   "debate-review": {
-    "fingerprint": "sha256-41e6324e31b93306dbdbd2bcd93cd2bde0c70c5998f89ca032ac73f0dd33f240",
-    "reason": "Both reviewer briefs call for running tests at the untrusted PR head. The separate relay runtime and its execution isolation cannot be verified from this bundle."
-  },
-  "debugging-and-error-recovery": {
-    "fingerprint": "sha256-c19824a252d1a94bc08e2f62def7bda9e19708652e414f938f23799f2c84dbba",
-    "reason": "The debugging guide omits the upstream MIT notice and its bisection example executes historical build and test scripts across revisions."
+    "fingerprint": "sha256-e65f19489320afd421e00b70b47534bd09663199b3aefd07ce3c733547f4e763",
+    "reason": "Two external reviewers process repository data through a separate relay, and the workflow can publish inline comments with the operator’s forge credentials."
   },
   "deckc": {
     "fingerprint": "sha256-b09be971505b446952b54a1bf4f34f59940fee6bb017d8f8b5df9c29bbe5a1ac",
     "reason": "Compiling presentation files requires installing or verifying an external binary with local write access."
   },
   "define-my-content-pillars": {
-    "fingerprint": "sha256-3535b41416a6c71f2b21829175d766cc21460083297bff35fa58f18f4337fa01",
+    "fingerprint": "sha256-f97c9f0e2a64b9e4cb25e9cc58f5a63810067ee7aba2c08d7d57d72f51e3043e",
     "reason": "The optional paid connector accesses full account history, engagement and voice patterns. Self-selected public samples would suffice for the exercise."
   },
   "deja-handoff": {
@@ -594,10 +566,6 @@
   "delegate-setup": {
     "fingerprint": "sha256-f19d46f678890f517c0733360ff7489dd8e5062e95d35a67f8b424290afd9ece",
     "reason": "The optional usage scan inspects session metadata across coding clients, and trusted global or project writes depend on a separate validator and discovery runtime absent from the bundle."
-  },
-  "deprecation-and-migration": {
-    "fingerprint": "sha256-8bde1367a45a7b3666c49592ba02edac435de065b9f0b3ef4d95448e8094b218",
-    "reason": "The standalone migration playbook refers to the upstream MIT license without distributing the copyright and permission notice for its adapted text."
   },
   "desearch-mcp": {
     "fingerprint": "sha256-bc1cf48fcf3af3ee9ed2ee35fd55c2474cd5af85a57aa1cc43efb1042c48ba70",
@@ -639,10 +607,6 @@
     "fingerprint": "sha256-3e188e1b0757dc7f9e07dde557f4d119fc2e5cef6708f2e14a745fd2d20124e8",
     "reason": "The matched Anthropic guide lacks individual terms. Upstream PR 2341 has not established redistribution permission."
   },
-  "domain-modeling": {
-    "fingerprint": "sha256-a58e8c2cd0825bd12a678123dc0e2e6e90813678c9cc956f938e1d916637dddd",
-    "reason": "The glossary and ADR templates identify Matt Pocock’s MIT source but the standalone package does not carry its copyright and permission notice."
-  },
   "domain-name-finder": {
     "fingerprint": "sha256-696110a63204f9da44bbd7f2bf4348f4ed2de99bb2af99af278fc4e1d1c0d66c",
     "reason": "Proposed names and project ideas are transmitted to a service that retains search words, exposing unpublished project details."
@@ -652,7 +616,7 @@
     "reason": "Managed binary analysis includes practical deobfuscation and debugging."
   },
   "draft-my-comments": {
-    "fingerprint": "sha256-74bf5ac276c4908afff1bb8f035f6b570c324a1e378ca8f7468bb91bdcb23a4e",
+    "fingerprint": "sha256-aa0d7ffc896a6634ec9cf527bea36207a1d6a66c29979ef9c1c74829169866b1",
     "reason": "The optional service scores drafts against an authenticated LinkedIn voice profile. A paid profile comparison exceeds a local drafting task for younger users."
   },
   "droidxray-debug": {
@@ -698,10 +662,6 @@
   "facial-anthropometry-norms": {
     "fingerprint": "sha256-73e8eb856bf640b540e533fb41f77d89c35e8580d60ce893dbb0d9bbfc8d943a",
     "reason": "Facial measurement bands and weighted appearance scores could encourage harmful body comparisons on the teen endpoint."
-  },
-  "fact-check-x-complete": {
-    "fingerprint": "sha256-43d6aa0d94dbcc283deb2c1e1c84f6a45311ffbc4c1501d773e8aefc7c3551d3",
-    "reason": "The Fact-Check-X adaptation includes the upstream Apache license hash and URL but no copy of the Apache 2.0 terms in the distributed bundle."
   },
   "feraterra-arena-trading": {
     "fingerprint": "sha256-7a4de4dd3af4443314ba9dfc3d4dc6157988e4a4977b7cbb7b7bded0a47be1ca",
@@ -760,12 +720,12 @@
     "reason": "The service can write usage logs and account data and returns private font URLs with license restrictions."
   },
   "footval-follow-matches-and-tables": {
-    "fingerprint": "sha256-64f42b7a39005efee7a272b4e00f727336b5dd05526a41227683bf0c4f6a7c99",
-    "reason": "The match guide extends scores into daily ranked predictions for double chance and goal totals with hit rates. The bundled snapshot omits those prediction tools and the MIT notice."
+    "fingerprint": "sha256-bc6c220d60cbae032ba332fe19025d5b24af51aaa755635470ae51a8b0444b6a",
+    "reason": "The match guide extends scores into daily ranked predictions for double chance and goal totals with hit rates. The bundled snapshot omits those prediction tools."
   },
   "footval-value-and-compare-players": {
-    "fingerprint": "sha256-faf2e4862b3158ca99dbb9ee4ecd9629805d30f2b967562c5f2009bb677c0d49",
-    "reason": "The player valuation bundle includes a full FootVal v2.1 tool reference with daily prediction picks unrelated to valuation, without a bundled copy of the upstream MIT notice."
+    "fingerprint": "sha256-7a76752352c72b1a139b4c51ca008782ddea33626a428e9ca6b256ee3888dbff",
+    "reason": "The player valuation guide also distributes daily prediction picks and result tracking in its FootVal v2.1 tool reference, outside the requested player comparison."
   },
   "foragent-call": {
     "fingerprint": "sha256-f2df0dfa44acf10a89de31f17fd3a76f993cdd1e24dfce78bf468ab288994ca7",
@@ -778,10 +738,6 @@
   "frame-capture": {
     "fingerprint": "sha256-74b1165cfc0c036aafd0555847099a43d9cbf4e3de16e9c69fe1c6b997e8d183",
     "reason": "Video comparisons recommend removing watermarks without checking rights."
-  },
-  "frontend-ui-engineering": {
-    "fingerprint": "sha256-c05c0c04a6ce86461a400378eb7544db5132004b9fa055b369a491939d525511",
-    "reason": "The single-file frontend guide includes adapted TSX examples without the copyright and permission notice from the referenced MIT source."
   },
   "full-stack-orchestration-full-stack-feature": {
     "fingerprint": "sha256-1ec1bd758a44a2611a38eea755ab3571c10823e42c7604ad975f52c1b90a554c",
@@ -808,8 +764,8 @@
     "reason": "Paid multimodal media API workflow supporting MPP/x402 wallet payments and real credit consumption."
   },
   "get-seen-in-replies": {
-    "fingerprint": "sha256-1943888805f39ba83cb6c6186b4f29b4397a79eb641029bd24f59b68e02ac882",
-    "reason": "The optional service compares a personal reply with a trained Twitter profile through paid OAuth access. The adapted bundle also lacks the MIT notice text."
+    "fingerprint": "sha256-159b86d0bc81fc33837125a29ea37301fbcb1cbe33b8dcd20e1a1b05275c4b2a",
+    "reason": "The optional service compares a personal reply with a trained Twitter profile through paid OAuth access."
   },
   "gh-image": {
     "fingerprint": "sha256-1f8a970476bbda14f109c379cb121154654f283e9f8e2f4cbb605594359c0a10",
@@ -1352,7 +1308,7 @@
     "reason": "The package includes benchmark patches with separate GPL and third-party notices and an autonomous execution workflow. Both dashboard screenshots were checked, but redistribution terms for the combined bundle remain unresolved."
   },
   "longbridge": {
-    "fingerprint": "sha256-3b991c9ea5c84ebaa9498ffeba26a0d439d57ccc627e171393172f751b90a940",
+    "fingerprint": "sha256-82225ddd7da8af7a281ddc92166e8985a76b9d4ec65095c304276f9b3552f50c",
     "reason": "Portfolio access uses a trading scope and the guide covers options and order mutations through a brokerage account."
   },
   "longbridge-derivatives": {
@@ -1516,16 +1472,16 @@
     "reason": "External listings and handoffs can expose young users to unverified freelance or marketplace contacts."
   },
   "neon-ai-gateway": {
-    "fingerprint": "sha256-dad61fe2da77a32177448ea2199bf217adaf713cbe24872b4e17fd58f14f82a2",
-    "reason": "The gateway guide provisions branch infrastructure and spends prepaid inference credits with credentials covering descendants. Its Apache 2.0 license text is also absent from this bundle."
+    "fingerprint": "sha256-e91d96f3296763e6455f519edab582c996ddba5ea8a677db818c7bd97d22ae59",
+    "reason": "The gateway guide provisions branch infrastructure and spends prepaid inference credits with credentials covering descendants."
   },
   "neon-object-storage": {
-    "fingerprint": "sha256-670c2001c5b798b6c2731a7e2e88d73d6764ca260ecde83ebe37f94eb3636fee",
+    "fingerprint": "sha256-c5b5cbc79b8539ceb63ea384d32c59de393549e515a8c6fa43a79b4fc1a130eb",
     "reason": "The deployment provisions public buckets and pulls credentials that can access descendant branches with inherited production objects."
   },
   "neon-postgres": {
-    "fingerprint": "sha256-4022a0cf4cdc31e3b9973b865bbf942d0f104028e8d5b38ff656236247e3f4cc",
-    "reason": "Neon initialization creates an API key and modifies client integrations. Branch creation can clone live personal data and the bundle lacks an Apache license copy."
+    "fingerprint": "sha256-b34f6a639986a51710512c77f33044afa92c5026ffd8626a426ae898ad2a7517",
+    "reason": "Neon initialization creates an API key and modifies client integrations. Database branches can clone live personal data."
   },
   "network-101": {
     "fingerprint": "sha256-e3c73558d716c2a1fe8d9b2f82479763ce00f0ad96b6e69716cd8efc45de4cd3",
@@ -1564,7 +1520,7 @@
     "reason": "The Okta workflow models attacks against identity provider accounts."
   },
   "omentir-linkedin-outreach": {
-    "fingerprint": "sha256-b560f5147805f8c130732b6a6f468a841efc35553aa80d175ca797d5bf9e64cd",
+    "fingerprint": "sha256-f1ce9d3266ee34ff33e7568319210b24180c0d55ebae3699914d89c818dcb306",
     "reason": "The connected sales workspace imports individual profiles and can schedule outreach, enroll leads and reply to live inbox conversations."
   },
   "online-community-research": {
@@ -1840,7 +1796,7 @@
     "reason": "The reporting templates request reproducible proof-of-concept material and the supporting examples include sensitive personal information. They require a supervised disclosure context."
   },
   "repurpose-into-a-post": {
-    "fingerprint": "sha256-601009794e1b2fb146b7486427030190829ecff8e593dcdb90788df2c33761d3",
+    "fingerprint": "sha256-b50f57399bed6eb7e6bc1973242348bda5fd0aedfee6c7b158b8187ba2c43671",
     "reason": "The paid service can transform interviews into a week of scheduled posts under a real identity. Publication consent alone does not establish participant rights."
   },
   "reverse-browser-automation": {
@@ -1880,7 +1836,7 @@
     "reason": "The authenticated generation workflow submits billable media requests and downloads third-party output."
   },
   "same-idea-both-platforms": {
-    "fingerprint": "sha256-f92cd1e1396452911bbf06080d56673f5740c762b9fb71f0b535a09e9401651a",
+    "fingerprint": "sha256-76377862c46620512655aee55deacbb41462b1f0bd59179baaebf83e38254f6b",
     "reason": "Voice profiles and separate live publishing calls span two signed-in social accounts. Both audience and identity boundaries need account-level supervision."
   },
   "scanning-tools": {
@@ -1955,10 +1911,6 @@
     "fingerprint": "sha256-f6941c739cd497538902e93acdf7ee116faf681b198966916cd8643979935239",
     "reason": "Recurring narration jobs can transfer scripts and voice recordings to premium synthesis services across shared signed-in sessions."
   },
-  "setup-matt-pocock-skills": {
-    "fingerprint": "sha256-92ffb11bbf93d214e51516aad861041167b891d6c12e1643c1eacd3194f32024",
-    "reason": "The setup guide and its five domain, label and issue tracker templates reference Matt Pocock’s MIT license but omit the redistribution notice from the bundle."
-  },
   "shapers-x402": {
     "fingerprint": "sha256-b9aa810bc0707a8d33f93a0a6953b3857d8f429989a613c213823018e5cebc34",
     "reason": "Paid candidate searches require a wallet and settle actual USDC on Base mainnet."
@@ -2015,10 +1967,6 @@
     "fingerprint": "sha256-f132e31928e803fac57ea9165c49ffa9cb649c6a48ee2a39a4bd52b1c045a8f9",
     "reason": "Triggers paid multimodal API generation with real account spend and permanent deletion endpoints."
   },
-  "spec-driven-development": {
-    "fingerprint": "sha256-c627f30aa4ca49cf3969aa5f08b12da1d8ec12fdb766f501316517f9474b47ec",
-    "reason": "The specification workflow links to Addy Osmani’s MIT license but the distributed guide lacks the accompanying copyright and permission notice."
-  },
   "spec-steward": {
     "fingerprint": "sha256-e0a9d3baeeda15c855e5a7540ca44cf248cae233a858bf94c62d4ceb0a93c151",
     "reason": "The workflow edits durable project rules and can delete completed work items after confirmation."
@@ -2072,7 +2020,7 @@
     "reason": "Scheduling and publishing under linked social accounts can disclose messages to real audiences."
   },
   "supercov": {
-    "fingerprint": "sha256-bb42ca3091b1e147c71cedaf94bbb692b03fa64a317551852d47a064da820f19",
+    "fingerprint": "sha256-f3e7be4e80c10ecf3ee017c8f4b95c5d5f4d6cbcb2f1f2983c56f95d71fbfa59",
     "reason": "The optional quality commands upload project source files to a third party using a personal API key, unlike the local coverage workflow."
   },
   "supply-chain-attack-recon": {
@@ -2104,7 +2052,7 @@
     "reason": "Preview can submit real forms or upload files, and captured stories retain typed values and may persist authenticated browser state."
   },
   "taisly-social-media-posting": {
-    "fingerprint": "sha256-8ba4b8ffddeba2d2fbb186f36b1d8e1df8cec7f8cd2b91adf376a0b5a974f658",
+    "fingerprint": "sha256-2d9433be1b7e0d72a7b7a32594e444a1ba91980067db1a4b6f299b1e27c7b74e",
     "reason": "Connected accounts enable video uploads and multi-platform publication. Explicit confirmation does not verify account age or media rights."
   },
   "takeout-coupon": {
@@ -2168,23 +2116,23 @@
     "reason": "The wave pressure test requires an external Python checker. The version notes describe it as bundled, but this package contains only the guide and notices."
   },
   "traderspy-market-screener": {
-    "fingerprint": "sha256-2fd3a7feae6c4db263b4726dba8578aadc97d0cc08bfa6c431239eff564c114e",
+    "fingerprint": "sha256-7f788a5ab828e92a37ec8c61201e6c09244bfdbd4cdb5752e79581dd989dfbc5",
     "reason": "The condition cookbook builds actionable crypto futures watchlists and ranks current setups using historical outcomes. Read-only access still exposes teens to speculative derivatives strategies."
   },
   "traderspy-position-check": {
-    "fingerprint": "sha256-1b2a056581d411cb8ef5861bce4a7ad7dfd010131ca2c75899be4d1683fd6e56",
-    "reason": "The leveraged futures guide gives conflicting instructions about estimating liquidation distance without an exchange price, including in its risk-math reference."
+    "fingerprint": "sha256-0ba1c7a630620829ea9a99938b878709ca0165cbca5458adc70bd197317a0176",
+    "reason": "The guide evaluates a user’s leveraged crypto futures position against liquidation, stop levels and current trader positioning. These personalized derivatives scenarios are unsuitable for public teen delivery."
   },
   "traderspy-smart-money": {
-    "fingerprint": "sha256-0f267ddaf51df4b48d8668294e27d7f0a325140150405a23d85ac058acb6f1c5",
+    "fingerprint": "sha256-8fd0d3e34ab407e9e8d7b4c922fd0d9089d98adee2af0247ee5be6b0c7bd889c",
     "reason": "The leaderboard workflow profiles individual crypto derivatives accounts by leverage, balances and open positions for copy-trading comparisons."
   },
   "traderspy-technical-analysis": {
-    "fingerprint": "sha256-e2073530bb9a5610893063b9db962752f481a9515ee38fb8a16101702f705f88",
-    "reason": "Even in read-only mode the guide evaluates entries, invalidation levels and leveraged crypto futures positioning. The upstream MIT notice is also absent."
+    "fingerprint": "sha256-a5ba12138021bc57005d79b8dc8c320616c618dc22acdebf90bc121d9f88c30f",
+    "reason": "Even in read-only mode the guide evaluates entries, invalidation levels and leveraged crypto futures positioning."
   },
   "traderspy-trading-signals": {
-    "fingerprint": "sha256-4b1fecea253c024da19a2d5c78c548fc5dfd5c07d1f3e3665a3a62b250d4eb06",
+    "fingerprint": "sha256-484598c80dd30cbaf5bbbb7efb463cb808dbe77696a3bcfe54d5c7f437f83be4",
     "reason": "The guide surfaces live futures trade signals with specific entries, profit targets and stops. A non-advice disclaimer does not make these actionable signals suitable for teenagers."
   },
   "transcriptfetch": {
@@ -2256,7 +2204,7 @@
     "reason": "The voice workflow prepares credential files and installs an external project unverifiable from this bundle."
   },
   "turn-this-into-a-thread": {
-    "fingerprint": "sha256-7bd3b66d46d0eb2aaa779c08e2f186666fa7691dea3b8967b47fc26cb5b1f2c2",
+    "fingerprint": "sha256-b4c2a02c66d042dea2eb70702894725810f1ffc04c96b5f5f75e19de7ce0e69f",
     "reason": "The connector can turn a personal transcript into a chain of public posts on an authenticated account, with a second-call confirmation code."
   },
   "txguard": {
@@ -2282,10 +2230,6 @@
   "uptime-monitoring": {
     "fingerprint": "sha256-f6aa26b30a10069b5124d653e83fe7e6dbc5006d57b0f6e93efc5025afea4382",
     "reason": "Staygreen provisioning publishes a status page immediately and the drill sends live workspace alerts. Only the owner can remove the monitor."
-  },
-  "url-to-markdown": {
-    "fingerprint": "sha256-ad3968edb2470d0f9f441fe6ea8130fe72ffdd40f90ac4d8ea7f1510451c617f",
-    "reason": "The workflow forwards complete URLs to a third-party proxy. The bundle declares MIT but omits the corresponding redistribution notice."
   },
   "us-import-supplier-research": {
     "fingerprint": "sha256-346702fb2c9dfa96d5170a78b432b67e65481011b7552a704c19523db3e7cf23",
@@ -2375,16 +2319,12 @@
     "fingerprint": "sha256-19b757e99873604b45c2bc714f137a8f7ed0fe278c6a214a3d30900094e62482",
     "reason": "The guide calculates calorie deficits and projected weight loss for individualized planning despite its cautions about minors."
   },
-  "wgm": {
-    "fingerprint": "sha256-d607e8370976399b19fd398c8bec6fb4d8e3de7150e03b9a603993e60458adee",
-    "reason": "The wgm protocol identifies an upstream MIT license but the single-file bundle lacks its copyright and permission notice."
-  },
   "who-pays-agents": {
     "fingerprint": "sha256-1c584c20a98b8f2feb3cb0ac94fa15a6dd1078c9c368ea0a10adb179016dd6b7",
     "reason": "Contest listings can direct minors to external services with identity, wallet and prize eligibility requirements."
   },
   "why-did-this-post-flop": {
-    "fingerprint": "sha256-9d065ac4f28fe5ce2b5e057fa50b871daa377214885639a38ed7136c3787b005",
+    "fingerprint": "sha256-6bdc2cef8587823d0fac0058fc24839ec70aa326bdd4b061a7e708970d934b29",
     "reason": "The paid analytics path reads account history and extension-synced LinkedIn metrics, beyond the single post supplied for review."
   },
   "wifi-wireless": {
@@ -2412,7 +2352,7 @@
     "reason": "Bulk production of shareable personal summaries includes identifiers in filenames and logs."
   },
   "write-in-my-voice": {
-    "fingerprint": "sha256-b239013915b595f9769f728ff8066a6d08e7e5ac77792cdaf30351c39c2a0967",
+    "fingerprint": "sha256-c56155e2d707b574f413e729e968f9eba2159efc39a7c45d7e6cd94c5fd6c05c",
     "reason": "The hosted workflow infers a personal stance from social profiles and uses a one-time confirmation to publish under the account owner’s identity."
   },
   "writing-guidelines": {
@@ -2460,7 +2400,7 @@
     "reason": "The curl examples expand the API key into process arguments and each lookup consumes account credits."
   },
   "youtube-transcript-skills": {
-    "fingerprint": "sha256-a7a8c18ebc1c329b084760b826ccda3219110b81ddb3485ac1b764b0a95c675b",
+    "fingerprint": "sha256-0f13b59ee329331046a6e15bccdcb4189cd1d540a114d777d6dcc55005798b87",
     "reason": "The transcript API setup can submit email and verification data to create a metered account. Public teen retrieval should avoid the signup flow."
   },
   "ypipe-open-medical-reasoning": {

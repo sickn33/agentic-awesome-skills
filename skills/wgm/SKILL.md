@@ -2,7 +2,7 @@
 name: wgm
 description: "Turns a rough request into working software via a governed build loop: align first, plan, then iterate one task at a time with deterministic backpressure and holdout-scenario judging."
 category: meta
-risk: safe
+risk: critical
 source: community
 source_repo: agent-frontier/wgm
 source_type: official
@@ -132,7 +132,7 @@ wgm writes the specs and plan, then hard-stops at the Plan-exit gate without sta
 ## Related Skills
 
 - `@grill-me` - the narrower alignment-interview primitive wgm's Grill phase is adapted from.
-- `@skill-creator` - useful for authoring/evaluating the skill itself; wgm ships its own eval
+- `@skill-creator` - useful for authoring/evaluating the skill itself; the separate upstream repository includes an eval
   fixture (`evals/evals.json`) using the same eval-driven-iteration discipline.
 
 ## Additional Resources
