@@ -2,42 +2,25 @@
 
 ## 2. Measure what ships
 
-Build once (or use the last build of this Editor session) and summarize the Build Report:
-
-```bash
-python scripts/build_report.py ~/Library/Logs/Unity/Editor.log --top 20
-```
-
-Log paths: Windows `%LOCALAPPDATA%\Unity\Editor\Editor.log`, Linux
-`~/.config/unity3d/Editor.log`, from Unity 6.5 `<project>/Logs/Editor.log` unless Use Global Editor
-Log or `-useGlobalLog` is set, batch mode the `-logFile` path. Categories say *what kind* of data
-dominates; the asset list says *which files*. The sizes are uncompressed and in MiB, so they are
-not the download size: always compare against the file you measured in step 1.
-
-When the Unity CLI is installed (`unity --version`), it can make the build and keep its log:
-`unity build . --profile "<Build Profile name>" --output <output path> --log-file build.log`, then run
-`build_report.py build.log`. Without it, use the Editor's Build Profiles window or the project's
-build script.
+Use the Build Profiles window to build the intended profile to a fresh directory.
+Read the latest complete Build Report for that target in the Editor log. Prefer
+the project’s own log or a dedicated build log over a shared log. Check the
+build time and target before recording results. Note the top categories and
+largest individual assets. Keep uncompressed MiB separate from download bytes.
 
 ## 3. Find the causes in the project
 
-```bash
-# --platform: the one you ship, as Standalone, Android, iPhone or WebGL
-python scripts/check_unity_build_size.py path/to/Project --platform WebGL --max-texture-size 2048
-```
-
-Without the right `--platform`, that platform's texture overrides are not checked. Each
-`WARNING` names a file, the setting, an estimated build cost and a `fix:` line; `NOTE`s are
-context. The checker cannot know which assets a build references, so cross it with the Build
-Report: an asset no shipped scene uses costs nothing.
+For each large shipped asset, inspect its importer and the active platform override
+in the Editor. Record source dimensions, format, maximum size and compression.
+Inspect Resources, StreamingAssets and the separate Addressables report as well.
+A large source file alone does not establish a large player contribution.
 
 ## 4. Fix the biggest category first
 
 Smallest change first, one category at a time, so the next measurement shows what each fix bought.
 
 - **glTF/GLB with embedded images** (`gltf-embedded-texture`): glTFast ships them uncompressed,
-  and they have no Texture Importer to fix. Run the checker's `fix:` command, or move the images
-  out; read [references/gltf-textures.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-build-size/references/gltf-textures.md) before the first one.
+  and they have no Texture Importer to fix. Extract images only from a copy into an empty directory per model. Compare materials before adopting the result. Read [references/gltf-textures.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-build-size/references/gltf-textures.md) before the first one.
 - **Textures** (`uncompressed-texture`, `texture-max-size`): Compression Normal Quality and a lower
   Max Size, per platform if needed (Pattern below). An override with an explicit Format ignores
   Compression, so set that Format to Automatic or a compressed one. For download size on
@@ -45,7 +28,7 @@ Smallest change first, one category at a time, so the next measurement shows wha
 - **Audio** (`pcm-audio`): Vorbis for music and ambience, ADPCM for short effects, Force To Mono
   where stereo adds nothing.
 - **Resources and StreamingAssets**: everything in a `Resources` folder ships whether or not it is
-  loaded; `Assets/StreamingAssets` is copied byte for byte. Move out what nothing uses.
+  loaded; `Assets/StreamingAssets` is copied byte for byte. Check runtime lookups before excluding unused items from the test copy.
 - **Meshes, animation, lightmaps**: Model Importer Mesh Compression for FBX/OBJ (glTF: reduce the
   source, `gltf-heavy-geometry`), animation compression on clips, and in the Lighting window a
   lower Max Lightmap Size and Lightmap Compression when lightmaps top the Textures category.
@@ -58,28 +41,25 @@ Smallest change first, one category at a time, so the next measurement shows wha
 ## 5. Rebuild, compare, prove
 
 1. Build into an **empty** output folder (a stale folder or a leftover debug folder skews the size).
-2. Rerun `build_report.py` and the checker; the categories you touched must have dropped. Measure
+2. Repeat the report and importer review. Investigate any unexpected growth. Measure
    the limited file from step 1 again and report before and after as numbers.
 3. Launch the build the way players get it, reach gameplay, and look at the assets you shrank. The
    platform reference says how (a Web build needs a server). When you cannot run the target, build
    for your own platform and launch that, and say which one you tested.
-4. For CI, `build_report.py build.log --budget-mb 400` exits 1 over budget, and also when the log
-   has no complete size to compare. It checks the uncompressed total, so check the shipped file
-   separately when the limit is on that file.
+4. In CI, fail when the intended artifact is missing or empty, or its measured
+   byte count exceeds the configured budget. Compare like formats and units.
 
 ## Gotchas
 
 - **Texture settings look fine but the build is still huge** → the textures sit inside `.glb`/`.gltf`
-  models. Run the checker; `references/gltf-textures.md` has the fixes.
+  models. Inspect embedded images and use the glTF reference below.
 - **Textures in the Build Report are far larger than their `.meta` settings allow** → the Build
   Profiles window's Asset Import Overrides set Texture Compression to Force Uncompressed (or Force
-  No Crunch). They are a local iteration shortcut the checker cannot see; clear them before a
-  release build
+  No Crunch). Record the local settings and disable these shortcuts for the release build
   ([Build Profiles reference](https://docs.unity3d.com/6000.3/Documentation/Manual/build-profiles-reference.html)).
 - **Running a `.gltf` fix for several models in one folder** → `gltf-transform` names the images it
   writes after the texture slot (`baseColor_1.png`) and overwrites existing ones, so every model
-  ends up with the last one's textures. The checker's `fix:` line says when to move a model into
-  its own folder first; follow it.
+  ends up with the last one's textures. Use a fresh output directory for each model and compare the files before importing.
 - **Normal maps look wrong after moving glTF images out** → they came in with sRGB on. Turn sRGB
   (Color Texture) off for every map except base color, emissive and the specular-glossiness pair.
 - **LZ4HC made the zip smaller and the Steam patch huge** → Steam compresses downloads itself, and
@@ -90,70 +70,23 @@ Smallest change first, one category at a time, so the next measurement shows wha
 - **Addressables content is missing from the Build Report's asset list** → local groups are built
   as bundles and copied into the player's `StreamingAssets/aa`; the player Build Report does not
   list the assets inside them. Use the Addressables Build Report window. Current Addressables
-  versions build into `Library/`, so a leftover `Assets/StreamingAssets/aa` is stale and ships
-  anyway; the Addressables changelog recommends deleting it
+  versions build into `Library/`, so check for stale copies under `Assets/StreamingAssets/aa`. Confirm ownership and back up any data before excluding a verified duplicate from the test build
   ([changelog](https://docs.unity3d.com/Packages/com.unity.addressables@2.9/changelog/CHANGELOG.html)).
 - **An `uncompressed-texture` warning on a sprite you packed** → a sprite in a Sprite Atlas ships
   with the atlas's settings; check the atlas instead.
 - **Textures look soft after lowering Max Size** → that texture fills more screen pixels than the
   limit; give it a higher Max Size and lower something less visible.
-- **The checker reports a `Git LFS pointer` model** → the clone has pointer files; run
-  `git lfs pull` before measuring anything.
+- **A model file contains a Git LFS pointer** → obtain the approved LFS content before measuring it.
 
-## Pattern: texture limits in bulk (Editor script)
+## Pattern: review a texture before changing import settings
 
-Commit first: this changes import settings, and the diff is the review. Place under any `Editor`
-folder. It skips small textures, as the checker does, so pixel art and UI icons keep their settings.
-
-```csharp
-using UnityEditor;
-using UnityEngine;
-
-public static class TextureBudget
-{
-    const int MaxSize = 2048;
-    const int MinEdgeToCompress = 1024;
-
-    [MenuItem("Tools/Build Size/Compress Large Textures")]
-    static void CompressLargeTextures()
-    {
-        AssetDatabase.StartAssetEditing();   // one reimport pass instead of one per texture
-        try
-        {
-            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets" }))
-            {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
-                    continue;   // sub-assets of models (glTFast) have no TextureImporter
-                importer.GetSourceTextureWidthAndHeight(out int width, out int height);
-                if (Mathf.Max(width, height) < MinEdgeToCompress)
-                    continue;
-
-                bool changed = false;
-                if (importer.maxTextureSize > MaxSize) { importer.maxTextureSize = MaxSize; changed = true; }
-                if (importer.textureCompression == TextureImporterCompression.Uncompressed)
-                {
-                    importer.textureCompression = TextureImporterCompression.Compressed;
-                    changed = true;
-                }
-                if (changed)
-                {
-                    importer.SaveAndReimport();
-                    Debug.Log($"Compressed {path}");
-                }
-            }
-        }
-        finally
-        {
-            AssetDatabase.StopAssetEditing();
-        }
-    }
-}
-```
-
-This changes the default settings, which apply to every platform without an override. For one
-platform, use `importer.GetPlatformTextureSettings("Android")`, set `overridden = true`,
-`maxTextureSize` and `textureCompression`, then `importer.SetPlatformTextureSettings(settings)`.
+Pick a large texture from the Build Report and record its current importer
+settings. For example, try a maximum size of 2048 on a single 4096-pixel
+background in a test copy. Select just the shipping platform in the Texture
+Importer. Leave other platforms and the original file alone. Inspect the
+`.meta` diff and compare close-ups on the target device after rebuilding.
+Keep the change only if the measured saving justifies the visual difference.
+Check sprite atlases, normal maps and UI textures separately.
 
 ## Optional helpers
 
@@ -169,9 +102,6 @@ This skill works with files and the Editor log alone. When they are installed, t
 
 ## Resources
 
-- `scripts/check_unity_build_size.py --help`: the project check. `--json` for tools, `--strict` to
-  fail on warnings.
-- `scripts/build_report.py --help`: Build Report summary; `--top`, `--json`, `--budget-mb`.
 - [references/gltf-textures.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-build-size/references/gltf-textures.md): glTFast embedded images, size table,
   the two fixes, heavy geometry.
 - Unity manual: [Reducing the file size of a build](https://docs.unity.com/en-us/engine/6000.3/manual/building-and-publishing/reducing-filesize),

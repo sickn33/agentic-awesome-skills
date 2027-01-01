@@ -1,6 +1,6 @@
 ---
 name: "unity-build-size"
-description: "Finds and shrinks what makes a Unity 6.3 LTS build too big: Build Report reading, uncompressed textures, glTFast models, PCM audio and per-platform levers."
+description: "Finds and shrinks what makes a Unity 6.3 or 6.7 build too big: Build Report reading, uncompressed textures, glTFast models, PCM audio and per-platform levers."
 risk: "critical"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-build-size/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -14,7 +14,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## When to Use
 
-Finds and shrinks what makes a Unity 6.3 LTS build too big: Build Report reading, uncompressed textures, glTFast models, PCM audio and per-platform levers. Use when an APK, AAB, WebGL build or Steam depot is over a size limit or the download is too big. Not for frame rate (`gamedev-performance-optimization`), build scripts or stripping (`unity-build-pipeline`) or store uploads (`steam-publish`).
+Finds and shrinks what makes a Unity 6.3 or 6.7 build too big: Build Report reading, uncompressed textures, glTFast models, PCM audio and per-platform levers. Use when an APK, AAB, WebGL build or Steam depot is over a size limit or the download is too big. Not for frame rate (`gamedev-performance-optimization`), build scripts or stripping (`unity-build-pipeline`) or store uploads (`steam-publish`).
 
 ## Limitations
 
@@ -22,11 +22,12 @@ Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/a
 
 Bring a Unity player build under a size limit: measure the thing that is limited, fix the few
 assets and settings that dominate it, rebuild, and prove the result runs. Targets **Unity 6.7 LTS
-(6000.7)** and **6.3 LTS (6000.3)**; the scripts were exercised against glTFast 6.20.0 projects. Keep an existing project's
+(6000.7)** and **6.3 LTS (6000.3)**. Keep an existing project's
 version from `ProjectSettings/ProjectVersion.txt`.
 
-Script paths below are relative to this skill's folder. Both scripts are read-only, standard-library
-Python 3.10+.
+Use a trusted project copy with a backup. Inspect only the relevant local build
+report and import settings. Redact logs, keep source assets intact and require
+separate approval for external uploads or tools.
 
 ## 1. Pin what is limited
 

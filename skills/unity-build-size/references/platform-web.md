@@ -1,7 +1,6 @@
 # Web (WebGL / WebGPU) builds
 
-Read this when the target is a browser: itch.io, a game portal, your own site. Pass
-`--platform WebGL` to the checker. Checked against the Unity 6000.3 manual (2026-11); the 6.7
+Read this when the target is a browser: itch.io, a game portal, your own site. Check the WebGL import overrides. Checked against the Unity 6000.3 manual (2026-11); the 6.7
 note in step 3 against the 6000.7 manual and release notes (2026-12).
 
 ## What is limited
@@ -53,7 +52,7 @@ ls -l path/to/WebBuild/Build/
    overhead)
    ([Recommended Player settings](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/building-distribution/web-optimization/player)).
    Managed Stripping Level and `link.xml` breakage belong to `unity-build-pipeline`.
-5. **Assets**: the main workflow (checker, glTF, textures, audio) applies, with one audio
+5. **Assets**: the main workflow (Build Report, glTF, textures, audio) applies, with one audio
    difference: Web encodes every clip to AAC whatever format you pick, and supports only the
    Compressed In Memory and Decompress On Load load types, not Streaming
    ([Audio in Web](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/develop/audio)).
@@ -75,7 +74,7 @@ Use one of:
 - the Editor's **Build And Run**;
 - `unity build run` when the Unity CLI is installed (it serves a recorded Web build from a
   loopback-only local server);
-- an itch.io draft page (the real host).
+- a private itch.io draft only with explicit upload authorization.
 
 In the browser's developer tools, Network tab, confirm the `.br` files come back with
 `content-encoding: br`, and note the transferred size. Then play to gameplay and look at the
