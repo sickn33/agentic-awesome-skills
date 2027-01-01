@@ -17,19 +17,11 @@ license_source: https://github.com/emilkowalski/skills/blob/3ee2f065beba5b627beb
 
 AAS adaptation of [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/animate-expo) at `3ee2f065beba5b627beba0217d79d17b9c2a8423`. Copyright Emil Kowalski; MIT license retained in LICENSE.
 
-## Initial Response
-
-If the user runs this skill on its own, with no request attached, reply only with:
-
-> I'm ready to build animations in Expo and React Native that feel right on a real device, my knowledge comes from Emil Kowalski's animation philosophy.
-
-Otherwise, start on the request.
-
 A construction skill for React Native. It turns a request for motion into an implementation that survives a strict review on a real device — not in the simulator, not on a flagship phone in dev mode.
 
 Mobile changes three things about animation, and everything in this skill follows from them:
 
-1. **There is no hover.** Every affordance the web puts in hover has to live in press, position, or nothing.
+1. **Touch input cannot depend on hover.** Every affordance the web puts in hover has to live in press, position, or nothing.
 2. **There are two runtimes.** Worklets (Reanimated 4) makes this explicit: the React Native runtime, where React renders and your app logic runs, and the UI runtime, where worklets run every frame (plus optional worker runtimes for background work). An animation that touches the RN runtime stutters the moment the app does anything else. The whole craft is keeping motion on the UI runtime.
 3. **The user's finger is on the element.** Gestures are the primary input, so interruptibility and velocity handoff aren't polish — they're the baseline.
 
@@ -45,7 +37,7 @@ Two failure modes, and the first is worse:
 ## Hard Rules
 
 1. **Run the sequence in order.** Steps 1 and 2 gate everything.
-2. **Reanimated, not core `Animated`.** Core `Animated` can't run gesture logic (thresholds, release springs) on the UI thread, and `useNativeDriver` refuses anything but transform and opacity anyway. Reanimated worklets run on the UI thread and keep running while JS is busy.
+2. **Reanimated, not core `Animated`.** Core `Animated` can't run gesture logic (thresholds, release springs) on the UI thread, and native driver property support varies by version. Reanimated worklets run on the UI thread and keep running while JS is busy.
 3. **No approximated values.** Curves and spring configs come from the tables below.
 4. **Reduced motion ships with the animation**, not as a follow-up.
 5. **Feel is judged on a release build on the slowest device you support.** Nothing else counts as verified.
@@ -107,7 +99,7 @@ Reach for a shared value only when the value is continuous or interruptible. A p
 
 ### 4. Pick the properties
 
-- **`transform` and `opacity` are free.** Everything else is a layout pass. `width`, `height`, `margin`, `padding`, `flex`, `top`, `left`, `gap` re-run Yoga on every frame for that node *and its siblings*.
+- **Prefer transforms and opacity.** They can avoid layout work but still cost rendering time. Changes to dimensions and spacing can trigger repeated layout. Measure on the target device.
 - **The one exception: an absolutely positioned element with no children** — a tab pill, a progress bar fill. It's out of flow, so nothing else re-lays-out, and animating `width` keeps the corner radius that `scaleX` would smear.
 - **Never `scale(0)`.** Start from `scale(0.9–0.97)` + `opacity: 0`. Nothing in the real world appears from nothing.
 - **`transform` is an array and order matters** — `[{ translateY }, { scale }]` scales after moving; reversed, the translate gets scaled too. Keep translate first unless you want the multiplication.
@@ -158,7 +150,7 @@ const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1);    // iOS sheet curve
 | Sheet, modal, drawer | spring, ~300ms perceived |
 | Screen transition | the platform default — don't override it |
 
-Mobile UI animations stay under 300ms, same as web. The platform's own transitions are longer (iOS push is 350ms); match the platform for navigation, beat it everywhere else.
+Aim for at most 300ms for discrete UI transitions. The spring presets above and platform navigation can take longer.
 
 ### 6. Keep it off the JS thread
 
@@ -174,7 +166,7 @@ This is the mobile-specific craft, and it's where most React Native motion dies.
 
 Every hover affordance from the web has to be redesigned, not ported.
 
-- **Feedback on press-in, commit on press-out.** Waiting for the tap to complete before showing anything feels dead — this is the latency the user actually perceives.
+- **Feedback on press-in, commit only in `onPress`.** Use `onPressOut` to clear feedback, including on cancellation. Waiting for the tap to complete before showing anything feels dead — this is the latency the user actually perceives.
 - **`scale: 0.97` in 100–150ms** on any pressable, `Pressable` + a CSS transition. `scale` takes the label and icons with it, which is what makes it read as physical.
 - **44×44pt minimum touch target** (48dp Android). If the visual is smaller, add `hitSlop` — don't grow the visual.
 - **`pressRetentionOffset`** so a finger drifting a few pixels doesn't cancel a press the user meant.
@@ -195,20 +187,23 @@ Three rules:
 
 - **Same frame as the visual.** A haptic that lags its animation reads as a glitch, not as feedback. Fire it at the causal moment — the detent catching — not when the animation finishes.
 - **One per semantic event** — a step, a snap, a commit. Never on scroll, never per frame, never on an entrance animation the user didn't cause.
-- **Never the only feedback.** Haptics are off system-wide for many users, and silent on most Android hardware. The visual has to stand alone.
+- **Never the only feedback.** Haptics are off system-wide for many users, and may be unavailable on the target device. The visual has to stand alone.
 
 From a worklet, haptics must be scheduled back to the RN runtime: `scheduleOnRN(Haptics.selectionAsync)`.
 
 ### 9. Reduced motion and accessibility
 
 ```jsx
-import { useReducedMotion, ReduceMotion, withSpring } from 'react-native-reanimated';
+import { useReducedMotion, ReduceMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
-const reduced = useReducedMotion();
-const y = useSharedValue(reduced ? 0 : SHEET_HEIGHT);
-
-// or let each animation decide
-withSpring(0, { duration: 300, dampingRatio: 0.8, reduceMotion: ReduceMotion.System });
+function useSheetMotion(sheetHeight) {
+  const reduced = useReducedMotion();
+  const y = useSharedValue(reduced ? 0 : sheetHeight);
+  const open = () => y.set(withSpring(0, {
+    duration: 300, dampingRatio: 0.8, reduceMotion: ReduceMotion.System,
+  }));
+  return { y, open };
+}
 ```
 
 Reduced motion means **fewer and gentler**, not zero: keep opacity and color changes that explain a state change, drop translation, scale, parallax and overshoot. Screen transitions become `animation: 'fade'`.
