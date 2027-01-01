@@ -42,14 +42,15 @@ public static class TileAssets
         {
             var tile = ScriptableObject.CreateInstance<Tile>();
             tile.sprite = sprite;
-            AssetDatabase.CreateAsset(tile, $"{outFolder}/{sprite.name}.asset");
+            string path = AssetDatabase.GenerateUniqueAssetPath($"{outFolder}/{sprite.name}.asset");
+            AssetDatabase.CreateAsset(tile, path);
         }
         AssetDatabase.SaveAssets();
     }
 }
 ```
 
-The sheet must already be imported as Sprite (Multiple) and sliced; the slices are the sprite
+Use a fresh output folder under `Assets` and check sprite names for invalid filename characters and path separators before running. Repeated runs create additional assets. The sheet must already be imported as Sprite (Multiple) and sliced; the slices are the sprite
 sub-assets.
 
 ## Verify
