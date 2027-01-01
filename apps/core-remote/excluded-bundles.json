@@ -859,10 +859,6 @@
     "fingerprint": "sha256-2a182a7f4d78e869b5f1c12eb6aea31defaa1543d206516024d874d91d4e78d7",
     "reason": "The required scene rename and resource UID checks depend on check_godot_project.py distributed separately upstream."
   },
-  "godot-tilemap": {
-    "fingerprint": "sha256-520c3cfb5f3d3fcb0779f55017862c4d10d22b18234343f1b52c35abc0e82026",
-    "reason": "Texture path checks require check_godot_project.py, which is absent from the bundle."
-  },
   "godot-ui-control": {
     "fingerprint": "sha256-9fd33bbed9fcb6e8898602584127cec0128477df9615608237564a676045a1a6",
     "reason": "Theme and font changes require an external check_godot_project.py script."

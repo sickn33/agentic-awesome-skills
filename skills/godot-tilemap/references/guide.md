@@ -8,6 +8,10 @@
 extends SceneTree
 
 func _initialize() -> void:
+    if FileAccess.file_exists("res://tiles/world_tileset.tres"):
+        push_error("Choose a new output path to preserve the existing TileSet")
+        quit(1)
+        return
     var tile_set := TileSet.new()
     tile_set.tile_size = Vector2i(16, 16)
     tile_set.add_physics_layer()
@@ -18,6 +22,10 @@ func _initialize() -> void:
 
     var atlas := TileSetAtlasSource.new()
     atlas.texture = load("res://art/tiles.png")
+    if atlas.texture == null or atlas.texture.get_width() < 48 or atlas.texture.get_height() < 32:
+        push_error("Import an atlas at least 48 by 32 pixels before generating tiles")
+        quit(1)
+        return
     atlas.texture_region_size = Vector2i(16, 16)
     tile_set.add_source(atlas, 0)                  # add before creating tiles
     atlas.create_tile(Vector2i(2, 1))              # column 2, row 1 of the texture
@@ -83,6 +91,9 @@ func _initialize() -> void:
     elif data.get_collision_polygons_count(0) == 0:
         failed += 1
         push_error("wall tile has no collision polygon on physics layer 0")
+    elif not data.has_custom_data("damage") or data.get_custom_data("damage") != 0:
+        failed += 1
+        push_error("Expected a wall with damage set to zero")
     print("Results: %d failed" % failed)
     quit(1 if failed > 0 else 0)
 ```
