@@ -13,4 +13,4 @@ License wording is unchanged; text-only trailing whitespace and EOF blank lines 
 
 ## Local review adaptations (2026-10-23)
 
-Both listed references were modified: pipefail now selects a compatible shell, unverified image digest/architecture/template guarantees were removed, download extraction is staged, and Python installation timing was qualified. These adaptations retain CC-BY-SA-4.0. Original blob IDs above describe imported originals, not current file hashes.
+Both listed references were modified: pipefail now selects a compatible shell, unverified image digest/architecture/template guarantees were removed, download extraction is staged, and Python installation timing was qualified. These adaptations retain CC-BY-SA-4.0. The 2027-01-01 adaptation also identifies the package manager required by the apt example and qualifies the Alpine recommendation. Original blob IDs above describe imported originals, not current file hashes.
