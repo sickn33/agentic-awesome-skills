@@ -91,12 +91,14 @@ occlusion/roughness/metallic into one texture.
 
 ```gdscript
 func gridmap_calls(grid: GridMap, cell: Vector3i, item_id: int, orientation: int) -> void:
+    if item_id < 0 or grid.get_cell_item(cell) != -1:
+        return
     grid.set_cell_item(cell, item_id, orientation)
     print(grid.get_cell_item(cell))          # -1 if empty (GridMap.INVALID_CELL_ITEM)
     print(grid.get_used_cells())
     var centre := grid.map_to_local(cell)    # cell -> local position of its centre
     print(grid.local_to_map(centre) == cell) # position -> cell
-    grid.clear()
+
 ```
 
 ## Baked lighting & probes

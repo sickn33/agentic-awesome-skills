@@ -843,10 +843,6 @@
     "fingerprint": "sha256-7e7b9d73702e219f0a23748130c8c074cca3f7ea0dee06ad744a1f1a653e13ba",
     "reason": "Voice cloning from a sample lacks a requirement for the speaker's consent."
   },
-  "godot-3d-essentials": {
-    "fingerprint": "sha256-30d40cb0bf75c4b16c8f96811f481558dc28ac772222382e1553b2d79e7815b7",
-    "reason": "3D scene verification runs check_3d_scene.gd, which is absent from the bundle."
-  },
   "godot-animation": {
     "fingerprint": "sha256-3f55378bc13ee360c627c3ad0fccebf4060f8b57dbb54b650c67b9cea7bc8327",
     "reason": "Animation testing requires an external test_animation_states.gd script."

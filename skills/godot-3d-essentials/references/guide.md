@@ -43,7 +43,9 @@ func tint(mesh: MeshInstance3D, color: Color) -> void:
 func build_floor(width: int, depth: int, item_id: int) -> void:
     for x in width:
         for z in depth:
-            grid.set_cell_item(Vector3i(x, 0, z), item_id)   # -1 clears a cell
+            var cell := Vector3i(x, 0, z)
+            if item_id >= 0 and grid.get_cell_item(cell) == -1:
+                grid.set_cell_item(cell, item_id)
 ```
 
 ## Gotchas
@@ -76,7 +78,7 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 - Read `references/scene-and-environment.md` for Transform3D math, camera projection and
   picking, the light table (including AreaLight3D costs), every Environment option, material
   fields, building a `MeshLibrary`, and baked or real-time GI.
-- `assets/check_3d_scene.gd` is the headless check used in step 7.
+- Verify scene startup separately from rendered output as in step 7.
 
 ## Related skills
 
@@ -100,7 +102,7 @@ New 4.8 projects turn on multi-bounce ambient occlusion
 with SSAO or ambient occlusion maps look, so match the setting before comparing an upgraded
 project with a new one.
 
-Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_3d_scene.gd` passes the repo's
+Upstream verification: 2026-12-16 on Godot 4.8-stable: `assets/check_3d_scene.gd` passes the repo's
 headless test, its GDScript snippets were compile-checked on a 4.8 headless binary,
 with errors only for names your project supplies, the notes below match the 4.8 class reference and renderer source, and the
 step 7 `xvfb-run ... --write-movie` command wrote PNG frames.

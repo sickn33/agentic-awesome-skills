@@ -1,6 +1,6 @@
 ---
 name: "godot-3d-essentials"
-description: "Godot 4.7 3D scene setup: Camera3D, lights, WorldEnvironment (sky, ambient, tonemap, fog), StandardMaterial3D, GridMap and local vs global transforms, with a headless scene check."
+description: "Godot 4.8 3D scene setup: Camera3D, lights, WorldEnvironment (sky, ambient, tonemap, fog), StandardMaterial3D, GridMap and local vs global transforms, with a headless scene check."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-3d-essentials/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -42,17 +42,10 @@ because Forward+, Mobile and Compatibility differ in what they draw.
 5. **Materials:** `StandardMaterial3D` on `MeshInstance3D.material_override` (all surfaces)
    or `set_surface_override_material(i, mat)`; `ShaderMaterial` for custom looks.
 6. **Block out with `GridMap`** and a `MeshLibrary`.
-7. **Verify before you finish** (paths are relative to this skill's folder):
-   - If `godot-nodes-scenes` is installed, run `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
-     and fix every `ERROR`.
-   - Run `godot --headless --path <project> --script <this skill>/assets/check_3d_scene.gd -- res://level.tscn`
-     (no scene argument means the main scene). It needs no GPU and exits 1 when there is no
-     current camera, nothing lights the meshes, a sky background has no `Sky`, or a mesh is
-     hidden by the camera's `cull_mask`, behind the camera or past `far`.
-   - To see a frame without a GPU, render one in software with Movie Maker:
-     `xvfb-run -a godot --path <project> --rendering-driver opengl3 --write-movie shots/f.png --quit-after 3 res://level.tscn`
-     writes `shots/f00000000.png` and up, which you can open and inspect. This draws with
-     the Compatibility renderer, so judge Forward+ looks by asking the user for a screenshot.
+7. **Verify in a trusted local project copy.**
+   - Check scene resource paths and IDs, the active camera for each viewport, lighting and the sky resource. For each expected mesh check visibility, layer overlap with the camera mask and near/far clipping.
+   - Run `godot --headless --path . --quit-after 30 --scene res://level.tscn` with the actual scene path. Check exit status and both output streams. This checks startup only.
+   - Inspect a frame on the target renderer. For a Compatibility preview on Linux with Xvfb, create a fresh empty shots directory and run `xvfb-run -a godot --path . --rendering-driver opengl3 --write-movie shots/f.png --quit-after 3 res://level.tscn`. Report untested renderer combinations.
 
 ## Continue the workflow
 
