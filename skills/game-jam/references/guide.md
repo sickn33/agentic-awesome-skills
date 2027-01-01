@@ -17,15 +17,19 @@ SHIP BUFFER   | last 8-10 h            | last 12-16 h          | last full day
 ### 2. The 48-hour timeline
 
 ```text
-H0-2    Lock the one-sentence concept; name the core mechanic and win/lose.
-H2-8    Core loop with primitives. Playable, no art.
-H8-12   Sleep. Tired code is tomorrow's bug list.
-H12-24  One level or encounter, tune difficulty, add the hook.
-H24-30  Sleep; the user plays the build (and ideally one other person); cut what isn't landing.
-H30-38  Art and audio pass, then juice (see `game-feel`).
-H38-44  Feature freeze: fix only crashes and soft-locks.
-H44-48  Export, Verify, screenshots, page, SUBMIT by about H46.
+H0-2    Choose a concept and define success and failure.
+H2-6    Build the smallest playable loop with placeholder art.
+H6-16   Reserve the first night for sleep and meals.
+H16-20  Tune one level and test the main mechanic.
+H20-24  Playtest, cut weak features and check an early export.
+H24-28  Add essential visuals and audio, then freeze features.
+H28-38  Reserve the second night for sleep and meals.
+H38-42  Fix blockers and check the exported build.
+H42-46  Prepare screenshots and credits. The user submits the entry.
+H46-48  Check the listing and keep a buffer for upload problems.
 ```
+
+Shift the rest windows to match local nights. Allow regular breaks and protect normal sleep throughout the event. Cut features whenever the work exceeds the time available.
 
 ### 3. Feature triage
 
