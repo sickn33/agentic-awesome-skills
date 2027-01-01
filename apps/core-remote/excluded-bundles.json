@@ -299,6 +299,10 @@
     "fingerprint": "sha256-a9990ab464079349805ab8ef9b64f6eb3cae1621886f65d5b60fe0258e36ba92",
     "reason": "The second review document references absent shared procedures and the bundle has no retained MIT notice for the upstream review guide."
   },
+  "brooks-test": {
+    "fingerprint": "sha256-c0f305d381eff60fd874ce105fda5d13ca473cd1699bccc5d6bb5d5547549b40",
+    "reason": "The test-quality bundle lacks the upstream MIT notice and its companion guide labels unmeasured runtime critical despite the main guide requiring measurement."
+  },
   "browser-extension-reverse": {
     "fingerprint": "sha256-b1393c97d063a158eb8e1c5b47862370af5a72fe708897330bd64443747f4701",
     "reason": "Browser extension analysis includes adversarial testing of extension privileges."
