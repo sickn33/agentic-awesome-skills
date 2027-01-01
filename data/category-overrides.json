@@ -3350,6 +3350,7 @@
     "ship-check": "devops",
     "shipping-and-launch": "devops",
     "shipping-artifacts": "documentation",
+    "shipskeptic": "devops",
     "shipvela-publish": "devops",
     "shodan-reconnaissance": "security",
     "shopify-apps": "development",
@@ -14263,6 +14264,10 @@
     "shifty": [
       "javascript",
       "shifty"
+    ],
+    "shipskeptic": [
+      "github",
+      "markdown"
     ],
     "shipvela-publish": [
       "shipvela"
