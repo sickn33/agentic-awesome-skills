@@ -131,6 +131,10 @@
     "fingerprint": "sha256-ffaa48a4b2e4fd44b335e0427052ea6414fe7317ce75793948a820c36e34f178",
     "reason": "The Aomi workflow goes beyond wallet inspection to signing and broadcasting transactions with real funds."
   },
+  "api-and-interface-design": {
+    "fingerprint": "sha256-cb3fa600dd5264e23c68f229e1526234f08b8e6fc8e35674ed43c32df98e2948",
+    "reason": "The TaskAPI design examples and interface guide cite an upstream MIT license without including its copyright and permission notice in the package."
+  },
   "api-fuzzing-bug-bounty": {
     "fingerprint": "sha256-8f035b63707b6068d117a1748ae476dd4acbb38d20c581e2eeef1d4e2431cd22",
     "reason": "The guide covers hands-on vulnerability discovery against real APIs."
@@ -486,6 +490,10 @@
   "dealport-us-company-filings": {
     "fingerprint": "sha256-8142ae46382fc331238001a182a81100a4a1ee2d53a9bf1fb29ee3374377e269",
     "reason": "Paid lookups cover unlisted personal contacts and property owners without excluding residential addresses."
+  },
+  "debugging-and-error-recovery": {
+    "fingerprint": "sha256-c19824a252d1a94bc08e2f62def7bda9e19708652e414f938f23799f2c84dbba",
+    "reason": "The debugging guide omits the upstream MIT notice and its bisection example executes historical build and test scripts across revisions."
   },
   "deckc": {
     "fingerprint": "sha256-b09be971505b446952b54a1bf4f34f59940fee6bb017d8f8b5df9c29bbe5a1ac",
