@@ -2079,6 +2079,10 @@
     "fingerprint": "sha256-81a477519c925c3ff7ded1f948af180d2f139fabbb51f1ef379612ef11f31a99",
     "reason": "The song workflow sends unpublished lyrics and reference audio to a paid provider with retained artifacts and a shared wallet credential."
   },
+  "supabase-production": {
+    "fingerprint": "sha256-8251047b3341e2374c05a8ff0a640ab0404309507bd197a64e89b47a0b1befc6",
+    "reason": "The migration and recovery procedures alter production database schemas, privileged role grants and credentials. They require a verified project and authorized database operator."
+  },
   "supabird-social-posting": {
     "fingerprint": "sha256-c022a83bf8f42882d11df5ae5e2ad9492a909f7517cd4999b2e28d9128196134",
     "reason": "Scheduling and publishing under linked social accounts can disclose messages to real audiences."

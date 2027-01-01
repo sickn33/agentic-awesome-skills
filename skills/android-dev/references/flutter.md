@@ -54,10 +54,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final GetItemsUseCase _getItems;
 
   HomeBloc(this._getItems) : super(const HomeState.initial()) {
-    on<_LoadItems>(_onLoad);
+    on<HomeEvent>(_onLoad);
   }
 
-  Future<void> _onLoad(_LoadItems event, Emitter<HomeState> emit) async {
+  Future<void> _onLoad(HomeEvent event, Emitter<HomeState> emit) async {
     emit(const HomeState.loading());
     final result = await _getItems();
     result.fold(
@@ -78,7 +78,8 @@ class HomeNotifier extends _$HomeNotifier {
 
   Future<List<Item>> _load() async {
     final repo = ref.read(itemRepositoryProvider);
-    return repo.getItems().getOrThrow();
+    final result = await repo.getItems();
+    return result.fold((failure) => throw failure, (items) => items);
   }
 
   Future<void> refresh() async {
@@ -136,14 +137,17 @@ class _HomeView extends StatelessWidget {
 ```dart
 final routerProvider = Provider<GoRouter>((ref) => GoRouter(
   initialLocation: '/home',
+  refreshListenable: ref.watch(authRefreshListenableProvider),
   redirect: (context, state) {
     final isLoggedIn = ref.read(authStateProvider).isLoggedIn;
-    if (!isLoggedIn && !state.matchedLocation.startsWith('/auth')) {
+    if (state.matchedLocation == '/auth/login') return isLoggedIn ? '/home' : null;
+    if (!isLoggedIn) {
       return '/auth/login';
     }
     return null;
   },
   routes: [
+    GoRoute(path: '/auth/login', builder: (ctx, state) => const LoginScreen()),
     GoRoute(
       path: '/home',
       name: AppRoutes.home,
@@ -160,7 +164,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
 ));
 ```
 
-The redirect must be refreshed when auth changes (for example through a
+Provide a stable, disposable Listenable in `authRefreshListenableProvider`. The redirect must be refreshed when auth changes (for example through a
 GoRouter refresh listenable or a router provider that watches auth state).
 A one-time `ref.read` does not make redirects reactive.
 
@@ -232,8 +236,8 @@ Future<Either<Failure, List<Item>>> getItems() async {
     final remote = await _remoteSource.fetchItems();
     await _localSource.saveItems(remote);
     return Right(remote.map(_mapper.toDomain).toList());
-  } on DioException catch (e) {
-    return Left(NetworkFailure(e.message ?? 'Network error'));
+  } on DioException {
+    return const Left(NetworkFailure());
   } on Exception {
     return const Left(CacheFailure());
   }
