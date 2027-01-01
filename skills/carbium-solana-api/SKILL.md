@@ -101,13 +101,13 @@ curl -s https://services.carbium.sh \
   -d '{"jsonrpc":"2.0","id":1,"method":"quote","params":{"src_mint":"So11111111111111111111111111111111111111112","dst_mint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","amount_in":"10000000","slippage_bps":50}}'
 ```
 
-Observed on 2026-12-26, shortened. Prices change, so this is a snapshot:
+Observed on 2027-01-01, shortened. Prices change, so this is a snapshot:
 
 ```json
-{"srcAmountIn":"10000000","destAmountOut":"602329","minAmountOut":"599317","slippageBps":50,"platformFee":{"amount":"5000","feeBps":5}}
+{"srcAmountIn":"10000000","destAmountOut":"599343","minAmountOut":"596346","slippageBps":50,"platformFee":{"amount":"2000","feeBps":2}}
 ```
 
-USDC has 6 decimals, so `602329` is 0.602329 USDC.
+USDC has 6 decimals, so `599343` is 0.599343 USDC.
 
 ```text
 User request: What would I get for 0.01 SOL in USDC right now?
