@@ -8,7 +8,7 @@ and optional test files following best practices.
 Usage:
     python component_generator.py Button --dir src/components/ui
     python component_generator.py ProductCard --type client --with-test
-    python component_generator.py UserProfile --type server --with-story
+    python component_generator.py UserProfile --type server
 """
 
 import argparse
@@ -23,7 +23,6 @@ from datetime import datetime
 TEMPLATES = {
     "client": '''\'use client\';
 
-import {{ useState }} from 'react';
 import {{ cn }} from '@/lib/utils';
 
 export interface {name}Props {{
@@ -84,7 +83,8 @@ export function use{name}(options: Use{name}Options = {{}}): Use{name}Return {{
 ''',
 
     "test": '''import {{ render, screen }} from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import {{ describe, it, expect }} from 'vitest';
+import '@testing-library/jest-dom/vitest';
 import {{ {name} }} from './{name}';
 
 describe('{name}', () => {{
@@ -150,8 +150,10 @@ def _safe_component_name(name: str) -> str:
 
 
 def _safe_component_dir(output_dir: Path, pascal_name: str, flat: bool) -> Path:
-    output_root = output_dir.resolve()
-    component_dir = output_root if flat else (output_root / pascal_name).resolve()
+    output_root = _safe_output_dir(str(output_dir))
+    component_dir = output_root if flat else output_root / pascal_name
+    if component_dir.is_symlink():
+        raise ValueError("Select a component directory without symbolic links")
     component_dir.relative_to(output_root)
     return component_dir
 
@@ -163,7 +165,13 @@ def _safe_output_dir(raw_dir: str) -> Path:
     parts = Path(raw).parts
     if any(part == ".." for part in parts):
         raise ValueError("Output directory must not contain '..' segments")
-    return Path(raw).expanduser().resolve()
+    base = Path.cwd().resolve()
+    directory = Path(raw).expanduser().absolute()
+    directory.relative_to(base)
+    if any(p.is_symlink() for p in (directory, *directory.parents) if p.is_relative_to(base)):
+        raise ValueError("Symbolic link in output directory")
+    directory.resolve().relative_to(base)
+    return directory
 
 
 def _safe_component_file(component_dir: Path, filename: str) -> Path:
@@ -202,87 +210,60 @@ def generate_component(
     with_story: bool = False,
     with_index: bool = True,
     flat: bool = False,
+    dry_run: bool = False,
 ) -> dict:
     """Generate component files."""
     pascal_name = to_pascal_case(name)
-    kebab_name = to_kebab_case(pascal_name)
+    if component_type not in {"client", "server", "hook"}:
+        raise ValueError("Unknown component type")
+    if (with_test or with_story) and component_type != "client":
+        raise ValueError("Test and story fixtures only support client components")
 
     # Determine output path
     component_dir = _safe_component_dir(output_dir, pascal_name, flat)
 
-    files_created = []
-
-    # Create directory
-    component_dir.mkdir(parents=True, exist_ok=True)
-
-    # Generate main component file
-    if component_type == "hook":
-        main_file = _safe_component_file(component_dir, f"use{pascal_name}.ts")
-        template = TEMPLATES["hook"]
-    else:
-        main_file = _safe_component_file(component_dir, f"{pascal_name}.tsx")
-        template = TEMPLATES[component_type]
-
-    content = template.format(name=pascal_name)
-    with main_file.open("x", encoding="utf-8") as handle:
-        handle.write(content)
-    files_created.append(str(main_file))
-
-    # Generate test file
-    if with_test and component_type != "hook":
-        test_file = _safe_component_file(component_dir, f"{pascal_name}.test.tsx")
-        test_content = TEMPLATES["test"].format(name=pascal_name)
-        with test_file.open("x", encoding="utf-8") as handle:
-            handle.write(test_content)
-        files_created.append(str(test_file))
-
-    # Generate story file
-    if with_story and component_type != "hook":
-        story_file = _safe_component_file(component_dir, f"{pascal_name}.stories.tsx")
-        story_content = TEMPLATES["story"].format(name=pascal_name)
-        with story_file.open("x", encoding="utf-8") as handle:
-            handle.write(story_content)
-        files_created.append(str(story_file))
-
-    # Generate index file
+    stem = f"use{pascal_name}" if component_type == "hook" else pascal_name
+    extension = "ts" if component_type == "hook" else "tsx"
+    plan = {f"{stem}.{extension}": TEMPLATES[component_type].format(name=pascal_name)}
+    if with_test:
+        plan[f"{stem}.test.tsx"] = TEMPLATES["test"].format(name=pascal_name)
+    if with_story:
+        plan[f"{stem}.stories.tsx"] = TEMPLATES["story"].format(name=pascal_name)
     if with_index and not flat:
-        index_file = _safe_component_file(component_dir, "index.ts")
-        index_content = (f"export {{ use{pascal_name} }} from './use{pascal_name}';\n"
-                         f"export type {{ Use{pascal_name}Options, Use{pascal_name}Return }} from './use{pascal_name}';\n"
-                         if component_type == "hook" else TEMPLATES["index"].format(name=pascal_name))
-        with index_file.open("x", encoding="utf-8") as handle:
-            handle.write(index_content)
-        files_created.append(str(index_file))
-
+        plan["index.ts"] = (
+            f"export {{ use{pascal_name} }} from './use{pascal_name}';\n"
+            f"export type {{ Use{pascal_name}Options, Use{pascal_name}Return }} from './use{pascal_name}';\n"
+            if component_type == "hook" else TEMPLATES["index"].format(name=pascal_name)
+        )
+    targets = {_safe_component_file(component_dir, name): content for name, content in plan.items()}
+    for target in targets:
+        if target.exists():
+            raise FileExistsError(f"Refusing existing output: {target}")
+    if not dry_run:
+        component_dir.mkdir(parents=True, exist_ok=True)
+        for target, content in targets.items():
+            with target.open("x", encoding="utf-8") as handle:
+                handle.write(content)
     return {
         "name": pascal_name,
         "type": component_type,
         "directory": str(component_dir),
-        "files": files_created,
+        "files": [str(target) for target in targets],
+        "dry_run": dry_run,
     }
 
 
 def print_result(result: dict, verbose: bool = False) -> None:
     """Print generation result."""
     print(f"\n{'='*50}")
-    print(f"Component Generated: {result['name']}")
+    print("Preview" if result["dry_run"] else "Generated", result["name"])
     print(f"{'='*50}")
     print(f"Type: {result['type']}")
     print(f"Directory: {result['directory']}")
-    print(f"\nFiles created:")
+    print("\nPlanned files" if result["dry_run"] else "\nFiles created")
     for file in result['files']:
         print(f"  - {file}")
     print(f"{'='*50}\n")
-
-    # Print usage hint
-    if result['type'] != 'hook':
-        print("Usage:")
-        print(f"  import {{ {result['name']} }} from '@/components/{result['name']}';")
-        print(f"\n  <{result['name']}>Content</{result['name']}>")
-    else:
-        print("Usage:")
-        print(f"  import {{ use{result['name']} }} from '@/hooks/use{result['name']}';")
-        print(f"\n  const {{ isLoading, error }} = use{result['name']}();")
 
 
 def self_test() -> None:
@@ -361,19 +342,8 @@ def main():
     if not args.name:
         parser.error("name is required unless --self-test is used")
 
-    output_dir = _safe_output_dir(args.dir)
-    pascal_name = to_pascal_case(args.name)
-
-    if args.dry_run:
-        print(f"\nDry run - would generate:")
-        print(f"  Component: {pascal_name}")
-        print(f"  Type: {args.type}")
-        print(f"  Directory: {output_dir / pascal_name if not args.flat else output_dir}")
-        print(f"  Test: {'Yes' if args.with_test else 'No'}")
-        print(f"  Story: {'Yes' if args.with_story else 'No'}")
-        return
-
     try:
+        output_dir = _safe_output_dir(args.dir)
         result = generate_component(
             name=args.name,
             output_dir=output_dir,
@@ -382,6 +352,7 @@ def main():
             with_story=args.with_story,
             with_index=not args.no_index,
             flat=args.flat,
+            dry_run=args.dry_run,
         )
         print_result(result, args.verbose)
 

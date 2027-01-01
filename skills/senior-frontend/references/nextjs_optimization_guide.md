@@ -1,6 +1,6 @@
 # Next.js Optimization Guide
 
-Performance optimization techniques for Next.js 14+ applications.
+These excerpts target [Next.js 16 App Router](https://nextjs.org/docs/app/guides/upgrading/version-16), with Cache Components disabled for the legacy segment examples. Keep client boundaries in separate files. Use public fixtures for shared caching.
 
 ---
 
@@ -56,8 +56,13 @@ function AddToCartButton({ productId }: { productId: string }) {
 
   async function handleClick() {
     setIsAdding(true);
-    await addToCart(productId);
-    setIsAdding(false);
+    try {
+      await addToCart(productId);
+    } catch {
+      reportCartFailure();
+    } finally {
+      setIsAdding(false);
+    }
   }
 
   return (
@@ -72,8 +77,9 @@ function AddToCartButton({ productId }: { productId: string }) {
 
 ```tsx
 // app/products/[id]/page.tsx - Server Component
-async function ProductPage({ params }: { params: { id: string } }) {
-  const product = await getProduct(params.id);
+async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const product = await getProduct(id);
 
   return (
     <div>
@@ -94,26 +100,23 @@ async function ProductPage({ params }: { params: { id: string } }) {
 ### Static vs Dynamic Rendering
 
 ```tsx
-// Force static generation at build time
-export const dynamic = 'force-static';
+// Separate public-route options. Pick one appropriate to the route.
+// export const dynamic = 'force-static';
+// export const dynamic = 'force-dynamic';
+// export const revalidate = 60;
 
-// Force dynamic rendering at request time
-export const dynamic = 'force-dynamic';
-
-// Revalidate every 60 seconds (ISR)
-export const revalidate = 60;
-
-// Revalidate on-demand
+// In an authorized server action
 import { revalidatePath, revalidateTag } from 'next/cache';
 
 async function updateProduct(id: string, data: ProductData) {
-  await db.products.update({ where: { id }, data });
+  const { tenantId } = await requireProductEditor(id);
+  await db.products.update({ where: { id, tenantId }, data: validateProductPatch(data) });
 
   // Revalidate specific path
   revalidatePath(`/products/${id}`);
 
   // Or revalidate by tag
-  revalidateTag('products');
+  revalidateTag('products', 'max');
 }
 ```
 
@@ -132,10 +135,11 @@ import Image from 'next/image';
   alt="Hero image"
   width={1200}
   height={600}
-  priority // Load immediately for LCP
-/>
+  preload // Only the known LCP candidate
+/>;
 
 // Responsive image
+<div className="relative aspect-video">
 <Image
   src="/product.jpg"
   alt="Product"
@@ -143,6 +147,7 @@ import Image from 'next/image';
   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
   className="object-cover"
 />
+</div>;
 
 // With placeholder blur
 import productImage from '@/public/product.jpg';
@@ -165,10 +170,8 @@ module.exports = {
         protocol: 'https',
         hostname: 'cdn.example.com',
         pathname: '/images/**',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.cloudinary.com',
+        port: '',
+        search: '',
       },
     ],
     // Image formats (webp is default)
@@ -191,7 +194,7 @@ module.exports = {
   width={400}
   height={300}
   loading="lazy" // Default behavior
-/>
+/>;
 
 // Above the fold - load immediately
 <Image
@@ -199,7 +202,6 @@ module.exports = {
   alt="Hero"
   width={1200}
   height={600}
-  priority
   loading="eager"
 />
 ```
@@ -211,6 +213,7 @@ module.exports = {
 ### Dynamic Imports
 
 ```tsx
+'use client';
 import dynamic from 'next/dynamic';
 
 // Basic dynamic import
@@ -239,7 +242,7 @@ const DashboardCharts = dynamic(() => import('@/components/DashboardCharts'), {
 
 ```tsx
 // app/dashboard/analytics/page.tsx
-// This page only loads when /dashboard/analytics is visited
+// Automatic prefetch can load this route before navigation.
 import { Suspense } from 'react';
 import AnalyticsCharts from './AnalyticsCharts';
 
@@ -295,7 +298,7 @@ export default function DashboardLayout({
 ```tsx
 // Parallel data fetching
 async function Dashboard() {
-  // Start both requests simultaneously
+  // Start independent requests within the authenticated scope
   const [user, stats, notifications] = await Promise.all([
     getUser(),
     getStats(),
@@ -317,8 +320,9 @@ async function Dashboard() {
 ```tsx
 import { Suspense } from 'react';
 
-async function ProductPage({ params }: { params: { id: string } }) {
-  const product = await getProduct(params.id);
+async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const product = await getProduct(id);
 
   return (
     <div>
@@ -328,12 +332,12 @@ async function ProductPage({ params }: { params: { id: string } }) {
 
       {/* Stream reviews - don't block page */}
       <Suspense fallback={<ReviewsSkeleton />}>
-        <Reviews productId={params.id} />
+        <Reviews productId={id} />
       </Suspense>
 
       {/* Stream recommendations */}
       <Suspense fallback={<RecommendationsSkeleton />}>
-        <Recommendations productId={params.id} />
+        <Recommendations productId={id} />
       </Suspense>
     </div>
   );
@@ -349,7 +353,9 @@ async function Reviews({ productId }: { productId: string }) {
 ### Request Memoization
 
 ```tsx
-// Next.js automatically dedupes identical requests
+import { cache } from 'react';
+// Request-local deduplication in the same server render.
+const getUser = cache(async () => loadAuthorizedViewer());
 async function Layout({ children }) {
   const user = await getUser(); // Request 1
   return <div>{children}</div>;
@@ -370,7 +376,7 @@ async function Header() {
 ### Fetch Cache Options
 
 ```tsx
-// Cache indefinitely (default for static)
+// Explicitly cache public data
 fetch('https://api.example.com/data', { cache: 'force-cache' });
 
 // No cache - always fresh
@@ -383,12 +389,15 @@ fetch('https://api.example.com/data', {
 
 // Tag-based revalidation
 fetch('https://api.example.com/products', {
-  next: { tags: ['products'] }
+  cache: 'force-cache', next: { tags: ['products'] }
 });
 
-// Later, revalidate by tag
+// Later, inside an authorized Server Action or Route Handler
 import { revalidateTag } from 'next/cache';
-revalidateTag('products');
+async function refreshProducts() {
+  await requireEditor();
+  revalidateTag('products', 'max');
+}
 ```
 
 ### Route Segment Config
@@ -398,9 +407,6 @@ revalidateTag('products');
 
 // Revalidate every hour
 export const revalidate = 3600;
-
-// Or force dynamic
-export const dynamic = 'force-dynamic';
 
 // Generate static params at build
 export async function generateStaticParams() {
@@ -414,20 +420,14 @@ export async function generateStaticParams() {
 ```tsx
 import { unstable_cache } from 'next/cache';
 
-const getCachedUser = unstable_cache(
-  async (userId: string) => {
-    const user = await db.users.findUnique({ where: { id: userId } });
-    return user;
-  },
-  ['user-cache'],
-  {
-    revalidate: 3600, // 1 hour
-    tags: ['users'],
-  }
+const getPublicProducts = unstable_cache(
+  async () => db.products.findMany({
+    where: { published: true },
+    select: { id: true, name: true },
+  }),
+  ['public-products'],
+  { revalidate: 3600, tags: ['products'] }
 );
-
-// Usage
-const user = await getCachedUser(userId);
 ```
 
 ---
@@ -437,20 +437,16 @@ const user = await getCachedUser(userId);
 ### Analyze Bundle Size
 
 ```bash
-# Install analyzer
-npm install @next/bundle-analyzer
+# In a reviewed project with the matching Webpack analyzer already installed
+ANALYZE=true npm run build -- --webpack
+```
 
-# Update next.config.js
+```js
+// next.config.js, Webpack builds only. Merge with the existing config.
 const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 });
-
-module.exports = withBundleAnalyzer({
-  // config
-});
-
-# Run analysis
-ANALYZE=true npm run build
+module.exports = withBundleAnalyzer({});
 ```
 
 ### Tree Shaking Imports
@@ -458,14 +454,14 @@ ANALYZE=true npm run build
 ```tsx
 // BAD - Imports entire library
 import _ from 'lodash';
-const result = _.debounce(fn, 300);
+const wholeLibraryExample = _.debounce(fn, 300);
 
 // GOOD - Import only what you need
 import debounce from 'lodash/debounce';
 const result = debounce(fn, 300);
 
 // GOOD - Named imports (tree-shakeable)
-import { debounce } from 'lodash-es';
+import { debounce as namedDebounce } from 'lodash-es';
 ```
 
 ### Optimize Dependencies
@@ -530,7 +526,7 @@ export default function Hero() {
         src="/hero.jpg"
         alt="Hero"
         fill
-        priority // Preload for LCP
+        preload // Known LCP image
         sizes="100vw"
         className="object-cover"
       />
@@ -541,19 +537,9 @@ export default function Hero() {
   );
 }
 
-// Preload critical resources in layout
-export default function RootLayout({ children }) {
-  return (
-    <html>
-      <head>
-        <link rel="preload" href="/hero.jpg" as="image" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-      </head>
-      <body>{children}</body>
-    </html>
-  );
-}
 ```
+
+Use the optimized image preload once. Avoid a second preload of the original file. Fetching remote fonts at build time needs approved network access.
 
 ### Cumulative Layout Shift (CLS)
 
@@ -564,7 +550,7 @@ export default function RootLayout({ children }) {
   alt="Product"
   width={400}
   height={300}
-/>
+/>;
 
 // Or use aspect ratio
 <div className="aspect-video relative">
@@ -593,35 +579,10 @@ function ProductCard({ product }: { product?: Product }) {
 }
 ```
 
-### First Input Delay (FID) / Interaction to Next Paint (INP)
+### Interaction to Next Paint (INP)
 
 ```tsx
-// Defer non-critical JavaScript
-import Script from 'next/script';
-
-export default function Layout({ children }) {
-  return (
-    <html>
-      <body>
-        {children}
-
-        {/* Load analytics after page is interactive */}
-        <Script
-          src="https://analytics.example.com/script.js"
-          strategy="afterInteractive"
-        />
-
-        {/* Load chat widget when idle */}
-        <Script
-          src="https://chat.example.com/widget.js"
-          strategy="lazyOnload"
-        />
-      </body>
-    </html>
-  );
-}
-
-// Use web workers for heavy computation
+// Defer optional integrations until consent and use local workers for heavy computation.
 // app/components/DataProcessor.tsx
 'use client';
 
@@ -668,12 +629,7 @@ export function PerformanceMonitor() {
         break;
     }
 
-    // Send to analytics
-    analytics.track('web-vital', {
-      name: metric.name,
-      value: metric.value,
-      id: metric.id,
-    });
+    // Keep diagnostics local.
   });
 
   return null;
@@ -688,7 +644,7 @@ export function PerformanceMonitor() {
 
 | Area | Optimization | Impact |
 |------|-------------|--------|
-| Images | Use next/image with priority for LCP | High |
+| Images | Consider next/image preload for the LCP image | High |
 | Fonts | Use next/font with display: swap | Medium |
 | Code | Dynamic imports for heavy components | High |
 | Data | Parallel fetching with Promise.all | High |
@@ -703,7 +659,7 @@ export function PerformanceMonitor() {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: [{ hostname: 'cdn.example.com' }],
+    remotePatterns: [{ protocol: 'https', hostname: 'cdn.example.com', port: '', pathname: '/images/**', search: '' }],
     formats: ['image/avif', 'image/webp'],
   },
   experimental: {
@@ -725,6 +681,6 @@ module.exports = nextConfig;
 
 ## Snapshot limitations
 
-Examples are excerpts, not production certification. Scaffolder dependencies target historical Next14/React18/Tailwind3 and require a supported, patched dependency plan before installation. Optional scaffold feature templates are incomplete and now reject generation. Generated React/Vite config needs matching aliases, TS JSX and lint setup; auth requires server enforcement, not a frontend HOC. Components/tests assume application imports/styles and fixtures. Bundle scores and KB tables are advisory heuristics, not measured output or grounds to replace packages automatically.
+These excerpts assume the host application's types, imports, fixtures and server-side authorization. Use isolated synthetic accounts and stub billing, orders and outbound services. Validate any data sent to third parties and obtain separate approval for sharing or telemetry. Keep credentials and user data out of browser storage and error reports.
 
-Client components can be server-prerendered: localStorage initializers may cause hydration mismatch; read after mount with a loading boundary and handle errors/key changes. useAsync/DataFetcher examples need cancellation, stale-response and error handling. Custom select/dialog examples omit full keyboard/focus restoration/inert-background behavior; prefer tested primitives. Persist no bearer tokens in localStorage, clear session data on logout, and enforce authorization in API routes. Never share personalized cached data without user/tenant-scoped keys. Match params, fetch caching, revalidateTag, Image preload and dynamic SSR APIs to the installed Next version.
+Use the local generators only in a private, trusted workspace with no concurrent writers. Generated files need review, dependency resolution, testing and separate lint configuration. Heuristic scores and size examples cannot establish production performance. Confirm APIs against the installed framework and test keyboard, focus, zoom and screen reader behavior.
