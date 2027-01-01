@@ -41,7 +41,7 @@ didn't specify trim.
 ### Volume ramps
 
 ```tsx
-<Audio src={staticFile("music.wav")} volume={(f) => interpolate(f, [0, 30], [0, 1])} />
+<Audio src={staticFile("music.wav")} volume={(f) => interpolate(f, [0, 30], [0, 1], {extrapolateRight: "clamp"})} />
 ```
 
 Volume ramps become a `data-automation` volume lane on the `<audio>`
@@ -51,27 +51,27 @@ is the static baseline.
 ### Trim / playbackRate
 
 ```tsx
-<Audio src={staticFile("music.wav")} startFrom={60} endAt={180} playbackRate={1.5} />
+<Audio src={staticFile("music.wav")} trimBefore={60} durationInFrames={120} playbackRate={1.5} />
 ```
 
 ```html
 <audio
   data-start="0"
-  data-duration="<resolved from trim>"
-  data-trim-start="2"
-  data-trim-end="6"
+  data-duration="2.6666666666666665"
+  data-track-index="2"
+  data-media-start="2"
   data-playback-rate="1.5"
   src="assets/music.wav"
 ></audio>
 ```
 
-`startFrom` / `endAt` are frame indexes; convert to seconds.
+At 30 fps the media begins at source second 2. Playing 120 source frames at 1.5× occupies 80 composition frames (8/3 seconds). With legacy `startFrom` and `endAt`, subtract the start from the exclusive end to obtain the source frame count.
 
 ## `<Video>` and `<OffthreadVideo>`
 
 ```tsx
-<Video src={staticFile("intro.mp4")} playsInline />
-<OffthreadVideo src={staticFile("intro.mp4")} />
+const video = <Video src={staticFile("intro.mp4")} playsInline />;
+const alternative = <OffthreadVideo src={staticFile("intro.mp4")} />;
 ```
 
 ```html
@@ -119,37 +119,36 @@ emit `muted`. Silent b-roll with `data-has-audio="true"` aborts the render
 <img src="assets/logo.png" style="width: 200px; height: 200px;" />
 ```
 
-Width/height get rounded to integer px. If the original style has
+Preserve the CSS dimensions, including fractional pixels. If the original style has
 animated dimensions, the GSAP tween animates them — see [timing.md](timing.md).
 
 ## `<IFrame>`
 
 ```tsx
-<IFrame src="https://example.com" />
+<IFrame src={staticFile("reviewed.html")} />
 ```
 
 ```html
-<iframe src="https://example.com"></iframe>
+<iframe sandbox src="assets/reviewed.html" title="Local preview"></iframe>
 ```
 
-When HF detects a nested iframe in a composition, it auto-falls back to
-**screenshot mode** rather than the deterministic BeginFrame mode. This
-costs render performance but produces visibly-correct output. See
+Inspect a local, self-contained document before embedding it. Block remote loads and omit credentials. Check the target renderer’s capture mode and frame stability. Use approved prerendered media if deterministic capture fails. See
 [hyperframes-vs-remotion.mdx](https://github.com/heygen-com/hyperframes/blob/main/docs/guides/hyperframes-vs-remotion.mdx)
 for details.
 
 ## `delayRender()` / `continueRender()`
 
 ```tsx
-const handle = delayRender();
+const [handle] = useState(() => delayRender());
 useEffect(() => {
-  loadAsset().then(() => continueRender(handle));
-}, []);
+  let active = true;
+  loadAsset().then(() => { if (active) continueRender(handle); })
+    .catch((error) => { if (active) cancelRender(error); });
+  return () => { active = false; };
+}, [handle]);
 ```
 
-Drop. HF waits on asset readiness via the [Frame Adapter pattern](https://hyperframes.heygen.com/concepts/frame-adapters)
-— images, videos, fonts, and Lottie animations all signal load
-completion natively. There's nothing to do at the application level.
+This example also uses React state and effects, which require manual review. Remove the pair only when the target renderer waits for the same asset. For custom asynchronous operations provide an equivalent readiness signal with error handling or materialize approved inputs before rendering.
 
 ## When the asset isn't a file
 
@@ -164,3 +163,5 @@ options:
 
 For audio/video Buffers, option 1 is preferred — base64-encoded media
 bloats the HTML and slows the renderer.
+
+<!-- AAS adapted the translation guidance and examples in January 2027. -->

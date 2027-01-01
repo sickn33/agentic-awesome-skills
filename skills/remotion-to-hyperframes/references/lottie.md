@@ -97,12 +97,9 @@ window.__hfLottie.push(anim2);
 window.__hfLottie.push(anim3);
 ```
 
-## Lottie source isn't actually translation-blocking
+## Verify readiness
 
-Lottie animations encode their own deterministic timeline. They're the
-_easiest_ part of a Remotion composition to translate because the
-animation logic is already self-contained — neither Remotion nor HF
-"animate" them, both just seek them. Translation cost is near-zero.
+Wait for the local data, player and referenced assets to load. Check disjoint seeks, the first and last frames and every loop boundary. Reject missing assets and unsupported features that change the output.
 
 ## After Effects → Lottie limitations
 
@@ -120,10 +117,8 @@ the animation's own length, so the cycle repeats for the whole scene. It
 does not add playback-rate scaling; bake a non-default rate into the
 Lottie asset and verify the rendered output.
 
-## Performance note
+## Seek units
 
-Per the [Lottie adapter](https://github.com/heygen-com/hyperframes/blob/main/packages/core/src/runtime/adapters/lottie.ts)
-docs: lottie-web's `goToAndStop(time, isFrame=false)` takes time in ms;
-the adapter passes `time * 1000` for precision. This is more accurate
-than passing frame numbers (especially for animations whose internal
-fps doesn't match the HF render fps).
+The [pinned adapter](https://github.com/heygen-com/hyperframes/blob/b091a57706427a78f4cd726f586db7e374536c82/packages/core/src/runtime/adapters/lottie.ts) uses composition-local time. For lottie-web it passes milliseconds to `goToAndStop(time * 1000, false)` inside a one-shot. With a known frame count it wraps loops by frame number and holds a finished one-shot at `totalFrames - 1`, both with `isFrame=true`. For modern dotLottie it requires positive duration and total frames before calling `setFrame`.
+
+<!-- AAS adapted the translation guidance and examples in January 2027. -->

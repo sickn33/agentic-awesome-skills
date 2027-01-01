@@ -1872,8 +1872,8 @@
     "reason": "The Remotion rendering references and bundled icon have no confirmed redistribution terms under issue 31."
   },
   "remotion-to-hyperframes": {
-    "fingerprint": "sha256-bf3cc062e0e23251ab0485e192475c8ef7317d0a8b81c975be49ab2aad9614cf",
-    "reason": "The migration corpus runs package-backed render tests and recursively removes the temporary results directory."
+    "fingerprint": "sha256-c62db23714845ba4b650c14a18493405c8de77d8084d5a8530014bed84171e57",
+    "reason": "The migration workflow bundles render projects and local comparison runners that execute source code and can load external assets. Keep playback and project access under adult supervision."
   },
   "renderzy-video": {
     "fingerprint": "sha256-267f8a05d1fdddb4cf52a2a2ddfde352f9a5800ed16ca01581f2cbe42ea8b44a",

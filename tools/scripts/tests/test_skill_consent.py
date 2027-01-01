@@ -102,6 +102,38 @@ class HelperConsentTests(unittest.TestCase):
         self.assertEqual((guard / "digest.md").read_text(encoding="utf-8"), "unchanged")
         self.assertFalse((self.root / "out").exists())
 
+    def test_remotion_incomplete_scan_and_recurring_effects(self):
+        helper = SKILLS / "remotion-to-hyperframes/scripts/lint_source.py"
+        source = self.root / "src"
+        source.mkdir()
+        args = (sys.executable, "-I", "-B", helper, source, "--json")
+        self.assertIn("incomplete scan", self.invoke(*args, status=2))
+        component = source / "title.jsx"
+        component.write_text("useEffect(() => pause());\n"
+                             "<Composition calculateMetadata={async () => ({})} />", encoding="utf-8")
+        result = json.loads(self.invoke(*args, status=1))
+        self.assertEqual(result["files_scanned"], 1)
+        self.assertEqual({f["rule"] for f in result["findings"]},
+                         {"r2hf/use-effect-deps", "r2hf/async-metadata"})
+        component.write_text("useEffect(() => pause(), []);", encoding="utf-8")
+        self.assertEqual(json.loads(self.invoke(*args))["blockers"], 0)
+        if os.name != "nt":
+            (source / "linked.js").symlink_to(component)
+            self.assertIn("incomplete scan", self.invoke(*args, status=2))
+
+    @unittest.skipIf(os.name == "nt" or not shutil.which("bash"), "requires POSIX Bash")
+    def test_remotion_runner_rejects_empty_and_stale_results(self):
+        runner = self.root / "run.sh"
+        shutil.copyfile(SKILLS / "remotion-to-hyperframes/assets/test-corpus/run.sh", runner)
+        report = self.root / "run-report.json"
+        self.assertIn("unknown tier", self.invoke("bash", runner, "typo", status=2))
+        self.assertFalse(report.exists())
+        self.invoke("bash", runner, status=1)
+        summary = json.loads(report.read_bytes())
+        self.assertEqual((summary["passed"], summary["failed"]), (0, 4))
+        self.assertIn("fresh disposable", self.invoke("bash", runner, status=2))
+        self.assertEqual(json.loads(report.read_bytes()), summary)
+
     def test_spline_does_not_recommend_an_unverified_wrapper(self):
         # A wrapper withdrawn from the install guide must not remain a
         # recommendation in the framework selection table.
