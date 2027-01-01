@@ -1,6 +1,6 @@
 # Keeping the instructions working
 
-The instruction file is the agent's to manage: it edits it without asking, the way it edits code, except removing a rule's text, which it proposes and the owner decides (`SKILL.md`, budgets). What keeps a file that is edited by every session from rotting is two passes, a few filing rules, and a check that runs.
+Work only on authorized instruction files. Preview changes and preserve existing policy. A mistake or release never grants authority to change permissions, tools, global settings or saved memory.
 
 ## The release pass
 
@@ -35,14 +35,14 @@ Then ask the two follow-up questions:
 2. **Every tool is referenced** from a tools index or from the doc that uses it.
 3. **New files are routed immediately** — added to the right index or parent file when created, not later.
 4. **The entry file's router is the entry layer.** It routes to doctrine and never summarizes it. A new file rarely needs a router row; it needs a reference from the right file in an existing chain.
-5. **Memory is not a substitute for structure.** An agent's memory is for behaviour corrections, not for routing to tools or knowledge files: a route or owner choice that lives only in memory is invisible to another vendor's builder or reviewer and to the next machine. Standing choices go straight to the entry file or user-level instructions (`SKILL.md` § The entry file).
+5. **Memory is not a substitute for structure.** An agent's memory is for behaviour corrections, not for routing to tools or knowledge files: a route or owner choice that lives only in memory is invisible to another vendor's builder or reviewer and to the next machine. Record standing choices only where and when authorized (`SKILL.md` § The entry file).
 6. **Separate evidence from rules.** A file over about 200 lines where rules and their supporting data coexist splits: the rules stay where the router points, and the methodology, tables and postmortems move to an evidence file, opened only when revisiting a rule or running a new analysis. The rule file links to its evidence; the evidence file is never the one the router opens.
 
 ## Filing without accretion
 
 The failure mode of an agent-maintained instruction file is not neglect; it is accretion — every lesson added as a rule until the file reads like a compliance checklist and the agent works from rules instead of principles.
 
-- **Update proactively.** When the next move is obvious — a missing rule, an outdated pattern, a better framing, a gap caught mid-task — edit the file. Ask the owner only when the change needs the owner's judgement (a genuinely new principle, retiring a rule, a taste call: `SKILL.md`, budgets).
+- **Propose improvements with evidence.** Apply only the changes within scope, and keep deletions and policy changes pending explicit authorization.
 - **The default filing mode is evidence, not rules.** A new learning usually lands as a receipt or a calibration under a rule that already exists. **A genuinely new rule is rare**, and should usually replace or generalize one.
 - **Rules earn their place with evidence.** Every rule is loaded into every future context. Before adding a rule or a check, cite the violation: which change, which incident, what failed. Patterns from an outside linter or style guide are idea sources, not rule sources — filter them through "does this repository actually do this?" (`2026-04-18`, a content repository declined four patterns from an external linter for lack of any violation.)
 - **Choose deliberately between a codifiable rule and a judgement principle.** Ask whether the rule needs mechanical checking or judgement in context. Codifying judgement flattens it into checklist behaviour. Default to a principle when nuance is real; codify only when "is X present? yes/no" gives a useful answer. (`2026-04-26`, from a critique of over-codification in the same repository.)
@@ -55,15 +55,15 @@ The failure mode of an agent-maintained instruction file is not neglect; it is a
 
 An agent's memory holds behaviour corrections and facts that vary by conversation. The instruction file holds rules that apply to all future work.
 
-**Promote a memory into the instruction file (or the doc its row opens) when:**
+**Propose a sanitized project rule for approval when**
 
 - it states a factual rule that applies to every future task of a type, not just a preference for today;
 - it has been confirmed twice, or survived a postmortem;
 - losing it would cause a repeatable mistake, not just mild friction.
 
-**When promoting**, move the rule text into the file where the router already finds it, and delete the memory — two copies drift.
+**When approved**, persist only the reviewed text in the agreed location. Never delete or rewrite saved memory as a side effect.
 
-**Keep in memory, don't promote:** conversation-specific facts about the user's role or preferences, rather than standing owner choices; project-state facts that decay ("the merge freeze begins on…"); pointers to external systems ("pipeline bugs are tracked in…"); tactical workarounds for ephemeral bugs.
+Keep personal and short-lived facts session-local unless the user explicitly authorizes persistence.
 
 ## Orphans — the check that holds reachability
 

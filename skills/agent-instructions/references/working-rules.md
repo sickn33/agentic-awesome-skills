@@ -18,7 +18,7 @@ Use the defaults without a questionnaire; unavailable builder or other non-revie
 
 `git commit -F -` with a heredoc, never `git commit -m "…"`.
 
-- **Reason:** commit messages in these repositories are full of backticked identifiers, and a backtick inside a `-m` argument is command substitution: the shell runs the word and replaces it with its output, which is usually nothing. The text is deleted **silently**, nothing warns you, and the message cannot be fixed after a push without a rewrite.
+- **Reason:** commit messages in these repositories are full of backticked identifiers, and a backtick inside a double-quoted Bash argument is command substitution: the shell runs the word and replaces it with its output, which is usually nothing. The text is deleted **silently**, nothing warns you, and the message cannot be fixed after a push without a rewrite.
 - **Receipt:** a commit in a sibling repository landed reading *"Grok sends , so"*.
 - **The same trap, elsewhere:** a file generated through a shell into an interpreter is rewritten the same way, as silently. Read the bytes it produced.
 
@@ -36,7 +36,7 @@ When a fix carves out a case, the comment must say why that case does not need t
 
 ## A comment stating an invariant protects only the file it is in
 
-A comment that states an invariant about a value — *never parse, reflect or store X* — protects only the file it is written in. List every route that can receive that value and check each one, because the comment cannot. A vendor may send a credential to more of your URLs than the one you registered as its callback. When one validates the parameter for its own meaning, **a rejection there is a dead end, not a validation success**: strip the parameter and carry on (a redirect also takes the credential out of the address bar, history and referrer). Keep not-found for a well-formed value that names nothing.
+A comment that states an invariant about a value — *never parse, reflect or store X* — protects only the file it is written in. List every route that can receive that value and check each one, because the comment cannot. A vendor may send a credential to more of your URLs than the one you registered as its callback. When one validates the parameter for its own meaning, fail closed on invalid authorization. Keep credentials out of links, logs and referrers. A redirect cannot erase earlier disclosure. Keep not-found for a well-formed value that names nothing.
 
 - **Receipt:** `2026-09-22`, a live Q&A product's install route kept such an invariant while its home page parsed the meeting vendor's OAuth code as its own code, rejected it and answered not-found on every fresh install in production.
 
@@ -67,5 +67,5 @@ These are working discipline too; their depth lives elsewhere, and Section 1 car
 - **The coverage map is written by whoever ran the gate, by nobody else** (`test-harness`).
 - **The session that wrote the code never clears it.** Get a fresh independent review before every deploying push and promotion. Apply `independent-review` for the bar and `release-gate` § Stage and phase close for the checks. Name the phase split, cadence and rough builder hours in the plan. Keep stage commits local or on a non-deploying branch until the phase clears.
 - **If a delegation brief would be nearly as long as the diff, write the diff** (`delegation`, `codex-agents`).
-- **Before handing the owner a task, do every part of it you can** — through an API, a CLI, a key you hold — and pass up only what needs a person: a dashboard-only click, money, taste. A delegate's "commands for the owner" are a claim about who can run them (`delegation`).
-- **A generated secret is generated, written into `.env` and named in the summary**, never left as an empty placeholder nobody can look up (`environments`).
+- **Complete authorized steps locally.** Keep credentials and required human verification with the account holder.
+- **Use the approved secret store.** Report variable names alone. Never infer permission to create or rotate a credential.

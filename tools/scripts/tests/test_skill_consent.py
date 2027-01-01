@@ -197,6 +197,33 @@ class HelperConsentTests(unittest.TestCase):
                 for kind in ("file_change", "mcp_tool_call", "web_search", "unknown"):
                     self.assertTrue(failure([{"type": "item.started", "item": {"type": kind}}, *events]))
 
+    def test_instruction_checks_preserve_relative_paths_and_reject_escape(self):
+        scripts = SKILLS / "agent-instructions/scripts"
+        root = self.root / "project"
+        docs = root / "docs"
+        docs.mkdir(parents=True)
+        (root / "AGENTS.md").write_text("[index](docs/index.md)")
+        (docs / "index.md").write_text("[policy](../policy.md)")
+        (root / "policy.md").write_text("one two")
+        outside = self.root / "outside.md"
+        outside.write_text("outside")
+        check = [sys.executable, "-IB", scripts / "check_reachable.py", root]
+        self.assertIn("policy.md <- docs/index.md <- AGENTS.md", self.invoke(*check, "--why", "policy.md"))
+        self.invoke(*check, "--scope", "missing", status=2)
+        self.invoke(*check, "--entry", "../outside.md", status=2)
+        budgets = [sys.executable, "-IB", scripts / "check_budgets.py", "--root", root]
+        config = root / "budgets.json"
+        config.write_text(json.dumps({"policy.md": 2, "docs/**/*.md": 1}))
+        self.invoke(*budgets)
+        for invalid in ({"../outside.md": 20}, {"policy.md": True}, {"policy.md": 1}):
+            config.write_text(json.dumps(invalid))
+            self.invoke(*budgets, status=1)
+        if os.name == "posix":
+            (docs / "external.md").symlink_to(outside)
+            config.write_text(json.dumps({"docs/*.md": 20}))
+            self.invoke(*budgets, status=1)
+            self.invoke(*check, status=2)
+
     def test_notebooklm_ordinary_runner_cannot_bootstrap(self):
         scripts = self.root / "notebooklm/scripts"
         scripts.mkdir(parents=True)

@@ -50,7 +50,7 @@
   "agent-framework-azure-ai-py": "sha256-dae9bebe9fb7fce82a6bb3fa57b2bbfeb318b35ed7bb490be303751fa1c8e458",
   "agent-handoff-report": "sha256-ae37c888064dfcd80000690edce1ad01489788a5c42be148b798d158a98436b4",
   "agent-harness-fault-injection": "sha256-c3f33e142101e20df3605e415a10118dd1e98acdbf38b7918eca6cfddf0684af",
-  "agent-instructions": "sha256-151cba2b2e2e3d60837679b4e07a842199f31034280130edcecdd90ca9a90e1c",
+  "agent-instructions": "sha256-5f0f10de0a21e46290cf59fd0e4e7a710d2e5dfc37bb336d3efd1f11cfc80084",
   "agent-manager-skill": "sha256-e942e75fc99046c51803fb6adb73fb542666f5d2ac028f4b500a6e360b911773",
   "agent-memory": "sha256-6910e0488da1b2b03b81ddb12a695b4d039253f160c241205a0d6522b18e4da1",
   "agent-memory-discipline": "sha256-0f6efe7c2b119a3f734d018e464b5325627af74c05b32c7cf40b2e6f9645f3b9",
