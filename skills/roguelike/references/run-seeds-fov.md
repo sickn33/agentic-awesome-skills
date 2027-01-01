@@ -15,7 +15,7 @@ Contents:
 
 ## 1. Floor acceptance checks
 
-Run these on every generated floor and regenerate (with the next sub-seed) on failure. Log the
+Run these on every generated floor. Bound retries, advance the sub-seed on failure and use a known playable fallback if the budget runs out. For interdependent locks also search reachable room and inventory states. Testing each door separately cannot detect all key cycles. Log the
 failure rate in a batch run: above a few percent, fix the generator instead.
 
 ```python
@@ -35,6 +35,8 @@ the largest connected region is the cheap way to satisfy the "every floor cell r
 ## 2. Seeds and RNG streams
 
 ```python
+import hashlib
+
 def sub_seed(run_seed, *parts):                           # stable across processes and platforms
     data = repr((run_seed,) + parts).encode()
     return int.from_bytes(hashlib.blake2b(data, digest_size=8).digest(), "little")
@@ -64,6 +66,7 @@ if any part of it does.
 # Slopes are col/depth; keep them as exact fractions (rationals), not floats, so the edge
 # tests do not wobble. (depth, col) is mapped to (x, y) per quadrant by a small transform.
 def scan(quadrant, depth, start, end):           # first call: depth=1, start=-1, end=+1
+    if depth > light_radius: return
     prev_wall = None
     for col in range(round_half_up(depth * start), round_half_down(depth * end) + 1):
         wall = is_wall(quadrant, depth, col)
@@ -85,7 +88,7 @@ light radius, and use a circular check (`dx*dx + dy*dy <= R*R`) for a round ligh
 square one.
 
 Test it: on random maps, compute FOV from every floor tile and assert that whenever A sees B,
-B sees A. This version passes that test; classic recursive shadowcasting does not.
+B sees A. Check every supported radius and map edge.
 
 - Keep `explored` separately; render explored-but-not-visible cells dimmed.
 - Recompute only when the viewer moves or a door or wall changes, not every frame.
@@ -98,10 +101,10 @@ monster list, instead of rolling a fixed monster count:
 ```python
 budget = BASE_THREAT + THREAT_PER_DEPTH * depth
 while budget > 0:
-    choices = [m for m in MONSTERS if m.min_depth <= depth and m.threat <= budget]
+    choices = [m for m in MONSTERS if m.min_depth <= depth and 0 < m.threat <= budget]
     if not choices: break
     if spawn_rng.random() < OUT_OF_DEPTH_CHANCE:          # rare spike, e.g. 0.05
-        choices = [m for m in MONSTERS if m.min_depth <= depth + 3] or choices
+        choices = [m for m in MONSTERS if depth < m.min_depth <= depth + 3 and 0 < m.threat <= budget] or choices
     m = weighted_pick(choices, spawn_rng)                 # table mechanics: procedural-gen
     place(m); budget -= m.threat
 ```
