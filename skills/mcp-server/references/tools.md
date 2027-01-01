@@ -12,12 +12,12 @@ The examples below come from a live Q&A product (rooms, questions, surveys) and 
 
 ## Choosing the tools
 
-- **A read-only server is scored as thin.** Glama's tool review flags "only read operations" (October 2026), which is a reason to ship the host's everyday actions, not only reads.
+- **Start with the minimum permissions for the task.** Add writes only for an authorized use case. A directory score cannot justify a write capability.
 - **Each write is a product action the console already has**, through the same function and the same transaction, so quotas, lifecycle rules and plan limits apply unchanged. REST and MCP call one module.
 - **Write down what an agent must never do, and hold it in code.** Examples: an audience product's agents cannot ask, vote or delete, because an agent that could ask or vote would stuff the queue and the ranking the room relies on; a monitoring product's cannot delete, change alert channels or teammates, touch billing, manage tokens or publish an incident note (a tool drafts one; a person approves it), and none of these is reachable through another tool's arguments either. Say it in the server's instructions and the README, because a reviewer asks.
 - **An irreversible action is its own tool, never a side effect of a create.** A create that closed the user's previous room to make way for the new one, while declaring itself not destructive, was flagged by OpenAI's listing check; closing became its own destructive tool, which the platform confirms with the user.
-- **Every create takes a `request_id` UUID**, optional or required on every write. The same id with the same intent returns the original result; a changed intent is `409 request_conflict`; the receipt commits with the write. **Whose receipt it is depends on what the result carries.** A receipt can be the workspace's when any credential in the workspace may see the result. Key it by workspace, actor and id when the result carries something only the creating actor may see, such as a heartbeat monitor's secret ping URL: a different credential resending the id must never receive it. A package never retries a write on its own: the id is the caller's retry key.
-- **A result carries what the next step needs**: the ids the next tool takes, and the links a person needs (the audience, projector and console links, in the Q&A example; a console link carries no credential and still needs a browser sign-in).
+- **Every create takes a `request_id` UUID**, optional or required on every write. The same id with the same intent returns the original result; a changed intent is `409 request_conflict`; the receipt commits with the write. **Whose receipt it is depends on what the result carries.** A receipt can be the workspace's when any credential in the workspace may see the result. Key it by workspace, actor and id when the result carries something only the creating actor may see, and recheck authorization before replay. Never store or return secret URLs in a tool receipt. A package never retries a write on its own: the id is the caller's retry key.
+- **A result carries only what the next step needs**: the ids the next tool takes, and the links a person needs (the audience, projector and console links, in the Q&A example; a console link carries no credential and still needs a browser sign-in).
 - **An agent's read may differ from REST's when the agent's task differs.** A Q&A read can return the questions as Markdown in FAQ order for the agent to draft from, with the raw rows and their ids in `structuredContent` for the host actions.
 
 ## Descriptions
@@ -46,7 +46,7 @@ Glama scores each tool definition (TDQS): an LLM judge rates it 1 to 5 on purpos
 - **Prose uses the schema's exact names.** A description that said "state" for a `status` parameter was marked down.
 - **Limits and defaults in a description come from the code's constants**, interpolated, so a description cannot state a stale number. Shared fields are described once, where REST's schema lives; MCP-only ones beside the tool.
 - **Descriptions change no parsing.** Check it once by stripping the descriptions and comparing the input schemas byte for byte.
-- **Inputs are strict**: an unknown argument is refused (zod `.strict()`, at every object level of `arguments`; never on the request's `params`, which carry `_meta`: `references/server.md § The route`). Generate them with `z.toJSONSchema(schema, { io: "input" })` and keep its `$schema` (JSON Schema 2020-12).
+- **Inputs are strict**: an unknown argument is refused (zod `.strict()`, at every object level of `arguments`; also validate the method envelope while accepting bounded `_meta`: `references/server.md § The route`). Generate them with `z.toJSONSchema(schema, { io: "input" })` and keep its `$schema` (JSON Schema 2020-12).
 
 ## Results
 
@@ -55,9 +55,9 @@ Glama scores each tool definition (TDQS): an LLM judge rates it 1 to 5 on purpos
 - **Every tool declares an `outputSchema`** (MCP `2025-06-18`). Smithery scores output schemas out of 10 and marks a server "Typed Output" once it has them; adding argument descriptions and output schemas took one server from 71 to 90 of 100 on its next scan (October 2026). **Once declared, a client may validate each result and reject a call that does not conform**, so the schema is written to describe and never to refuse:
   - generated from zod, following the DTO builder field for field;
   - nullable wherever the code can produce null; optional where a field exists only for some kinds or states;
-  - **`additionalProperties` left unset**, so a field added to a DTO later cannot turn a working call into a refused one;
+  - **explicitly allowlist response fields** before serialization and choose schema strictness for each contract;
   - no `format` on ids, URLs or timestamps;
-  - the `±2^53` bounds zod writes on every integer removed, since they say nothing;
+  - preserve safe integer bounds for JavaScript numbers. Encode larger identifiers as strings.
   - descriptions only where the structure cannot explain itself: status enums, counts that overlap, a duplicated field.
 - **`tools/list` has a size budget.** A description on every output field took one server's list from about 12 KB to 49 KB; cutting those to the few above brought it to 33.6 KB, and a test pins it under 34,000 characters.
 
@@ -72,10 +72,10 @@ Glama scores each tool definition (TDQS): an LLM judge rates it 1 to 5 on purpos
 
 - **Every tool sets the hints; Claude's directory requires a title and `readOnlyHint` or `destructiveHint` on each**, and its portal flags tools without titles (October 2026).
 - **`readOnlyHint` is true only for a tool that writes nothing**; a test holds it equal to "not a write".
-- **`destructiveHint` is true for an effect that deletes, overwrites, cancels, revokes or cannot be undone** (a closed room or survey, a moderation decision, an answer), and false only for an additive write: a create, or `open_room`, which adds back what a close took away. **That another tool can undo an effect never makes it non-destructive**: "Being able to undo an action does not, by itself, justify setting `destructiveHint` to `false`" (OpenAI's guidelines, read 2026-10-26), so `close_room` stays destructive though `open_room` exists. Platforms ask the user before a destructive call.
+- **`destructiveHint` is true for an effect that deletes, overwrites, cancels, revokes or cannot be undone** (a closed room or survey, a moderation decision, an answer), and false only for an additive write: a create, or `open_room`, which adds back what a close took away. **That another tool can undo an effect never makes it non-destructive**: "Being able to undo an action does not, by itself, justify setting `destructiveHint` to `false`" (OpenAI's guidelines, read 2026-10-26), so `close_room` stays destructive though `open_room` exists. Hints do not enforce confirmation. Verify authorization and any required confirmation on the server.
 - **`idempotentHint`** is true for a lifecycle action whose repeat is a no-op, false for a create whose `request_id` is optional.
 - **`openWorldHint`**: OpenAI's guideline keeps it false for a tool confined to a bounded private account or catalog. A tool that publishes or ends something the public sees is true: OpenAI's listing check flagged a close declared false, though the room it closes is public.
-- **Open question**: whether Claude's reviewers want creates marked destructive. If a reviewer objects, that is the change to make.
+- **Open question**: whether Claude's reviewers want creates marked destructive. Classify each action by its actual effects and document them.
 - **A tool callable without sign-in on ChatGPT declares OpenAI's per-tool security scheme**, `[{ "type": "noauth" }]`, as `securitySchemes` and in `_meta.securitySchemes`. A tool without it "inherits whatever default the server advertises" (OpenAI's auth docs, read October 2026). It does not decide how OpenAI's plugin portal classifies the connection: the package's `mcp.json` does (the `chatgpt-plugin` skill).
 
 ## The server's instructions
@@ -91,11 +91,11 @@ Two unit tests, with no network and no database.
 - every input schema is an object, and no property at any depth lacks a description (walk `properties`, `items`, `anyOf`, `oneOf`, `allOf`), with one nested array's items checked by name so the walk is known to reach them;
 - the whole `tools/list` payload is under the size budget;
 - each tool's `required` list is pinned, because descriptions must not change it;
-- every tool declares an object `outputSchema` with properties, and none contains `"additionalProperties":false`;
+- every tool declares an object `outputSchema` with properties, and strict objects reject unapproved fields;
 - every input and output schema says JSON Schema 2020-12 in `$schema` and passes `Ajv2020.validateSchema`;
 - **every tool runs through the real handlers** (the SQL transport, the principal and the entitlements faked; what real SQL returns is the integration suite's job) and each `structuredContent` passes **the MCP TypeScript SDK's `AjvJsonSchemaValidator`**, the code a client runs once a tool declares an output schema;
 - every tool has at least one success case — the set of names called equals the set listed, so a new tool cannot arrive without one — and the fixtures reach every shape that varies (each kind and state, nulls, a next cursor);
-- the check has teeth: a result missing a field, carrying an unknown enum value or a wrong type fails, and one with an extra field passes;
+- the check has teeth: a result missing a field, carrying an unknown enum value or a wrong type fails, and an unexpected sensitive field never leaves the handler;
 - when another tool needs a record ID or pagination cursor, the text and `structuredContent` agree on its exact value. Test a client that reads only text and verify that each ID stays with its own record. Exclude credentials and private session tokens from both surfaces.
 - an error result is `isError` with text and no `structuredContent`.
 
@@ -108,4 +108,4 @@ Two unit tests, with no network and no database.
 - the public developer page pinned to the routes, request schemas, limits, DTOs and error codes it documents;
 - for an anonymous surface, each reply allowlisted at every depth by exact equality, plus a check that no UUID appears anywhere in it, and the privacy page's list of returned fields held against the payload both ways;
 - for a listing package, the review cases pinned to the ones the eval harness runs, and the uploaded ZIP pinned byte for byte to the package's files (the `chatgpt-plugin` skill, whose checker does the same before an upload);
-- outside the gate, routing evals: run the listing's positive and negative prompts through Codex against a local server. Codex reads the same names, descriptions and annotations ChatGPT reads, so a miss there is a metadata problem; a pass is not a promise about ChatGPT.
+- outside the gate, routing evals: run the listing's positive and negative prompts through Codex against a local server. Codex reads the same names, descriptions and annotations ChatGPT reads, so investigate routing misses in that client and verify ChatGPT separately.

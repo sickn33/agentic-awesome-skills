@@ -58,13 +58,13 @@ As read in October 2026.
 - **The listing's profile**: up to three categories, a description, and related servers. "No recent usage" is one of its signals; Try in Browser runs the server from the listing. A server whose `initialize` returns no `instructions` is shown as "This server publishes no instructions" (`references/tools.md § The server's instructions`).
 - **Badges**: use the server's card badge. The connector's score badge rendered as broken alt text on Glama's own page, because Glama's image proxy answered `400` for its address (October 2026).
 - After a tool change the server's and the connector's descriptions are updated in Glama (§ After a tool change), and the server needs a new Glama release before its tools are scored again. Glama re-rates only the definitions that changed, about two minutes after the release; unchanged ones keep their scores (October 2026).
-- **Driving its admin pages.** They need the owner's GitHub sign-in, so an agent works in a browser the owner signed in to: a persistent Playwright Chromium started with `--remote-debugging-port`, the owner signs in there, and the agent attaches with `chromium.connectOverCDP`. The build's JSON fields are CodeMirror editors: click `.cm-content`, select all and delete, then `keyboard.insertText(...)`, which keeps the editor from closing brackets on its own. Read the hidden `select[name=buildSteps]` and `select[name=cmdArguments]` values back before Build & Release.
+- **Admin changes** require the owner’s approval for the specific listing, build settings and release. Use the supported interface in an authorized session. Keep authentication with the owner and verify the saved fields before release.
 
 ## Claude connectors directory
 
 - **Requirements**, read in October 2026 at `claude.com/docs/connectors/building/submission` and `/review-criteria`: a remote HTTPS server; OAuth; a `title` and `readOnlyHint` or `destructiveHint` on every tool; tested in Claude as a custom connector, every tool called once before the portal's confirmation is ticked; a docs URL, a privacy policy, a support contact that someone reads, an icon; a reviewer account fully populated with sample data and step-by-step test instructions; a name (100 characters), a one-liner (200), a description (2,000), one to five categories, primary use cases, what a user needs before connecting, and a slug that is permanent.
 - **Submit** at `claude.ai/directory/manage` → Submit new → MCP connector (any paid Claude plan). The portal flags tools without titles before it accepts the submission. Questions and changes to a submitted listing: `directory@anthropic.com`; escalations: `mcp-review@anthropic.com`.
-- **Until it is live** the listing's page says "Numbers start when the listing is live". If reviewers object to the hints, the fallback is to mark the creates destructive (`references/tools.md § Annotations`).
+- **Until it is live** the listing's page says "Numbers start when the listing is live". Resolve objections by comparing actual effects to the current annotation definitions (`references/tools.md § Annotations`).
 
 ## ChatGPT plugin directory
 
@@ -74,7 +74,7 @@ Everything OpenAI's plugin directory takes, on any stack, is the `chatgpt-plugin
 - **The full tool list may not be listable.** OpenAI's restricted data includes API keys and passwords, in arguments and in replies alike, and the review reads the server's own tool list. A server whose tools take provider keys or return a credential serves ChatGPT a narrowed list on a route of its own, with the same auth functions and handlers.
 - **Accept `_meta` in `params`** (`references/server.md § The route`); ChatGPT sends it on every tool call.
 - **The reply allowlist and the privacy page's field inventory**, both held by tests (`references/tools.md § The tests`), before the first submission: summarizing the returned data in the privacy policy was a rejection reason.
-- **The reviewer account is the test organization** from § Before the first listing, signing in with an email and a password. Before submitting, sign in with it from a fresh browser on another network and confirm Clerk's production instance asks for no emailed code.
+- **The reviewer account** is isolated, temporary and populated with synthetic data. Use the official private review channel. Preserve MFA and revoke test access after review.
 - **The distribution record** holds the plugin's id, the Authentication field the portal shows, the package version uploaded, and the review state with its dates.
 
 ## Docker MCP Catalog
@@ -86,7 +86,7 @@ Everything OpenAI's plugin directory takes, on any stack, is the `chatgpt-plugin
 ## The awesome lists and indexes
 
 - **`punkpeye/awesome-mcp-servers`** is for servers with a public repository you install and run; a remote-only server belongs in its sister list. A bot requires a Glama server listing that passes its checks, and the Glama score badge in the entry. **So Glama comes first**: `glama.json` in the repository, the listing claimed, the generated build read, Build & Release, the tool scores in, and only then the pull request. One opened before Glama had scored the server met the bot asking for a Glama quality score (October 2026). An agent's pull request opts into a fast track with `🤖🤖🤖` at the end of its title (`CONTRIBUTING.md`).
-- **`punkpeye/awesome-remote-mcp-servers`** marks each entry 🔓 none, 🔑 API key or 🔐 OAuth, and a bot probes the endpoint to check it; its maintainer reads a `401` as OAuth, so a server with OAuth and tokens is 🔐. The entry carries the Glama connector badge, and the submitting account stars the repository, as its rules ask.
+- **`punkpeye/awesome-remote-mcp-servers`** marks each entry 🔓 none, 🔑 API key or 🔐 OAuth, and a bot probes the endpoint to check it; its maintainer reads a `401` as OAuth, so a server with OAuth and tokens is 🔐. The entry carries the Glama connector badge, and any requested account endorsement is a separate choice for the account holder.
 - **Lists want what the server does, not why to buy it.** One maintainer added a server directly and rewrote its description as one neutral sentence, without the selling point.
 - **Some lists are dormant**: hundreds of open pull requests and no merges for months means no answer; check the last merge date before submitting.
 - **Indexes with issue forms** (TensorBlock's, for example) can draft and merge their own pull request the same day. The metadata they generate from the form may be wrong (a bearer token for an OAuth server); read it after the merge.

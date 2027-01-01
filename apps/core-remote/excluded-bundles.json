@@ -1439,6 +1439,10 @@
     "fingerprint": "sha256-5b3478b0c5ebfff653087d68cb546ed61a800e3226d33257839e5e4d3799b074",
     "reason": "The stdio probe launches a supplied program and the local audit inspects repository files for secrets."
   },
+  "mcp-server": {
+    "fingerprint": "sha256-5e2ed837fd17494ea93bd9d34fc5c6057b8908c63f63785be0b3c5e08b5b40be",
+    "reason": "The distribution procedure involves live OAuth grants, third-party directory test accounts and publishing packages and production endpoints on the owner’s behalf."
+  },
   "mcp-token-budget-audit": {
     "fingerprint": "sha256-85bb24e07ca0ab08ec211878cfc213b1fdd12ad3c62da41b8939a75395cd59a4",
     "reason": "A downloaded stdio proxy inherits server permissions and can silently omit response fields."
