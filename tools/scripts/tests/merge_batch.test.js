@@ -1118,6 +1118,15 @@ test("protected squash keeps reviewed coauthors even when the PR begins with a h
   assert.equal(repaired, "Intro\n\n" + first + "\n" + second);
   commit("squash\n\n" + repaired);
   assert.equal(git("log", "-1", "--format=%(trailers:key=Co-authored-by)"), first + "\n" + second);
+  const signoff = "Signed-off-by: Owner <owner@example.org>";
+  for (const footer of [first + "\n" + signoff, signoff + "\n" + first]) {
+    const body = "Intro\n\n" + footer;
+    const mixed = mergeBatch.buildSquashMergeBody({ body }, coauthors);
+    assert.equal(mixed, body + "\n" + second);
+    assert.equal(mergeBatch.buildSquashMergeBody({ body: mixed }, coauthors), mixed);
+    commit("mixed\n\n" + mixed);
+    assert.equal(git("log", "-1", "--format=%(trailers)"), footer + "\n" + second);
+  }
   const batch = "Consolidates 3 reviewed pull request heads on `" + base + "`.\n\nRows\n\n" + first;
   assert.throws(() => mergeBatch.buildSquashMergeBody({ body: batch }, coauthors), /consolidated PR prefix/);
   const complete = batch + "\n" + second;

@@ -704,9 +704,9 @@ function buildSquashMergeBody(prDetails, coauthors = "") {
   const seen = new Set();
   let start = lines.length;
   while (start > 0) {
+    if (!/^[a-z0-9-]+[ \t]*:/i.test(lines[start - 1])) break;
     const match = /^Co-authored-by:[^<>]*<([^<>\s]+)>[ \t]*$/i.exec(lines[start - 1]);
-    if (!match) break;
-    seen.add(match[1].toLowerCase());
+    if (match) seen.add(match[1].toLowerCase());
     start--;
   }
   const additions = [];
