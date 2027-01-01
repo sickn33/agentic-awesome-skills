@@ -1080,3 +1080,57 @@ test("mixed crossing rename bypasses authenticated stale review even with an int
   await assert.rejects(review([BASE_SHA]), { failureCode: "REVIEW_REQUIRED" });
   assert.equal((await review([BASE_SHA, HEAD_SHA])).merged, false);
 });
+
+test("protected squash keeps reviewed coauthors even when the PR begins with a heading", (t) => {
+  const fs = require("node:fs");
+  const { execFileSync } = require("node:child_process");
+  const repo = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "aas-squash-"));
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
+  git("init", "--quiet");
+  git("config", "user.name", "Owner");
+  git("config", "user.email", "owner@example.org");
+  const commit = (message) => {
+    git("commit", "--allow-empty", "--no-gpg-sign", "-m", message);
+    return git("rev-parse", "HEAD");
+  };
+  const base = commit("base\n\nCo-authored-by: Prior <old@example.org>");
+  const first = "Co-authored-by: First <one@example.org>";
+  const second = "Co-authored-by: Second <two@example.org>";
+  commit("work\n\n" + first + "\n" + second);
+  const head = commit("fix\n\nCo-authored-by: Example <ignored@example.org>\nmore prose\n\n" +
+    first + "\nCo-authored-by: Claude <noreply@anthropic.com>");
+  const coauthors = mergeBatch.readCoauthorTrailers(repo, base, head);
+  const pr = { number: 42, title: "Test", body: "## Summary\n\nDescription", headRefOid: head };
+  let payload;
+  mergeBatch.mergePullRequestImmediately(repo, "owner/repo", pr, {
+    coauthors,
+    runCommand(command, args, cwd, options) {
+      payload = JSON.parse(options.input);
+      return JSON.stringify({ merged: true, sha: BLOB_SHA });
+    },
+  });
+  assert.equal(payload.sha, head);
+  assert.equal(payload.commit_message, first + "\n" + second);
+  assert.equal(mergeBatch.buildSquashMergeBody({ body: "Intro" }, coauthors),
+    "Intro\n\n" + first + "\n" + second);
+  const repaired = mergeBatch.buildSquashMergeBody({ body: "Intro\n" + first }, coauthors);
+  assert.equal(repaired, "Intro\n\n" + first + "\n" + second);
+  commit("squash\n\n" + repaired);
+  assert.equal(git("log", "-1", "--format=%(trailers:key=Co-authored-by)"), first + "\n" + second);
+  const signoff = "Signed-off-by: Owner <owner@example.org>";
+  for (const footer of [first + "\n" + signoff, signoff + "\n" + first]) {
+    const body = "Intro\n\n" + footer;
+    const mixed = mergeBatch.buildSquashMergeBody({ body }, coauthors);
+    assert.equal(mixed, body + "\n" + second);
+    assert.equal(mergeBatch.buildSquashMergeBody({ body: mixed }, coauthors), mixed);
+    commit("mixed\n\n" + mixed);
+    assert.equal(git("log", "-1", "--format=%(trailers)"), footer + "\n" + second);
+  }
+  const batch = "Consolidates 3 reviewed pull request heads on `" + base + "`.\n\nRows\n\n" + first;
+  assert.throws(() => mergeBatch.buildSquashMergeBody({ body: batch }, coauthors), /consolidated PR prefix/);
+  const complete = batch + "\n" + second;
+  assert.equal(mergeBatch.buildSquashMergeBody({ body: complete + "\n\n## Summary" }, coauthors), complete);
+  assert.equal(mergeBatch.buildSquashMergeBody(pr, ""), "");
+  assert.throws(() => mergeBatch.buildSquashMergeBody(pr, "not an identity"), /Invalid Co-authored-by/);
+});

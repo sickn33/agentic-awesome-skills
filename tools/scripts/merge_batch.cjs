@@ -687,9 +687,50 @@ function buildSquashMergeSubject(prDetails) {
   return `${String(prDetails.title || `PR #${prDetails.number}`).trim()} (#${prDetails.number})`;
 }
 
-function buildSquashMergeBody(prDetails) {
-  const summary = extractSummaryBlock(prDetails.body);
-  return stripDisallowedCoauthorTrailers(summary);
+function readCoauthorTrailers(projectRoot, base, head) {
+  // Both objects have been fetched and reviewed. Never consult a moving branch or a paginated PR list.
+  const range = `${assertFullSha(base, "PR base")}..${assertFullSha(head, "PR head")}`;
+  return runCommand("git", [
+    "log", "--no-show-signature", "--no-notes",
+    "--format=%(trailers:key=Co-authored-by,valueonly,unfold,separator=%x0A)", range, "--",
+  ], projectRoot, { capture: true });
+}
+
+function buildSquashMergeBody(prDetails, coauthors = "") {
+  const summary = stripDisallowedCoauthorTrailers(extractSummaryBlock(prDetails.body));
+  if (!coauthors) return summary;
+  // A trailer block must be separated from free text by a blank line.
+  const lines = summary.split("\n");
+  const seen = new Set();
+  let start = lines.length;
+  while (start > 0) {
+    if (!/^[a-z0-9-]+[ \t]*:/i.test(lines[start - 1])) break;
+    const match = /^Co-authored-by:[^<>]*<([^<>\s]+)>[ \t]*$/i.exec(lines[start - 1]);
+    if (match) seen.add(match[1].toLowerCase());
+    start--;
+  }
+  const additions = [];
+  for (const line of coauthors.split("\n")) {
+    const identity = line.trim();
+    if (!identity) continue;
+    const match = /^[^<>\x00-\x1f]+ <([^<>\s@]+@[^<>\s@]+)>$/.exec(identity);
+    if (!match) throw new Error("Invalid Co-authored-by trailer in reviewed commits.");
+    const email = match[1].toLowerCase();
+    const trailer = stripDisallowedCoauthorTrailers(`Co-authored-by: ${identity}`);
+    if (!trailer || seen.has(email)) continue;
+    seen.add(email);
+    additions.push(trailer);
+  }
+  const intro = lines.slice(0, start).join("\n").trimEnd();
+  const credits = [...lines.slice(start), ...additions].join("\n");
+  const result = [intro, credits].filter(Boolean).join("\n\n");
+  // close-consolidated authenticates the exact PR prefix against the squash.
+  // Never land a batch whose subsequent closure would fail that check.
+  if (/^Consolidates [1-9][0-9]* reviewed pull request heads on `[a-f0-9]{40}`\./.test(summary)
+      && result !== summary) {
+    throw new Error("Include all reviewed coauthor trailers in the consolidated PR prefix before merging.");
+  }
+  return result;
 }
 
 function loadPullRequestDetails(projectRoot, repoSlug, prNumber) {
@@ -1364,7 +1405,7 @@ function mergePullRequestImmediately(projectRoot, repoSlug, prDetails, dependenc
     merge_method: "squash",
     sha: headOid,
     commit_title: buildSquashMergeSubject(prDetails),
-    commit_message: buildSquashMergeBody(prDetails),
+    commit_message: buildSquashMergeBody(prDetails, dependencies.coauthors),
   });
   let stdout;
   try {
@@ -1477,6 +1518,7 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
     };
   }
 
+  const coauthors = readCoauthorTrailers(projectRoot, approval.tuple.baseOid, headSha);
   if (options.beforeMerge) options.beforeMerge();
   assertUnchangedTuple(
     loadPullRequestDetails(projectRoot, repoSlug, prNumber),
@@ -1489,7 +1531,7 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
     repoSlug,
     options.protectionDependencies,
   );
-  mergePullRequestImmediately(projectRoot, repoSlug, prDetails, options.mergeDependencies);
+  mergePullRequestImmediately(projectRoot, repoSlug, prDetails, { ...options.mergeDependencies, coauthors });
   const merged = true;
 
   console.log(`[merge-batch] PR #${prNumber}: merged.`);
@@ -1708,6 +1750,7 @@ module.exports = {
   assertPendingPullRequest,
   buildSquashMergeBody,
   buildSquashMergeSubject,
+  readCoauthorTrailers,
   checkRunMatchesAliases,
   ensureOnMainAndClean,
   ensureTrustedMain,
