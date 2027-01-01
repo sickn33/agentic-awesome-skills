@@ -25,6 +25,10 @@ func _initialize() -> void:
     Input.action_press(RUN)
     for i in 30:                                 # reach full run speed
         await physics_frame
+    if not player.is_on_floor():
+        Input.action_release(RUN)
+        quit(1)
+        return
     var start := player.position
     Input.action_press(JUMP)
     var apex := 0.0
@@ -40,6 +44,10 @@ func _initialize() -> void:
             break                                # landed back on the same height
     Input.action_release(JUMP)
     Input.action_release(RUN)
+    if not player.is_on_floor() or apex <= 0.0:
+        push_error("Jump did not complete")
+        quit(1)
+        return
     var dt := 1.0 / Engine.physics_ticks_per_second
     print("JUMP apex=%.1f distance=%.1f airtime=%.3fs" % [apex, player.position.x - start.x, ticks * dt])
     quit(0 if ticks > 0 else 1)
@@ -96,6 +104,7 @@ const ROOMS := {
     "hall_1":  { "exits": [ { "to": "vista", "needs": "double_jump" },
                             { "to": "side_room" } ] },           # optional branch
     "side_room": { "exits": [ { "to": "hall_1" } ], "grants": "double_jump" },
+    "boss":    { "exits": [] },
     "vista":   { "exits": [ { "to": "boss", "needs": "red_key" } ] },
 }
 
@@ -103,9 +112,11 @@ const ROOMS := {
 # must not be combined. Keys are never consumed and doors never re-lock; model
 # consumable keys as counts and persistent door changes as additional state.
 # States grow exponentially with distinct keys; fine for hand-built room graphs.
-func goal_reachable(rooms: Dictionary, start: String, goal: String) -> bool:
-    var pending: Array[Dictionary] = [{"room": start, "keys": {}}]
-    var visited := {}                             # "room|sorted keys" -> true
+func goal_reachable(rooms: Dictionary, start: String, goal: String, initial_keys: Dictionary = {}) -> bool:
+    if not rooms.has(start) or not rooms.has(goal):
+        return false
+    var pending: Array[Dictionary] = [{"room": start, "keys": initial_keys}]
+    var visited := {}                             # serialized room and sorted keys -> true
     while not pending.is_empty():
         var state: Dictionary = pending.pop_back()
         var room: String = state["room"]
@@ -116,7 +127,7 @@ func goal_reachable(rooms: Dictionary, start: String, goal: String) -> bool:
             have[grant] = true
         var names := PackedStringArray(have.keys())
         names.sort()
-        var id := room + "|" + ",".join(names)
+        var id := JSON.stringify([room, Array(names)])
         if visited.has(id):
             continue                              # cycles stop only at an equivalent state
         visited[id] = true
@@ -132,8 +143,7 @@ func goal_reachable(rooms: Dictionary, start: String, goal: String) -> bool:
 ```
 
 Exits are one-way: write both directions for a normal door and one direction for a drop. Also
-call `goal_reachable` from every room the player can reach back to the start or a save point if
-the level must never trap them; a one-way drop into a dead end fails that call.
+validate every exit target against the room table. For each reachable landing state, pass its actual inventory as `initial_keys` and check for a path to at least one valid recovery point or exit. A single winning route cannot rule out dead ends elsewhere.
 
 ## Check it
 
@@ -188,5 +198,5 @@ Last verified: 2026-11-11.
 - Godot 4.7: `CSGShape3D` docs say CSG has a significant CPU cost and is meant for prototyping;
   `bake_static_mesh()` and `bake_collision_shape()` turn it into static resources
   (https://github.com/godotengine/godot/blob/4.7-stable/modules/csg/doc_classes/CSGShape3D.xml).
-- The jump measurement, pacing check and reachability check were run on Godot 4.7.2 headless; the
+- The original upstream jump measurement, pacing check and reachability check were run on Godot 4.7.2 headless; the
   jump measurement and CSG baking again on 4.8 on 2026-12-27.
