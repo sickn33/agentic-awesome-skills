@@ -7,8 +7,8 @@ source: https://github.com/moneysuperai/didyouread
 source_repo: moneysuperai/didyouread
 source_type: community
 license: MIT
-license_source: https://github.com/moneysuperai/didyouread/blob/2c446f04c6cd2da1a9f4ae0ec3afb37c161092b4/LICENSE
-upstream_commit: 2c446f04c6cd2da1a9f4ae0ec3afb37c161092b4
+license_source: https://github.com/moneysuperai/didyouread/blob/fde8b4ac82d800ef674cc732cb66a22e4637a747/LICENSE
+upstream_commit: fde8b4ac82d800ef674cc732cb66a22e4637a747
 author: moneysuperai
 date_added: "2026-12-22"
 tags: [claude-projects, project-context, instructions, onboarding]
@@ -62,13 +62,13 @@ Difference from related skills: `agent-instructions` and `agents-md` maintain AG
    - Not found: the user may have saved it after this chat was opened, so ask first. If it is not saved yet, say that new chats will not read the file without it. Give the user this exact line to paste one time at the END of Settings > Your Claude > Instructions (it covers all projects; the user keeps the existing text; you cannot edit it):
    In my projects, in your first reply of a new chat: if the project has a file whose name starts with 00_START_HERE, read it and the files it names for session start, then confirm in one line. If there is none, say so in one line and offer to run didyouread. Do not create or change that file until I say OK.
    Test: open a NEW chat in the same project and say hi. The first reply must confirm in one line that START HERE was read. If it does not, check the session line. Then ask in that chat: "Which files did you read at the start?" The answer must name every file from section 1 that exists. Tell the user to do `didyouread` once in every other project.
-6. REFRESH mode: read the existing file and all project files again. Update section 3 (state) and section 4 (file map). Add new rules to section 2 and new session-start files to section 1. Section 1 must name the handoff file (see step 3); add it if it is missing. Remove a rule only when the user says so. Keep the miss log. Show the changes. Save after OK, under the same file name. Then check the session line and give the test from step 5.
+6. REFRESH mode: read the existing file and all project files again. Update section 3 (state) and section 4 (file map). Add new rules to section 2 and new session-start files to section 1. Section 1 must name the handoff file (see step 3); add it if it is missing. Section 5 must have the handoff step (see step 3); add it if it is missing. Remove a rule only when the user says so. Keep the miss log. Show the changes. Save after OK, under the same file name. Then check the session line and give the test from step 5. If section 5 had no handoff step before, also give the handoff sentence from "Later sessions".
 
 ## Later sessions
 - This skill does not load by itself in a new chat. The session line from step 5 makes Claude read START HERE.
 - START HERE and the handoff are two files. START HERE: which files to read, which rules count. Handoff: what is done, what comes next. Having one does not replace the other. If the user mixes them up, say this in one line.
 - A new chat knows only what was saved. After setup, tell the user to paste this in the old chat before opening a new one:
-  Save everything important from this chat to the handoff file of this project (handoff-latest.md if there is none): what is done, decisions, new rules, open tasks and the next step. Leave out passwords and keys. Show me the text first and save it after I say OK. Then run didyouread refresh.
+  Save everything important from this chat to the handoff file of this project (handoff-latest.md if there is none): what is done, decisions, new rules, open tasks and the next step. Keep everything in that file that is still true. Leave out passwords and keys. Show me the text first and save it after I say OK. Then run didyouread refresh.
 - When you save a handoff: use the handoff file and rules the project already has. Keep everything that is still true. Show what you would remove before you save. Save only after OK. No write tool: give the final text and tell the user to add it to the project files before the refresh and before the new chat.
 
 ## Examples
@@ -105,6 +105,6 @@ Expected result:
 
 ## Sources and related skills
 
-- Source: https://github.com/moneysuperai/didyouread at commit 2c446f04c6cd2da1a9f4ae0ec3afb37c161092b4 (tag v1.2.1). MIT license; the LICENSE file is included next to this file.
+- Source: https://github.com/moneysuperai/didyouread at commit fde8b4ac82d800ef674cc732cb66a22e4637a747 (tag v1.2.2). MIT license; the LICENSE file is included next to this file.
 - The author of the source repository submitted this skill.
 - Related skills: `agent-instructions` and `agents-md`, for AGENTS.md or CLAUDE.md in coding repositories.
