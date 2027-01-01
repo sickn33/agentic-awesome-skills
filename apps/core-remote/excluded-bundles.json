@@ -2482,5 +2482,9 @@
   "zambo": {
     "fingerprint": "sha256-aeb6942f11f891fc68267879ef2d25a7216432da3451ba7f3d03fde0f67a60ba",
     "reason": "Cross-agent handovers and public receipts may disclose tool arguments and session context even when private logs are omitted."
+  },
+  "zhongcao-note-copywriter": {
+    "fingerprint": "sha256-94844eec2cd92b0f5f268439dcebb3094057be96e2dbbd8190c848c96532eadf",
+    "reason": "The REDnote workflow combines paid profile and comment lookups with external cover rendering and an installation-wide wallet token."
   }
 }
