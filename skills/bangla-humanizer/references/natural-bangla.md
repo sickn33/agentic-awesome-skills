@@ -48,7 +48,7 @@ Context: Respectful message to a colleague.
 
 Before: আপনার নিকট প্রেরিত ফাইলটি পর্যালোচনা করার সুযোগ হলে আমাকে অবগত করবেন।
 
-With Bangla Humanizer: আপনার কাছে যে ফাইলটা পাঠিয়েছি, সেটা দেখার সুযোগ হলে আমাকে জানাবেন।
+With Bangla Humanizer: আপনার কাছে পাঠানো ফাইলটা দেখার সুযোগ হলে আমাকে জানাবেন।
 
 The recipient and request remain the same.
 

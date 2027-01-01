@@ -4,8 +4,7 @@ description: "Rewrite robotic Bengali AI text and Banglish into natural Banglade
 category: writing
 technologies: []
 risk: none
-source: https://github.com/mdanikhasan-me/bangla-humanizer
-source_repo: mdanikhasan-me/bangla-humanizer
+source: self
 source_type: self
 date_added: "2026-12-31"
 author: mdanikhasan-me
@@ -64,7 +63,7 @@ The core works without examples. Optional references are Bangladesh-specific; re
 ### Example 1: Robotic AI reply to natural Bangladeshi Bangla (`আপনি` register)
 
 - **Input:** `আপনার ইমেইলের জন্য অত্যন্ত ধন্যবাদ। আমি আনন্দের সাথে জানাচ্ছি যে আপনার অনুরোধটি পর্যালোচনা করা হয়েছে এবং আগামীকাল বিস্তারিত তথ্য প্রদান করা হবে।`
-- **Output:** `ইমেইলের জন্য ধন্যবাদ। আপনার অনুরোধটা দেখেছি, আগামীকাল বিস্তারিত জানাচ্ছি।`
+- **Output:** `ইমেইলের জন্য ধন্যবাদ। আপনার অনুরোধটি দেখা হয়েছে, আগামীকাল বিস্তারিত জানাচ্ছি।`
 
 ### Example 2: Banglish to Bangladeshi Bengali (`তুই` register)
 
@@ -75,4 +74,4 @@ The core works without examples. Optional references are Bangladesh-specific; re
 
 - Targets Bangladeshi Bangla (`bn-BD`) usage rather than Kolkata or West Bengal conventions unless the user explicitly asks for them.
 - Does not bundle the upstream Python script (`scripts/check_punctuation.py`) or Cloudflare Workers MCP server; those remain in the upstream repository.
-- Cannot verify factual accuracy of claims outside the user's supplied context; it preserves supplied facts, dates, and numbers verbatim.
+- Cannot verify factual accuracy of claims outside the user's supplied context; it preserves supplied facts, dates, and numerical values (converting ASCII digits to Bengali numerals when rewriting into Bengali script).
