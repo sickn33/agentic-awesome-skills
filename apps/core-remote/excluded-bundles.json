@@ -160,7 +160,7 @@
     "reason": "The connector exposes confidential store earnings and advertising account metrics."
   },
   "artifact-renderer": {
-    "fingerprint": "sha256-60ef5f20acf9e3c5690d50dbbf79482e4cb24c083af7b4147c83d1888ebc7f9a",
+    "fingerprint": "sha256-80a367f4bdddf738c63f8262094f495fcaeb5f5974d74abf01fb4b88d37d56e6",
     "reason": "The npm renderer executes downloaded code and embeds the full input specification in the exported HTML."
   },
   "asha-arena": {
