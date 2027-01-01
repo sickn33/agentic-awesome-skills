@@ -29,8 +29,8 @@ the same key.
 1. **Find the existing persistence layer.** Search for `DataStoreService`, `GetDataStore`, and any
    profile or session library before writing new code. If the project already uses one, extend it;
    two systems writing the same key is the most common cause of rollbacks.
-2. **Use a test place for Studio work.** Studio reads and writes the same live data as players.
-   In a separate published test place, turn on File → Experience Settings → Security → *Enable
+2. **Default to an isolated store double.** Studio reads and writes the same live data as players.
+   A different place in the same experience shares its stores. Only with explicit permission in a separate test experience using synthetic records, turn on File → Experience Settings → Security → *Enable
    Studio Access to API Services*; without it, requests fail with `StudioAccessToApisNotAllowed`.
 3. **Key by `UserId`**, never by name: `"Player_" .. player.UserId`.
 4. **Guard every call with `pcall`.** On a failed *load*, mark the session as not loaded and refuse
@@ -42,7 +42,7 @@ the same key.
    writing an old snapshot over newer progress.
 7. **Use `OrderedDataStore` only for numeric rankings** (leaderboards).
 8. **Check before reporting.** Run the static check below and fix every hit. Then, with the Studio
-   MCP server connected, API access on in a test place, and the user's MCP Permissions → **Save &
+   MCP server connected, API access authorized in that separate test experience, and the user's MCP Permissions → **Save &
    load data** scopes enabled for that game (`universe-datastores.objects:read`, plus `:update` for
    writes; the agent cannot turn these on), play, change a value, stop, play again, and read it
    back with an uncached read from `execute_luau` on the `Server` datamodel. A `502 … Access
