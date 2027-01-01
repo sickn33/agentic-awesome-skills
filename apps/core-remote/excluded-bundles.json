@@ -627,10 +627,6 @@
     "fingerprint": "sha256-2b8da7693e1d761121bfe9debbc72b30bd2e04aaa7b4feaabb3922def74c6ac8",
     "reason": "The example imports an unpinned GSAP module directly from jsDelivr."
   },
-  "dialogue-systems": {
-    "fingerprint": "sha256-7a41ba6ef8bd29794d23f865a95f0796a19021906be5ca8d4f5f335f392948d8",
-    "reason": "Custom graphs require validate_graph from an external runner.md despite the tool review guidance."
-  },
   "didyouread": {
     "fingerprint": "sha256-03164053eb975ab307f6b39a0be4ef384f9084270d473007b494eac9fb59b305",
     "reason": "Reads saved personal preferences and all project files to create persistent instructions, with a session rule covering unrelated projects."
