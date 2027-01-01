@@ -1,6 +1,8 @@
 # save-systems
 
-### 2. Atomic, crash-safe write (temp + rename)
+### 2. Recoverable write (temp + rename)
+
+Use one writer per slot. This example requires a validated current primary or an empty slot. If recovery used a backup, preserve it and quarantine the corrupt primary before saving again. Refuse writes over unsupported newer versions. The loader below handles the version envelope only. Run schema validation and migrations before applying data.
 
 ```gdscript
 # Godot 4.7. Write a temp file, keep the previous save as .bak, then rename.
@@ -13,7 +15,9 @@ func save_atomic(path: String, data: Dictionary) -> Error:
         return ERR_FILE_CANT_WRITE
     f.close()                                    # flushes Godot's buffer to the OS
     if FileAccess.file_exists(path):
-        DirAccess.rename_absolute(path, path + ".bak")   # keep the last good save
+        var backup_error := DirAccess.rename_absolute(path, path + ".bak")
+        if backup_error != OK:
+            return backup_error
     return DirAccess.rename_absolute(tmp, path)
 
 func load_save(path: String) -> Dictionary:      # empty = nothing loadable
@@ -21,7 +25,15 @@ func load_save(path: String) -> Dictionary:      # empty = nothing loadable
         if FileAccess.file_exists(p):
             var data = JSON.parse_string(FileAccess.get_file_as_string(p))
             if data is Dictionary and data.has("version"):
-                data["version"] = int(data["version"])   # JSON numbers load as float
+                var version: Variant = data["version"]
+                if not (version is float or version is int):
+                    continue
+                if not is_finite(float(version)) or version < 1 or version != floorf(float(version)):
+                    continue
+                if version > SAVE_VERSION:
+                    push_error("Newer save. Preserve this slot.")
+                    return {}
+                data["version"] = int(version)
                 return data
     return {}
 # WRONG: opening `path` directly and writing in place — a crash mid-write leaves a
@@ -42,7 +54,9 @@ SAVE_VERSION = 3
 
 def load_save(raw_bytes):
     data = parse(raw_bytes)                  # JSON/binary -> dict
-    v = int(data.get("version", 1))          # no field = the first shipped schema
+    v = data.get("version", 1)  # only if unversioned saves used schema 1
+    if type(v) is not int or v < 1:
+        raise ValueError("Invalid version")
     if v > SAVE_VERSION:
         raise NewerSaveError(v)              # save is from a newer build; refuse
     while v < SAVE_VERSION:                   # apply migrations in order, v -> v+1
@@ -55,9 +69,11 @@ def load_save(raw_bytes):
 
 # Each migration is a pure function from one version's shape to the next.
 def migrate_1_to_2(d):
+    d = d.copy()
     d["flags"] = {k: True for k in d.pop("completed_quests", [])}  # list -> set-map
     return d
 def migrate_2_to_3(d):
+    d = d.copy()
     d.setdefault("difficulty", "normal")      # new field: old saves get the default
     return d
 MIGRATIONS = {1: migrate_1_to_2, 2: migrate_2_to_3}
@@ -75,7 +91,8 @@ var _autosave_cooldown := 0.0
 func autosave_if_due(dt: float) -> void:
     _autosave_cooldown -= dt
     if _autosave_cooldown <= 0.0:
-        save_atomic(AUTOSAVE_PATH, capture_state())
+        if save_atomic(AUTOSAVE_PATH, capture_state()) != OK:
+            push_error("Autosave failed")
         _autosave_cooldown = 60.0             # at most once a minute; also save on checkpoints
 ```
 
@@ -88,6 +105,11 @@ extends SceneTree
 const PATH := "user://test_save.json"
 
 func _initialize() -> void:
+    for candidate in [PATH, PATH + ".bak", PATH + ".tmp"]:
+        if FileAccess.file_exists(candidate):
+            push_error("Use an empty disposable test profile")
+            quit(1)
+            return
     var saver = load("res://save.gd").new()      # the game's save_atomic / load_save
     var ok := true
     var first := {"version": 3, "player": {"hp": 7, "pos": [1.5, -2.0]}, "flags": {"met_guard": true}}
@@ -100,6 +122,9 @@ func _initialize() -> void:
     ok = ok and loaded.get("version") is int and loaded["player"]["hp"] == 4
     ok = ok and loaded["player"]["pos"] == [1.5, -2.0] and loaded["flags"] == second["flags"]
     var f := FileAccess.open(PATH, FileAccess.WRITE)   # simulate a truncated primary
+    if f == null:
+        quit(1)
+        return
     f.store_string("{\"version\": 3, \"pla")
     f.close()
     ok = ok and saver.load_save(PATH)["player"]["hp"] == 7          # fell back to .bak
@@ -115,7 +140,7 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 ## Check it
 
 1. Run the round-trip test: it must print `SAVE_ROUNDTRIP ok`.
-2. Keep one real save per shipped version in a fixtures folder and load each through the
+2. Keep one sanitized fixture per shipped version in a fixtures folder and load each through the
    migration chain in a test after every schema change.
 3. Load a save stamped with a newer version and confirm it is refused with a message, not
    half-loaded.
@@ -169,7 +194,7 @@ Last verified: 2026-11-11.
 
 - Godot 4.7: `FileAccess.store_string` returns `bool`; `JSON.from_native`/`to_native` exist;
   Windows `DirAccess.rename` deletes the target before moving
-  (`drivers/windows/dir_access_windows.cpp`). The round-trip test above ran on 4.7.2 headless.
+  (`drivers/windows/dir_access_windows.cpp`). The original upstream round-trip test ran on 4.7.2 headless.
 - Steam Cloud: files sync after the game exits and before the next launch; byte and file quotas
   must be set before it works; Cross-Platform is the recommended OS setting for Auto-Cloud roots;
   Dynamic Cloud Sync can change files mid-session
