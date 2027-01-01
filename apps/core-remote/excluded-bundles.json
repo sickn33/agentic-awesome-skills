@@ -499,10 +499,6 @@
     "fingerprint": "sha256-65c5024ac8ecd97509547ee50ea47ebce587d15b2c044eb2ec3fc53bed661a8e",
     "reason": "Paid state-board lookups can expose individual contractor records and invite screening misuse."
   },
-  "council": {
-    "fingerprint": "sha256-a28653ea8de13e118cc963c4464c54bd3e622a7df4b9daac20df14e3598db887",
-    "reason": "The 18 simulated profiles and their roles in sensitive decisions need further review."
-  },
   "countdown-video": {
     "fingerprint": "sha256-b0661a775f7df90b0344950115a7a07fcedc825fc9646dc25e04053a33d85310",
     "reason": "The countdown formula displays 00:01 on the last frame, contradicting the verification step."
