@@ -13,7 +13,7 @@ just one kind of graph. The algorithm is the same whether nodes are tiles, rooms
 or navmesh polygons — only `neighbors()` and `cost()` change.
 
 A* keeps a priority queue (the *frontier*) ordered by `f = g + h`, where `g` is
-the known cost from the start and `h` is a heuristic estimate to the goal. It is
+the known cost from the start and `h` is a heuristic estimate to the goal. Assume a finite graph, finite nonnegative edge costs and h(goal) = 0. The search is
 optimal **if** `h` never overestimates the true remaining cost (it is
 *admissible*). With `h = 0`, A* degenerates to Dijkstra's algorithm.
 
@@ -110,12 +110,11 @@ class GridGraph:
 The step costs must match the heuristic: octile assumes diagonal steps cost `sqrt(2)`.
 If diagonals cost 1 the true distance is Chebyshev (`max(dx, dy)`) and octile
 overestimates; on a 4-way grid (`diagonal=False`) switch the heuristic to Manhattan.
-Terrain weights below 1 make any of these heuristics inadmissible.
+For terrain weights below 1, scale the estimate by the minimum weight. Use zero if no positive lower bound is known.
 
 ## Admissibility self-test
 
-Run this whenever the heuristic, step costs or terrain weights change. Dijkstra (`h = 0`) is
-always optimal, so any grid where A* returns a higher cost means the heuristic overestimates.
+Run this whenever the heuristic, step costs or terrain weights change. Compare with Dijkstra on identical nonnegative costs. A mismatch warrants checking both the implementation and the heuristic. Passing samples cannot prove admissibility.
 
 ```python
 import random
@@ -130,6 +129,7 @@ def check_admissible(trials=50, size=20, wall_ratio=0.25, seed=1):
         graph = GridGraph(walls, size, size, diagonal=True)
         _, a_cost = a_star(graph, start, goal)
         _, d_cost = a_star(graph, start, goal, h=lambda a, b: 0.0)
+        assert (goal in a_cost) == (goal in d_cost)
         if goal in d_cost:
             assert abs(a_cost[goal] - d_cost[goal]) < 1e-9, (a_cost[goal], d_cost[goal])
     return True
@@ -165,5 +165,5 @@ when you need full control over the cost function.
   graphs instead of dense grids, or precompute connected regions.
 - Cap pathfinding work per frame (a budget of N searches), and queue the rest.
 - For many agents heading to the same goal, compute one **flow field** (a
-  Dijkstra pass from the goal outward) and have every agent follow the gradient,
+  Dijkstra pass from the goal over reversed edges with their original costs) and have every agent follow the gradient,
   instead of running A* per agent.
