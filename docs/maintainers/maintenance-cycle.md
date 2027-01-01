@@ -475,6 +475,15 @@ pending. A changed fingerprint requires a fresh review even for an exclusion.
 Land decisions through a protected source PR and repeat both commands against
 the updated candidate. The release workflow blocks unresolved reviews.
 
+## Continue through the requested endpoint
+
+When a release is requested, keep working through the verified tag, public GitHub release and required finalization. Pending Core reviews are work to do. Report progress without ending the turn, then take the next safe action. Stop early only on user direction or when no authorized step remains.
+
+- Preserve the original endpoint across progress updates and context changes. For a merge-only request, verify the merge and its required checks without starting a release.
+- If Core reports pending reviews, inspect the next individual bundle, record its evidence and decision, then continue. Keep unresolved cases visible and continue the others. Never bulk-approve to reach zero.
+- A command budget limits one invocation. Read the journal and next action, check for drift and resume eligible work in the same cycle. Monitor running checks. Diagnose failures, reconcile uncertain writes before any further write and respect every protection. Do not retry failed CI automatically.
+- Before a final response, compare the actual outcome with the requested endpoint. For a release, verify the tag target, public release and finalization results. If a genuine external blocker leaves no safe action, report the exact constraint, last verified state and what would allow resumption. Never present an incomplete release as finished.
+
 ## Execute a bounded continuation
 
 After real review, use `npm run maintenance:cycle -- run --state-dir /absolute/private/state --seconds 300 --max-steps 40`.

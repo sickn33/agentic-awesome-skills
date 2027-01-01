@@ -43,6 +43,8 @@ Follow the [maintenance cycle](../docs/maintainers/maintenance-cycle.md) for mea
 
 During an authorized maintenance sweep, repair verifiable defects yourself. Do not request author edits or wait for replies to earlier requests. If the original PR cannot pass admission, use a maintainer replacement PR for eligible work with original credits and your own evidence. Follow the contribution intake guide for limits and blockers.
 
+When a release is requested, keep working through the verified tag, public GitHub release and required finalization. Pending Core reviews are work to do. Report progress without ending the turn, then take the next safe action. Stop early only on user direction or when no authorized step remains.
+
 Canonical skill-tree PRs require evidence admission in `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops the attempt. Follow [contribution intake](../docs/maintainers/contribution-intake.md) for ordinary review, sweep repairs, evidence and restricted bundles.
 
 ### Chainguard skill review

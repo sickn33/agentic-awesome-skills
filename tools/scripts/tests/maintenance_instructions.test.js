@@ -50,3 +50,16 @@ for(const text of intake) {
  assert.match(text,/Do not manufacture tests, rewrite contributor bodies/);
 }
 assert.match(read(canonical+'/agents/openai.yaml'),/without requesting or waiting for author edits/);
+
+const releaseGuides=guides.flatMap(dir=>['maintenance-cycle.md','maintenance-contract.md'].map(n=>dir+'/'+n));
+for(const file of [...entryPoints,...releaseGuides]) {
+ const text=read(file).replace(/\s+/g,' ');
+ assert.match(text,/When a release is requested, keep working through the verified tag, public GitHub release and required finalization/i,file);
+ assert.match(text,/Pending Core reviews are work to do/i,file);
+ assert.match(text,/without ending the turn, then take the next safe action/i,file);
+ assert.match(text,/only on user direction or when no authorized step remains/i,file);
+}
+assert.match(cycle,/merge-only request.*without starting a release/);
+assert.match(cycle,/Never bulk-approve/);
+assert.match(cycle,/reconcile uncertain writes before any further write/);
+assert.match(read(canonical+'/agents/openai.yaml'),/send interim updates without ending the turn/);

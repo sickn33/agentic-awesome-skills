@@ -242,8 +242,9 @@ repairs and decide dependency order before full validation; align only the next
 PR selected for merge. Recheck changed content and exact-head evidence after an
 alignment. Do not bulk-align all remaining branches after every merge.
 For an authorized release, include reviewed release notes in the final planned
-source PR instead of opening a separate notes-only PR. A status update is not a
-stop condition when independent authorized work remains.
+source PR instead of opening a separate notes-only PR.
+
+When a release is requested, keep working through the verified tag, public GitHub release and required finalization. Pending Core reviews are work to do. Report progress without ending the turn, then take the next safe action. Stop early only on user direction or when no authorized step remains. Do not publish on a merge-only request. Follow the [continuation procedure](maintenance-cycle.md#continue-through-the-requested-endpoint).
 
 For a reusable local rehearsal, create a new private external directory (0700)
 and run `npm run release:rehearse -- X.Y.Z --state-dir /absolute/private/cycle --candidate-dir /absolute/private/candidate`.
