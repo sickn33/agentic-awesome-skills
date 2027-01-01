@@ -1364,8 +1364,8 @@
     "reason": "The advanced references model leveraged multi-leg derivatives, dynamic hedging and uncovered short options with potentially unbounded losses. Keep these trading scenarios outside the teen endpoint."
   },
   "longbridge-fundamentals": {
-    "fingerprint": "sha256-1ba2cfa5a62d7b1481ea3ebace73c8cb6810081b706ffbf8611e269902875664",
-    "reason": "The supporting behavioral finance template expressly requests trade signals and entry or exit decisions. This goes beyond the financial statements described by the guide and is unsuitable for unsupervised minors."
+    "fingerprint": "sha256-248a8181690807df689c066c4d980b7f2ca4e82768c654ddca51a593fc118db4",
+    "reason": "Company-specific valuations, small-cap screens and market-event interpretations involve real securities and provider entitlements. Keep this research workflow out of unsupervised teen content."
   },
   "longbridge-market-data": {
     "fingerprint": "sha256-8d854b9b2e6e6101b770aa37d8aa094dc12b9c31f41a84e8d7c8e8225d7031a7",
