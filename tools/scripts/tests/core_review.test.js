@@ -17,7 +17,7 @@ test("a current decision survives unrelated offset changes", () => {
   assert.equal(check(moved, {}, no).excluded, 1);
 });
 test("missing, ambiguous or unjustified decisions stop release", () => {
-  assert.throws(() => check(skill, {}, {}), /unreviewed/);
+  assert.throws(() => check(skill, {}, {}), /Pending Core reviews .*next individual bundle.*Never approve in bulk.*\n.*unreviewed/);
   assert.throws(() => check(skill, yes, no), /conflicting/);
   for (const reason of ["", null, "TODO review later", "  "]) {
     assert.throws(() => check(skill, {}, { example: { fingerprint: fp, reason } }), /rationale/);

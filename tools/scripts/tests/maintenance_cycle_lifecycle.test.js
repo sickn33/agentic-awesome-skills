@@ -35,6 +35,7 @@ const dependencies = {
     const start=saved.startedAt;
     await main(['verify','--state-dir','/unused'],dependencies);
     assert.ok(saved.completedAt); assert.equal(saved.attempts.at(-1).success,true);
+    assert.match(saved.attempts.at(-1).nextAction,/Source verification only.*If a release was requested/);
     const verify=['verify','--state-dir','/unused','--wait-seconds','7'];
     let clock=0;
     pending=true;

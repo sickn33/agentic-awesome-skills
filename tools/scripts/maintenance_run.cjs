@@ -1,5 +1,6 @@
 'use strict';
 const {schedule} = require('./maintenance_schedule.cjs');
+const sourceVerified = 'Source verification only. If a release was requested, continue through individual Core reviews, the verified tag, public GitHub release and finalization. Otherwise do not publish.';
 
 // A bounded driver, not a second merge authority. Every action goes through
 // maintenance_cycle/merge_batch, which revalidates live protection and identity.
@@ -34,7 +35,7 @@ async function drive(options, dependencies) {
     if (!plan.pending.length) {
       const result = await dependencies.execute('verify');
       steps.push({action:'verify', result});
-      if (result.success) return {status:'complete', steps};
+      if (result.success) return {status:'complete', scope:'source', nextAction:sourceVerified, steps};
       if (result.failureCode !== 'CI_WAIT_TIMEOUT') return {status:'blocked', steps};
       await sleep(Math.min(30_000, Math.max(0, deadline - Date.now())));
       continue;
@@ -70,7 +71,8 @@ async function drive(options, dependencies) {
       await sleep(Math.min(30_000, Math.max(0, deadline - Date.now())));
       continue;
     }
-    if (!item) return {status:'attention-required', pending:plan.pending, steps};
+    if (!item) return {status:'attention-required', pending:plan.pending, steps,
+      nextAction:'Inspect the pending actions. Complete eligible reviews and repairs, then resume from this journal with fresh evidence.'};
     const action = item === approvalCandidate ? 'approval' : item.action;
     attempted.add(`${item.pr}:${item.head}:${action}`);
     if (action === 'align') aligned.add(item.pr);
@@ -85,6 +87,7 @@ async function drive(options, dependencies) {
     // No repeat of a failed merge, alignment or unchanged intake in this run.
     // Other PRs remain available; a fresh invocation always re-reads live state.
   }
-  return {status:'budget-exhausted', steps};
+  return {status:'budget-exhausted', steps,
+    nextAction:'This invocation reached its limit. Inspect the last action, reconcile uncertain writes and refresh the current state before continuing the same cycle.'};
 }
-module.exports = {drive};
+module.exports = {drive, sourceVerified};

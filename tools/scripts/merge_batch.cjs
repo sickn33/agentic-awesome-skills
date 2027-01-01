@@ -831,7 +831,7 @@ function assertUnchangedTuple(prDetails, expected, phase, prNumber) {
 function assertSubmissionReady(records, details) {
   const admission = evaluateAdmission(records, details.body);
   if (admission.blocking) throw failure("SUBMISSION_INCOMPLETE", admissionMessage(admission));
-  if (details.isDraft) throw failure("DRAFT_PR", "Draft PRs may receive feedback but cannot merge; ask the author to mark it ready.");
+  if (details.isDraft) throw failure("DRAFT_PR", "Draft PRs cannot merge. Preserve draft status and continue independent work.");
   return admission;
 }
 

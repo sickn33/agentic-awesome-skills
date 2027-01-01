@@ -23,7 +23,19 @@ for(const body of [valid.replace('Corrected one wrong example port.','TODO provi
  assert.throws(()=>assertSubmissionReady([record],{body}),error=>error.failureCode==='SUBMISSION_INCOMPLETE');
 }
 assert.doesNotThrow(()=>assertSubmissionReady([record],{body:valid}));
-assert.throws(()=>assertSubmissionReady([record],{body:valid,isDraft:true}),error=>error.failureCode==='DRAFT_PR');
+const {describeFailure}=require('../../lib/maintenance-failures');
+for(const [details,code,action] of [
+ [{body:''},'SUBMISSION_INCOMPLETE',/attributed replacement PR with your own evidence/],
+ [{body:valid,isDraft:true},'DRAFT_PR',/Leave the draft unmerged/],
+]) {
+ assert.throws(()=>assertSubmissionReady([record],details),error=>{
+  const result=describeFailure(error);
+  assert.equal(result.failureCode,code);
+  assert.match(result.nextAction,action);
+  assert.doesNotMatch(error.message+' '+result.nextAction,/ask the author/i);
+  return true;
+ });
+}
 const details={number:10,baseRefName:'main',baseRefOid:'a'.repeat(40),headRefOid:'b'.repeat(40),body:valid,isDraft:false};
 const tuple=pullRequestTuple(details);
 assert.doesNotThrow(()=>assertUnchangedTuple(details,tuple,'test',10));

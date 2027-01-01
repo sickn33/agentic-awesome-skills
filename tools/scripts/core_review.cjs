@@ -39,7 +39,7 @@ function classify(skills, approved, excluded) {
 
 function requireComplete(report) {
   if (report.pending.length) {
-    throw Error("Pending Core reviews (" + report.pending.length + "). Review the complete bundles before release.\n" +
+    throw Error("Pending Core reviews (" + report.pending.length + "). Release remains gated. For an authorized release, continue with the next individual bundle, record its decision and recheck the candidate. Never approve in bulk.\n" +
       report.pending.map(row => JSON.stringify(row)).join("\n"));
   }
   return report;

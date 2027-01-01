@@ -13,6 +13,9 @@ test('driver delegates intake, reviewed merge and final verification exactly onc
   state.attempts.push(result);return result;
  }});
  assert.equal(report.status,'complete');
+ assert.equal(report.scope,'source');
+ assert.match(report.nextAction,/If a release was requested.*verified tag.*finalization/);
+ assert.match(report.nextAction,/Otherwise do not publish/);
  assert.deepEqual(seen,[['intake',1],['merge',1],['intake',2],['merge',2],['verify',undefined]]);
 });
 test('missing semantic review stops unchanged intake but permits independent work',async()=>{
@@ -20,6 +23,7 @@ test('missing semantic review stops unchanged intake but permits independent wor
  const report=await drive(options,{snapshot:()=>({state,pulls}),execute:async(action,item)=>{
   seen.push([action,item.pr]);const result=action==='intake'?{success:true,results:[{prNumber:item.pr,headSha:item.head,prepared:true,reviewAttested:false}]}:{success:false,results:[{prNumber:item.pr,headSha:item.head,status:'blocked',failureCode:'REVIEW_REQUIRED'}]};state.attempts.push(result);return result;
  }});
+ assert.match(report.nextAction,/eligible reviews and repairs/);
  assert.equal(report.status,'attention-required');assert.deepEqual(seen,[['intake',1],['merge',1],['intake',2],['merge',2]]);
 });
 test('pending checks do not starve another ready reviewed PR',async()=>{
@@ -27,6 +31,7 @@ test('pending checks do not starve another ready reviewed PR',async()=>{
  let merged;
  const report=await drive({...options,maxSteps:1},{snapshot:()=>({state,pulls}),checks:item=>[{state:item.pr===1?'pending':'success'}],execute:async(action,item)=>{assert.equal(action,'merge');merged=item.pr;return {success:true};}});
  assert.equal(merged,2);assert.equal(report.status,'budget-exhausted');
+ assert.match(report.nextAction,/reconcile uncertain writes.*same cycle/);
 });
 test('unknown write stops independent actions and cannot be retried by resume',async()=>{
  const state={prs:[1,2],attempts:[]},pulls=[pr(1),pr(2)];let count=0;
