@@ -567,6 +567,10 @@
     "fingerprint": "sha256-8142ae46382fc331238001a182a81100a4a1ee2d53a9bf1fb29ee3374377e269",
     "reason": "Paid lookups cover unlisted personal contacts and property owners without excluding residential addresses."
   },
+  "debate-review": {
+    "fingerprint": "sha256-41e6324e31b93306dbdbd2bcd93cd2bde0c70c5998f89ca032ac73f0dd33f240",
+    "reason": "Both reviewer briefs call for running tests at the untrusted PR head. The separate relay runtime and its execution isolation cannot be verified from this bundle."
+  },
   "debugging-and-error-recovery": {
     "fingerprint": "sha256-c19824a252d1a94bc08e2f62def7bda9e19708652e414f938f23799f2c84dbba",
     "reason": "The debugging guide omits the upstream MIT notice and its bisection example executes historical build and test scripts across revisions."
