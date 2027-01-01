@@ -32,23 +32,29 @@ Use `systematic-debugging` or `diagnosing-bugs` instead when the test fails ever
 ## Prerequisites
 
 - A command that runs the one suspicious test, and a command that runs the whole suite.
-- A local or disposable environment. The test will run dozens to hundreds of times: never against production, a shared database or a paid API. If the test reaches one of them, stop and ask.
+- A local or disposable environment. The suspicious test and the whole suite will run dozens to hundreds of times: never against production, a shared database or a paid API. Before the first loop, read what the tests of the suite write to and which services they call. If one of them reaches something shared or paid, leave it out of the loop, or stop and ask.
 - No account, connector or network access is needed by the skill itself.
 
 ## How It Works
 
 ### 1. Measure the rate before touching the code
 
-Run the test alone, then inside the suite. Start with 50 runs each. Fewer than 3 failures: double the number and count again from zero. Write down failures and runs, and keep the output of one failing run.
+Run the test alone, then inside the suite. Start with 50 runs each. Fewer than 3 failures: double the number and count again from zero. Stop at 400 runs, or sooner at a time limit set with the person, whatever the count. Write down failures and runs.
 
 ```bash
-# replace the test command; counts the failures of 50 runs
-n=50; f=0; for i in $(seq $n); do npm test -- search.test.js >/dev/null 2>&1 || f=$((f+1)); done; echo "$f failures out of $n"
+# replace the test command; the output of every run is kept
+n=50; f=0; bad=none; logs=$(mktemp -d)
+for i in $(seq $n); do
+  npm test -- search.test.js >"$logs/$i.log" 2>&1 || { f=$((f+1)); bad="$logs/$i.log"; }
+done
+echo "$f failures out of $n, output of the last one: $bad"
 ```
+
+Read that output before believing the number: a command that cannot start counts as a failure too.
 
 Choose the number of runs before the loop starts. A loop that stops right after a failure makes the rate look higher than it is, and the proof of step 5 too short.
 
-Still no failure after 400 runs: do not guess a cause. Raise the pressure (step 2) and read the logs of continuous integration.
+Only one or two failures at the limit: say that the rate is not known yet, and use step 2 to find a condition that fails more often. No failure at all: do not guess a cause. Use step 2 as well, and read the logs of continuous integration.
 
 ### 2. Change one condition at a time
 
@@ -83,25 +89,34 @@ Ask: could a person run into this sequence?
 
 ### 5. Prove it
 
-If the fix did nothing, `n` runs would all be green by luck with probability `(1 - rate)^n`. Ask for less than 5%:
+Do the proof under the condition that failed most often: it is the quickest there. Before the fix, measure that condition once more from zero, as in step 1, because the highest of several counts is partly luck.
+
+If the fix did nothing, the failures fall at random among all the runs, before and after it. This gives the number of green runs that makes it unlikely that they all fell before:
 
 ```bash
-# green runs needed in a row after the fix, from the failures and runs of step 1
-python3 -c "import math; failures, runs = 3, 60; print(math.ceil(math.log(0.05) / math.log(1 - failures / runs)))"
+# green runs needed in a row after the fix, from the failures and runs measured before it
+python3 -c '
+from math import comb
+failures, runs = 3, 50
+if not failures: exit("no failure seen yet: nothing to prove")
+green = 1
+while comb(runs, failures) / comb(runs + green, failures) >= 0.025: green += 1
+print(green)'
 ```
 
-| Rate before the fix | Green runs needed |
+| Before the fix | Green runs needed after it |
 |---|---|
-| 50% | 5 |
-| 20% | 14 |
-| 10% | 29 |
-| 5% | 59 |
-| 2% | 149 |
-| 1% | 299 |
+| 25 failures in 50 runs | 6 |
+| 10 in 50 | 21 |
+| 5 in 50 | 53 |
+| 3 in 50 | 119 |
+| 3 in 100 | 240 |
+| 3 in 200 | 482 |
+| 3 in 400 | 966 |
 
-Run that many, under the condition that failed most often: a higher rate needs fewer runs, so the proof is also the quickest there. Ten times more adds little. Keep the original test for this proof, next to the new one that forces the order. Zero failures are required. One failure sends you back to step 2.
+Measured with the rule of step 1, a test that nobody repaired passes this proof less than 5% of the time, whatever its real rate. The shorter formula `log(0.05) / log(1 - rate)` takes the measured rate for the real one and lets up to 14% through.
 
-Three failures are little evidence: with 3 out of 60, the real rate can be as low as 1.7% (95% Wilson interval), which would take 174 runs. Say so when the test protects something that matters.
+Run that many; ten times more adds little. Keep the original test for this proof, next to the new one that forces the order. Zero failures are required. One failure sends you back to step 2. Too many runs to be practical: go back to step 2 for a condition that fails more often, or write "not proven yet".
 
 ### 6. In the meantime
 
@@ -118,11 +133,11 @@ Illustrative, not a measured test:
 ```text
 User request: search.test.js fails now and then in CI. Can you add a retry?
 Inputs: the repository, the command that runs this test.
-Expected result: no retry. "4 failures out of 80 in the suite, 0 out of 200 alone, 31 out of 80 on a
+Expected result: no retry. "4 failures out of 100 in the suite, 0 out of 400 alone, 25 out of 50 on a
 slowed processor. Two searches are sent and the slower answer, which is the older one, overwrites the
 right one: a person who types fast sees it. Product fixed, the outdated answer is ignored. New test that
 returns the answers in reverse order: red before, green after. Proof on the slowed processor: 0 failures
-out of 80, where 7 green runs were needed."
+out of 50, where 6 green runs were needed."
 ```
 
 What to refuse:
@@ -143,14 +158,14 @@ At 5% failures, three green runs happen 86% of the time without any fix, and the
 
 ## Safety and side effects
 
-- Steps 1, 2 and 5 run the project's own tests many times: files, local databases and ports used by these tests are touched each time. Check what the test writes to before looping it.
+- Steps 1, 2 and 5 run the project's own tests many times, the suspicious one and the whole suite: the files, local databases and ports that any of them uses are touched each time. Check what they write to before the loop. What cannot be checked runs in a container, or not at all.
 - Step 4 edits source or test files. Show the diff. Commit, push, or change a continuous integration setting only when asked.
 - Changing the clock or cutting the network is done inside the test process or a container, never on the person's machine.
 - Logs can hold tokens or personal data: quote only the lines that show the failure.
-- Nothing is sent to a third party.
+- The skill itself sends nothing. The tests of the project may: every run repeats the calls that they make to outside services, with the data and the keys that they use. Find these calls before the loop, then replace or cut them, unless the person agrees to them.
 
 ## Sources and related skills
 
-Original work, adapted for this catalog by its author from the `flaky-test-hunt` skill of [Sillage Research](https://github.com/HediBannour/sillage-research) (MIT), a library maintained by the same author. The interval in step 5 is the [Wilson score interval](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval).
+Original work, adapted for this catalog by its author from [`flaky-test-hunt`](https://github.com/HediBannour/sillage-research/blob/53a2601b/en/skills/flaky-test-hunt/SKILL.md) in Sillage Research (MIT), a library maintained by the same author. The count in step 5 follows [Fisher's exact test](https://en.wikipedia.org/wiki/Fisher%27s_exact_test).
 
 Related: `systematic-debugging`, `diagnosing-bugs`, `property-based-testing`, `e2e-testing-patterns`.
