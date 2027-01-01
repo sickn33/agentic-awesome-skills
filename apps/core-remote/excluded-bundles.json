@@ -703,6 +703,10 @@
     "fingerprint": "sha256-74b1165cfc0c036aafd0555847099a43d9cbf4e3de16e9c69fe1c6b997e8d183",
     "reason": "Video comparisons recommend removing watermarks without checking rights."
   },
+  "frontend-ui-engineering": {
+    "fingerprint": "sha256-c05c0c04a6ce86461a400378eb7544db5132004b9fa055b369a491939d525511",
+    "reason": "The single-file frontend guide includes adapted TSX examples without the copyright and permission notice from the referenced MIT source."
+  },
   "full-stack-orchestration-full-stack-feature": {
     "fingerprint": "sha256-1ec1bd758a44a2611a38eea755ab3571c10823e42c7604ad975f52c1b90a554c",
     "reason": "The full-stack handoff calls for penetration test results without identifying approved targets."
