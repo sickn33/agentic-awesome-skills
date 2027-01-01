@@ -1331,6 +1331,10 @@
     "fingerprint": "sha256-423faad30580cc77bed75fdc2f3c986e0d318e69130fefcc04bac8cec3e49ad4",
     "reason": "The Mach-O inspection and reverse-engineering material requires authorization and a controlled environment. Keep it discovery-only for the unsupervised teen endpoint."
   },
+  "magic-hour-image-to-video": {
+    "fingerprint": "sha256-f99e7c3a82d34fcaab9ea3326104774fb786d3ef7943409c5a499185d1a463d1",
+    "reason": "Animating portraits uploads reference images and creates billable remote projects that preserve an identifiable subject’s likeness."
+  },
   "malware-analysis": {
     "fingerprint": "sha256-4d34be9157e2f86eff8fc051dce35674c794b34cb731a375bc3497334f4550ca",
     "reason": "Attachments include anti-analysis and practical sandbox evasion alongside defensive analysis."
@@ -1590,6 +1594,10 @@
   "platformer": {
     "fingerprint": "sha256-813cc701a09e61e24e9fb66c2e017ef9997a7baa1f2dd476d9b54d9dc780102d",
     "reason": "Jump tuning runs an external jump_tuner.py script without prior review."
+  },
+  "podcast-local-notes": {
+    "fingerprint": "sha256-20f2dbce61b7e2e986adcb9a20418dbda230d3dc916cc035145b9968aa9720a4",
+    "reason": "The demo can fetch and run an external Git package even though described as offline, and synthesis may transmit full speaker transcripts to a hosted agent."
   },
   "porelab-inci-checker": {
     "fingerprint": "sha256-5ad2edc654dfece35d913b0bfc80c291f2ba968f98becc894424f798b4f1d2d8",
