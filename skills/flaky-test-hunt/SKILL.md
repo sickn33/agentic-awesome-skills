@@ -50,7 +50,7 @@ done
 echo "$f failures out of $n, output of the last one: $bad"
 ```
 
-Read that output before believing the number: a command that cannot start counts as a failure too. Inside the suite, another test can fail: count only the runs where the suspicious test ran and failed, by looking for its name in the kept output. If a run can hang, put `timeout 60` in front of the command (`gtimeout` on macOS).
+Read that output before believing the number: a command that cannot start counts as a failure too. Inside the suite, another test can fail: count only the runs where the suspicious test ran and failed, by looking for its name in the kept output. If a run can hang, put `timeout` in front of the command (`gtimeout` on macOS) with ten times its usual duration, and count those runs apart.
 
 Choose the number of runs before the loop starts. A loop that stops right after a failure makes the rate look higher than it is, and the proof of step 5 too short.
 
