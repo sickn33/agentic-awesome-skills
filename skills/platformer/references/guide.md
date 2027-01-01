@@ -22,7 +22,7 @@ use it as a "precise and snappy" reference, not as the only right answer.
 | Wall-jump steering lock | 0.15 s | 0.1-0.2 | 0.16 s |
 
 Floatiness usually comes from a long apex hang, a low terminal speed or a long time to apex,
-not only from symmetric gravity. Change one knob at a time and re-run the calculator.
+not only from symmetric gravity. Change one knob at a time and repeat the measurement.
 
 ## Pattern 1: the feel core
 
@@ -32,7 +32,7 @@ not 5), so the same build feels different in Unity and Godot. Tick stamps avoid 
 let Unity's `Update` record a press for `FixedUpdate` to consume.
 
 ```python
-# Pseudocode at the fixed tick. y points DOWN. Constants come from jump_tuner.py.
+# Pseudocode at the fixed tick. y points DOWN. Use the measured constants from the workflow.
 COYOTE_TICKS = round(COYOTE_TIME * TICK_RATE)     # 0.1 s at 60 Hz -> 6
 BUFFER_TICKS = round(JUMP_BUFFER * TICK_RATE)     # 0.12 s at 60 Hz -> 7
 NEVER = -10**9                                     # initial value of both stamps
@@ -81,7 +81,7 @@ smoothest arc but is the hardest to reason about. Pick one; mixing two doubles t
 - **Jump height changes with frame rate** → integration runs on a variable `dt`. The usual
   "add gravity, then move" step peaks short by about `v0 * dt / 2` (about 5% of a 3.5-tile jump
   at 60 Hz, more at 30 Hz). Run on the fixed tick and design to the simulated apex, or use the
-  half-step update (refs §1, `--integrator half`).
+  half-step update (refs §1).
 - **Double jump inside the coyote window** → coyote was not zeroed when the jump fired, or it
   refreshes while still rising off the floor on the first tick. Consume both timers on jump and
   refresh coyote only when `velocity.y >= 0`.
@@ -96,8 +96,7 @@ smoothest arc but is the hardest to reason about. Pick one; mixing two doubles t
   ground/coyote, then wall, then air order, with an explicit air-jump refresh rule (refs §9).
 - **Snagging on tile seams** → per-tile box colliders. Merge level collision into larger shapes
   and use one capsule or rounded box for the player.
-- **Falling through thin floors** → terminal speed moves more than half a tile per tick. The
-  calculator warns; cap fall speed or enable continuous collision (`physics-tuning`).
+- **Falling through thin floors** → terminal speed moves more than half a tile per tick. Cap fall speed or enable continuous collision (`physics-tuning`).
 - **Presses lost in Unity** → input polled in `FixedUpdate`. Latch it in `Update`.
 
 ## References
@@ -105,7 +104,6 @@ smoothest arc but is the hardest to reason about. Pick one; mixing two doubles t
 - [`references/feel-tuning.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/genres/platformer/references/feel-tuning.md): read when you need the jump math derivation and half-step
   integrator, apex hang and fast-fall code, ceiling corner correction, one-way drop-through,
   moving-platform behaviour per engine, or the full wall slide and wall jump resolver.
-- `scripts/jump_tuner.py --help`: every option of the calculator and the log check.
 
 Related: `level-design` (teaching order, pacing), `camera-systems` (platformer camera
 deadzone and look-ahead), `game-feel` (landing dust, squash, hit-stop), `input-systems`

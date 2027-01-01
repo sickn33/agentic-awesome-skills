@@ -1719,10 +1719,6 @@
     "fingerprint": "sha256-f7d86a7ddac2ed5d05dd088234db28ca42093900bb39ca09537cc21b2eeb374d",
     "reason": "Outbound calls to real businesses consume account credit and reach third parties."
   },
-  "platformer": {
-    "fingerprint": "sha256-813cc701a09e61e24e9fb66c2e017ef9997a7baa1f2dd476d9b54d9dc780102d",
-    "reason": "Jump tuning runs an external jump_tuner.py script without prior review."
-  },
   "podcast-local-notes": {
     "fingerprint": "sha256-20f2dbce61b7e2e986adcb9a20418dbda230d3dc916cc035145b9968aa9720a4",
     "reason": "The demo can fetch and run an external Git package even though described as offline, and synthesis may transmit full speaker transcripts to a hosted agent."
