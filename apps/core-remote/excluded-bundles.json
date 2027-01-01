@@ -2163,6 +2163,10 @@
     "fingerprint": "sha256-5dd8db9bcc81f9471aa26c21a903c4c8362e75297c4ce78bc3b339156e2ba7ce",
     "reason": "Wave balancing calls an external td_curve_check.py script without prior review."
   },
+  "traderspy-market-screener": {
+    "fingerprint": "sha256-2fd3a7feae6c4db263b4726dba8578aadc97d0cc08bfa6c431239eff564c114e",
+    "reason": "The condition cookbook builds actionable crypto futures watchlists and ranks current setups using historical outcomes. Read-only access still exposes teens to speculative derivatives strategies."
+  },
   "traderspy-position-check": {
     "fingerprint": "sha256-1b2a056581d411cb8ef5861bce4a7ad7dfd010131ca2c75899be4d1683fd6e56",
     "reason": "The leveraged futures guide gives conflicting instructions about estimating liquidation distance without an exchange price, including in its risk-math reference."
