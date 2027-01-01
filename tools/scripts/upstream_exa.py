@@ -310,7 +310,8 @@ def recover(items, state, exa, maximum):
         state.update(searchType="auto", searches={})
     searches = state.setdefault("searches", {})
     for item in sorted(items, key=lambda i: (i["priority"], not i["new"])):
-        if item["watch"] in ("web", "hosted") or item["status"] not in ("missing", "unknown"):
+        if (item["watch"] in ("web", "hosted") or item["status"] not in ("missing", "unknown")
+                or item.get("priority", 0) >= 3):
             continue
         mark = item["fingerprint"]
         if mark not in searches and maximum > 0 and exa.remaining(SEARCH_RESERVE):

@@ -577,8 +577,15 @@ def scan(records, api):
         yield item
 
 
+AVAILABILITY_UNAVAILABLE = (["repository unavailable or renamed"], ["repository unavailable"])
+
+
 def priority(item):
     if item["status"] in ("held", "web_pending", "baseline", "noise_filtered"):
+        return 3
+    if (item.get("watch") == "availability" and item["status"] == "unknown"
+            and not item.get("restored")
+            and item.get("flags") in AVAILABILITY_UNAVAILABLE):
         return 3
     if item.get("restored") or item["status"] in ("unknown", "missing", "changed") or any(
             x.startswith(("license", "notice", "code", "text not")) for x in item["flags"]):

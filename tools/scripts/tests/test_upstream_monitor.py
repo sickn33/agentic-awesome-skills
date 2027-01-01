@@ -474,6 +474,38 @@ class MonitorTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 refresh_imports(self.rows, [("example", {"source": changed})], {})
 
+    def test_availability_steady_state_unavailable_is_p3_and_reappearance_alerts(self):
+        # Known-unavailable repo in watch="availability" stays quiet at P3 while still 404/private.
+        row = self.rows["example"]
+        row["upstreamCommit"] = None
+        row["monitor"].update(watch="availability", upstreamPath=".", repositoryId=None,
+                              upstreamTree=None, licenseHash=None, adaptationType="unverified")
+        self.api.info["private"] = True
+        item = self.item()
+        self.assertEqual(item["status"], "unknown")
+        self.assertEqual(item["flags"], ["repository unavailable or renamed"])
+        self.assertEqual(mon.priority(item), 3)
+        report = mon.make_report([item], {}, "weekly", 1, "now")
+        self.assertEqual(report["metrics"]["attention"], 0)
+        self.assertEqual(report["metrics"]["newFindings"], 0)
+        self.assertEqual(report["metrics"]["status"], {"unknown": 1})
+        self.assertNotIn("### org/project", mon.markdown(report))
+
+        # Reappearing online triggers identity unverified -> P0 immediately.
+        self.api.info["private"] = False
+        returned = self.item()
+        self.assertEqual(returned["status"], "unknown")
+        self.assertEqual(returned["flags"], ["identity unverified"])
+        self.assertEqual(mon.priority(returned), 0)
+
+        # Transient errors remain P0 even for watch="availability".
+        self.assertEqual(mon.priority(dict(item, flags=["timeout"])), 0)
+        self.assertEqual(mon.priority(dict(item, restored=["example"])), 0)
+
+        # Non-availability watches stay P0 when unavailable.
+        self.assertEqual(mon.priority(dict(item, watch="skill")), 0)
+        self.assertEqual(mon.priority(dict(item, watch="repository")), 0)
+
     def test_live_ledger_shape_offline(self):
         root = Path(__file__).resolve().parents[3]
         rows = json.loads((root / "data/source-credits.json").read_text())["imports"]
