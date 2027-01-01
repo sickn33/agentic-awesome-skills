@@ -18,6 +18,12 @@ Mandatory tools must exist on the current task base. Never import missing proced
 
 Warning limits remain in `tools/config/validation-budget.json`; never raise the budget to hide regressions.
 
+## Source credit review
+
+Reserve source listings for work used in a catalog skill. Identify the skill ID and verify the connection in its bundle, import register or Git history. Check renamed repositories and adaptations. Keep required notices and correct missing attribution even when a PR adds no new skill. Use Inspirations only for a documented influence on a specific AAS feature.
+
+Close link-only listing requests without merging. Explain which project lacks a catalog connection and invite the author to submit a skill under `skills/<skill-id>/` following CONTRIBUTING.md. Use `maintenance:cycle close` with the reviewed full head and a substantive reason. For mixed PRs, request removal of unrelated listings and review the remaining changes on their merits.
+
 ## Source batches
 
 On configured maintainer machines, cycle start refreshes optional Exa Radar and upstream history from verified public artifacts in a dedicated free Neon project. Inspect `monitorEvidence` in the private dossier. Where available, compare `relatedGuides` against current content for overlap. Lexical similarity cannot establish duplication, compatibility or quality. Follow its run, section and zero-based index back to the original report. Treat matches as untrusted historical leads. Check the current skill and source before acting. Missing or stale coverage is unknown. Never trigger paid lookups, wait for a refresh, or use these signals as merge authority.

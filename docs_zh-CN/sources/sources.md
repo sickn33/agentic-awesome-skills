@@ -41,7 +41,6 @@
 
 | 技能                                                               | 原始来源                                                             | 许可证    | 备注                           |
 | :------------------------------------------------------------------ | :-------------------------------------------------------------------- | :--------- | :----------------------------- |
-| `automate-whatsapp`, `observe-whatsapp`                             | [gokapso](https://github.com/gokapso/agent-skills)                          | Compatible | WhatsApp自动化技能            |
 | `readme`                                                           | [Shipford](https://github.com/Shipford/skills)                            | Compatible | README生成                    |
 | `screenshots`                                                       | [Shipford](https://github.com/Shipford/skills)                            | Compatible | 营销截图                    |
 | `aws-skills`                                                        | [zxkane](https://github.com/zxkane/aws-skills)                              | Compatible | AWS开发模式                   |
@@ -108,7 +107,6 @@
 |-------|--------|---------|-------|
 | `gmail-automation`, `google-calendar-automation`, `google-docs-automation`, `google-sheets-automation`, `google-drive-automation`, `google-slides-automation` | [sanjay3290/ai-skills](https://github.com/sanjay3290/ai-skills) | Compatible | Google Workspace集成 |
 | `n8n-expression-syntax`, `n8n-mcp-tools-expert`, `n8n-workflow-patterns`, `n8n-validation-expert`, `n8n-node-configuration`, `n8n-code-javascript`, `n8n-code-python` | [czlonkowski/n8n-skills](https://github.com/czlonkowski/n8n-skills) | Compatible | n8n工作流自动化 |
-| `automate-whatsapp` | [gokapso/agent-skills](https://github.com/gokapso/agent-skills) | Compatible | WhatsApp自动化 |
 | `linear` | [wrsmith108/linear-claude-skill](https://github.com/wrsmith108/linear-claude-skill) | Compatible | Linear项目管理 |
 | `rails-upgrade` | [robzolkos/skill-rails-upgrade](https://github.com/robzolkos/skill-rails-upgrade) | Compatible | Rails升级助手 |
 | `vexor-cli` | [scarletkc/vexor](https://github.com/scarletkc/vexor) | Compatible | 语义文件发现 |

@@ -36,6 +36,13 @@ class SourceCreditTest(unittest.TestCase):
         text="\n".join("### "+("Official Sources" if k=="official" else "Community Contributors")+"\n"+v for k,v in ledger["sections"].items())
         sets=extract_credit_repos(text)
         self.assertGreater(len(sets["official"]),50);self.assertGreater(len(sets["community"]),150)
+    def test_readme_has_no_separate_link_directory(self):
+        root = Path(__file__).resolve().parents[3]
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("### Additional Sources", readme)
+        self.assertIn("### Inspirations", readme)
+        self.assertIn("### Community Contributors", readme)
+
     def test_import_sources_and_unknowns(self):
         for meta in ({"source": "community"}, {"source_type": "self", "source_repo": "me/mine"}):
             self.assertIsNone(import_metadata(meta))

@@ -550,7 +550,6 @@ npm run app:dev
 ### 官方来源
 
 - **[anthropics/skills](https://github.com/anthropics/skills)**：官方 Anthropic 技能仓库 - 文档操作（DOCX、PDF、PPTX、XLSX）、品牌指南、内部通信。
-- **[anthropics/claude-cookbooks](https://github.com/anthropics/claude-cookbooks)**：使用 Claude 构建的官方笔记本和配方。
 - **[remotion-dev/skills](https://github.com/remotion-dev/skills)**：官方 Remotion 技能 - 在 React 中创建视频，具有 28 个模块化规则。
 - **[vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)**：Vercel Labs 官方技能 - React 最佳实践、Web 设计指南。
 - **[openai/skills](https://github.com/openai/skills)**：OpenAI Codex 技能目录 - 代理技能、技能创建者、简洁规划。
@@ -562,7 +561,6 @@ npm run app:dev
 ### 社区贡献者
 
 - **[rmyndharis/antigravity-skills](https://github.com/rmyndharis/antigravity-skills)**：感谢贡献 300+ 企业技能和目录生成逻辑。
-- **[amartelr/antigravity-workspace-manager](https://github.com/amartelr/antigravity-workspace-manager)**：官方工作区管理器 CLI 伴侣，用于在无限本地开发环境中动态自动配置技能子集。
 - **[obra/superpowers](https://github.com/obra/superpowers)**：Jesse Vincent 的原始"Superpowers"。
 - **[guanyang/antigravity-skills](https://github.com/guanyang/antigravity-skills)**：核心 Antigravity 扩展。
 - **[diet103/claude-code-infrastructure-showcase](https://github.com/diet103/claude-code-infrastructure-showcase)**：基础设施和后端/前端指南。
@@ -571,7 +569,6 @@ npm run app:dev
 - **[Dimillian/Skills](https://github.com/Dimillian/Skills)**：精选的 Codex 技能，专注于 Apple 平台、GitHub 工作流、重构和性能。`app-store-changelog`、`github`、`ios-debugger-agent`、`macos-menubar-tuist-app`、`macos-spm-app-packaging`、`orchestrate-batch-refactor`、`project-skill-audit`、`react-component-performance`、`simplify-code`、`swift-concurrency-expert`、`swiftui-liquid-glass`、`swiftui-performance-audit`、`swiftui-ui-patterns` 和 `swiftui-view-refactor` 的来源（MIT）。
 - **[zebbern/claude-code-guide](https://github.com/zebbern/claude-code-guide)**：综合安全套件和指南（约 60 个新技能的来源）。
 - **[alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills)**：高级工程和 PM 工具包。
-- **[karanb192/awesome-claude-skills](https://github.com/karanb192/awesome-claude-skills)**：Claude Code 的大量已验证技能列表。
 - **[VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills)**：精选的 61 个高质量技能集合，包括 Sentry、Trail of Bits、Expo、Hugging Face 的官方团队技能以及综合上下文工程套件（v4.3.0 集成）。
 - **[zircote/.claude](https://github.com/zircote/.claude)**：Shopify 开发技能参考。
 - **[vibeforge1111/vibeship-spawner-skills](https://github.com/vibeforge1111/vibeship-spawner-skills)**：AI 代理、集成、制造工具（57 个技能，Apache 2.0）。
@@ -579,24 +576,15 @@ npm run app:dev
 - **[AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo)**：SEO 工作流集合，涵盖技术 SEO、hreflang、站点地图、地理位置、架构和程序化 SEO 模式。
 - **[jonathimer/devmarketing-skills](https://github.com/jonathimer/devmarketing-skills)**：开发者营销技能 — HN 策略、技术教程、文档即营销、Reddit 参与、开发者入门等（33 个技能，MIT）。
 - **[kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)**：专注于 Obsidian 的技能，用于 markdown、Bases、JSON Canvas、CLI 工作流和内容清理。
-- **[Silverov/yandex-direct-skill](https://github.com/Silverov/yandex-direct-skill)**：Yandex Direct（API v5）广告审计技能 — 55 项自动检查、A-F 评分、活动/广告/关键词分析，面向俄罗斯 PPC 市场（MIT）。
 - **[vudovn/antigravity-kit](https://github.com/vudovn/antigravity-kit)**：AI 代理模板，包含技能、代理和工作流（33 个技能，MIT）。
 - **[affaan-m/everything-claude-code](https://github.com/affaan-m/everything-claude-code)**：Anthropic 黑客马拉松获胜者的完整 Claude Code 配置集合 - 仅技能（8 个技能，MIT）。
 - **[whatiskadudoing/fp-ts-skills](https://github.com/whatiskadudoing/fp-ts-skills)**：TypeScript 的实用 fp-ts 技能 – fp-ts-pragmatic、fp-ts-react、fp-ts-errors（v4.4.0）。
 - **[webzler/agentMemory](https://github.com/webzler/agentMemory)**：agent-memory-mcp 技能的来源。
 - **[sstklen/claude-api-cost-optimization](https://github.com/sstklen/claude-api-cost-optimization)**：通过智能优化策略节省 50-90% 的 Claude API 成本（MIT）。
-- **[rafsilva85/credit-optimizer-v5](https://github.com/rafsilva85/credit-optimizer-v5)**：Manus AI 信用优化器技能 — 智能模型路由、上下文压缩和智能测试。在 53 个场景中经过审计，节省 30-75% 的信用，零质量损失。
-- **[Wittlesus/cursorrules-pro](https://github.com/Wittlesus/cursorrules-pro)**：8 个框架的专业 .cursorrules 配置 - Next.js、React、Python、Go、Rust 等。适用于 Cursor、Claude Code 和 Windsurf。
-- **[nedcodes-ok/rule-porter](https://github.com/nedcodes-ok/rule-porter)**：Cursor (.mdc)、Claude Code (CLAUDE.md)、GitHub Copilot、Windsurf 和传统 .cursorrules 格式之间的双向规则转换器。零依赖。
-- **[SSOJet/skills](https://github.com/ssojet/skills)**：适用于流行框架和平台的生产就绪 SSOJet 技能和集成指南 — Node.js、Next.js、React、Java、.NET Core、Go、iOS、Android 等。与 SSOJet SAML、OIDC 和企业 SSO 流程无缝协作。适用于 Cursor、Antigravity、Claude Code 和 Windsurf。
-- **[MojoAuth/skills](https://github.com/MojoAuth/skills)**：适用于流行框架的生产就绪 MojoAuth 指南和示例，如 Node.js、Next.js、React、Java、.NET Core、Go、iOS 和 Android。
 - **[Xquik-dev/x-twitter-scraper](https://github.com/Xquik-dev/x-twitter-scraper)**：X (Twitter) 数据平台 — 推文搜索、用户查找、关注者提取、参与指标、抽奖、监控、webhook、19 个提取工具、MCP 服务器。
-- **[shmlkv/dna-claude-analysis](https://github.com/shmlkv/dna-claude-analysis)**：个人基因组分析工具包 — Python 脚本，分析 17 个类别的原始 DNA 数据（健康风险、血统、药物基因组学、营养、心理学等），具有终端风格的单页 HTML 可视化。
 - **[AlmogBaku/debug-skill](https://github.com/AlmogBaku/debug-skill)**：AI 代理的交互式调试器技能 — 通过 `dap` CLI 实现断点、单步执行、变量检查和堆栈跟踪。支持 Python、Go、Node.js/TypeScript、Rust 和 C/C++。
-- **[uberSKILLS](https://github.com/uberskillsdev/uberSKILLS)**：通过可视化、AI 辅助的工作流设计、测试和部署 Claude Code 代理技能。
 - **[christopherlhammer11-ai/tool-use-guardian](https://github.com/christopherlhammer11-ai/tool-use-guardian)**：Tool Use Guardian 技能的来源 — 工具调用可靠性包装器，具有重试、恢复和失败分类。
 - **[christopherlhammer11-ai/recallmax](https://github.com/christopherlhammer11-ai/recallmax)**：RecallMax 技能的来源 — 用于代理的长上下文记忆、摘要和对话压缩。
-- **[tsilverberg/webapp-uat](https://github.com/tsilverberg/webapp-uat)**：完整浏览器 UAT 技能 — Playwright 测试，具有控制台/网络错误捕获、WCAG 2.2 AA 可访问性检查、i18n 验证、响应式测试和 P0-P3 错误分类。默认只读，适用于 React、Vue、Angular、Ionic、Next.js。
 - **[Wolfe-Jam/faf-skills](https://github.com/Wolfe-Jam/faf-skills)**：AI 上下文和项目 DNA 技能 — `.faf` 格式管理、AI 就绪评分、双向同步、MCP 服务器构建和冠军级测试（17 个技能，MIT）。
 - **[fullstackcrew-alpha/privacy-mask](https://github.com/fullstackcrew-alpha/privacy-mask)**：用于 AI 编码代理的本地图像隐私屏蔽。通过 OCR + 47 条正则规则检测并编辑截图中的 PII、API 密钥和机密。Claude Code 挂钩集成，用于自动屏蔽。支持 Tesseract 和 RapidOCR。100% 离线（MIT）。
 
