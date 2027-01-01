@@ -38,7 +38,7 @@ class SourceCreditTest(unittest.TestCase):
         self.assertGreater(len(sets["official"]),50);self.assertGreater(len(sets["community"]),150)
     def test_readme_has_no_separate_link_directory(self):
         root = Path(__file__).resolve().parents[3]
-        readme = (root / "README.md").read_text()
+        readme = (root / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("### Additional Sources", readme)
         self.assertIn("### Inspirations", readme)
         self.assertIn("### Community Contributors", readme)
