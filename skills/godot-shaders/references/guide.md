@@ -60,11 +60,18 @@ extends SceneTree
 
 func _initialize() -> void:
     var paths := _find("res://", "gdshader")
+    if paths.is_empty():
+        push_error("No standalone shaders found")
+        quit(1)
+        return
     for path in paths:
         print("compiling ", path)                 # a SHADER ERROR prints right after this
         var shader := load(path) as Shader
+        if shader == null:
+            quit(1)
+            return
         shader.get_shader_uniform_list()         # forces the compile; load() alone is lazy
-    print("Compiled %d shaders" % paths.size())
+    print("Checked %d shaders" % paths.size())
     quit(0)
 
 func _find(dir: String, ext: String) -> PackedStringArray:
@@ -79,7 +86,7 @@ func _find(dir: String, ext: String) -> PackedStringArray:
 ```
 
 Shaders embedded in a `.tscn` (`[sub_resource type="Shader"]`) are not files; cover them
-by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping the same way.
+by smoke-running that scene (`--scene res://... --quit-after 10`) and inspecting both output streams.
 
 ## Gotchas
 
@@ -126,7 +133,7 @@ by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping t
 For compositor effects after the transparent pass, depth is only resolved
 when `access_resolved_depth` is true. Verify the pass and flag before debugging the shader.
 
-Last verified: 2026-12-16 on a Godot 4.8-stable headless binary: every shader in this skill
+Upstream verification of the original examples: 2026-12-16 on a Godot 4.8-stable headless binary: every shader in this skill
 and its reference compiled with Pattern 4 (a deliberately broken control shader printed
 `SHADER ERROR`), and the GDScript example compiles.
 
