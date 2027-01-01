@@ -1,5 +1,7 @@
 # ldraw-suspension-steering
 
+AAS clarified the rack measurement on 2027-01-01.
+
 ## Suspension corners
 
 The studied Defender has equal parallel upper/lower wishbones, an upright knuckle, guide links, a half-shaft and two shocks per corner.
@@ -48,7 +50,7 @@ From `9393-1.mpd` / `9393 - steering.ldr` (10 placements, 3 steps): the carrier 
 
 From `8081-1.mpd` / `8081 - Front Axle.ldr` (29 parts). Step 6: suspension arms pivot on a 1×6 Technic brick, with towball ends. Step 9: the shock. Step 10: two hub children (steering arm, axle, bush). Step 11: the rack with towball and both 6L steering links. The parent `8081 - Frame.ldr` places it at `0 -10 -120` with identity, and places the **8T pinion `3647`** on the next line.
 
-In axle coordinates the rack's toothed face is at y = −22 and the pinion at y = −30, matching the 8T gear's 10 LDU pitch radius. Reuse it with its drive: copy the pinion and steering axle from the parent, or add an equivalent input. Keep the two hubs and links together; they set the steering geometry.
+In axle coordinates the rack's toothed face is at y = −22 and the pinion at y = −30. The face-to-axis offset is 8 LDU. Check the rack pitch line separately against the 8T gear’s nominal 10 LDU pitch radius. Reuse it with its drive: copy the pinion and steering axle from the parent, or add an equivalent input. Keep the two hubs and links together; they set the steering geometry.
 
 ```sh
 ./ldraw-agent manual export examples/8081-front-axle --outdir output/my-01-8081-front-axle
@@ -56,7 +58,7 @@ In axle coordinates the rack's toothed face is at y = −22 and the pinion at y 
 ./ldraw-xray board run examples/submodel-atlas/recipes/01-8081-front-axle.json --output output/boards/01-8081-front-axle
 ```
 
-Export needs a current visual review. Limits: the mesh is a coordinate match only; steering and suspension travel were not checked.
+Export needs a current visual review. Limits: the coordinates describe placement only, and steering and suspension travel were not checked.
 
 ## Combining steering, suspension and drive
 
