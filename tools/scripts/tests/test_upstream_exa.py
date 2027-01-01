@@ -459,6 +459,23 @@ class ExaTest(unittest.TestCase):
         self.assertEqual(saved["pages"], {})
         self.assertEqual(saved["searches"], {})
 
+    def test_availability_steady_state_skips_exa_recovery_and_triage(self):
+        steady = github("gone", "unknown", "availability", flags=["repository unavailable or renamed"])
+        reappeared = github("back", "unknown", "availability", flags=["identity unverified"])
+        report = mon.make_report([steady, reappeared], {}, "weekly", 2, "now", 90)
+        (self.root / "report.json").write_text(json.dumps(report))
+        (self.root / "ledger.json").write_text(json.dumps({"imports": {}}))
+        (self.root / "coverage.json").write_text(json.dumps(
+            dict(catalog=2, enrolled=2, native=0, untracked=[])))
+        (self.root / "history.json").write_text(json.dumps([report["metrics"]]))
+        self.request.side_effect = [response([dict(url="https://github.com/org/back", title="Back")])]
+        data = self.run_report("--max-contents", "0", "--max-search", "5")
+        self.assertEqual(self.request.call_count, 1)
+        self.assertEqual([row["skillIds"] for row in data["queue"]], [["back"]])
+        self.assertEqual([row["skillIds"] for row in data["anomalies"]], [["back"]])
+        self.assertEqual(data["coverage"]["githubProjectOrAvailability"], 2)
+        self.assertEqual(data["coverage"]["catalogTotal"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
