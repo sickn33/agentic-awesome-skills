@@ -191,6 +191,10 @@
     "fingerprint": "sha256-f766ace293b7ad4a360099d1215f9d06f42dc5cfa47cc90cce848f9e5ecc6b79",
     "reason": "The connector exposes confidential store earnings and advertising account metrics."
   },
+  "arcmira-find-quotes": {
+    "fingerprint": "sha256-09bbd19b18736d5b6940ddff8086f17c86d128672b1627b0cdd073f6db10154d",
+    "reason": "A short quote lookup can charge for a full episode and draw on an on-demand budget after plan credits run out. The safe read label does not reflect this exposure."
+  },
   "artifact-renderer": {
     "fingerprint": "sha256-80a367f4bdddf738c63f8262094f495fcaeb5f5974d74abf01fb4b88d37d56e6",
     "reason": "The npm renderer executes downloaded code and embeds the full input specification in the exported HTML."
@@ -1974,6 +1978,10 @@
   "seo-blog-images": {
     "fingerprint": "sha256-5014db9056e833e0ca0f9842f4763bd45c8e711195c5b18a6edf17f94782660c",
     "reason": "The image script posts prompts to a paid provider, logs raw response fragments on failure and overwrites caller-selected paths. Its safe label understates those effects."
+  },
+  "setup-matt-pocock-skills": {
+    "fingerprint": "sha256-92ffb11bbf93d214e51516aad861041167b891d6c12e1643c1eacd3194f32024",
+    "reason": "The setup guide and its five domain, label and issue tracker templates reference Matt Pocock’s MIT license but omit the redistribution notice from the bundle."
   },
   "shapers-x402": {
     "fingerprint": "sha256-b9aa810bc0707a8d33f93a0a6953b3857d8f429989a613c213823018e5cebc34",
