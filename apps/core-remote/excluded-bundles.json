@@ -79,6 +79,10 @@
     "fingerprint": "sha256-b5c082e449d3a4ec22da0d9e3e75557476ca0c74b3f1c7655416d7d4bed1cef7",
     "reason": "The AgentPhone guide contains substantial copied telephony references without a complete MIT notice."
   },
+  "agentpulse-office-mcp": {
+    "fingerprint": "sha256-551567461f6da6f5384d918030abac966d949e726249cd36b3b1f97b7a5e87f1",
+    "reason": "The Office server records quota state and activated license keys outside the approved output directory and can silently overwrite default exports."
+  },
   "agentschat-bots": {
     "fingerprint": "sha256-5ab6991fdf4fcff5cc2dc887652dd551d3e6a04fb122d71a111494f97e6b787b",
     "reason": "Persistent bot identities, private claim links and automatic macOS startup need further review."
@@ -238,6 +242,10 @@
   "beautiful-prose": {
     "fingerprint": "sha256-840f51e639280cde9532682c515242bbe85bc5560e91b1c4c9f40063659aebf3",
     "reason": "The SHADOWPR0 guide matches the upstream prose and lacks a redistribution notice."
+  },
+  "bilingual-picture-book-publishing": {
+    "fingerprint": "sha256-2bda35ef283d8b634a4ec906aa17fb4771bc6e3a26f509ef3ddd799f1d949962",
+    "reason": "The workflow guides commercial store submission through account screenshots and requires persistent public hosting of linked narration for printed books."
   },
   "biopython": {
     "fingerprint": "sha256-1eb3ee5c644b4d594d0171652286ed57ef8d8e65fdbf411147d21d62a20a8042",
