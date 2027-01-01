@@ -2,23 +2,22 @@
 
 ## Starting a project
 
-Run the scripts from this skill's directory (set `skill_dir` to where it is installed):
+For an existing game, keep its module and pinned dependencies. For a new game,
+work in an empty directory with Go 1.25 or later. Confirm dependency downloads
+before using these commands.
 
 ```sh
-python3 "$skill_dir/scripts/new_game.py" --out mygame \
-  --module example.com/mygame --title "My Game"
-cd mygame
-go mod tidy
-go test ./world/...
+go mod init example.com/mygame
+go get github.com/hajimehoshi/ebiten/v2@v2.10.7
 ```
 
-The starter is a small **platformer** that demonstrates scenes, action input, text, sound,
-a camera, pause and scripted capture. It is an integration example, not a template for
-every genre: a puzzle or card game should drop gravity, jumping, camera scrolling and the
-platformer HUD. Existing projects rarely need it. `--ci` adds a GitHub Actions workflow
-and its tools; read its triggers, targets and release steps before enabling it. For a
-macOS release, [`scripts/package_macos_app.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/scripts/package_macos_app.py) assembles a (universal) `.app` from built
-binaries; run it with `--help` first, and sign and notarize separately on a Mac.
+Add a `main.go` that imports `github.com/hajimehoshi/ebiten/v2` as `ebiten`.
+Implement the three methods below on a game struct and pass its pointer to
+`ebiten.RunGame` in `main`. Handle any returned error. Put the simulation in a
+separate `world` package and test the transition from failure to retry without
+opening a window. Run `go mod tidy` once the imports exist. Inspect the module
+and checksum changes. The upstream platformer, its Python generator and its
+capture flags are optional examples outside this bundle.
 
 ## Loop and resource contracts
 
@@ -55,32 +54,31 @@ binaries; run it with `--help` first, and sign and notarize separately on a Mac.
 
 ## Verification
 
-Run from the game directory and keep `go.mod` and `go.sum`. `-buildvcs=false` avoids
+Use a trusted project with fresh output paths. Run from the game directory and keep `go.mod` and `go.sum`. `-buildvcs=false` avoids
 depending on surrounding Git metadata.
 
 ```sh
 go vet ./...
-go test ./world/...   # the starter's GPU-independent rules; run your other packages too
-python3 "$skill_dir/scripts/check_ebitengine.py" .
+go test ./world/...   # adapt to your GPU-independent rules package
+go test ./...         # graphics tests may need a display
 go build -buildvcs=false -o game .
 ```
 
-Run the checker after changing loop, input or audio code or when reviewing old APIs. It is
-a read-only text scan: warnings (deprecated APIs, `ReadPixels`, work in `Draw`) need a look
-in context, and notes (ambiguous `.At()` calls the scanner cannot type) never fail
-`--strict`. `--json` prints the shared checker schema with `note_count` and `notes`;
-`--max-issues N` caps the report without changing totals. A clean result proves neither
-correctness nor quality.
+Trace input reads and scene changes through `Update`. Check that `Draw` does
+not mutate gameplay. Inspect repeated `ReadPixels` calls and audio setup.
+Run a failure and retry, confirming that the second attempt starts with clean state.
 
-Capture the starter with `-demo -shot frame.png -shot-tick 240`. On Linux, use a virtual
+Only if using the reviewed upstream starter, capture it with `-demo -shot frame.png -shot-tick 240`. On Linux, use a virtual
 display and, if there is no sound card, a null ALSA device without touching `HOME`:
 
 ```sh
-audio_config=$(mktemp)
+audio_config=$(mktemp) || exit 1
 printf 'pcm.!default { type null }\n' > "$audio_config"
 ALSA_CONFIG_PATH="$audio_config" xvfb-run -a ./game \
   -demo -shot frame.png -shot-tick 240
+capture_status=$?
 rm "$audio_config"
+test "$capture_status" -eq 0
 ```
 
 Open the PNG, then capture other states that matter: first play, a busy moment, failure and
@@ -96,7 +94,7 @@ GOOS=windows GOARCH=amd64 go build -buildvcs=false -o game.exe .
 GOOS=js GOARCH=wasm go build -buildvcs=false -o game.wasm .
 ```
 
-Cross-compiling proves buildability, not runtime support. Serve browser builds over HTTP
+Cross-compiling proves buildability, not runtime support. Serve browser builds over loopback HTTP
 and check the console, input and audio. Native SDKs, store bindings and cgo dependencies add
 requirements beyond Ebitengine's pure-Go desktop backend.
 
@@ -130,13 +128,12 @@ requirements beyond Ebitengine's pure-Go desktop backend.
   rebuilt when the value changed. Rebuild the cache on change, or draw the text directly.
 - **The game hangs or slows at a `ReadPixels`/`At` call** → GPU readback waits for the GPU,
   and `ReadPixels` cannot run before `RunGame`. Keep it to tests and screenshots.
-- **Deprecation warnings from the checker** → `ebiten.DeviceScaleFactor` →
+- **Deprecated API calls** → `ebiten.DeviceScaleFactor` →
   `ebiten.Monitor().DeviceScaleFactor()`; `inpututil.PressedKeys` →
   `AppendPressedKeys`; `ebiten.GamepadIDs`/`TouchIDs` → `AppendGamepadIDs`/`AppendTouchIDs`;
   `text.Advance` → `text.AdvanceAt`. Deprecated code still builds; change it when touched.
 - **Visible stutter when the frame rate is near the TPS (or a multiple of it), at startup or
-  after a long frame** → fixed in v2.10.6 (issue 4015). Upgrade an older v2.10 pin before
-  tuning the game's own timing.
+  after a long frame** → fixed in v2.10.6 (issue 4015). Check the pinned patch and obtain approval before changing it.
 - **`go: go.mod requires go >= 1.25.0 (running go 1.22…; GOTOOLCHAIN=local)`** → the local
   Go is older than v2.10 needs. Install
   Go 1.25+, or allow the toolchain download (`GOTOOLCHAIN=auto`, the default).

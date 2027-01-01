@@ -1,9 +1,11 @@
 # Recording gameplay footage (Bevy 0.20)
 
-Save a clip of a running game as an MP4 or GIF with even motion. Compiled, run and measured
+Save a clip of a running game as an MP4 or GIF with even motion. Original example compiled, run and measured
 against Bevy 0.20.1 on Linux on 2026-12-27.
 
 Contents: pick a method · the recorder · frame size · encode and check · `EasyScreenRecordPlugin`
+
+Record only the authorized game window. Exclude private overlays and get consent before capturing other people or their audio. Use an unused output path for each take.
 
 ## Pick a method
 
@@ -37,8 +39,8 @@ const FRAMES: u32 = 90; // 3 seconds
 const SKIP: u32 = 30; // updates before frame 0; raise it if textures pop in
 
 pub fn footage_plugin(app: &mut App) {
-    let _ = std::fs::remove_dir_all(DIR); // or a longer old take ends up in the video
-    std::fs::create_dir_all(DIR).expect("create the frame folder");
+    std::fs::create_dir_all("target").expect("create target directory");
+    std::fs::create_dir(DIR).expect("choose a fresh frame folder for this take");
     app.insert_resource(Time::<Fixed>::from_hz(FIXED_HZ.into()))
         .insert_resource(TimeUpdateStrategy::FixedTimesteps(FIXED_HZ / FPS))
         .add_systems(Last, record);
@@ -125,12 +127,12 @@ fn render_to_image(
 
 ```bash
 # MP4. Without the bt709 tags, players show pure red as orange-red.
-ffmpeg -y -framerate 30 -i target/footage/%04d.png -c:v libx264 -crf 18 \
+ffmpeg -n -framerate 30 -i target/footage/%04d.png -c:v libx264 -crf 18 \
   -vf "scale=1920:1080:flags=lanczos:out_color_matrix=bt709,format=yuv420p" \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart clip.mp4
 
 # GIF. Its frame times are whole hundredths of a second, so record at FPS 20 or 10, not 30.
-ffmpeg -y -framerate 20 -i target/footage/%04d.png \
+ffmpeg -n -framerate 20 -i target/footage/%04d.png \
   -vf "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" clip.gif
 ```
 
@@ -148,4 +150,4 @@ doesn't expose, and needs the x264 library to build. Limits in 0.20.1:
 - Not on Windows, where it only logs a warning.
 - `Space` starts and stops it by default. Set `toggle` if the game uses that key.
 - It writes a raw RGB `.h264` that browsers don't play. Wait for "finished processing video" in
-  the log, then run `ffmpeg -i in.h264 -pix_fmt yuv420p out.mp4`.
+  the log, then run `ffmpeg -n -i in.h264 -pix_fmt yuv420p out.mp4`.

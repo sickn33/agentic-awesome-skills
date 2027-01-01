@@ -515,10 +515,6 @@
     "fingerprint": "sha256-9ed80f7c50d6821a43e28d7e3478011810a59208c28e24dd3a647eae73595f4b",
     "reason": "The local queue dispatches scripts and free-form coding tasks to a daemon outside the caller sandbox with the desktop account’s permissions."
   },
-  "create-game-assets": {
-    "fingerprint": "sha256-5b330fa825f3efe5b4bce505d0878cba30bbb076fbce05aeaa385d6b99fd3ff3",
-    "reason": "Mandatory image checks depend on external asset_report.py and build_preview_sheet.py scripts."
-  },
   "crossframe": {
     "fingerprint": "sha256-340ef391e9264d7907c12c660770ae341e2488bf6150b0c6c563c8be9c74d5e2",
     "reason": "The 173-file bundle links to MIT terms but omits the upstream copyright and license notice."
@@ -582,10 +578,6 @@
   "define-my-content-pillars": {
     "fingerprint": "sha256-3535b41416a6c71f2b21829175d766cc21460083297bff35fa58f18f4337fa01",
     "reason": "The optional paid connector accesses full account history, engagement and voice patterns. Self-selected public samples would suffice for the exercise."
-  },
-  "defold-core": {
-    "fingerprint": "sha256-e76140b7a9f442d81de4ba72ef5c144f511f1e5848dcd2ab07bfa2084ccb4b9c",
-    "reason": "Defold verification requires an external check_defold_project.py script before building with Bob."
   },
   "deja-handoff": {
     "fingerprint": "sha256-b424c2a4c931c650cf83f9092f25fc4f133c05154dd291ffff908a74d3477efb",
@@ -666,10 +658,6 @@
   "dsl-vm-reverse": {
     "fingerprint": "sha256-896859815171fb7bdab05b93a629927a2b107e50239428e4c3e4d475761cd9af",
     "reason": "Practical material on reversing browser risk controls and handling live session data is unsuitable for the public teen endpoint despite the local-fixture restriction."
-  },
-  "ebitengine-game": {
-    "fingerprint": "sha256-167ae79a04ecced75663f7f2dd7571e088d5b369bebc6d8bafe07ab031e8abf3",
-    "reason": "Go game creation and validation rely on missing new_game.py and check_ebitengine.py scripts."
   },
   "editroom-mcp-mac-shorts-workflow": {
     "fingerprint": "sha256-f550600ac7697b5679cf63973490d20928edc543ce01055c172ee837d03d1e88",
