@@ -8,10 +8,10 @@ Use the user's request and repository instructions to determine the skill name, 
 
 ## 2. Create a draft
 
-Read the repository's current contribution template first. If a generic scaffold is useful, invoke the bundled `scripts/init_skill.py` with Python 3.10+ from the intended workspace:
+Set `SKILL_DIR` to the absolute path of this reviewed skill. Read the repository's current contribution template first. If a generic scaffold is useful, invoke the bundled `scripts/init_skill.py` with Python 3.10+ from the intended workspace:
 
 ```bash
-python3 <skill-dir>/scripts/init_skill.py my-skill --path skills
+python3 "${SKILL_DIR:?set an absolute skill directory}/scripts/init_skill.py" my-skill --path skills
 ```
 
 The skill ID must be lowercase hyphenated words, at most 64 characters. The output directory must be within the current workspace and must not already exist. The helper creates SKILL.md, one placeholder Python script, a reference and an asset placeholder. This is a draft, not a finished or validated skill.
@@ -27,7 +27,7 @@ See [output-patterns.md](output-patterns.md) and [workflows.md](workflows.md) fo
 ## 4. Validate and exercise representative behavior
 
 ```bash
-python3 <skill-dir>/scripts/quick_validate.py skills/my-skill
+python3 "${SKILL_DIR:?set an absolute skill directory}/scripts/quick_validate.py" skills/my-skill
 ```
 
 The generic quick validator requires PyYAML. Its allowed fields are deliberately small and may differ from a host or repository schema. Run the current repository's required validators separately. A frontmatter pass says nothing about semantic quality or runtime safety. Test representative user requests in the actual target host when available; state any unavailable checks honestly. Do not invent fixed word-count standards or portray style preferences as universal host requirements.
@@ -45,7 +45,7 @@ Adapted 2026-12-31 from [Eric Andrade’s evaluation workflow](https://github.co
 ## 5. Package if requested
 
 ```bash
-python3 <skill-dir>/scripts/package_skill.py skills/my-skill dist
+python3 "${SKILL_DIR:?set an absolute skill directory}/scripts/package_skill.py" skills/my-skill dist
 ```
 
 Choose a new output archive outside the skill directory. Packaging does not run bundled scripts. The archive is a ZIP using the `.skill` suffix; target-host installation support must be verified separately. Inspect archive contents and remove secrets before sharing. Exclusions are convenience safeguards, not a complete secret scan.

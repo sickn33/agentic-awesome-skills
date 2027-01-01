@@ -38,6 +38,36 @@ class SkillCreatorPackageSecurityTests(unittest.TestCase):
 
             self.assertFalse(module.should_include(symlink, skill_dir))
 
+    def test_only_regular_single_link_sources_are_included(self):
+        module = load_package_skill()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            for filename in (".ENV.local", ".npmrc", "id_ed25519", "dist/cache", "build/out"):
+                path = root / filename
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(b"fixture")
+                self.assertFalse(module.should_include(path, root), filename)
+            sample = root / "example.md"
+            sample.write_bytes(b"example")
+            self.assertTrue(module.should_include(sample, root))
+            linked = root / "linked.md"
+            try:
+                linked.hardlink_to(sample)
+            except OSError as error:
+                self.skipTest(f"hard links unavailable: {error}")
+            self.assertFalse(module.should_include(linked, root))
+
+    def test_invalid_archive_destination_creates_no_directories(self):
+        module = load_package_skill()
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as temp_dir:
+            skill = Path(temp_dir) / "example"
+            skill.mkdir()
+            (skill / "SKILL.md").write_text("---\nname: example\ndescription: Example\n---\n", encoding="utf-8")
+            output = skill / "nested"
+            with self.assertRaisesRegex(ValueError, "outside the skill"):
+                module.package_skill(skill, output)
+            self.assertFalse(output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
