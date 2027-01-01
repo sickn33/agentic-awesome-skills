@@ -1319,6 +1319,10 @@
     "fingerprint": "sha256-cbf50cef9b081a7d5d58b4cee3695e11fa86272f17b8e7337747fbdc10382d8f",
     "reason": "Sports odds, line movements and wager distributions facilitate betting even in read-only mode."
   },
+  "lurkapi-ad-research": {
+    "fingerprint": "sha256-eb531583a8a4608189cced7fc235b88057fb935c5ba4b140ccb18de6920f0062",
+    "reason": "The ad research example expands a private API key into curl arguments, and the paid search workflow estimates usage without requiring a confirmed cap."
+  },
   "lusor-phone": {
     "fingerprint": "sha256-7f9fd5c4ed3f184a926804d7f71a76020ebcb1311588a77f321b4b41e75a9d1e",
     "reason": "Direct smartphone control, screen scans and recording links can expose private data."
@@ -1942,6 +1946,10 @@
   "steam-publish": {
     "fingerprint": "sha256-c4802cd0e28368b4e8d77af507c4d071d9e6d5fb2d3c966b22d63a256f5d3c2e",
     "reason": "Commercial build uploads require banking and tax onboarding and registration fees even though users control release."
+  },
+  "structmint-automation": {
+    "fingerprint": "sha256-0bdbee890a45d11bca11cb6d13a24e19ccfd43119a3581ed24cd8128691feb5e",
+    "reason": "StructMint routes documents and spreadsheet records through billable Apify jobs and can write to cloud buckets and shared Google Sheets."
   },
   "studiorouter": {
     "fingerprint": "sha256-8c87620da6da680fa5cfb0242b162b4d8c821dfe2d49217a880acbe806d8e81b",
