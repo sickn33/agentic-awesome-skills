@@ -14,7 +14,7 @@ date_added: "2026-11-01"
 
 Originally modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/figma) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
 
-Documentation updated by AAS on 2026-12-31 using [the upstream guide](https://github.com/heygen-com/hyperframes/tree/b091a57706427a78f4cd726f586db7e374536c82/skills/figma). The bundled helpers remain at their reviewed AAS versions.
+Documentation updated by AAS on 2026-12-31 using [the upstream guide](https://github.com/heygen-com/hyperframes/tree/b091a57706427a78f4cd726f586db7e374536c82/skills/figma). AAS restricts motion verification to project-local MP4 inputs, checks for missing frames and cleans up temporary images on errors.
 
 ## Operational boundaries (AAS adaptation)
 
@@ -48,13 +48,13 @@ Every import happens at build time and freezes a local file with its source reco
 
 ## Motion (connector)
 
-Compare only self-contained local clips approved for this task. Resolve each path against the project and check that it names one regular file. Reject URLs, playlists, sequence patterns such as `frame%04d.png` and wildcard inputs. A media decoder can expand a single argument into reads of other files.
+Compare only self-contained local clips approved for this task. Run from the trusted project root with two regular, self-contained MP4 files inside it. Use a private working copy that cannot be changed by other users during comparison. Reject URLs, playlists, sequence patterns such as `frame%04d.png` and wildcard inputs. A media decoder can expand a single argument into reads of other files.
 
 
 1. Fetch motion context for the parent frame in one recursive request; cache the raw JSON in `.media/figma-cache/`.
 2. Normalise with `motionContextToDocs(raw, { selectorFor, repeat })` from `@hyperframes/core/figma`, never by transcribing keyframes. It reads the motion.dev snippets (the CSS snippets stretch durations), drops loop-wrap tail keyframes and keeps bezier eases. `selectorFor` returns the ids from the component import.
 3. `motionToGsap(doc)` → `emitTimelineScript(spec)`, injected after the GSAP and CustomEase tags: paused, finite, a literal `window.__timelines` key. Named eases outside the mapped set fall back to linear; say so.
-4. Verify against Figma's own export: `node <SKILL_DIR>/scripts/verify-motion.mjs --reference <export.mp4> --render <render.mp4> --crop WxH+X+Y`. It compares motion between samples, so static drift cancels out, and fails under 15 dB (faithful ≈ 20+, diverging ≈ 5). Measure `--crop` from the render's card edges. A fail means fix the translation, not the threshold.
+4. Verify against Figma's own export: `node <SKILL_DIR>/scripts/verify-motion.mjs --reference <export.mp4> --render <render.mp4> --crop WxH+X+Y`. It compares motion between samples, so static drift cancels out, and fails under 15 dB (faithful ≈ 20+, diverging ≈ 5). Measure `--crop` from the render's card edges. Check full duration and the final frame separately. The score covers only sampled windows within the shorter clip. Investigate failures without lowering the threshold.
 5. A track that won't translate: export it, freeze the MP4 and place it as `<video class="clip">`.
 
 ## Shaders

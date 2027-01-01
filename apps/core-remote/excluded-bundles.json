@@ -683,6 +683,10 @@
     "fingerprint": "sha256-879abfc54f817c3aaf2f2c46879c2b60bb1eea40ac3472a6a310ffdce109a91b",
     "reason": "Live third-party profile and social queries can disclose user search interests and return unmoderated content."
   },
+  "figma": {
+    "fingerprint": "sha256-7388a7edc5dcb011bbd351b9739343d5c069c22875b2e7fbf8ac04560f008b22",
+    "reason": "Importing private design files with a personal token caches raw connector responses and converts motion data into executable timeline scripts. These steps require a trusted project and controlled credentials."
+  },
   "file-path-traversal": {
     "fingerprint": "sha256-73fd9d08b13cd8e210275b05fede75a4b1d804bbc085d2949b8433d693a0f8ab",
     "reason": "The file traversal guide includes operational examples for escalating file access to code execution."
@@ -1316,8 +1320,8 @@
     "reason": "Portfolio access uses a trading scope and the guide covers options and order mutations through a brokerage account."
   },
   "longbridge-derivatives": {
-    "fingerprint": "sha256-771d650de0b05a522bb33adb8be4d83f627ad30a25074158ae2b427c7aadb749",
-    "reason": "The options strategy references produce specific derivatives recommendations including structures with unlimited losses. Read-only market access does not make this suitable for teenagers."
+    "fingerprint": "sha256-d5e033842cbe5d973b29952a5ab38485494aa4edf638e35f3aef2339bdfdb1dd",
+    "reason": "The advanced references model leveraged multi-leg derivatives, dynamic hedging and uncovered short options with potentially unbounded losses. Keep these trading scenarios outside the teen endpoint."
   },
   "longbridge-fundamentals": {
     "fingerprint": "sha256-1ba2cfa5a62d7b1481ea3ebace73c8cb6810081b706ffbf8611e269902875664",

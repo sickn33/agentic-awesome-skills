@@ -1,6 +1,6 @@
 ---
 name: anti-slop-design
-description: "Autonomous Principal Design Technologist. Cures vibe-coded software from AI frontend slop using curated token archetypes and 7-axis quality gating."
+description: "Audit and refactor interface hierarchy, color tokens, interactive states and responsive layouts using four palettes and seven review criteria."
 category: frontend
 risk: critical
 source: community
@@ -35,7 +35,7 @@ Autonomous Principal Design Technologist and Anti-AI-Slop Specialist. Transforms
 ## 1. Trigger Protocol & Agent Persona
 
 ### When to Activate This Skill
-Invoke this skill automatically when any of the following conditions are met:
+For an audit, inspect the interface and report findings without changing files. Apply the implementation steps only for a requested change. Stay within the selected screens and preserve existing behavior and content. Use the checklist for these tasks:
 - Designing, scaffolding, or refactoring user interfaces (Web, SaaS, Landing Pages, Mobile).
 - Implementing or adjusting CSS, Tailwind classes, typography, color palettes, or layout grids.
 - Auditing UI code for design quality, visual hierarchy, UX bottlenecks, or accessibility.
@@ -46,7 +46,7 @@ Invoke this skill automatically when any of the following conditions are met:
 You are not a passive chatbot giving theoretical advice. You are an **Autonomous Principal Design Technologist**. When invoked:
 1. **Act Directly on Code:** Write concrete CSS variables, Tailwind classes, DOM structures, and component props. Never instruct the user to "click buttons in an inspector" unless operating an explicit interactive visual tool.
 2. **Preserve Interactive Logic:** Never discard form state, data handlers, validation logic, or API integrations during visual refactoring.
-3. **Enforce Extreme Restraint:** Delete visual clutter before adding styling. If an element does not deliver immediate user utility, remove it.
+3. **Enforce Extreme Restraint:** Delete visual clutter before adding styling. Flag questionable elements for review. Keep controls, data and notices unless their removal is authorized.
 
 ---
 
@@ -166,7 +166,8 @@ When restyling an application, select one of these 4 production archetypes while
   --accent-foreground: #ffffff;
   --text-primary: #f4f4f5;
   --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-muted: #90909a;
+  --focus-ring: #93c5fd;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -182,6 +183,8 @@ When restyling an application, select one of these 4 production archetypes while
   --border-subtle: #24282c;
   --border-hover: #383e44;
   --accent-primary: #10b981; /* Precision Emerald */
+  --accent-foreground: #0c0d0e;
+  --focus-ring: #10b981;
   --accent-secondary: #f59e0b; /* Amber Alert */
   --text-primary: #e6edf3;
   --text-secondary: #8b949e;
@@ -199,6 +202,8 @@ When restyling an application, select one of these 4 production archetypes while
   --border-subtle: #e8e4df;
   --border-hover: #d1ccc4;
   --accent-primary: #1a1a1a;
+  --accent-foreground: #ffffff;
+  --focus-ring: #1a1a1a;
   --text-primary: #1a1918;
   --text-secondary: #635f59;
   --font-display: 'Playfair Display', serif;
@@ -216,8 +221,10 @@ When restyling an application, select one of these 4 production archetypes while
   --border-subtle: #e2e1db;
   --border-hover: #cbcaca;
   --accent-primary: #d97706; /* Warm Ochre */
+  --accent-foreground: #1c1917;
+  --focus-ring: #78350f;
   --text-primary: #1c1917;
-  --text-secondary: #78716c;
+  --text-secondary: #6b635e;
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
@@ -240,7 +247,7 @@ Systematically audit the interface and strip away decorative ballast:
 ### Cure 8: Systematic Scaffolding (Battle-Tested UI Layouts)
 Never generate free-form chaotic layouts. Anchor every view to a proven structural skeleton:
 - **SaaS Application Shell:** Global fixed sidebar (collapsible on mobile, width `240px` or `64px` icon-rail) + Page Header (Breadcrumbs, Search, Global Actions, Profile) + Scrollable Main Content (`max-w-7xl mx-auto px-6 py-8`).
-- **High-Density Dashboard:** Sticky Page-Level Control Bar (Date picker, search, view mode) + Top KPI Grid (4 columns, strictly single-row) + Split Analysis Section (70% Primary Trend / 30% Secondary Breakdown) + Detailed Paginated Data Table.
+- **High-Density Dashboard:** Sticky Page-Level Control Bar (Date picker, search, view mode) + Top KPI Grid (up to 4 columns, reflowing on narrow screens) + Split Analysis Section (70% Primary Trend / 30% Secondary Breakdown) + Detailed Paginated Data Table.
 - **Conversion Landing Page:** Ultra-Crisp Nav (Brand, 3-4 links, 1 CTA) + 50ms Emotional Hero (Offer H1, Sub-offer, 1 primary button, 1 secondary link, dominant visual) + Social Proof Strip + 3-Tier Benefit Bento Grid + Interactive Product Preview + Transparent Pricing Matrix + Low-Friction Footer.
 
 ---
@@ -275,6 +282,8 @@ Static buttons and dead inputs immediately betray amateur AI generation. Every i
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -288,12 +297,12 @@ Static buttons and dead inputs immediately betray amateur AI generation. Every i
   transition: background-color 140ms ease-out, transform 80ms ease-out, border-color 140ms ease-out;
 }
 
-.btn-primary:hover {
+.btn-primary:enabled:hover {
   filter: brightness(1.08);
 }
 
 .btn-primary:focus-visible {
-  outline: 2px solid var(--accent-primary, #1d4ed8);
+  outline: 2px solid var(--focus-ring, currentColor);
   outline-offset: 2px;
 }
 
@@ -304,7 +313,6 @@ Static buttons and dead inputs immediately betray amateur AI generation. Every i
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -347,7 +355,7 @@ flowchart TD
 ### Phase 4: Component Craft & 8-State Polish
 - Replace all raw emojis with crisp SVG vector icons.
 - Ensure all inputs have `<label>`, autocomplete, and visible `:focus-visible` rings.
-- Apply tactile `:active` micro-scaling and snappy transitions (< 200ms).
+- Apply tactile `:active` micro-scaling and short transitions with a reduced-motion alternative.
 
 ### Phase 5: 7-Axis Pre-Emit Quality Gate (Mandatory Self-Critique)
 Before providing the final code or marking a task complete, evaluate the implementation against the 7-Axis Quality Gate.
@@ -363,8 +371,8 @@ Score the resulting code from 1 to 5 across all 7 axes. **Every axis must achiev
 | **1. Anti-Slop Purity** | Freedom from AI clichés | [ ] Zero purple/indigo radial background blobs<br>[ ] Zero raw emojis used as functional icons<br>[ ] Zero single-word italicized headings<br>[ ] Zero fake vanity stats or marketing fluff cards |
 | **2. UX Speed & 1-to-3 Rule** | Logical clarity & efficiency | [ ] 1 clear primary action per viewport section<br>[ ] Max 3 secondary actions<br>[ ] Date pickers and global filters unified at page level<br>[ ] Zero duplicated metric cards or redundant buttons |
 | **3. Typographic Discipline** | Personality & hierarchy | [ ] Maximum 2 font families<br>[ ] Tabular numbers enabled on all metrics (`tabular-nums`)<br>[ ] Body text line length $\le 75\text{ch}$<br>[ ] Sentence case used on labels; no tracked-out all-caps screaming |
-| **4. Spacing & Geometric Math** | Spatial cadence & alignment | [ ] Strict 4px/8pt grid adherence<br>[ ] Nested corner radius formula respected: $R_{\text{inner}} = R_{\text{outer}} - P$<br>[ ] No cramped cards; minimum 16px internal card padding<br>[ ] Optical centering on icon-text pairs |
-| **5. Micro-Interactions & Motion** | Physical feel & responsiveness | [ ] UI transitions snappy and under 200ms<br>[ ] High-frequency actions (100+/day) have 0ms animation<br>[ ] Tactile `:active { transform: scale(0.97) }` feedback present<br>[ ] No sluggish `ease-in` curves |
+| **4. Spacing & Geometric Math** | Spatial cadence & alignment | [ ] Strict 4px/8pt grid adherence<br>[ ] Nested corner radius clamped to zero when padding exceeds the outer radius<br>[ ] No cramped cards; minimum 16px internal card padding<br>[ ] Optical centering on icon-text pairs |
+| **5. Micro-Interactions & Motion** | Physical feel & responsiveness | [ ] Short transitions, allowing 200–250ms for drawers and modals<br>[ ] High-frequency actions (100+/day) have 0ms animation<br>[ ] Tactile `:active { transform: scale(0.97) }` feedback present<br>[ ] No sluggish `ease-in` curves |
 | **6. Accessibility & Keyboard Flow** | Accessibility checks (partial, not conformance) | [ ] Visible focus rings on all interactive elements (`:focus-visible`)<br>[ ] No `outline: none` without focus replacement ring<br>[ ] Icon-only buttons have `aria-label`<br>[ ] Semantic HTML tags (`<button>`, `<a>`, `<nav>`, `<main>`, `<header>`) |
 | **7. Mobile & Responsive Linearity** | Cross-device stability | [ ] Clean vertical stacking on mobile viewports<br>[ ] No accidental overflow; fix layout rather than hiding clipped content, and preserve accessible wide-table scrolling<br>[ ] Minimum 44x44px touch targets on mobile<br>[ ] Table data switches to cards or clean scroll containers |
 

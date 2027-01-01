@@ -26,7 +26,8 @@ Updated <YYYY-MM-DD>. Status: <draft | reviewed by the owner on <date> | accepte
 |---|---|---|---|
 | E1 | <a competitor charges per seat from $12 a month> | observed | <url>, <date> |
 | E2 | <"we start with educators"> | owner preference | the owner, <date> |
-| E3 | <educators already pay for a similar tool, so they will pay for this> | agent inference, from E1 and E4 | — |
+| E3 | <educators may pay for this tool> | agent inference, from E1 and E4 | — |
+| E4 | <an educator reported paying for a comparable tool> | reported behaviour | <consented interview ID>, <date> |
 
 ## Alternatives
 

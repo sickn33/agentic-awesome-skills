@@ -1,6 +1,6 @@
 # Worked Example: Test Run Management API (Detail Design)
 
-> **Illustrative design only.** This is not a real TestMu AI product API. It shows the exact output format SKILL.md asks for, applied to a test-management domain. For TestMu AI's real HyperExecute endpoints, see the `popular-api-fetcher` skill.
+> **Illustrative design only.** This is not a real TestMu AI product API. It shows the exact output format SKILL.md asks for, applied to a test-management domain. Check the provider’s documentation for actual endpoint contracts.
 
 **User prompt:** "Design an API for a tool where teams create projects, store test cases, trigger test runs from CI and report results. Detail Design, all sections."
 
@@ -10,10 +10,12 @@
 
 | Item | Value |
 |---|---|
-| Base URL | `https://api.example.com/api/v1` |
+| Base URL | `https://api.example.com` |
 | User routes | `Authorization: Bearer <JWT>` |
 | CI routes (report results) | `X-Api-Key: <project-api-key>` |
-| Admin-only | `DELETE /projects/{projectId}` (`403` for non-admins) |
+| Admin-only | `DELETE /api/v1/projects/{projectId}` (`403` for non-admins) |
+
+Every operation checks access to its project before disclosing or modifying records. Scope CI keys to one project and result reporting. Reject unauthorized cross-project IDs and prevent error text from exposing secrets. Limit JSON bodies to 1 MiB and pages to 100 items. Document the rate limit per authenticated caller and return `429` on excess. Serialize aborts and result submissions against the run state. Reject conflicting results for a completed case and deduplicate exact retries within the run.
 
 ## Endpoints
 
@@ -46,7 +48,7 @@ POST   /api/v1/runs/{runId}/results                  - report results from CI
   "data": [
     { "id": "prj_8f2a", "name": "Checkout Web", "key": "CHK", "createdAt": "2026-11-02T09:14:00Z" }
   ],
-  "pagination": { "total": 12, "page": 1, "limit": 20, "totalPages": 1 }
+  "pagination": { "total": 12, "page": 1, "limit": 1, "totalPages": 12 }
 }
 ```
 
@@ -141,7 +143,7 @@ POST   /api/v1/runs/{runId}/results                  - report results from CI
 ### `TEST RUNS`
 
 #### `POST /api/v1/projects/{projectId}/runs`
-> Starts a run for a set of test cases (or a tag). Send an `Idempotency-Key` so a CI retry does not start two runs.
+> Starts a run for a set of test cases (or a tag). Require exactly one nonempty selector. Scope the `Idempotency-Key` to the authenticated caller, project and operation. An identical retry during the documented retention window returns the original run.
 
 **Headers**
 | Header | Value | Required |
@@ -169,9 +171,18 @@ POST   /api/v1/runs/{runId}/results                  - report results from CI
 **Error Codes**
 | Code | Meaning |
 |------|---------|
-| `400` | Bad Request - neither `testCaseIds` nor `tag` given |
+| `400` | Bad Request - both selectors supplied or neither usable |
 | `409` | Conflict - same `Idempotency-Key` with a different body |
 | `422` | Unprocessable Entity - unknown test case id |
+
+**Example error** for a request without either selector, returning `400 Bad Request`
+
+```json
+{
+  "code": "invalid_run_selector",
+  "message": "Provide either a nonempty testCaseIds array or one tag."
+}
+```
 
 #### `GET /api/v1/runs/{runId}`
 > Returns run status (`queued`, `running`, `passed`, `failed`, `aborted`) and result counts.
