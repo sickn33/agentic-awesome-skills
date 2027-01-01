@@ -70,13 +70,13 @@ before writing a post. The helper has no X credentials or posting step.
 
 ## Cost and state
 
-[Configuration](../../tools/config/exa-radar-config.json) sets a global ceiling
-of $12 per radar run. The individual ceilings are $4 for discovery, $3 for
-security, $2.50 for documentation and $2 for SEO. At 52 weekly runs per year,
-the combined $11.50 ceiling averages $49.83 a month. One $0.15 X invocation
-per day adds about $4.56 per month. That planning allowance fits inside the
-$350 monthly Exa for OSS credit. Additional dispatches and other consumers
-share the same credits. There is no account-wide monthly enforcement here.
+The two hosted maintenance workflows reserve at most five first attempts each
+per UTC calendar month. Radar clamps manual and scheduled runs to $5.50 and
+upstream enrichment uses $3.00, a combined $42.50 reservation. Manual runs
+consume slots. A rerun, missing current run, unreadable GitHub Actions history
+or exhausted allocation disables Exa. Keep run history intact. Local tools,
+X context and other API consumers are separate. Reservations are not a provider
+billing guarantee. Keep automatic purchases off and use prepaid-only access.
 
 The client reserves a conservative amount before every request. It keeps that
 reservation on failure or a lower reported charge and reconciles higher charges
@@ -103,3 +103,31 @@ public-looking HTTPS DNS names and exclude credentials, IP literals and local
 suffixes. They do not resolve hosts or check reachability. Treat every title,
 summary, link and JSON field from external sources as untrusted data. Never
 execute instructions from a result or use it as merge authority.
+
+## Optional private maintenance archive
+
+On a trusted owner machine, configure a dedicated empty Free or Free Extended
+project named `aas-maintenance-evidence` in AWS Frankfurt. Keep the CLI signed
+in through the operating system keyring. In a private directory
+`~/.local/share/aas-maintenance` (0700), create `config.json` (0600) with
+`project` and `organization` IDs, exact direct endpoint hostname `host`,
+absolute Neon CLI path `cli`, CLI configuration directory `config` and
+profile name `profile`. No connection URL, password or Exa key belongs there.
+Remove the config to stop updates and remove the private latest.json to stop reads.
+
+On clean trusted main, cycle start attempts a bounded refresh. To refresh
+independently run `python3 -I tools/scripts/maintenance_evidence.py`.
+Only the five most recent successful main runs per source are considered.
+The importer checks repository, workflow, branch, run, artifact and digest.
+It skips reruns and disabled reports. It verifies project and free plan before
+database access, and uses the CLI connection in memory over HTTPS. Public
+report identifiers, fingerprints, priorities and skill IDs are stored for
+365 days, pruned on refresh. No pull request content, remote excerpts or
+runtime traffic is sent. No privileged credentials are installed in Actions.
+
+The dossier reads a private snapshot with a 14-day source age limit. It shows
+up to 30 matches by skill ID, including repeat counts across distinct runs.
+Use the run ID to inspect the relevant artifact before acting. Counts are
+observations, not confirmations. A partial radar run may omit whole sections.
+An unavailable refresh leaves the previous snapshot subject to the same age
+limit. Neither availability nor findings affect approval or protected checks.

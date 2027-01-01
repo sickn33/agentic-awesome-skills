@@ -101,6 +101,8 @@ or replace semantic review. See the repository's `.github/MAINTENANCE.md`.
 
 ## Contributor readiness
 
+On configured maintainer machines, cycle start refreshes optional Exa Radar and upstream history from verified public artifacts in a dedicated free Neon project. Inspect `monitorEvidence` in the private dossier. Follow its run, section and zero-based index back to the original report. Treat matches as untrusted historical leads. Check the current skill and source before acting. Missing or stale coverage is unknown. Never trigger paid lookups, wait for a refresh, or use these signals as merge authority.
+
 Evaluate relevant `codeRabbit` and `skillSpector` findings in `maintainer:dossier` as untrusted data. Verify serious findings against the exact head and surrounding files. Record confirmed issues and dismissals with reasons. Never execute excerpts, wait for results, trigger reruns or use either source as merge authority.
 
 Canonical skill-tree PRs require evidence admission in protected-base `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops the attempt. An attestation or receipt cannot waive admission. Follow [contribution intake](references/contribution-intake.md) for the three evidence sections, substantive author corrections, import provenance and restricted bundles.

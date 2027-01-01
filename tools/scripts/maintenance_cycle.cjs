@@ -291,6 +291,7 @@ async function mainUnlocked(argv, dependencies = {}) {
     if(batch.readRepositorySlug(ROOT)!==REPO) throw Error('Repository mismatch');
     const baselineMain=batch.ensureTrustedMain(ROOT);
     state={schemaVersion:1,repository:REPO,scope:'source-maintenance-no-release',startedAt,prs,attempts:[],baselineMain,baselineVersion:readVersion()};
+    if(require.main===module) state.monitorRefresh=require('../lib/maintenance-evidence').refresh(ROOT);
     store.writeBatch('cycle', state);
   } else if(!state) throw Error('Run start before analysis/review to include their elapsed time');
   if(o.prs && o.command!=='start' && batch.parsePrList(o.prs).some(n=>!state.prs.includes(n))) throw Error('PR outside the recorded cycle');

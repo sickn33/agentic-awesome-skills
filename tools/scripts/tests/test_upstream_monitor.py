@@ -310,7 +310,7 @@ class MonitorTest(unittest.TestCase):
         self.assertEqual(config["on"]["schedule"], [
             {"cron": "17 8 * * 0", "timezone": "Europe/Rome"}
         ])
-        self.assertEqual(config["permissions"], {"contents": "read"})
+        self.assertEqual(config["permissions"], {"contents": "read", "actions": "read"})
         job = config["jobs"]["observe"]
         self.assertEqual(job["env"]["SCOPE"], "weekly")
         env = next(step["env"] for step in job["steps"] if "EXA_API_KEY" in step.get("env", {}))
