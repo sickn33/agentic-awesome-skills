@@ -29,7 +29,7 @@ Before reaching for controls, spend five minutes thinking like an attacker:
 
 ## Pre-Commit Checks
 
-- [ ] No secrets in code (`git diff --cached -i -G'password|secret|api_key|token' --name-only` — lists only the names of files whose staged diff matches, never the value itself; any output means review those files before committing)
+- [ ] Review staged changes with a secret scanner. This optional keyword check can miss secrets (`git diff --cached -i -G'password|secret|api_key|token' --name-only` — lists only the names of files whose staged diff matches, never the value itself; any output means review those files before committing)
 - [ ] `.gitignore` covers: `.env`, `.env.local`, `*.pem`, `*.key`
 - [ ] `.env.example` uses placeholder values (not real secrets)
 
@@ -68,10 +68,10 @@ Before reaching for controls, spend five minutes thinking like an attacker:
 ### Destructive Path Operations
 
 Containment for a target named by data. Resolve first, then decide — and treat the
-result as a candidate, not as authorization:
+result as a candidate, not as authorization. Use this check only in a trusted, immutable directory tree, including its marker files.
 
 ```typescript
-import { realpath, readFile } from 'node:fs/promises';
+import { lstat, realpath, readFile } from 'node:fs/promises';
 import { resolve, relative, isAbsolute, join, sep } from 'node:path';
 
 const ALLOWED_ROOTS = ['/var/lib/myapp/sessions']; // an allowlist, not a pattern
@@ -91,7 +91,11 @@ async function resolveDeletable(candidate: string, expectedOwner: string) {
   });
   if (!inRoot) throw new Error(`refusing: outside allowed roots (${target})`);
 
-  const owner = await readFile(join(target, '.owner'), 'utf8').catch(() => null);
+  if (!expectedOwner.trim()) throw new Error('missing authenticated owner');
+  const marker = join(target, '.owner');
+  const info = await lstat(marker);
+  if (!info.isFile() || info.nlink !== 1 || info.size > 256) throw new Error('invalid marker');
+  const owner = await readFile(marker, 'utf8').catch(() => null);
   if (owner?.trim() !== expectedOwner) throw new Error(`refusing: unproven owner (${target})`);
   return target;
 }

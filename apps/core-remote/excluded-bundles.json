@@ -1895,10 +1895,6 @@
     "fingerprint": "sha256-51d1eeb6e7345fe1aa8d088c3a2933117a6a34d31cef069bc31267ed481b8594",
     "reason": "The transcription workflow suggests browser cookies for Instagram and can transfer local recordings and on-screen text to a metered provider."
   },
-  "sculta": {
-    "fingerprint": "sha256-6c68c05cfc14f1cb0ab6333f79bf6e14050793f52a0a95648f87135728147df4",
-    "reason": "The guide suggests auto-confirmed npx execution of unpinned sculta-3d as an installation-free option."
-  },
   "seaborn": {
     "fingerprint": "sha256-4f8d767cec80bd9a7bbcbe6ae102319deb97cea4cb47e268fe5d9fed703d0d64",
     "reason": "The Seaborn guide retains its original BSD-3-Clause declaration, but the corresponding attribution notice and disclaimer are missing. The general MIT credit for the collection does not cover this discrepancy."
@@ -2354,6 +2350,10 @@
   "web2-recon": {
     "fingerprint": "sha256-a5ac0e784c7b17d41a45df799c963dee9e22e6936c0d71590fc752e15d5f5020",
     "reason": "The guide covers web infrastructure reconnaissance for offensive operations."
+  },
+  "webly": {
+    "fingerprint": "sha256-ca311627edb3f166989f630ebe41d72b1322e0aaa987461cc040674432d8d48f",
+    "reason": "The guide covers immediate public uploads, account claims, domain changes and workspace transfers that can expose files or form submissions to third parties."
   },
   "weightloss-analyzer": {
     "fingerprint": "sha256-19b757e99873604b45c2bc714f137a8f7ed0fe278c6a214a3d30900094e62482",
