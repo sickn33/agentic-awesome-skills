@@ -879,10 +879,6 @@
     "fingerprint": "sha256-2a182a7f4d78e869b5f1c12eb6aea31defaa1543d206516024d874d91d4e78d7",
     "reason": "The required scene rename and resource UID checks depend on check_godot_project.py distributed separately upstream."
   },
-  "godot-physics": {
-    "fingerprint": "sha256-f1b00669113496619d6b5c67faab1ecdcd85a45aee444dff5fc4d669ff37011d",
-    "reason": "Manually edited physics scenes require an external check_godot_project.py script."
-  },
   "godot-resources": {
     "fingerprint": "sha256-fb8be5469e0af8c2f1957b5d9bbad5a72e2188d46d379f78a7db830bf9992f1d",
     "reason": "Post-move resource path checks require an external check_godot_project.py script."

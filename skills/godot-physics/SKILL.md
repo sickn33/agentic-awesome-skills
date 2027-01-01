@@ -1,6 +1,6 @@
 ---
 name: "godot-physics"
-description: "Godot 4.7 physics API in 2D and 3D: body and Area types, collision_layer and mask bits, Area signals for hurtboxes, RayCast and space queries, and Jolt (3D default since 4.6)."
+description: "Godot 4.8 physics API in 2D and 3D: body and Area types, collision_layer and mask bits, Area signals for hurtboxes, RayCast and space queries, and Jolt (3D default since 4.6)."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-physics/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -64,9 +64,9 @@ setup → `godot-tilemap`; engine-neutral feel (timestep, mass, jitter, CCD stra
    `godot --headless --path . --script res://tests/test_physics.gd` and read the exit code
    and any `SCRIPT ERROR`/`ERROR:` lines. Compare contact count, normal and position at
    the failure tick and after the fix. With a display, `godot --path . --debug-collisions`
-   shows geometry. Identify checks you could not run. If you edited
-   `.tscn` files by hand, also run the `godot-nodes-scenes` skill's
-   `scripts/check_godot_project.py <project-dir>`.
+   shows geometry. Identify checks you could not run. For hand-edited scenes, verify the resource
+   paths, node parents and collision layers in the editor. The upstream Python scene
+   checker is optional and absent from this bundle. Review it before any separate use.
 
 ## Continue the workflow
 
