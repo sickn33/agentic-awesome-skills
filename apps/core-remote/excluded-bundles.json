@@ -847,10 +847,6 @@
     "fingerprint": "sha256-7e7b9d73702e219f0a23748130c8c074cca3f7ea0dee06ad744a1f1a653e13ba",
     "reason": "Voice cloning from a sample lacks a requirement for the speaker's consent."
   },
-  "godot-2d-movement": {
-    "fingerprint": "sha256-cd438566388e9273f786e9e04d0c392c41f5fdebd88fbca04767ef441a2405dd",
-    "reason": "Jump verification requires copying and running an external test_character_controller.gd script."
-  },
   "godot-3d-essentials": {
     "fingerprint": "sha256-30d40cb0bf75c4b16c8f96811f481558dc28ac772222382e1553b2d79e7815b7",
     "reason": "3D scene verification runs check_3d_scene.gd, which is absent from the bundle."
@@ -2510,6 +2506,10 @@
   "yir-media": {
     "fingerprint": "sha256-f539225ad4194d4c984d574ebfcb616d585972b2dd51cf242acc425787da5193",
     "reason": "Paid media generation uses nonbinding estimates and may charge for failed attempts."
+  },
+  "yolf": {
+    "fingerprint": "sha256-49c28bf48ea1c8bf027d285ebdf3fde848a44419a5d8e33a93cf5d5c3fff5afd",
+    "reason": "Surveillance image analysis and network serving require supervision over subject privacy, checkpoint provenance and server authentication."
   },
   "youtube-sponsor-discovery": {
     "fingerprint": "sha256-b17240d079ba76f786fee7faba6cc11c2df1f6260c1dfe0a73c1c152962bf20c",

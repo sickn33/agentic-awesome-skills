@@ -79,16 +79,14 @@ func _physics_process(delta: float) -> void:
 - **3.x code will not parse** → `move_and_slide(velocity, Vector2.UP)` is gone; set
   `velocity` and `up_direction` as properties and call `move_and_slide()` with no arguments.
 - **`The InputMap action "jump" doesn't exist` in the log, and the character ignores input** →
-  the action is missing from `project.godot`. The bundled test adds blank actions it cannot
-  find and prints a `note:` line, so it can pass while the game fails; read the notes and fix
-  the Input Map.
+  the action is missing from `project.godot`. Check the project bindings directly. A test that adds missing actions can mask this error.
 
 ## References
 
 - Read `references/controller-recipes.md` for one-way platforms (including the 4.7
   `one_way_collision_direction`), moving platforms, `move_and_collide()` bounces, acceleration
   ramps and the main `CharacterBody2D` properties.
-- `assets/test_character_controller.gd` is the headless behaviour test used in step 6.
+- Step 6 works without the upstream test asset.
 
 ## Related skills
 
@@ -107,7 +105,7 @@ New projects ignore gamepad input when unfocused by default.
 Check `input_devices/joypads/ignore_joypad_on_unfocused_application` and retry with the
 game window focused before changing controller code.
 
-Last verified: 2026-12-16 on Godot 4.8-stable: the controller patterns and
+Upstream verification: 2026-12-16 on Godot 4.8-stable: the controller patterns and
 `assets/test_character_controller.gd` pass the repo's headless tests, its GDScript snippets
 were compile-checked on a 4.8 headless binary, with errors only for names your project supplies, and the notes below
 match the 4.8 class reference.
