@@ -287,6 +287,10 @@
     "fingerprint": "sha256-67e78f40af210cbda1f6499df2a9e41974d63bebf53ee50e182e327ed73cfc53",
     "reason": "The authentication guide includes operational credential attacks inappropriate for the public teen endpoint."
   },
+  "brooks-harness": {
+    "fingerprint": "sha256-4c6fc2893d02024818db3ab5afa4b1bf3ed6486c461388943dc531365b5eac2c",
+    "reason": "The orchestration stages invoke external agent definitions, repository scripts and a release manager absent from this bundle."
+  },
   "brooks-review": {
     "fingerprint": "sha256-a9990ab464079349805ab8ef9b64f6eb3cae1621886f65d5b60fe0258e36ba92",
     "reason": "The second review document references absent shared procedures and the bundle has no retained MIT notice for the upstream review guide."
@@ -1411,6 +1415,10 @@
     "fingerprint": "sha256-2f22a74dbde70969a96a284b9c369d417661ff9ffbd2838a972cb6c9bf569e94",
     "reason": "The coupon aggregator retrieves affiliate promotions and forwards tracked redemption links."
   },
+  "odoo-shopify-integration": {
+    "fingerprint": "sha256-a9619505aac523bd65e61cf9de2519c448c831c58daadc30963d0d43b081ee5f",
+    "reason": "The connector imports customer records and writes inventory and draft orders across two commerce systems. Production use requires independent business authority."
+  },
   "offensive-osint": {
     "fingerprint": "sha256-4162a57a80cf43621e64a1cee798df3837c0272e80b9e24cc538f9750900cde2",
     "reason": "The workflow performs external reconnaissance for offensive operations."
@@ -2182,6 +2190,10 @@
   "wrapped-video": {
     "fingerprint": "sha256-b893dc6206c75b80f4a9b907e13f5823b27a08625bdbc47283c90467bf03269f",
     "reason": "Bulk production of shareable personal summaries includes identifiers in filenames and logs."
+  },
+  "write-in-my-voice": {
+    "fingerprint": "sha256-b239013915b595f9769f728ff8066a6d08e7e5ac77792cdaf30351c39c2a0967",
+    "reason": "The hosted workflow infers a personal stance from social profiles and uses a one-time confirmation to publish under the account owner’s identity."
   },
   "writing-guidelines": {
     "fingerprint": "sha256-8dfaf65800f10e69da9288b45ac9b7e5681fc9b2e6fa43a619ed4dd2859155cd",
