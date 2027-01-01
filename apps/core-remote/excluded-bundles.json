@@ -135,6 +135,10 @@
     "fingerprint": "sha256-e8bd256abecc9d6a2647704e4e3c66dc0135e51799237d2571ab944e911f91ce",
     "reason": "Paid multimodal media generation that spends real account credits through a remote MCP server."
   },
+  "alice-and-bot": {
+    "fingerprint": "sha256-0545b9f1347a662727a5e3a8cb953859cafce0152204b680866e7095cade0a99",
+    "reason": "The room examples persist private identities and bearer invitations, join cross-owner chats and can automatically reply to unknown website visitors. These require operator controls outside the public teen endpoint."
+  },
   "alpha-vantage": {
     "fingerprint": "sha256-11bf98524cb1be095feeb910ed80ffe63b1302a7c8886cf91ff7ff91a191533a",
     "reason": "Guide-specific license explicitly marked Unknown by K-Dense. Redistribution permission is unconfirmed."
