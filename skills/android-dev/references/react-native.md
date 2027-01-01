@@ -223,7 +223,7 @@ a separate refresh client to avoid recursive refresh. Coordinate concurrent
 ```
 
 ## New Architecture (Bridgeless) Notes
-- Enable New Architecture in `android/gradle.properties`: `newArchEnabled=true`
+- For the older React Native 0.74 example above, opt in with `newArchEnabled=true` in `android/gradle.properties`. The New Architecture became the default in 0.76 and [the only option in 0.82](https://reactnative.dev/blog/2025/10/08/react-native-0.82).
 - Use TurboModules for native modules; avoid legacy NativeModules API
 - Use Fabric for custom native views
 - Test with Hermes JS engine always enabled
@@ -232,7 +232,7 @@ a separate refresh client to avoid recursive refresh. Coordinate concurrent
 - Use `useCallback` + `memo` on `renderItem` / list item components
 - `FlatList` `windowSize`, `initialNumToRender`, `maxToRenderPerBatch` tuned
 - Avoid anonymous inline functions in JSX
-- `InteractionManager.runAfterInteractions` for heavy post-navigation work
+- On versions that [deprecate InteractionManager](https://reactnative.dev/docs/0.82/interactionmanager), split deferrable work into short chunks with `requestIdleCallback`. Use a navigation transition event if timing depends on the transition ending.
 - `react-native-reanimated` for 60fps animations (runs on UI thread)
 
 ## Testing

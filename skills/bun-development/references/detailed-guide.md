@@ -170,7 +170,7 @@ bun outdated
 # Execute package binaries
 bunx prettier --write .
 bunx tsc --init
-bunx create-react-app my-app
+bunx create-vite my-app --template react
 
 # With specific version
 bunx -p typescript@4.9 tsc --version
@@ -211,9 +211,9 @@ bun run server.ts --port 3000
 bun run dev
 bun run build
 
-# Short form (for scripts)
+# Short form when the script name does not collide with a Bun command
 bun dev
-bun build
+# Use bun run build for the package script. Bare bun build invokes the bundler.
 ```
 
 ### 4.2 Watch Mode
@@ -274,6 +274,8 @@ for await (const chunk of reader) {
 ```
 
 ### 5.2 HTTP Server (Bun.serve)
+
+[Bun 1.5](https://bun.com/blog/bun-v1.5) defaults `Bun.serve()` to production. For local development use `--hot` or `--watch` without `NODE_ENV=production`, or set `development: true` explicitly in a local-only configuration. `NODE_ENV=development` alone no longer enables development mode.
 
 ```typescript
 const server = Bun.serve({
@@ -494,6 +496,8 @@ expect(spy).toHaveBeenCalled();
 ## 7. Bundling
 
 ### 7.1 Basic Build
+
+In Bun 1.5, `bun build` defaults to production even with `--watch`. For a development bundle, add `--development` or set `development: true` in `Bun.build()`. Minification still requires an explicit option.
 
 ```bash
 # Bundle for production

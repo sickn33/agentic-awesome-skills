@@ -170,7 +170,7 @@ Before writing screens, define:
 - Support all screen sizes: phones, foldables, tablets (`WindowSizeClass`)
 - Test at 320dp, 360dp, 411dp, 600dp+, 840dp+ widths
 - Foldable hinge awareness via `WindowInfoTracker`
-- Edge-to-edge display + `WindowInsets` handling required for Android 15+
+- Android 15+ [enforces edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge) for apps targeting API 35 or higher. Apply `WindowInsets` to keep controls clear of system bars.
 
 ---
 
@@ -183,7 +183,7 @@ Before writing screens, define:
 - Prefer `data class`, `sealed class`, `object`, `enum class` appropriately
 - No `!!` null assertions — use `?.let`, `?: return`, `requireNotNull` with message
 - Coroutines: always specify `CoroutineScope` + `Dispatcher` explicitly; never `GlobalScope`
-- Use `@Stable` / `@Immutable` on Compose state classes for smart recomposition
+- Use `@Stable` or `@Immutable` only when the class satisfies the [Compose stability contract](https://developer.android.com/develop/ui/compose/performance/stability/fix). A false promise can cause skipped updates.
 
 **Java:**
 - `@NonNull` / `@Nullable` annotations on every method param and return type
@@ -418,7 +418,11 @@ Release tag
 | UI lag | Recomposition loops | `derivedStateOf`, stable params |
 | Blank screen after API call | Error swallowed silently | Check error state propagation |
 | Deep link not working | Manifest intent-filter missing | Verify `adb shell am start` test |
-| Push notification silent | Background restrictions | Test on real devices across OEMs |
+| Push notification silent | Permission denial, hibernation or background restrictions | Check delivery separately from display. Test on a fresh install and after extended inactivity. |
+
+On Android 13+ (API 33+), declare and check [`POST_NOTIFICATIONS`](https://developer.android.com/develop/ui/compose/notifications/notification-permission) for non-exempt notifications. Apps targeting API 33+ can request it when users enable the feature. Handle denial without blocking unrelated work. A foreground service still needs a notification even though starting the service does not require this permission.
+
+On Android 12+ for apps targeting API 31+, [hibernation](https://developer.android.com/topic/performance/app-hibernation) resets runtime permissions and stops push delivery, including high-priority FCM. Recheck permissions when the user returns.
 
 ### Logging Standards
 - **Production:** Firebase Crashlytics only (no `Log.d` in release builds)
@@ -473,7 +477,7 @@ Follow this phase structure for any new Android project:
 ### Phase 3 — Hardening (Weeks 12-14)
 - [ ] Performance profiling (startup, scroll, memory)
 - [ ] E2E test suite on device farm (Firebase Test Lab)
-- [ ] Security review (certificate pinning, biometrics, secure storage)
+- [ ] Review biometrics, secure storage and TLS compatibility. Android [discourages certificate pinning](https://developer.android.com/privacy-and-security/security-ssl). Test the [ML-KEM rollout](https://developer.android.com/blog/posts/securing-androids-network-connections-for-the-quantum-era) with the app's network stack and verify that CDN and load balancer endpoints handle larger, multi-packet TLS ClientHello messages.
 - [ ] Proguard / R8 rules verified
 - [ ] Crash-free rate ≥ 99.5% on staging
 - [ ] Play Store listing, screenshots, privacy policy

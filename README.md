@@ -979,6 +979,7 @@ Hosted skills
 - **[jooliperbush/foliyo-mcp](https://github.com/jooliperbush/foliyo-mcp)**: Source for `foliyo`.
 - **[juneyaooo/rea-video](https://github.com/juneyaooo/rea-video)**: Source for `rea-video`.
 - **[justluan1/paper-research](https://github.com/justluan1/paper-research)**: Source for `paper-research`.
+- **[k-dense-ai/scientific-agent-skills](https://github.com/k-dense-ai/scientific-agent-skills)**: Source for `scientific-critical-thinking`.
 - **[keviniscool-boy/onboard](https://github.com/keviniscool-boy/onboard)**: Source for `onboard`.
 - **[kevinmmiddleton/unpaid-intern](https://github.com/kevinmmiddleton/unpaid-intern)**: Source for `unpaid-intern`.
 - **[kirakila7/dsh-oceandive](https://github.com/kirakila7/dsh-oceandive)**: Source for `oceandive`.
@@ -1023,6 +1024,7 @@ Hosted skills
 - **[primitivesystemsdev/examples](https://github.com/primitivesystemsdev/examples)**: Source for `approved-job-receipt`.
 - **[prostoandriuha/skill-savings-tracker](https://github.com/prostoandriuha/skill-savings-tracker)**: Source for `antigravity-transcript-audit`.
 - **[r7lab/pqc-radar](https://github.com/r7lab/pqc-radar)**: Source for `pqc-radar`.
+- **[rajrules21/sre-agent-skills](https://github.com/rajrules21/sre-agent-skills)**: Source for `promql-alert-noise-auditor`.
 - **[reify-engine/reify-agent-skill](https://github.com/reify-engine/reify-agent-skill)**: Source for `reify-deterministic-3d`.
 - **[rhinorescuejason-cpu/ai-video-agent-skills](https://github.com/rhinorescuejason-cpu/ai-video-agent-skills)**: Source for `astra-edl-to-resolve-premiere`, `astra-rendered-draft-av-review`, `astra-video-rough-cut-budget-guard`, `autoclip-mcp-local-clipper`, `editroom-mcp-mac-shorts-workflow`, `faster-whisper-karaoke-silence-cutter`, `ffmpeg-bgm-auto-duck-loop`, `ffmpeg-lufs-voiceover-mastering`, `ffmpeg-screen-recording-zoom-polish`, `instagram-reels-45-loop-packaging`, `local-video-multilang-dub-sync`, `openshorts-local-clip-pipeline`, `podcast-splitscreen-916-reframe`, `shorts-safezone-ass-caption-engine`, `trelis-streaming-tts-voice-clone`, `voxcpm-local-voice-design-clone`, `whisperx-diarized-captions`, `x-phoenix-native-video-packager`, `youtube-shorts-originality-firstframe-audit`.
 - **[rrrrrremy/partspec-mcp](https://github.com/rrrrrremy/partspec-mcp)**: Source for `partspec`.

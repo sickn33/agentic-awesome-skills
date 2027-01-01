@@ -40,6 +40,10 @@ Customer        ───────push──────> res.partner (create
 Fulfillment     <──────push──────  Delivery Order validated
 ```
 
+When Odoo owns stock, map each Shopify inventory item and location to the corresponding Odoo stock records. For [`inventorySetQuantities`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/inventorySetQuantities), GraphQL Admin API 2026-07 and later require `@idempotent(key: ...)`. Reuse the key only for retries of the same write. Check `userErrors` before marking the sync complete.
+
+Use a short sync ID in document URIs and keep the SKU list in Odoo. In [API 2027-04](https://shopify.dev/changelog/posts/inventory-mutations-reject-document-uris-longer-than-255-characters), a `referenceDocumentUri` or `ledgerDocumentUri` longer than 255 characters rejects the entire inventory mutation. Earlier versions can truncate these values.
+
 ## Examples
 
 ### Example 1: Safe order-import procedure

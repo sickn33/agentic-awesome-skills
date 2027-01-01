@@ -17,7 +17,7 @@ tags: [mcp, web-data, app-store, google-play, shopify, ats-jobs, market-research
 
 ## Overview
 
-`fieldgrid-web-data` guides AI agents in querying 18 live, strictly read-only public web data tools exposed over Streamable HTTP MCP at `https://fg-api.viewcourier.com/mcp`. It covers Apple App Store apps/reviews/search, Google Play apps/reviews/search, Shopify store profiles, Shopify App Store apps/reviews/search, Chrome Web Store extensions/reviews, Greenhouse/Lever/Ashby public job boards, Y Combinator company directory, Hacker News feeds and "Who is Hiring" threads, and Bluesky post search.
+`fieldgrid-web-data` describes 18 live, strictly read-only public web data tools exposed over Streamable HTTP MCP at `https://fg-api.viewcourier.com/mcp`. It covers Apple App Store apps/reviews/search, Google Play apps/reviews/search, Shopify store profiles, Shopify App Store apps/reviews/search, Chrome Web Store extensions/reviews, Greenhouse/Lever/Ashby public job boards, Y Combinator company directory, Hacker News feeds and "Who is Hiring" threads, and Bluesky post search.
 
 Unlike generic browser-scraping or full-page fetch skills, FieldGrid returns structured JSON records directly without requiring headless browser setup, proxy rotation, or an API key on the free tier.
 
@@ -31,10 +31,10 @@ Unlike generic browser-scraping or full-page fetch skills, FieldGrid returns str
 ## Prerequisites
 
 - Outbound HTTPS network access to `https://fg-api.viewcourier.com/mcp`.
-- One-time MCP server configuration in the user's client (Claude Code, Cursor, VS Code, Codex, or any Streamable HTTP MCP client):
+- Only configure the server with the user’s permission in their client (Claude Code, Cursor, VS Code, Codex, or any Streamable HTTP MCP client):
   - Claude Code: `claude mcp add --transport http fieldgrid https://fg-api.viewcourier.com/mcp`
   - JSON config: `{"mcpServers":{"fieldgrid":{"url":"https://fg-api.viewcourier.com/mcp"}}}`
-- Free tier requires no account or API key (50 tool calls/day per IP). Higher volume (10,000 calls/month) uses an optional paid Pro API key passed via `Authorization: Bearer <KEY>` (or `?api_key=<KEY>` for URL-only connectors). Never log or commit a Pro API key.
+- Use the free tier without an account or API key. The [reviewed guide](https://github.com/fieldgridapi/fieldgrid-mcp/blob/2251837f1c2ab34aa2508585a02961e8b4dbf935/skills/fieldgrid-web-data/SKILL.md) lists 15 calls per day per IP. Check the current allowance before planning a batch. Count lookup calls as well as result pages.
 
 ## How It Works
 
@@ -81,12 +81,13 @@ Expected result (illustrative):
 ## Limitations
 
 - Public data only: private apps, gated communities, and non-public ATS boards are unsupported.
-- Free tier is rate-limited to 50 calls/day per IP across all 18 tools.
+- The free allowance is shared across tools and may already be partly used by others on the same IP. If the quota runs out, stop and report which results are missing. Never switch to paid access automatically.
 - Upstream storefronts (Apple, Google, Shopify, Chrome Web Store) may occasionally throttle specific regions or return fewer items than `limit`.
 - Does not infer missing metrics (e.g., revenue or private install counts) when the upstream source omits them.
 
 ## Safety and side effects
 
+- Use paid access only when the user explicitly authorizes it and sets a spending limit. Use a securely configured authorization header for the approved endpoint. Never place keys in URLs, chat, logs or committed configuration.
 - All 18 tools are strictly read-only (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`) and perform no writes, logins, or local filesystem changes.
 - Queries are sent over HTTPS to `https://fg-api.viewcourier.com/mcp`; avoid sending confidential internal secrets in search queries.
 - Risk classification: `safe` (read-only external public web data retrieval).

@@ -2916,6 +2916,7 @@
     "prompt-engineering-patterns": "llm-development",
     "prompt-injection-defense": "security",
     "prompt-library": "llm-development",
+    "promql-alert-noise-auditor": "reliability",
     "pronounce-word": "audio",
     "proof-kb": "seo",
     "property-based-testing": "testing",
@@ -3224,6 +3225,7 @@
     "schema-markup": "seo",
     "schema-markup-generator": "seo",
     "sci-fi-interface": "design",
+    "scientific-critical-thinking": "research",
     "scientific-writing": "writing",
     "scikit-learn": "ai-ml",
     "score-eval": "agent-evaluation",
@@ -13068,6 +13070,11 @@
       "anthropic",
       "openai",
       "redis"
+    ],
+    "promql-alert-noise-auditor": [
+      "prometheus",
+      "promql",
+      "yaml"
     ],
     "pronounce-word": [
       "say-it"
