@@ -439,6 +439,10 @@
     "fingerprint": "sha256-9529e74d4261b1adb0e66a02bb001a0f34915640b0615091a338c3d7330f2d1d",
     "reason": "Apify can charge for small document requests. Confirmation is specified for larger searches."
   },
+  "clerk-production": {
+    "fingerprint": "sha256-47ebc1f001a42c183d1dd41fe4e709b0aadfb77e4e71d44326f7c2df8a445839",
+    "reason": "The guide covers administrator changes to real identity and billing settings, including account deletion policies, OAuth grants and production payment plans."
+  },
   "client-revisions": {
     "fingerprint": "sha256-a319ba0f87255c9fde278d242585390d3299ba0694bd6e1da2695d8a5b83fc27",
     "reason": "The workflow directs users to email cost changes and proposes contract clauses without review."

@@ -782,7 +782,6 @@
   "clean-code": "sha256-61295177e238c21aeafe9bf4aadb757f78ab505e91d6d5db6361e760712d88f9",
   "clean-code-guard": "sha256-b9eacd48e07edaadcdde2824421c70f739822f1860b6d2593fc77c7fd9e9ede1",
   "clerk-auth": "sha256-487123499808f789ee87083bfe92780768cc79cb926bd9e8c556da0fc81107c5",
-  "clerk-production": "sha256-fc958326c2205c7600771e492d7df4b6a61350a12f692f3c4860147782e6d0d8",
   "cli-for-agents": "sha256-47ffbc4a13f560121e2f0fd3bcbf9b3cb6b15c06a50f33f8470095c627ce88f4",
   "clickup-automation": "sha256-1b0b4f7e92a0dff0b73579291eb80ed4b58406044b618f0bd4a096e2a3204bcf",
   "client-secret-exposure-audit": "sha256-a54e89fa89528ba508401f21be6a4ce5b1aeb9f674d2691b4d5396acc35a1c48",

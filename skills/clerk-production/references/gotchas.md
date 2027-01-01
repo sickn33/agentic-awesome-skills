@@ -124,7 +124,7 @@ Nothing in Clerk or Next refuses it.
 - The env schema run from `next.config.ts` refuses it at build.
 - If a build or a dev server ever ran with the secret in the public variable, rotate it.
 
-The full entry, and how to derive a development publishable key, is `csp-and-variables.md § Variables`. (`2026-10-10`.)
+The full entry, and where to obtain a development publishable key, is `csp-and-variables.md § Variables`. (`2026-10-10`.)
 
 ## A surface that skips `ClerkProvider` cannot link into one that needs it, in the same tab
 
@@ -168,7 +168,7 @@ With the gated features hidden from the pricing table, `getOrganizationBillingSu
 
 ## Personal-data webhooks, and Clerk's own deletion paths
 
-When the personal-data trigger fires (before the first paying customer, or the first deletion request), Clerk webhooks `user.deleted` and `organization.deleted` delete or anonymize what the workspace owns. Until then, `CLERK_WEBHOOK_SECRET` stays empty and no webhook route exists, **and Clerk's own deletion paths are off**: an admin deleting the organization, a user deleting their own account. Either would cut members off while their workspace's rows stay stored and its public pages stay up (`organizations-and-billing.md § Webhooks and personal data`).
+Before using real data, test the full deletion path with signed events and synthetic fixtures. A user deletion must not erase a shared organization’s data. Verify ownership and reconcile missed events. Set `CLERK_WEBHOOK_SIGNING_SECRET` for Clerk’s verification helper (`organizations-and-billing.md § Webhooks and personal data`).
 
 ## Production keys work only on the domains the instance is configured for
 
