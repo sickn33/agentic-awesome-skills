@@ -583,6 +583,10 @@
     "fingerprint": "sha256-64bc278c1828d717427d8f859e06b011a926a243951eaf0cdb1bafe3aceb9202",
     "reason": "Optional remote extraction sends business ledger notes to a configurable model endpoint and rule application writes production output."
   },
+  "directory-submissions": {
+    "fingerprint": "sha256-c90fc87b7725dfab9bf60c4c93c742e447daaef8129d490d0caba466e7f1a67c",
+    "reason": "The five-wave directory launch includes registry publication, external pull requests and mailbox verification codes. These actions exceed a draft-only listing review for teenagers."
+  },
   "doc-coauthoring": {
     "fingerprint": "sha256-3e188e1b0757dc7f9e07dde557f4d119fc2e5cef6708f2e14a745fd2d20124e8",
     "reason": "The matched Anthropic guide lacks individual terms. Upstream PR 2341 has not established redistribution permission."
