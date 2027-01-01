@@ -419,6 +419,10 @@
     "fingerprint": "sha256-b86fb7379f7add584304ccbd70fe0f445d9357ca28d552c3fbf89844f9882384",
     "reason": "Parallel cloud VM execution consumes credits and sends task inputs to remote workers."
   },
+  "churn-prevention": {
+    "fingerprint": "sha256-d513b8051755e9784c9bc114fc10de74ec25f3830f761f0b8f8c0766c2773715",
+    "reason": "The dunning playbook configures recurring payment retries, billing notices and subscription access changes. These require an authorized billing operator and verified customer terms."
+  },
   "cinetic": {
     "fingerprint": "sha256-80daefeb1f7a6edf940729e6c65cf0035767fe1ac1be189713f723f55893b033",
     "reason": "The Remotion dependency update retains a large executable rendering kit with external asset retrieval, subprocesses and file writes."
@@ -1618,6 +1622,10 @@
   "outprinted": {
     "fingerprint": "sha256-fb748a31baff3b299a00b5f3ed93750776435f21fa75c1f23b6b1f10bf194ff3",
     "reason": "Parametric builds export manufacturing files and involve a remote CAD service and physical print checks."
+  },
+  "outreachgenie-list-audit": {
+    "fingerprint": "sha256-f0422e44dbd42074114ffacdcb8ff50fe634a1da33c542b7e39ba842f5ba383e",
+    "reason": "Connected capture sends saved prospect records including email, phone and profile data through an authenticated CRM and the model host. Use the private workspace or fictional offline fixture outside public Core."
   },
   "paid-ads": {
     "fingerprint": "sha256-2d49fd25ca221db0666a0b53da93e37b4afde0510c00bbda33b7503639a278bd",

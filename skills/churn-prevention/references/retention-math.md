@@ -1,6 +1,6 @@
 # Retention & Churn Math
 
-Load this when the user asks for NRR, GRR, or churn, when two reports show different churn, when monthly churn has to become an annual figure, or when someone wants to know whether a cancel flow or save offer works. For testing method and sample size, see the **ab-testing** skill. For CAC payback, see the **ads** skill's payback reference.
+Load this when the user asks for NRR, GRR, or churn, when two reports show different churn, when monthly churn has to become an annual figure, or when someone wants to know whether a cancel flow or save offer works. For testing method and sample size, see the **ab-testing** skill.
 
 ## Fix the Population First
 
@@ -100,7 +100,7 @@ The formula assumes churn is the same every month. New customers often leave fas
 
 ## Annual Contracts: Use What Was Up for Renewal
 
-A customer in the middle of an annual contract can't leave, so dividing by the whole base hides the risk.
+When annual contracts ordinarily end at renewal, dividing by the whole base can hide renewal risk.
 
 Example: $1,200,000 ARR, of which $300,000 came up for renewal this quarter and $30,000 was lost.
 
@@ -135,7 +135,7 @@ Retention got better in both groups; the mix moved toward small accounts. Split 
 
 ### Worked example
 
-1,000 cancel sessions on a $49/month plan, split evenly. The offer is 25% off for 3 months.
+1,000 distinct customers on a $49/month plan, randomized evenly at their first cancellation attempt. Keep the assignment stable across repeat visits. The offer is 25% off for 3 months.
 
 | | Offer shown | No offer |
 |---|---|---|
@@ -144,7 +144,7 @@ Retention got better in both groups; the mix moved toward small accounts. Split 
 | Still paying at day 120 | 110 (22%) | 60 (12%) |
 
 - Dashboard save rate: 150 ÷ 500 = **30%**.
-- Real effect: 22% − 12% = **10 points**, or **50 customers** kept, a third of the 150 reported. The 95% range is about 5.4 to 14.6 points.
+- Estimated effect at day 120: 22% − 12% = **10 points**, or **50 customers** kept, a third of the 150 reported. The 95% range is about 5.4 to 14.6 points.
 - Discount cost: 150 × $49 × 25% × 3 = **$5,512.50**, at most, because it goes to everyone who accepted.
 - Contribution from the 50 extra customers at an assumed 80% gross margin: 50 × $49 × 80% = **$1,960 a month** before the discount.
 - Break-even: 5,512.50 ÷ 1,960 = **2.8 months** of extra paid time per customer kept. The day-120 counts don't show how much of that has already happened. Add up the months paid in each group to find out, and keep tracking both.
