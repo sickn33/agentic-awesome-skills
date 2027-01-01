@@ -16,6 +16,8 @@ The mechanics behind `SKILL.md`'s rules, with a schema sketch in Postgres. Names
 
 ## The outbox
 
+These fragments assume a private migration context. Enforce row-level security and revoke direct client access to the outbox and receipts before exposing any schema. For a privileged trigger, restrict the owner and allowed source table, schema-qualify objects, revoke default PUBLIC execution and grant only intended privileges in the same transaction. Verify this with the actual restricted roles. See [PostgreSQL function security](https://www.postgresql.org/docs/current/sql-createfunction.html).
+
 The event's own table carries a trigger that writes the outbox row in the same transaction. Nothing else has to remember to queue an email.
 
 **The trigger runs with the privileges of whoever wrote the row**, so every writer must be able to insert the outbox:
@@ -113,7 +115,7 @@ returning r.id, due.unanswered;
 - **Mark only while the claim is yours**: `update … where id = $1 and status = 'sending' and claim_token = $2`. Zero rows updated means the claim was lost; do nothing more.
 - **From a runtime whose database connection can drop, claim one at a time.** A sender that claims ten and loses its connection after the first leaves nine receipts in `sending`, each of which must then wait out the lease and be reconciled as if it had been sent.
 
-**The timings fit together.** With lease *L*, freshness *F* and the send request's timeout *T*, the latest moment the provider can accept a message sent under a claim is *F + T* after the claim, and the search is asked no earlier than *L* after it. Make *L − F − T* far larger than the search's settling time. Example: *L* = 300 s, *F* = 120 s and *T* = 10 s leave at least 170 s against a search that settles in seconds.
+**The timings fit together.** With lease *L*, freshness *F* and the send request's timeout *T*, the intended client timeout falls by *F + T* after the claim. Server acceptance may occur later, and the search is asked no earlier than *L* after it. Make *L − F − T* far larger than the search's settling time. Example: *L* = 300 s, *F* = 120 s and *T* = 10 s leave at least 170 s against a search that settles in seconds.
 
 ## The provider's answer
 
@@ -121,17 +123,17 @@ returning r.id, due.unanswered;
 |---|---|---|
 | accepted, with a message id | `sent`, with the id | nothing |
 | refused this message: an invalid address, an inactive recipient (Postmark's error 406: a hard bounce, a complaint or a manual suppression) | `failed`, in your words | nothing: sending it again can't help. Reactivating the address is done in the provider |
-| didn't take it: a 429, a 5xx, a refused token, or the request never left (DNS, connection refused) | `pending`, with `next_at` moved out | again after a growing delay (30 s, 1, 2, 5, 10, 30 minutes, then hourly); `failed` after a fixed number of tries |
-| no answer: a timeout, a dropped connection, a crash between acceptance and the mark | stays `sending` | once the lease is over, reconciled |
+| documented transient rejection or request never sent (such as DNS failure). Pause on authentication errors | `pending`, with `next_at` moved out | again after a growing delay (30 s, 1, 2, 5, 10, 30 minutes, then hourly); `failed` after a fixed number of tries |
+| uncertain acceptance, including an ambiguous 5xx, timeout or lost answer | stays `sending` | once the lease is over, reconciled |
 
 A request that never left the machine (a DNS failure, a refused connection) is safe to retry at once; a request that left and timed out is not, because the provider may have accepted it.
 
 ## Reconciliation
 
-- **With an idempotency key** (Resend: `Idempotency-Key`, 24 hours, read 2026-10-25), the retry *is* the reconciliation: send again with the receipt's id as the key, and the provider returns the first answer if it already sent. A retry with the same key and a different body is refused, so compose the message deterministically from the receipt. Past the key's lifetime, it is a new email.
-- **Without one** (Postmark, read 2026-10-25), the receipt's id travels in the message's metadata, and the sender asks the provider's outbound search for it: `GET /messages/outbound?metadata_<key>=<receipt id>`.
+- **With an idempotency key** (Resend: `Idempotency-Key`, 24 hours, read 2026-10-25), the retry *is* the reconciliation: send again with the receipt's id as the key, and the provider returns the first answer if it already sent. A retry with the same key and a different body is refused, so compose the message deterministically from the receipt. Verify [the current key lifetime](https://resend.com/docs/dashboard/emails/idempotency-keys). Record a payload fingerprint and first-attempt time. If the recipient or payload has changed, consent was revoked or the window expired, pause and reconcile without resending.
+- **Without one** (Postmark, read 2026-10-25), the receipt's id travels in the message's metadata, and the sender asks the provider's outbound search for it: `GET /messages/outbound?count=100&offset=0&metadata_receipt_id=<receipt-id>`. Store the searchable field as `receipt_id` and check all pages in the [outbound search](https://postmarkapp.com/developer/api/messages-api).
   - **Found**: mark it `sent` with that message id, noted as reconciled.
-  - **Not found**: send it.
+  - **Not found**: keep the receipt unresolved. Recheck within a bounded schedule, then flag it for operator review. Only retry after confirmed non-acceptance.
   - **The search fails**: leave it for the next pass.
 - **Never ask straight after a send.** The search lags acceptance by seconds and flickers between found and not found before it settles (`2026-10-22`, measured against the real API to the discard address). Ask only once the lease is over.
 - **Reconcile against the server that sent it.** A search covers one provider server's history, so a token rotation stays on the same server, and a move to a new server waits until no receipt is `sending`.
@@ -140,9 +142,9 @@ A request that never left the machine (a DNS failure, a refused connection) is s
 
 Say this in the product's own email doc, in these words or better ones:
 
-- **A duplicate can still go out** if the provider accepts a request more than *L − F* seconds after the sender gave up on it, if its search has not settled when asked, or (with an idempotency key) if the retry comes after the key expired. None of these has been observed, and none is impossible.
+- **A duplicate can still go out** if the provider accepts a request after the lease has expired, if its search has not settled when asked, or (with an idempotency key) if the retry comes after the key expired. Test each boundary with a fake provider.
 - **A message can be marked `failed` that the recipient got**, when the provider accepted it and every later answer was lost. Rarer still.
-- **A channel that cannot be asked** (a chat API with no search) is better made *at most once*: an unanswered send is marked `failed` with words saying it may have arrived, and is never sent again. A missed chat message is cheaper than a repeated one there; for email, the search makes *at least once* nearly free of duplicates.
+- **A channel that cannot be asked** (a chat API with no search) is better made *at most once*: an unanswered send is marked `failed` with words saying it may have arrived, and is never sent again. Document the selected policy with the product owner. Provider search cannot guarantee receipt by the intended user.
 
 Nothing in the product's copy, its docs or its terms says "exactly once".
 
@@ -151,8 +153,8 @@ Nothing in the product's copy, its docs or its terms says "exactly once".
 When one message only makes sense after another (a "resolved" after an "opened"):
 
 - the follow-up goes **only where the first went**: its receipt is created for a channel and recipient only if the first message's receipt exists for them (pending, sending or sent), and it records that receipt in `after_id`;
-- it is **claimed only once the first is `sent`**, so it never arrives first (§ The claim);
-- **if the first ended `failed`, the follow-up never sends**: none is created after, and one already waiting is closed `failed` by the claim function itself, before the claim and in the same transaction, so nothing is left `sending` for reconciliation to send. So nobody gets a "resolved" for an "opened" they never received. (`2026-10-23`, a monitoring product: a chat opening whose answer was lost was marked failed, and its recovery could then arrive alone; its review accepted that as Low, with skipping as the fix);
+- it is **claimed only once the first is `sent`**, which orders submission but cannot guarantee inbox arrival order (§ The claim);
+- **if the first ended `failed`, the follow-up never sends**: none is created after, and one already waiting is closed `failed` by the claim function itself, before the claim and in the same transaction, so nothing is left `sending` for reconciliation to send. A bounce after provider acceptance can still leave the recipient with only a follow-up. (`2026-10-23`, a monitoring product: a chat opening whose answer was lost was marked failed, and its recovery could then arrive alone; its review accepted that as Low, with skipping as the fix);
 - so a channel added in between gets no lone follow-up.
 
 ## Unsubscribe
@@ -171,7 +173,7 @@ RFC 8058 requires one HTTPS URI, a valid DKIM signature covering both headers, n
 - It names one receipt, so it stops only what that receipt reached, and nobody can make one for another address without the secret.
 - It is deterministic, so a retried send carries the same link, and it does not expire.
 - It is checked, in constant time, before any query.
-- Rotating the secret breaks every link already sent.
+- Planned rotation retains trusted previous verification keys for outstanding links. Revoke a compromised key and provide a fallback unsubscribe channel. Redact token paths from logs.
 
 **The routes:**
 
@@ -185,9 +187,9 @@ RFC 8058 requires one HTTPS URI, a valid DKIM signature covering both headers, n
 
 Against a real Postgres with every migration applied, through the sender's real functions and a fake provider that can be told to accept, refuse, fail or hang:
 
-- **a retried send** after a 5xx goes once;
+- **a confirmed transient rejection** is retried, while a 5xx after acceptance reconciles without a second send;
 - **a dropped answer** is settled by the search, with no second send;
-- **a crash before the provider** is sent on the next pass;
+- **a confirmed pre-send failure** is retried. An unresolved crash waits for reconciliation;
 - **several senders racing** over many receipts send each exactly once in the test (the guarantee under test is the claim, not the network);
 - **a refusal is not retried**;
 - **a stale claim never sends**, and its mark is refused;
@@ -196,4 +198,4 @@ Against a real Postgres with every migration applied, through the sender's real 
 - **the redirect**: development's redirect is recorded on the receipt, and a production build with it set fails;
 - **unsubscribe**: a `GET` changes nothing, a `POST` without RFC 8058's body is refused, a forged token is refused before any query.
 
-Then the drill against the real provider, to its discard address (`SKILL.md § Proving it`). It backdates a claim instead of waiting out the lease, so it waits for the search to answer *found* several times in a row before the next pass.
+Only after explicit approval, run the drill against the real provider, to its discard address (`SKILL.md § Proving it`). It backdates a claim instead of waiting out the lease, so it waits for the search to answer *found* several times in a row before the next pass.

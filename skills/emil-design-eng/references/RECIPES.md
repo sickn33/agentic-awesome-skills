@@ -2,6 +2,8 @@
 
 Ready-to-build implementations for the cases that come up most. Start from the recipe, then adapt — don't rebuild from scratch.
 
+The snippets are fragments. Keep the final content visible without JavaScript or motion support. Disable nonessential motion under reduced motion and provide equivalent keyboard and touch actions.
+
 Curves are the `--ease-out`, `--ease-in-out`, and `--ease-drawer` tokens defined in detailed-guide.md.
 
 ---
@@ -173,20 +175,14 @@ Keep it short — this is one of the few animations that costs layout on every f
 For a list or grid the user sees occasionally — not for a list they scroll past all day. For group entrances, follow the `choreograph` skill (one entrance per container, non-uniform delays).
 
 ```css
-.item {
-  opacity: 0;
-  transform: translateY(8px);
-  animation: fadeIn 300ms var(--ease-out) forwards;
-}
-
-.item:nth-child(2) { animation-delay: 50ms; }
-.item:nth-child(3) { animation-delay: 90ms; }
-.item:nth-child(4) { animation-delay: 120ms; }
-
-@keyframes fadeIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@media (prefers-reduced-motion: no-preference) {
+  .item { animation: fadeIn 250ms var(--ease-out) backwards; }
+  .item:nth-child(2) { animation-delay: 50ms; }
+  .item:nth-child(3) { animation-delay: 90ms; }
+  .item:nth-child(4) { animation-delay: 120ms; }
+  .item:focus-within { animation: none; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
   }
 }
 ```
@@ -220,9 +216,9 @@ For destructive actions where a plain click is too easy to fire by accident.
 
 `linear` is correct here — the fill is a progress indicator, and progress shouldn't ease.
 
-**Fire the action from a timer, not from `transitionend`.** Pressing again while the fill is still draining reverses the transition, and the browser shortens a reversed transition, so the second hold can finish early and delete something. Start a 2s timer on press, clear it on release, and start the fill from empty every time. Also cancel when the finger slides off: check its position on `pointermove`, since touch never sends `pointerleave` while you're pressing.
+**Use a timer to mark a completed hold. Confirm on release inside the target or via a separate accessible confirmation control.** Pressing again while the fill is still draining reverses the transition, and the browser shortens a reversed transition, so the second hold can finish early and delete something. Start a 2s timer on press and reset the completion flag and fill for each new press. Clear the timer on release and the flag on cancellation. Also cancel when the finger slides off: check its position on `pointermove`, since touch never sends `pointerleave` while you're pressing.
 
-Keep the label readable over both colors: clip a second, light copy of it together with the fill, instead of fading the text color while most of the button is still pale.
+Keep the label readable over both colors: clip a decorative, aria-hidden copy of it together with the fill, instead of fading the text color while most of the button is still pale.
 
 ---
 
@@ -248,13 +244,13 @@ The text and background change together, in perfect sync, because they're one el
 Marketing surfaces only. Don't do this to functional UI a user visits daily.
 
 ```css
-.reveal {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 600ms var(--ease-in-out);
-}
-
-.reveal[data-visible] {
-  clip-path: inset(0 0 0 0);
+@media (prefers-reduced-motion: no-preference) {
+  .reveal[data-visible] { animation: revealOnce 600ms var(--ease-in-out); }
+  .reveal:focus-within { animation: none; }
+  @keyframes revealOnce {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+  }
 }
 ```
 
@@ -274,7 +270,7 @@ Overlay two images and clip the top one. Set the right inset from the drag posit
 }
 ```
 
-No transition while dragging: it should track the pointer 1:1.
+Keep dragging immediate. Provide an accessible range input with an explicit label, arrow-key operation and a current value.
 
 ---
 
@@ -319,7 +315,7 @@ Five details that separate a good drag from a bad one:
 Settle with a spring so an interrupted drag keeps its velocity:
 
 ```js
-{ type: "spring", duration: 0.5, bounce: 0.2 }
+const settle = { type: "spring", duration: 0.5, bounce: 0.2 };
 ```
 
 ---
@@ -356,4 +352,4 @@ element.animate(
 );
 ```
 
-Hardware-accelerated, interruptible, no bundle cost.
+Profile compositing on the target device. Skip this decorative animation for reduced motion.

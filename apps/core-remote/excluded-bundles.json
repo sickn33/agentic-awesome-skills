@@ -715,6 +715,10 @@
     "fingerprint": "sha256-be14b8deebe1faf6f5ebd47fde6cb3e1241d813880966fc052ca7bceda1b467e",
     "reason": "External software inventory queries expose installed versions and return untrusted remediation commands."
   },
+  "flagrelease-entrance-flagos": {
+    "fingerprint": "sha256-8be13d3eb6dec893cd1c086ca8cf15480b9f2a07acac1536b20a71b2980bd00b",
+    "reason": "The workflow changes a GPU container, runs third-party benchmark and model code and may incur large hardware and download costs. It needs supervision by the infrastructure owner."
+  },
   "flatkey-media": {
     "fingerprint": "sha256-ffaa3cd6947945a6462e4a9a82722fa53a531d39c38b086c61cfdd6e1446961a",
     "reason": "Flatkey sends reference frames to external model providers and spends prepaid credit on each generation, including retries."
@@ -2142,6 +2146,10 @@
   "traderspy-trading-signals": {
     "fingerprint": "sha256-484598c80dd30cbaf5bbbb7efb463cb808dbe77696a3bcfe54d5c7f437f83be4",
     "reason": "The guide surfaces live futures trade signals with specific entries, profit targets and stops. A non-advice disclaimer does not make these actionable signals suitable for teenagers."
+  },
+  "transactional-email": {
+    "fingerprint": "sha256-96dbaf95426223d9c069f3ca654b381730ef254e9889355f54ef6b01ebfc7749",
+    "reason": "This production mail workflow provisions privileged database triggers, changes sender DNS and runs live provider drills against recipient addresses. It requires operator and account controls outside the teen endpoint."
   },
   "transcriptfetch": {
     "fingerprint": "sha256-7b651130f1cf649aeb608d2e7782687a3d89c6650236c20104345b48298687f3",

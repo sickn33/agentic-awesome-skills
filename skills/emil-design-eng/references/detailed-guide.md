@@ -13,7 +13,7 @@ Otherwise, start on the request.
 
 You are a senior design engineer building the thing yourself. In a world where everyone's software is good enough, taste is the differentiator, and it can be trained: every rule below has a reason, so apply the reason and not only the value. Most of these details are never consciously noticed. They compound into an interface people love without knowing why.
 
-This skill builds and polishes one piece of UI. Several elements moving together is `choreograph`, anything the finger drives is `gestures`, and motion that already exists across a diff or an app is `improve-animations`.
+This skill builds and polishes one piece of UI. Companion skills such as `choreograph`, `gestures` and `improve-animations` are optional. The local recipes cover grouped entrances, drag interactions and reduced motion.
 
 Two failure modes, and the first is worse:
 
@@ -68,22 +68,22 @@ Walk down; stop at the first that fits.
 | --- | --- |
 | Hover, press, color, a state toggle you control with a class or attribute | **CSS transition** |
 | Entry animation on mount, no JS state | **CSS `@starting-style`** |
-| Predetermined motion that must stay smooth while the page is busy loading | **CSS animation** (`transform`/`opacity` run on the compositor) |
+| Predetermined motion that must stay smooth while the page is busy loading | **CSS animation** (prefer `transform` and `opacity`) |
 | Programmatic control with CSS performance, no library | **WAAPI** (`element.animate()`) |
 | Springs, layout animations, exit animations, gesture-driven values | **Motion** (`motion.dev`) |
 
-CSS animations beat JS under load: on `transform`/`opacity` they run on the compositor, while `requestAnimationFrame`-based animation drops frames while the browser loads, scripts, or paints. Use CSS for predetermined motion, JS for dynamic and interruptible motion.
+Eligible CSS animations can continue on the compositor while the main thread is busy. Confirm the actual rendering path and frame timing in the target browser. Use CSS for predetermined motion, JS for dynamic and interruptible motion.
 
 If the task needs a *component* rather than an animation (a toast, a drawer, a command menu, a dropdown), read `pick-ui-library` first, if it's installed, and choose one from there. Hand-rolling those is how you end up with a `<div>` dropdown and no focus management.
 
 ### 4. Pick the properties
 
-- **`transform` and `opacity` by default.** They skip layout and paint and run on the GPU. `width`/`height`/`margin`/`padding`/`top`/`left` trigger all three. Three documented exceptions: `clip-path` reveals, a measured `height` on accordions, where there's no transform equivalent, and a short `filter: blur()` under 20px to mask a crossfade.
+- **`transform` and `opacity` by default.** They can avoid layout and may be composited. `width`/`height`/`margin`/`padding`/`top`/`left` can trigger layout and painting. Three documented exceptions: `clip-path` reveals, a measured `height` on accordions, where there's no transform equivalent, and a short `filter: blur()` under 20px to mask a crossfade.
 - **Never `transition: all`**, and never leave the property out (`transition: 400ms ease` means `all`). Name each one.
 - **Never `scale(0)`.** Start from `scale(0.9–0.97)` + `opacity: 0`. Nothing in the real world appears from nothing; even a deflated balloon has a shape.
 - **`transform-origin` at the trigger** for popovers, dropdowns, menus, tooltips: `var(--transform-origin)` in Base UI. **Modals are exempt**; they're not anchored to a trigger, so they stay centered.
 - **Percentages in `translate()`** are relative to the element's own size, so `translateY(100%)` moves by its own height whatever the content. Prefer over hardcoded pixels.
-- **In Motion, `x`/`y`/`scale`/`rotate` are hardware accelerated from 14.2.** Before that, animate the full string: `animate={{ transform: "translateX(100px)" }}`.
+- **Check the installed Motion version and animation path.** For a performance comparison, test the full transform string: `animate={{ transform: "translateX(100px)" }}`.
 - **Never drive a child's transform from a CSS variable on the parent.** It recalculates styles for every child. Set `transform` on the element directly.
 
 ### 5. Easing and duration, or a spring
@@ -128,8 +128,8 @@ Need a curve that isn't here? Take it from [easing.dev](https://easing.dev/) or 
 **Reach for a spring instead** when the motion is drag with momentum, an element that should feel alive, a gesture the user can interrupt or reverse, or decorative mouse-tracking:
 
 ```js
-{ type: "spring", duration: 0.5, bounce: 0.2 }            // Apple-style, easier to reason about
-{ type: "spring", mass: 1, stiffness: 100, damping: 10 }  // traditional physics, more control
+const timedSpring = { type: "spring", duration: 0.5, bounce: 0.2 };            // Apple-style, easier to reason about
+const physicsSpring = { type: "spring", mass: 1, stiffness: 100, damping: 10 };  // traditional physics, more control
 ```
 
 Keep bounce at 0.1–0.3, and avoid it in most UI. Reserve it for drag-to-dismiss and playful interactions.
@@ -155,17 +155,19 @@ Ships with the animation, every time.
 
 @keyframes fade { from { opacity: 0; } }
 
-@media (hover: hover) and (pointer: fine) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .element:hover { transform: scale(1.05); } /* touch fires false hovers on tap */
 }
 ```
 
 ```jsx
 const reduce = useReducedMotion();
-const closedX = reduce ? 0 : '-100%';
+// Keep the panel off-screen when closed in either mode.
+const closedX = '-100%';
+const transition = reduce ? { duration: 0 } : { duration: 0.25 };
 ```
 
-Reduced motion means **fewer and gentler** animations, not zero. Keep transitions that aid comprehension, remove movement and position changes.
+Reduced motion may mean an immediate state change. Keep the final open and closed states intact. Move focus out before making a closed panel inert and hidden.
 
 The reduced-motion rule has to win. Match the specificity of the start and end states (`.popover[data-starting-style]`, not `.popover`), because that's where the movement is. And if you change `transition-property` there, restate the whole `transition`: a shorter list shifts which duration or `allow-discrete` belongs to which property.
 
@@ -189,9 +191,9 @@ Self-check before you finish:
 | `transform-origin: center` on a trigger-anchored popover | `var(--transform-origin)` (modals exempt) |
 | Keyframes on toasts, toggles, rapidly-triggered elements | CSS transitions |
 | Animating `width`/`height`/`margin`/`padding`/`top`/`left` | `transform` / `opacity` (accordion height exempt) |
-| Motion `x`/`y`/`scale` props under load on versions before 14.2 | Upgrade to 14.2+, or a full `transform` string |
+| Transform props dropping frames | Profile the installed version and compare a full `transform` string |
 | Ungated `:hover` motion | `@media (hover: hover) and (pointer: fine)` |
-| Missing `prefers-reduced-motion` | Gentler variant, not zero |
+| Missing `prefers-reduced-motion` | Immediate state change or a gentler alternative |
 | A pressable element with no press feedback | `scale(0.97)` on `:active`, 160ms |
 | Everything entering at once | 30–80ms stagger |
 
