@@ -13,6 +13,7 @@ sun.shadow.mapSize.set(2048, 2048);                // default 512
 const cam = sun.shadow.camera;                     // orthographic for a DirectionalLight
 cam.near = 1; cam.far = 40;
 cam.left = -15; cam.right = 15; cam.top = 15; cam.bottom = -15;
+cam.updateProjectionMatrix();
 scene.add(sun);
 // scene.add(new THREE.CameraHelper(cam));         // draw the frustum while tuning
 
