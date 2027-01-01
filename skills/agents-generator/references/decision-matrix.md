@@ -10,7 +10,7 @@ Read `packageManager` and documented CI commands first. If conflicting lockfiles
 
 ### 2. Project type
 
-`workspaces` in root `package.json` → monorepo. Otherwise → single app.
+`workspaces` in root `package.json` → monorepo. Also check pnpm-workspace.yaml and workspace tool configuration before assuming a single app.
 
 ### 3. Framework
 
@@ -180,15 +180,15 @@ Map detected flags to rule files to generate:
 | ---------------------- | --------------------------------------------------------------------------- |
 | `architecture.md`      | Always                                                                      |
 | `frontend-patterns.md` | Has React/Next.js/Vite/Angular/Vue/Svelte frontend                          |
-| `backend-patterns.md`  | Has NestJS backend                                                          |
+| `backend.md`  | Has NestJS backend                                                          |
 | `server-actions.md`    | Uses server actions OR has API routes OR has NestJS/Express/Fastify backend |
-| `styling.md`           | Has Tailwind, CSS Modules, or styled-components (not plain CSS)             |
+| `styling.md`           | Has distinct styling conventions beyond those in frontend-patterns.md             |
 | `forms.md`             | Has react-hook-form, formik, or TanStack Form                               |
 | `database.md`          | Has Prisma, Drizzle, Knex, TypeORM, or Mongoose                             |
 | `i18n.md`              | Has next-intl, react-i18next, or similar                                    |
 | `testing.md`           | Has test runner (vitest/jest/playwright/cypress) in devDeps                 |
-| `git-workflow.md`      | Always                                                                      |
-| `sdd-workflow.md`      | Always                                                                      |
+| `git-workflow.md`      | Documented project Git workflow |
+| `sdd-workflow.md`      | Documented SDD workflow only |
 
 ## AGENTS.md Section Selection
 
@@ -230,12 +230,12 @@ Becomes:
 
 | Comando          | Qué hace               |
 | ---------------- | ---------------------- |
-| `{pm} dev`       | Servidor de desarrollo |
+| `{pm} run dev`       | Servidor de desarrollo |
 | `{pm} run build` | Build de producción    |
 | `{pm} run lint`  | Linting                |
 | `{pm} run test`  | Tests (watch)          |
 
-Add extra rows for: `test:run` (single-run), `test:coverage`, `doctor`, `format`, `typecheck`.
+Add extra rows only for verified scripts such as `test:run` (single-run), `test:coverage`, `doctor`, `format`, `typecheck`.
 
 Use one consistent runner: `{pm} run <script>` with `{pm}` equal to `bun`, `pnpm`, `npm`, or `yarn`. Do not emit `npm run run`. Prefer existing script keys over ad hoc package downloads.
 
@@ -247,16 +247,16 @@ If monorepo with Nx: generate `nx {cmd} {pkg}` variants.
 
 ### Verification cycle
 
-Assemble from detected tools:
+Assemble from confirmed project scripts. Omit missing steps and never add a tool download.
 
 ```
 {typecheck}   →   {lint}   →   {test}   →   {doctor}
 ```
 
-- `{typecheck}`: `tsc --noEmit` if TypeScript, `bunx tsc --noEmit` if bun, skip if no TS.
+- `{typecheck}`: `{pm} run typecheck` or the equivalent verified project script.
 - `{lint}`: `{pm} run lint` or detected lint command.
 - `{test}`: `{pm} run test:run` or `{pm} run test` (whichever is single-run).
-- `{doctor}`: `{pm} doctor` or an existing validated local doctor script if react-doctor detected. Skip if not.
+- `{doctor}`: `{pm} run doctor` or an existing validated local doctor script if react-doctor detected. Skip if not.
 
 ### Monorepo rebuild note
 
@@ -271,7 +271,7 @@ Si se modificaron packages compartidos ({shared_pkg_list}), ejecutar su rebuild 
 
 ### Next.js App Router
 
-- Server Components by default. `"use client"` solo cuando se usen hooks.
+- Server Components by default. `"use client"` en límites de componentes interactivos o con APIs del navegador.
 - Server actions en `lib/actions.ts` o `src/actions/`.
 - `error.tsx`, `loading.tsx`, `not-found.tsx` por segmento.
 - `generateMetadata()` para SEO.
@@ -303,7 +303,7 @@ Si se modificaron packages compartidos ({shared_pkg_list}), ejecutar su rebuild 
 | Multiple frameworks              | Pick primary based on root package.json, note secondary                |
 | Both App Router and Pages Router | Treat as App Router primary, note Pages Router legacy routes           |
 | No package.json scripts          | Omit commands unless independently documented and verified; do not fetch a tool to invent a command |
-| Bun without `bun run` scripts    | Use `bunx` prefix for npx equivalents                                  |
+| Bun without `bun run` scripts    | Omit unsupported scripts                                  |
 | Monorepo without workspaces      | Treat each `apps/*` or `packages/*` as independent                     |
 | CSS: multiple approaches         | Pick primary (Tailwind wins over CSS Modules over plain CSS)           |
 | Auth: multiple libraries         | Pick primary, note secondary (e.g., NextAuth for web, Clerk for admin) |

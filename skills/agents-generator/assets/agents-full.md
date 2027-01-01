@@ -1,6 +1,6 @@
 # AGENTS.md — Template (Full Mode)
 
-Replace `{{PLACEHOLDER}}` markers with detected project values. Remove sections whose condition is not met.
+Replace `{{PLACEHOLDER}}` markers with detected project values. Omit unsupported sections. Even the standard sections and illustrative policies below require direct project evidence. Never infer a permission, prohibition, release step, import or contribution requirement from a dependency, directory or template alone.
 
 This template produces the **rich** AGENTS.md. For minimal (agents.md standard), use `agents-minimal.md`. For monorepo nested files, use `agents-nested.md`.
 
@@ -189,10 +189,10 @@ Detect from: `.githooks/pre-commit`, `lint-staged` config, `.husky/pre-commit`. 
 2-3 "**Never** do X" bullets. Bold the word Never. Detect from project context:
 
 - Include only prohibitions actually established by project/user policy; do not invent a blanket documentation ban.
-- If TypeScript strict: "**Never** use `any` types or `as any` assertions."
-- If release scripts exist: "**Never** bump version numbers in feature PRs."
+- If project policy explicitly bans any: "**Never** use `any` types or `as any` assertions."
+- If policy reserves bumps for releases: "**Never** bump version numbers in feature PRs."
 - If generated build output exists: "**Never** edit generated files by hand."
-- If monorepo: "**Never** push directly to main on upstream."
+- If protected by project policy: "**Never** push directly to main on upstream."
 
 ### `{{BOUNDARIES}}`
 
@@ -218,7 +218,7 @@ If CONTRIBUTING.md or the PR template defines attribution rules, reproduce those
 
 ### `{{PR_INSTRUCTIONS}}`
 
-2-3 bullets. Include the **"Goal (pick one per PR)"** scoping pattern if the project has a PR template:
+2-3 bullets. Include the **"Goal (pick one per PR)"** scoping pattern only if specified by the PR template:
 
 ```
 - Pick ONE goal per PR. Frame the title to reflect it.
@@ -370,7 +370,7 @@ If platform-specific issues exist (Windows, NTFS, Docker, sandbox):
 
 ```
 ## Gotchas
-- `npx vite build` hangs on NTFS — use `node node_modules/vite/bin/vite.js build`
+- Record the exact affected build, filesystem and tested local workaround.
 - Server startup takes 30-60s — don't assume failure immediately
 ```
 
@@ -389,7 +389,7 @@ If Git fails with `sign_and_send_pubkey` or `Permission denied`:
 
 ### `{{CONTRIBUTION_GUARDRAILS}}`
 
-If `.github/CONTRIBUTING.md` or PR template exists:
+Only for policies stated explicitly in the project contribution guide or PR template. Examples follow.
 
 ```
 ## Contribution guardrails
@@ -415,11 +415,11 @@ Do not bump versions in feature PRs — versioning is a release step.
 
 ### `{{RELEASING_SECTION}}`
 
-Numbered steps. Only if publish/release/deploy scripts exist.
+Describe the verified release policy only. The presence of a script never grants permission to publish.
 
 ### `{{DOC_IMPORTS}}`
 
-If the project has existing documentation (CONTRIBUTING.md, docs/\*.md, style guides): reference them with `@import` instead of duplicating content. Format:
+If the project has existing documentation (CONTRIBUTING.md, docs/\*.md, style guides): prefer plain relative links. Only use imports with explicit approval in a client supporting them. Check the target and transitive imports for sensitive content, cycles, symlinks and project boundaries first. Format:
 
 ```
 > Detailed docs: @CONTRIBUTING.md, @docs/best_practices.md
@@ -429,10 +429,6 @@ If the project has existing documentation (CONTRIBUTING.md, docs/\*.md, style gu
 - **Plain markdown link** `[Topic](path)` for docs only needed occasionally.
 - **Warn about large imports**: if a doc is over ~300 lines (~1500 tokens), flag it: "⚠️ Large file — consider importing only key sections."
 - Never duplicate content that already exists in project docs.
-
-### `{{RELEASING_SECTION}}`
-
-Numbered steps. Only if publish/release/deploy scripts exist.
 
 ### `{{RULE_FILE_LINKS}}`
 
