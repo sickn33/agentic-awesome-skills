@@ -55,32 +55,34 @@ Control when Claude uses tools:
 | `{"type": "tool", "name": "..."}` | Claude must use the specified tool            |
 | `{"type": "none"}`                | Claude cannot use tools                       |
 
-Any `tool_choice` value can also include `"disable_parallel_tool_use": true` to force Claude to use at most one tool per response. By default, Claude may request multiple tool calls in a single response.
+The `auto`, `any` and `tool` choices can also include `"disable_parallel_tool_use": true` to force Claude to use at most one tool per response. By default, Claude may request multiple tool calls in a single response.
 
 ---
 
 ### Tool Runner vs Manual Loop
 
-**Tool Runner (Recommended):** The SDK's tool runner handles the agentic loop automatically — it calls the API, detects tool use requests, executes your tool functions, feeds results back to Claude, and repeats until Claude stops calling tools. Available in Python, TypeScript, Java, Go, and Ruby SDKs (beta). The Python SDK also provides MCP conversion helpers (`anthropic.lib.tools.mcp`) to convert MCP tools, prompts, and resources for use with the tool runner — see `python/claude-api/tool-use.md` for details.
+**Tool Runner for preauthorized operations:** The SDK's tool runner handles the agentic loop automatically — it calls the API, detects tool use requests, executes your tool functions, feeds results back to Claude, and repeats until Claude stops calling tools. Available in Python, TypeScript, Java, Go, and Ruby SDKs (beta). The Python SDK also provides MCP conversion helpers (`anthropic.lib.tools.mcp`) to convert MCP tools, prompts, and resources for use with the tool runner — see `python/claude-api/tool-use.md` for details.
 
-**Manual Agentic Loop:** Use when you need fine-grained control over the loop (e.g., custom logging, conditional tool execution, human-in-the-loop approval). Loop until `stop_reason == "end_turn"`, always append the full `response.content` to preserve tool_use blocks, and ensure each `tool_result` includes the matching `tool_use_id`.
+**Manual Agentic Loop:** Use when you need fine-grained control over the loop (e.g., custom logging, conditional tool execution, human-in-the-loop approval). Limit turns, time, cost and total actions. Handle refusal and truncation explicitly. For each authorized continuation, append the full `response.content` to preserve tool_use blocks, and ensure each `tool_result` includes the matching `tool_use_id`.
 
 **Stop reasons for server-side tools:** When using server-side tools (code execution, web search, etc.), the API runs a server-side sampling loop. If this loop reaches its default limit of 10 iterations, the response will have `stop_reason: "pause_turn"`. To continue, re-send the user message and assistant response and make another API request — the server will resume where it left off. Do NOT add an extra user message like "Continue." — the API detects the trailing `server_tool_use` block and knows to resume automatically.
 
 ```python
-# Handle pause_turn in your agentic loop
+# Standard Messages requests, without the Resumable Messages beta.
+# Retain the original request options, full history and tool definitions.
+for _ in range(5):
+    if response.stop_reason != "pause_turn":
+        break
+    messages = [*messages, {"role": "assistant", "content": response.content}]
+    if response.container is not None:
+        request_options["container"] = response.container.id
+    response = client.messages.create(**request_options, messages=messages)
 if response.stop_reason == "pause_turn":
-    messages = [
-        {"role": "user", "content": user_query},
-        {"role": "assistant", "content": response.content},
-    ]
-    # Make another API request — server resumes automatically
-    response = client.messages.create(
-        model="claude-opus-5-5", messages=messages, tools=tools
-    )
+    raise RuntimeError("Continuation budget exhausted")
+# Dispatch the final stop reason before using the response.
 ```
 
-Set a `max_continuations` limit (e.g., 5) to prevent infinite loops. For the full guide, see: `https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons`
+Keep model, tools and max_tokens in request_options, excluding messages. For Resumable Messages use the returned resumption token according to the current endpoint contract. Set a `max_continuations` limit (e.g., 5) to prevent infinite loops. For the full guide, see: `https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons`
 
 > **Security:** The tool runner executes your tool functions automatically whenever Claude requests them. For tools with side effects (sending emails, modifying databases, financial transactions), validate inputs within your tool functions and consider requiring confirmation for destructive operations. Use the manual agentic loop if you need human-in-the-loop approval before each tool execution.
 
@@ -90,7 +92,7 @@ Set a `max_continuations` limit (e.g., 5) to prevent infinite loops. For the ful
 
 When Claude uses a tool, the response contains a `tool_use` block. You must:
 
-1. Execute the tool with the provided input
+1. Require a completed tool request, validate all inputs and verify scope, budget and permission before dispatch. Deny missing or invalid authorization.
 2. Send the result back in a `tool_result` message
 3. Continue the conversation
 
@@ -106,11 +108,8 @@ The code execution tool lets Claude run code in a secure, sandboxed container. U
 
 ### Key Facts
 
-- Runs in an isolated container (1 CPU, 5 GiB RAM, 5 GiB disk)
-- Network access depends on current tool/container configuration; verify it before processing sensitive data.
-- Python 3.11 with data science libraries pre-installed
-- Containers persist for 30 days and can be reused across requests
-- Free when used with web search/web fetch tools; otherwise $0.05/hour after 1,550 free hours/month per organization
+- Check runtime limits, available libraries, networking, retention and current pricing for the selected tool version and account before sending inputs.
+- Restrict each container to one authorized task and tenant. Never forward credentials or unrelated private data.
 
 ### Tool Definition
 
@@ -133,7 +132,7 @@ Claude automatically gains access to `bash_code_execution` (run shell commands) 
 - **Math**: sympy, mpmath
 - **Utilities**: tqdm, python-dateutil, pytz, sqlite3
 
-Additional packages can be installed at runtime via `pip install`.
+Check the actual image first. Package installation depends on network policy and separate authorization.
 
 ### Supported File Types for Upload
 
@@ -253,14 +252,14 @@ For full implementation examples, use WebFetch:
 
 ## Structured Outputs
 
-Structured outputs constrain Claude's responses to follow a specific JSON schema, guaranteeing valid, parseable output. This is not a separate tool — it enhances the Messages API response format and/or tool parameter validation.
+Structured outputs constrain completed responses to a supported JSON schema. Check the stop reason and parsed value before using them. This is not a separate tool — it enhances the Messages API response format and/or tool parameter validation.
 
 Two features are available:
 
 - **JSON outputs** (`output_config.format`): Control Claude's response format
 - **Strict tool use** (`strict: true`): Guarantee valid tool parameter schemas
 
-**Supported models:** Claude Opus 5, Claude Sonnet 4.6, and Claude Haiku 4.5. Legacy models (Claude Opus 4.5, Claude Opus 4.1) also support structured outputs.
+Confirm schema support for the exact model and SDK in the [structured outputs guide](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 
 > **Recommended:** Use `client.messages.parse()` which automatically validates responses against your schema. When using `messages.create()` directly, use `output_config: {format: {...}}`. The `output_format` convenience parameter is also accepted by some SDK methods (e.g., `.parse()`), but `output_config.format` is the canonical API-level parameter.
 
@@ -269,7 +268,7 @@ Two features are available:
 **Supported:**
 
 - Basic types: object, array, string, integer, number, boolean, null
-- `enum`, `const`, `anyOf`, `allOf`, `$ref`/`$def`
+- `enum`, `const`, `anyOf`, `allOf`, `$ref`/`$defs`
 - String formats: `date-time`, `time`, `date`, `duration`, `email`, `hostname`, `uri`, `ipv4`, `ipv6`, `uuid`
 - `additionalProperties: false` (required for all objects)
 
@@ -287,7 +286,7 @@ The Python and TypeScript SDKs automatically handle unsupported constraints by r
 
 - **First request latency**: New schemas incur a one-time compilation cost. Subsequent requests with the same schema use a 24-hour cache.
 - **Refusals**: If Claude refuses for safety reasons (`stop_reason: "refusal"`), the output may not match your schema.
-- **Token limits**: If `stop_reason: "max_tokens"`, output may be incomplete. Increase `max_tokens`.
+- **Token limits**: If `stop_reason: "max_tokens"`, output may be incomplete. Discard partial output and check the remaining budget before retrying.
 - **Incompatible with**: Citations (returns 400 error), message prefilling.
 - **Works with**: Batches API, streaming, token counting, extended thinking.
 

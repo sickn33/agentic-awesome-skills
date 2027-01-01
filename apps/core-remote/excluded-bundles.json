@@ -431,6 +431,10 @@
     "fingerprint": "sha256-80daefeb1f7a6edf940729e6c65cf0035767fe1ac1be189713f723f55893b033",
     "reason": "The Remotion dependency update retains a large executable rendering kit with external asset retrieval, subprocesses and file writes."
   },
+  "claude-api": {
+    "fingerprint": "sha256-916fe8676e83a3ac96d180833686a9e75758c900be3e8010951b4403d3fb8a25",
+    "reason": "The SDK guides cover metered API calls, document uploads, persistent memory, agent permissions and server-side code execution. These examples need account-owner controls on billing and private data."
+  },
   "claude-d3js-skill": {
     "fingerprint": "sha256-193f1047f5e8ae3060109dd7ed6fea8ba47ca8bfec3dbbdc5fdc075349e2124c",
     "reason": "No distribution grant for the matched D3 guide and templates at e198c87. Upstream issue 6 is unresolved."

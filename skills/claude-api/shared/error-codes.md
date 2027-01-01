@@ -4,6 +4,8 @@
 
 This file documents HTTP error codes returned by the Claude API, their common causes, and how to handle them. For language-specific error handling examples, see the `python/` or `typescript/` folders.
 
+Only retry replay-safe operations within the total time and spending budget. Honor server retry delays and reconcile uncertain writes first. Avoid multiplying SDK retries with outer retries.
+
 ## Error Code Summary
 
 | Code | Error Type              | Retryable | Common Cause                         |
@@ -36,7 +38,7 @@ This file documents HTTP error codes returned by the Claude API, their common ca
   "type": "error",
   "error": {
     "type": "invalid_request_error",
-    "message": "messages: roles must alternate between \"user\" and \"assistant\""
+    "message": "messages: missing matching tool_result"
   }
 }
 ```
@@ -93,7 +95,7 @@ This file documents HTTP error codes returned by the Claude API, their common ca
 - Too many tokens in input
 - Image data too large
 
-**Fix:** Reduce input size — truncate conversation history, compress/resize images, or split large documents into chunks.
+**Fix:** Reduce input size — compress authorized images or split large documents with a disclosed coverage plan. Preserve conversation state, signatures and pending tool results.
 
 ---
 
@@ -129,8 +131,8 @@ thinking: budget_tokens=10000, max_tokens=16000
 **Headers to check:**
 
 - `retry-after`: Seconds to wait before retrying
-- `x-ratelimit-limit-*`: Your limits
-- `x-ratelimit-remaining-*`: Remaining quota
+- `anthropic-ratelimit-requests-limit`: Your limits
+- `anthropic-ratelimit-requests-remaining`: Remaining quota
 
 **Fix:** The Anthropic SDKs automatically retry 429 and 5xx errors with exponential backoff (default: `max_retries=2`). For custom retry behavior, see the language-specific error handling examples.
 
@@ -186,22 +188,15 @@ thinking: budget_tokens=10000, max_tokens=16000
 ```typescript
 // ✅ Correct: use typed exceptions
 try {
-  const response = await client.messages.create({...});
+  await client.messages.create(approvedRequest);
 } catch (error) {
   if (error instanceof Anthropic.RateLimitError) {
-    // Handle rate limiting
+    console.error("Rate limit reached");
   } else if (error instanceof Anthropic.APIError) {
-    console.error(`API error ${error.status}:`, error.message);
+    console.error("API request failed", error.status);
   }
-}
-
-// ❌ Wrong: don't check error messages with string matching
-try {
-  const response = await client.messages.create({...});
-} catch (error) {
-  const msg = error instanceof Error ? error.message : String(error);
-  if (msg.includes("429") || msg.includes("rate_limit")) { ... }
+  throw error; // handle privately at the boundary, without printing the body
 }
 ```
 
-All exception classes extend `Anthropic.APIError`, which has a `status` property. Use `instanceof` checks from most specific to least specific (e.g., check `RateLimitError` before `APIError`).
+SDK HTTP status exceptions extend `Anthropic.APIError`. Connection failures can lack a status. Use `instanceof` checks from most specific to least specific (e.g., check `RateLimitError` before `APIError`).

@@ -16,9 +16,6 @@ import anthropic
 # Default (uses ANTHROPIC_API_KEY env var)
 client = anthropic.Anthropic()
 
-# Explicit API key
-client = anthropic.Anthropic(api_key="your-api-key")
-
 # Async client
 async_client = anthropic.AsyncAnthropic()
 ```
@@ -35,7 +32,9 @@ response = client.messages.create(
         {"role": "user", "content": "What is the capital of France?"}
     ]
 )
-print("".join(b.text for b in response.content if b.type == "text"))
+if response.stop_reason != "end_turn":
+    raise RuntimeError("Incomplete response")
+text = "".join(b.text for b in response.content if b.type == "text")
 ```
 
 ---
@@ -161,7 +160,7 @@ response = client.messages.create(
 > **Thinking:** Verify the selected model and SDK support adaptive/enabled/disabled modes and effort. Do not assume a fixed budget or adaptive option is accepted by every model.
 
 ```python
-# Opus 4.6: adaptive thinking (recommended)
+# Use adaptive thinking only when supported and budgeted
 response = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=16000,
@@ -173,9 +172,9 @@ response = client.messages.create(
 # Access thinking and response
 for block in response.content:
     if block.type == "thinking":
-        print(f"Thinking: {block.thinking}")
+        continue  # preserve the block privately in history
     elif block.type == "text":
-        print(f"Response: {block.text}")
+        display_private_result(block.text)
 ```
 
 ---
@@ -186,9 +185,9 @@ for block in response.content:
 import anthropic
 
 try:
-    response = client.messages.create(...)
+    response = client.messages.create(**approved_request)
 except anthropic.BadRequestError as e:
-    print(f"Bad request: {e.message}")
+    print("Bad request")
 except anthropic.AuthenticationError:
     print("Invalid API key")
 except anthropic.PermissionDeniedError:
@@ -196,13 +195,12 @@ except anthropic.PermissionDeniedError:
 except anthropic.NotFoundError:
     print("Invalid model or endpoint")
 except anthropic.RateLimitError as e:
-    retry_after = int(e.response.headers.get("retry-after", "60"))
-    print(f"Rate limited. Retry after {retry_after}s.")
+    print("Rate limited. Respect the server delay within the deadline.")
 except anthropic.APIStatusError as e:
     if e.status_code >= 500:
         print(f"Server error ({e.status_code}). Retry later.")
     else:
-        print(f"API error: {e.message}")
+        print("API error", e.status_code)
 except anthropic.APIConnectionError:
     print("Network error. Check internet connection.")
 ```
@@ -271,22 +269,25 @@ client = anthropic.Anthropic()
 messages = []
 
 def chat(user_message: str) -> str:
-    messages.append({"role": "user", "content": user_message})
+    request_messages = [*messages, {"role": "user", "content": user_message}]
 
     response = client.beta.messages.create(
         betas=["compact-2026-01-12"],
         model="claude-opus-5-5",
         max_tokens=4096,
-        messages=messages,
+        messages=request_messages,
         context_management={
             "edits": [{"type": "compact_20260112"}]
         }
     )
 
-    # Append full content — compaction blocks must be preserved
-    messages.append({"role": "assistant", "content": response.content})
-
-    return next(block.text for block in response.content if block.type == "text")
+    if response.stop_reason != "end_turn":
+        raise RuntimeError("Handle incomplete or paused turn before committing history")
+    text = "".join(block.text for block in response.content if block.type == "text")
+    if not text:
+        raise RuntimeError("Expected a text response")
+    messages[:] = [*request_messages, {"role": "assistant", "content": response.content}]
+    return text
 
 # Compaction triggers automatically when context grows large
 print(chat("Help me build a Python web scraper"))
@@ -305,7 +306,7 @@ The `stop_reason` field in the response indicates why the model stopped generati
 | `end_turn` | Claude finished its response naturally |
 | `max_tokens` | Output is truncated; review and adjust within the selected model and budget limits |
 | `stop_sequence` | Hit a custom stop sequence |
-| `tool_use` | Claude wants to call a tool — execute it and continue |
+| `tool_use` | Authorize complete tool calls and return all results together |
 | `pause_turn` | Model paused and can be resumed (agentic flows) |
 | `refusal` | Claude refused for safety reasons — output may not match your schema |
 
@@ -321,32 +322,31 @@ response = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=1024,
     cache_control={"type": "ephemeral"},
-    system=large_document_text,  # e.g., 50KB of context
-    messages=[{"role": "user", "content": "Summarize the key points"}]
+    messages=[{"role": "user", "content": large_document_text + "\nSummarize the key points."}]
 )
 
-# First request: full cost
-# Subsequent requests: ~90% cheaper for cached portion
+# Cache writes can cost extra. Check token thresholds and usage.
+# Only hits on reusable prefixes qualify for the cache read rate.
 ```
 
 ### 2. Choose the Right Model
 
 ```python
-# Default to Opus for most tasks
+# Compare evaluated models within the approved budget
 response = client.messages.create(
     model="claude-opus-5-5",  # verify current pricing for this model
     max_tokens=1024,
     messages=[{"role": "user", "content": "Explain quantum computing"}]
 )
 
-# Use Sonnet for high-volume production workloads
+# Alternative for throughput evaluation
 standard_response = client.messages.create(
     model="claude-sonnet-4-6",  # verify current pricing for this model
     max_tokens=1024,
     messages=[{"role": "user", "content": "Summarize this document"}]
 )
 
-# Use Haiku only for simple, speed-critical tasks
+# Alternative for a latency-sensitive classification
 simple_response = client.messages.create(
     model="claude-haiku-4-5",  # verify current pricing for this model
     max_tokens=256,
@@ -388,15 +388,18 @@ def call_with_retry(
     max_delay: float = 60.0,
     **kwargs
 ):
-    """Call the API with exponential backoff retry."""
+    """For replay-safe operations only. max_retries bounds total attempts."""
     if not 1 <= max_retries <= 10 or not 0 < base_delay <= max_delay <= 60:
         raise ValueError("Use bounded positive retry settings")
+    client = client.with_options(max_retries=0)  # one retry layer only
     last_exception = None
 
     for attempt in range(max_retries):
         try:
             return client.messages.create(**kwargs)
         except anthropic.RateLimitError as e:
+            if "retry-after" in e.response.headers:
+                raise  # caller must honor the server delay within the deadline
             last_exception = e
         except anthropic.APIStatusError as e:
             if e.status_code >= 500:
@@ -405,8 +408,8 @@ def call_with_retry(
                 raise  # Client errors (4xx except 429) should not be retried
 
         delay = min(base_delay * (2 ** attempt) + random.uniform(0, 1), max_delay)
-        print(f"Retry {attempt + 1}/{max_retries} after {delay:.1f}s")
         if attempt + 1 < max_retries:
+            print(f"Next attempt in {delay:.1f}s")
             time.sleep(delay)
 
     raise last_exception
