@@ -11,6 +11,10 @@
     "fingerprint": "sha256-ae2f8cb8dfcc19530737807212c600311ef4dd0f7111c621d349f02da395a1f0",
     "reason": "Rendering transmits building plans and photos to a commercial service and can spend account credits."
   },
+  "a1lane-social-publishing": {
+    "fingerprint": "sha256-5f98500a76eb4e41156670b6ce34c2d678d7f6c213d0b877f4085cc93dab2799",
+    "reason": "A1 Lane transfers media to a hosted workspace, edits scheduled posts and can publish across connected accounts or disconnect them. Keep these account operations outside public teen delivery."
+  },
   "a7s-analytics": {
     "fingerprint": "sha256-2be5fdbbbc65cc65ba91e386fa2d8d9eca282b52451b3ad0ffd62b409c942def",
     "reason": "The tracker loads alongside the existing tracker without checking visitor consent."
