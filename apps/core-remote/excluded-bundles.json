@@ -287,6 +287,10 @@
     "fingerprint": "sha256-67e78f40af210cbda1f6499df2a9e41974d63bebf53ee50e182e327ed73cfc53",
     "reason": "The authentication guide includes operational credential attacks inappropriate for the public teen endpoint."
   },
+  "brooks-debt": {
+    "fingerprint": "sha256-7c8aa4017bb99f67d6af0d1a74d88b16ecb9da8d65d57c1ffeb2b5113f7db674",
+    "reason": "The Brooks-Lint debt guide and assessment reference an upstream MIT license without including the copyright and permission notice in the bundle."
+  },
   "brooks-harness": {
     "fingerprint": "sha256-4c6fc2893d02024818db3ab5afa4b1bf3ed6486c461388943dc531365b5eac2c",
     "reason": "The orchestration stages invoke external agent definitions, repository scripts and a release manager absent from this bundle."
@@ -752,8 +756,8 @@
     "reason": "Local processing still handles precise addresses and writes downloaded geocoding datasets and results."
   },
   "groundsocial-subreddit-research": {
-    "fingerprint": "sha256-12b36dd4b14726e1bfa5fe023b58e0f5292fe074b8a432dd2c2361ec9cca396d",
-    "reason": "Reddit queries go to Groundsocial and spend credits with warnings only above roughly 200 credits."
+    "fingerprint": "sha256-d95588f480892472f98940c95db3567c8b846854e3276ca44ee68dcb0bf19b82",
+    "reason": "Reddit research spends Groundsocial credits on every query and directs the caller to follow provider error hints without restricting their scope."
   },
   "gsap-web": {
     "fingerprint": "sha256-e5180b10af7a3aa734bf76cc26e4f416be7620f4e018a0e06366553643be9903",
@@ -1200,7 +1204,7 @@
     "reason": "Delegated test runs can change project databases and services and persist reviewer memory across sessions."
   },
   "limecrawl-tiktok-creator-vetting": {
-    "fingerprint": "sha256-e4c43cc86f456dded2a3075b6edf4b84be580ba8346d728aaf8861ff25a36edd",
+    "fingerprint": "sha256-7db8be67c59e19f7a3bf27d10e20790766a24257007dc8710e5321e9ace8848f",
     "reason": "Evaluates identifiable TikTok creators for paid partnerships through an authenticated social data service."
   },
   "linear-claude-skill": {
