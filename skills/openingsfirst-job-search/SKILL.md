@@ -62,7 +62,7 @@ State how many jobs were checked and how recent the newest one is, both of which
 
 ```text
 User request: Senior data engineer jobs in Texas from the last 3 days. What do they pay?
-Calls: search_jobs(looking_for="senior data engineer building data pipelines", regions=["Texas"], posted_within_days=3)
+Calls: search_jobs(looking_for="senior data engineer building data pipelines", levels=["Senior"], regions=["Texas"], posted_within_days=3)
        pay_check(title="Data Engineer", level="Senior", country="United States")
 Expected result: a list with title, employer, city, date and link; near matches marked with the reason;
 then the pay quartiles with the number of postings behind them.
