@@ -3804,6 +3804,7 @@
     "unship": "design",
     "unslop": "writing",
     "unslop-commit": "version-control",
+    "unslop-dashboard": "design",
     "unslop-file": "writing",
     "unslop-review": "writing",
     "unslop-seo": "seo",
@@ -15722,6 +15723,12 @@
     "unslop-commit": [
       "conventional-commits",
       "git"
+    ],
+    "unslop-dashboard": [
+      "css",
+      "figma",
+      "html",
+      "tailwindcss"
     ],
     "unslop-ui-audit": [
       "unslop-ui"
