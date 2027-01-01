@@ -109,13 +109,21 @@ for (const slug of ["aas-core", "codex-cli-skills", "claude-code-skills"]) {
     assert.ok(guide.includes(`${localCli} stack ${command}`), `${slug} must run stack ${command} from the checkout`);
   }
 }
+
+function readConfigurationCommands(guide) {
+  return guide.replace(/\r\n/g, "\n").match(/node "\$AAS_SOURCE\/tools\/bin\/aas\.js" mcp configure(?:[^\n]*\\\n)*[^\n]*/g) || [];
+}
+
 for (const [slug, host] of [["codex-cli-skills", "codex"], ["claude-code-skills", "claude"]]) {
   const guide = fs.readFileSync(path.join(repoRoot, "docs/users", slug + ".md"), "utf8");
-  const configurationCommands = guide.match(/node "\$AAS_SOURCE\/tools\/bin\/aas\.js" mcp configure(?:[^\n]*\\\n)*[^\n]*/g) || [];
+  const configurationCommands = readConfigurationCommands(guide);
+  assert.deepEqual(readConfigurationCommands(guide.replace(/\r?\n/g, "\r\n")), configurationCommands,
+    `${slug} must preserve complete commands on CRLF checkouts`);
   assert.equal(configurationCommands.length, 2, `${slug} must show both preview and approval`);
   const [preview, approve] = configurationCommands;
   assert.ok(preview.includes(`--host ${host} --scope user --version ${version}`));
-  assert.equal(approve.replace(/ \\\n  --approve "\$AAS_APPROVAL"$/, ""), preview);
+  assert.doesNotMatch(preview, /--approve\b/);
+  assert.equal(approve, `${preview} \\\n  --approve "$AAS_APPROVAL"`);
   assert.deepEqual([...guide.matchAll(/^## ([1-6])\. /gm)].map((match) => match[1]), ["1", "2", "3", "4", "5", "6"]);
 }
 assert.match(coreGuide, validityBoundary);
