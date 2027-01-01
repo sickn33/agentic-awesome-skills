@@ -73,7 +73,7 @@ def sync(sql, args):
         values = [dict(hash=digest(row), data=row) for _, row in batch]
         sql("""INSERT INTO public.aas_review_snapshots(hash,data)
             SELECT x->>'hash',x->'data' FROM jsonb_array_elements($1::jsonb) x
-            ON CONFLICT DO NOTHING""", [json.dumps(values)])
+            ON CONFLICT (hash) DO UPDATE SET observed=now()""", [json.dumps(values)])
         for path, _ in batch:
             path.unlink(missing_ok=True)
     if args.command == "decide":
