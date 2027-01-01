@@ -2003,6 +2003,10 @@
     "fingerprint": "sha256-a59d53c89ce53c2d71c4ce3f51d3d11efe798a0f5774163af52b8b96c68b1a39",
     "reason": "The roadmap recommends ordering editorial links and deindexing entire locales by traffic thresholds, despite the opening restriction on paid ranking manipulation."
   },
+  "serialized-episode-production": {
+    "fingerprint": "sha256-f6941c739cd497538902e93acdf7ee116faf681b198966916cd8643979935239",
+    "reason": "Recurring narration jobs can transfer scripts and voice recordings to premium synthesis services across shared signed-in sessions."
+  },
   "setup-matt-pocock-skills": {
     "fingerprint": "sha256-92ffb11bbf93d214e51516aad861041167b891d6c12e1643c1eacd3194f32024",
     "reason": "The setup guide and its five domain, label and issue tracker templates reference Matt Pocock’s MIT license but omit the redistribution notice from the bundle."
@@ -2264,8 +2268,8 @@
     "reason": "Cloud credential setup and mandatory post-install patching require an isolated environment."
   },
   "trtc-call": {
-    "fingerprint": "sha256-d1c90c7693fa656354a3fd04d280199c568c5a7437fcf50296e4d10dff134791",
-    "reason": "Editing and verification call missing templates and scripts, leaving the reference guide incomplete."
+    "fingerprint": "sha256-512ba540b3ef2229024dc8935b8fbaada8fe7938a72f868a060b585737218bea",
+    "reason": "The Flutter dispatcher requires absent basic-call flows and verification templates. The iOS route also depends on an unbundled platform router."
   },
   "trtc-chat": {
     "fingerprint": "sha256-ae5e10e6ed8e429d1e1a0e389c424492f9b71b198ae0ff37a27e2c7f7487ba32",
