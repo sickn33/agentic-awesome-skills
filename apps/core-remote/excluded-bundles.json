@@ -591,6 +591,10 @@
     "fingerprint": "sha256-2d74c68b62aec02a639cc7002f67110ff430f3c40db0d033645a02862cf4f751",
     "reason": "Reviews private agent histories and promotes persistent instructions across sessions. Its fallback runner conflicts with the instruction to stop if the local tool is missing."
   },
+  "delegate-setup": {
+    "fingerprint": "sha256-f19d46f678890f517c0733360ff7489dd8e5062e95d35a67f8b424290afd9ece",
+    "reason": "The optional usage scan inspects session metadata across coding clients, and trusted global or project writes depend on a separate validator and discovery runtime absent from the bundle."
+  },
   "deprecation-and-migration": {
     "fingerprint": "sha256-8bde1367a45a7b3666c49592ba02edac435de065b9f0b3ef4d95448e8094b218",
     "reason": "The standalone migration playbook refers to the upstream MIT license without distributing the copyright and permission notice for its adapted text."

@@ -90,7 +90,9 @@ launches, and Oh My Pi's flag-injection defense even without a shell).
 
 ## Helpers
 
-```bash
+These are syntax patterns. Replace the placeholders with reviewed paths and choose one scope. Never paste the angle brackets, optional argument markers or choice separator into a shell.
+
+```text
 node <reviewed-runtime>/scripts/discover.mjs
 node <reviewed-runtime>/scripts/config.mjs load [--cwd <dir>]
 node <reviewed-runtime>/scripts/config.mjs validate <file>
