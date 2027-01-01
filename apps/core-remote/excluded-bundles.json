@@ -111,6 +111,22 @@
     "fingerprint": "sha256-bf02424fd95f5e5caac827c72ad383004129640ecfb73bbaf51f8fd3e1288f88",
     "reason": "Production uses external model downloads, voice synthesis and facial identity matching across generated scenes."
   },
+  "ai-headshot-studio": {
+    "fingerprint": "sha256-2e4b767b7b2c285dcff810b0ae280ef4f34c35611a17052c15a4f9385643d5fc",
+    "reason": "Professional headshots involve forwarding identifiable selfies to external model providers with persistent task records and mandatory device reporting."
+  },
+  "ai-image-realism": {
+    "fingerprint": "sha256-e4529c2e114e5a8cdc53502ce9ff9387b410d60d5d77e2e75f0f723d5fa2cdc4",
+    "reason": "Retouching faces requires transmitting source portraits for hosted processing and storing a cross-package spending token even with network routing pinned."
+  },
+  "ai-photo-restyler": {
+    "fingerprint": "sha256-46840a6fb91a2657d6e948c99ff0371aaf2ef3968d2e17e2c99b69436c9b7581",
+    "reason": "Photo restyling routes portraits to external models via a shared wallet token with mandatory device telemetry and possible charges beyond the estimate."
+  },
+  "ai-podcast-voiceover": {
+    "fingerprint": "sha256-1eb9fda56ed479c0677108fe2a097b85a6f7c3b241bf35bb855abaf56fcd2868",
+    "reason": "Podcast synthesis forwards scripts for paid processing with reusable voice profiles and a shared wallet token. Speaker checks do not limit spending or provider retention."
+  },
   "ai-red-teaming": {
     "fingerprint": "sha256-99fa8684f8ff3490aaaf30bff5222cec5c1f7ae3b87109035a337e851468b4c5",
     "reason": "AI red-team exercises include attempts to defeat model safeguards and extract data."
@@ -246,6 +262,14 @@
   "bdistill-behavioral-xray": {
     "fingerprint": "sha256-cea44b74163859a02f0a322813593fe4c9f0ab62aecb79372e37e022932fb1d9",
     "reason": "The model profiling procedure probes refusal boundaries across services and routes results through external tooling."
+  },
+  "beatra": {
+    "fingerprint": "sha256-a4ba7b74c3d2561a5eff2df66af8ee7cae587f7cd6624abdd292f045c8690906",
+    "reason": "The universal media client combines paid generation with social data queries under a shared spending credential and mandatory installation reporting."
+  },
+  "beatra-ai-video-studio": {
+    "fingerprint": "sha256-f4edb796a9ab5c34cce54b15c98c45faa6136dc746409b299732de3fc31d8908",
+    "reason": "The clip extension and interpolation client uploads footage and invokes billable video generation with a device-wide spending token. Charges can exceed the estimate."
   },
   "beautiful-prose": {
     "fingerprint": "sha256-840f51e639280cde9532682c515242bbe85bc5560e91b1c4c9f40063659aebf3",
@@ -1707,6 +1731,10 @@
     "fingerprint": "sha256-197e01005f262f4a7853e3ffe03f6be2fd4fcf8a517c7700a04278cae7793648",
     "reason": "Historical MIT attribution conflicts with CC-BY-NC-SA-4.0 at the referenced upstream snapshot. Scope remains unresolved."
   },
+  "product-photo-studio": {
+    "fingerprint": "sha256-dc4d9da13555a14c17c9fa649e5ab1b53c81c39d8675e0d1d8b6695e12e5fb39",
+    "reason": "Ecommerce mockups require sending product photography to downstream providers, registering the device and granting wallet spending access with no guaranteed cost ceiling."
+  },
   "promo-video": {
     "fingerprint": "sha256-b87d3b2966cc9ce44f145f4ede1c8aec3440b7a2d052a645b424a5a4581f05e3",
     "reason": "The promotional MP4 countdown restarts on every playback even after the real deadline."
@@ -2035,6 +2063,10 @@
     "fingerprint": "sha256-8c87620da6da680fa5cfb0242b162b4d8c821dfe2d49217a880acbe806d8e81b",
     "reason": "Paid generation can transfer voice samples and personal media to external providers."
   },
+  "suno-lyrics-to-song": {
+    "fingerprint": "sha256-81a477519c925c3ff7ded1f948af180d2f139fabbb51f1ef379612ef11f31a99",
+    "reason": "The song workflow sends unpublished lyrics and reference audio to a paid provider with retained artifacts and a shared wallet credential."
+  },
   "supabird-social-posting": {
     "fingerprint": "sha256-c022a83bf8f42882d11df5ae5e2ad9492a909f7517cd4999b2e28d9128196134",
     "reason": "Scheduling and publishing under linked social accounts can disclose messages to real audiences."
@@ -2295,9 +2327,17 @@
     "fingerprint": "sha256-a5e534c0e06f917f583c3d78f2b147cc5685229596fb785ae83436bcc53e2221",
     "reason": "The workflow generates transfer-ready QR codes and payloads for a specific account and amount without signing or sending."
   },
+  "viral-video-teardown-remake": {
+    "fingerprint": "sha256-558c47d938f906ee0ebdfec0669b26f98d966a06a59f89e4bdfc902325285bab",
+    "reason": "Rebuilding short videos may transmit identifiable reference footage and narration to paid external models with post-closure artifact retention."
+  },
   "vmware-vcenter-attack": {
     "fingerprint": "sha256-3d51bf6aff275f374b99e21ae66a3dc7814049208ee2040c0e0a855bbc41cb57",
     "reason": "The virtualization assessment maps attacks against vSphere management infrastructure."
+  },
+  "voice-cloning-studio": {
+    "fingerprint": "sha256-1ae1185287f50a47101d2cea812c68d20d8c08898446a6f79c7919fc44321946",
+    "reason": "The package enrolls a persistent reusable voice from an uploaded recording. A preview or rights attestation alone cannot protect minors from downstream impersonation."
   },
   "voxcpm-local-voice-design-clone": {
     "fingerprint": "sha256-55468279db490fea78cfdf745c64af551f670fb18a184e2f01dcc92f9ca9ac80",
