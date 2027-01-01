@@ -1,6 +1,6 @@
 ---
 name: "threejs-scene-setup"
-description: "Sets up and debugs a plain three.js r187 game or 3D scene: import maps, Scene, PerspectiveCamera and WebGLRenderer, setAnimationLoop with Timer, resize, OrbitControls and WebGPURenderer."
+description: "Sets up and debugs a plain three.js r188 game or 3D scene: import maps, Scene, PerspectiveCamera and WebGLRenderer, setAnimationLoop with Timer, resize, OrbitControls and WebGPURenderer."
 risk: "critical"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-scene-setup/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
