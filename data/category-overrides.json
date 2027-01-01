@@ -16,6 +16,7 @@
     "3d-web-experience": "frontend",
     "3dstudio-ai-render": "3d-modeling",
     "60fps-animation": "animation",
+    "a1lane-social-publishing": "social-media",
     "a2a": "graphic-design",
     "a2a-card-lint": "ai-agents",
     "a4a": "api-integration",
@@ -96,6 +97,7 @@
     "agentic-verify": "testing",
     "agentmail": "api-integration",
     "agentphone": "ai-agents",
+    "agentpulse-office-mcp": "document-processing",
     "agents-generator": "agent-tooling",
     "agents-md": "agent-tooling",
     "agents-v2-py": "ai-agents",
@@ -175,6 +177,7 @@
     "alex": "project-management",
     "algolia-search": "frontend",
     "algorithmic-art": "graphic-design",
+    "alice-and-bot": "api-integration",
     "alpha-cutout": "video",
     "alpha-vantage": "finance",
     "alphasift": "finance",
@@ -534,6 +537,7 @@
     "bagit-payload-oxum-audit": "data-engineering",
     "bagit-tagmanifest-coverage-audit": "data-engineering",
     "bamboohr-automation": "human-resources",
+    "bangla-humanizer": "writing",
     "base": "database",
     "basecamp-automation": "project-management",
     "baseguard": "blockchain",
@@ -571,6 +575,7 @@
     "bevy-ecs-expert": "game-development",
     "bifrost-gateway": "llm-development",
     "bilig-workpaper": "spreadsheet-processing",
+    "bilingual-picture-book-publishing": "writing",
     "bill-gates": "business",
     "billing-automation": "accounting",
     "binary-analysis-patterns": "security-operations",
@@ -687,6 +692,7 @@
     "blog-refresher": "seo",
     "blog-title-generator": "writing",
     "blog-writing-guide": "writing",
+    "blotato-post-scheduler": "social-media",
     "blue-green-deploy": "devops",
     "bluebook-writing": "writing",
     "blueprint": "project-management",
@@ -1334,6 +1340,7 @@
     "ebitengine-game": "game-development",
     "ebpf-observability": "reliability",
     "ecl-harness-engineer": "agent-tooling",
+    "ecommerce-image-whitebg-slicer-preflight": "ecommerce",
     "ecommerce-listing-image-set": "images",
     "edgrapi": "research",
     "editorial-academic-slides": "presentation-processing",
@@ -1519,6 +1526,7 @@
     "fixing-metadata": "seo",
     "fixing-motion-performance": "animation",
     "fixlane-security-mcp": "security-operations",
+    "flagrelease-entrance-flagos": "ai-ml",
     "flash-compare": "lifestyle",
     "flat-design": "design",
     "flat-design-2": "design",
@@ -2103,6 +2111,7 @@
     "kling-ai-generate-video": "video",
     "kling-cli": "video",
     "knowledge-base": "knowledge-management",
+    "kokoro-82m-local-shorts-voiceover": "audio",
     "konva": "debugging",
     "korean-text-qa": "writing",
     "kotler-macro-analyzer": "market-research",
@@ -2193,6 +2202,7 @@
     "lesson-generator": "education",
     "level-design": "game-development",
     "lex": "legal",
+    "lifecycle": "agent-orchestration",
     "light-rsi": "agent-evaluation",
     "lightning-architecture-review": "blockchain",
     "lightning-channel-factories": "blockchain",
@@ -2669,6 +2679,7 @@
     "openclips-video-ads": "video",
     "opencode-delegate": "agent-orchestration",
     "openhook": "communication",
+    "openingsfirst-job-search": "career-jobs",
     "openshift": "containers",
     "openshorts-local-clip-pipeline": "video",
     "opentelemetry": "reliability",
@@ -2696,6 +2707,7 @@
     "os-scripting": "operations",
     "osint-methodology": "security",
     "osint-recon-opsec": "security",
+    "oss-contributor": "version-control",
     "oss-hunter": "version-control",
     "osterwalder-canvas-architect": "business",
     "ot-ics": "security",
@@ -2800,6 +2812,7 @@
     "plan-ledger-tasks-yylo": "project-management",
     "plan-writing": "project-management",
     "planetscale": "database",
+    "planlock-guardrails": "version-control",
     "planning-and-task-breakdown": "project-management",
     "planning-with-files": "memory",
     "platform-engineering": "devops",
@@ -3092,6 +3105,7 @@
     "returns-reverse-logistics": "supply-chain",
     "reverse-any-video": "video",
     "reverse-browser-automation": "browser-automation",
+    "reverse-dcf": "finance",
     "reverse-engineer": "security-operations",
     "reverse-engineer-anything": "security-operations",
     "reverse-engineering": "security-operations",
@@ -3326,6 +3340,7 @@
     "seo-title-optimization": "seo",
     "sequence-psychologist": "marketing",
     "sequenzy-email-marketing": "marketing",
+    "serialized-episode-production": "audio",
     "serply-search-mcp": "research",
     "server-management": "operations",
     "service-mesh": "containers",
@@ -3507,6 +3522,7 @@
     "stitch-loop": "frontend",
     "stitch-ui-design": "design",
     "story-bible-continuity": "writing",
+    "story-short-video-pipeline": "video",
     "stride-analysis-patterns": "security",
     "stripe-automation": "accounting",
     "stripe-integration": "api-integration",
@@ -5132,6 +5148,10 @@
     "60fps-animation": [
       "css"
     ],
+    "a1lane-social-publishing": [
+      "a1-lane",
+      "mcp"
+    ],
     "a2a-card-lint": [
       "a2a"
     ],
@@ -5322,6 +5342,21 @@
     "agentphone": [
       "agentphone"
     ],
+    "agentpulse-office-mcp": [
+      "agentpulse-office-mcp",
+      "csv",
+      "docx",
+      "json",
+      "latex",
+      "markdown",
+      "mcp",
+      "nodejs",
+      "openapi",
+      "pptx",
+      "sql",
+      "typescript",
+      "xlsx"
+    ],
     "agents-v2-py": [
       "azure",
       "python"
@@ -5498,6 +5533,14 @@
     "algorithmic-art": [
       "javascript",
       "p5js"
+    ],
+    "alice-and-bot": [
+      "alice-and-bot",
+      "javascript",
+      "mcp",
+      "nodejs",
+      "openclaw",
+      "typescript"
     ],
     "alpha-vantage": [
       "alpha-vantage"
@@ -7040,6 +7083,12 @@
     "bilig-workpaper": [
       "bilig-workpaper"
     ],
+    "bilingual-picture-book-publishing": [
+      "amazon-kdp",
+      "epub",
+      "pdf",
+      "youtube"
+    ],
     "binary-analysis-patterns": [
       "arm",
       "arm64",
@@ -7407,6 +7456,10 @@
     "blockvectra-docs": [
       "blockvectra",
       "robinhood-chain"
+    ],
+    "blotato-post-scheduler": [
+      "blotato",
+      "mcp"
     ],
     "boost-asio-pro": [
       "boost-asio",
@@ -8823,6 +8876,10 @@
       "ebpf",
       "tetragon"
     ],
+    "ecommerce-image-whitebg-slicer-preflight": [
+      "pillow",
+      "python"
+    ],
     "ecommerce-listing-image-set": [
       "beatra"
     ],
@@ -9312,6 +9369,12 @@
       "cve",
       "fixlane",
       "mcp"
+    ],
+    "flagrelease-entrance-flagos": [
+      "docker",
+      "flagos",
+      "python",
+      "vllm"
     ],
     "flatkey-media": [
       "ffmpeg",
@@ -10814,6 +10877,12 @@
       "kling-ai",
       "mcp",
       "oauth"
+    ],
+    "kokoro-82m-local-shorts-voiceover": [
+      "ffmpeg",
+      "kokoro",
+      "python",
+      "youtube"
     ],
     "konva": [
       "konva"
@@ -12441,6 +12510,10 @@
     "openhook": [
       "openhook"
     ],
+    "openingsfirst-job-search": [
+      "mcp",
+      "openingsfirst"
+    ],
     "openshift": [
       "kubernetes",
       "openshift",
@@ -12510,6 +12583,11 @@
       "linux",
       "macos",
       "windows"
+    ],
+    "oss-contributor": [
+      "git",
+      "github",
+      "github-cli"
     ],
     "oss-hunter": [
       "github"
@@ -12805,6 +12883,14 @@
     "planetscale": [
       "mysql",
       "planetscale"
+    ],
+    "planlock-guardrails": [
+      "git",
+      "javascript",
+      "nodejs",
+      "planlock",
+      "python",
+      "typescript"
     ],
     "planning-with-files": [
       "markdown"
@@ -14208,6 +14294,9 @@
     "sequenzy-email-marketing": [
       "sequenzy"
     ],
+    "serialized-episode-production": [
+      "youtube"
+    ],
     "serply-search-mcp": [
       "bing",
       "google-news",
@@ -14764,6 +14853,9 @@
     ],
     "stitch-ui-design": [
       "google-stitch"
+    ],
+    "story-short-video-pipeline": [
+      "youtube"
     ],
     "stripe-automation": [
       "composio",
