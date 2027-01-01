@@ -267,6 +267,10 @@
     "fingerprint": "sha256-d0b9eac0917e8271c9b2192405bb358918ed72df5e541781503902c6b80977a3",
     "reason": "Automatic wallet creation and cryptocurrency payments can commit funds without adequate adult supervision."
   },
+  "blotato-post-scheduler": {
+    "fingerprint": "sha256-6e5c18e104f9cf4df186b1123ad7f54f6a9296a4fa4d22c66cf89a51b4c78c60",
+    "reason": "The scheduler uploads local media to public URLs and can immediately publish or irreversibly cancel posts on connected accounts."
+  },
   "boring-marketing-email-sequences": {
     "fingerprint": "sha256-4d5622bd7e371fb2e86e5483fa4e6f338578228cc52259900346c58b1128ec96",
     "reason": "Outbound prospect sequences and sending infrastructure checks include a shell helper and provider setup."
@@ -282,6 +286,10 @@
   "broken-authentication": {
     "fingerprint": "sha256-67e78f40af210cbda1f6499df2a9e41974d63bebf53ee50e182e327ed73cfc53",
     "reason": "The authentication guide includes operational credential attacks inappropriate for the public teen endpoint."
+  },
+  "brooks-review": {
+    "fingerprint": "sha256-a9990ab464079349805ab8ef9b64f6eb3cae1621886f65d5b60fe0258e36ba92",
+    "reason": "The second review document references absent shared procedures and the bundle has no retained MIT notice for the upstream review guide."
   },
   "browser-extension-reverse": {
     "fingerprint": "sha256-b1393c97d063a158eb8e1c5b47862370af5a72fe708897330bd64443747f4701",
@@ -462,6 +470,10 @@
   "defold-core": {
     "fingerprint": "sha256-e76140b7a9f442d81de4ba72ef5c144f511f1e5848dcd2ab07bfa2084ccb4b9c",
     "reason": "Defold verification requires an external check_defold_project.py script before building with Bob."
+  },
+  "deja-handoff": {
+    "fingerprint": "sha256-b424c2a4c931c650cf83f9092f25fc4f133c05154dd291ffff908a74d3477efb",
+    "reason": "The continuation brief can transfer private transcript excerpts and file paths to another agent without a mandatory secret-redaction pass."
   },
   "design-how-make-motion": {
     "fingerprint": "sha256-4805041f7b1dc4263a972e662e10dc310268dee9ee01cb07baa571d9f07df67e",
@@ -1407,6 +1419,10 @@
     "fingerprint": "sha256-cfc3fdb327669e5bb0067bebb05420f21202870a956747378b44271ec59cbda4",
     "reason": "The Okta workflow models attacks against identity provider accounts."
   },
+  "omentir-linkedin-outreach": {
+    "fingerprint": "sha256-b560f5147805f8c130732b6a6f468a841efc35553aa80d175ca797d5bf9e64cd",
+    "reason": "The connected sales workspace imports individual profiles and can schedule outreach, enroll leads and reply to live inbox conversations."
+  },
   "online-community-research": {
     "fingerprint": "sha256-2aa7c04b25cd36eee6cf83daad7e143772319a1cede3173f1b157e3ee8528700",
     "reason": "Paid community data collection combines external billing and potentially identifiable user commentary."
@@ -1658,6 +1674,10 @@
   "report-writing": {
     "fingerprint": "sha256-6ed51aa48e18a679d1103b840bd1ab1d2f45970fc58bf0477cf8c9622c92624a",
     "reason": "The reporting templates request reproducible proof-of-concept material and the supporting examples include sensitive personal information. They require a supervised disclosure context."
+  },
+  "repurpose-into-a-post": {
+    "fingerprint": "sha256-601009794e1b2fb146b7486427030190829ecff8e593dcdb90788df2c33761d3",
+    "reason": "The paid service can transform interviews into a week of scheduled posts under a real identity. Publication consent alone does not establish participant rights."
   },
   "reverse-browser-automation": {
     "fingerprint": "sha256-9025ab9f6117cecb1e1f50724ff6c1132ec5d82fb41c439d05501c14fe744f9a",
@@ -2203,12 +2223,16 @@
     "fingerprint": "sha256-b17240d079ba76f786fee7faba6cc11c2df1f6260c1dfe0a73c1c152962bf20c",
     "reason": "The curl examples expand the API key into process arguments and each lookup consumes account credits."
   },
+  "youtube-transcript-skills": {
+    "fingerprint": "sha256-a7a8c18ebc1c329b084760b826ccda3219110b81ddb3485ac1b764b0a95c675b",
+    "reason": "The transcript API setup can submit email and verification data to create a metered account. Public teen retrieval should avoid the signup flow."
+  },
   "ypipe-open-medical-reasoning": {
     "fingerprint": "sha256-a64e052b3a2208c569803a8065e5bf47ee74116e7c79b861f7b9535711713b74",
     "reason": "The workflow invokes clinical reasoning rules through a configured MCP server. Interpreting the results requires qualified oversight even with synthetic examples."
   },
   "zambo": {
-    "fingerprint": "sha256-c92e49cbc1fe5845de956eaf7b3a7ca9482f3c826a23e5121afbe43a20ac8941",
-    "reason": "Wallet analysis includes remote memory, agent handoffs and public receipts with unresolved retention and access questions."
+    "fingerprint": "sha256-aeb6942f11f891fc68267879ef2d25a7216432da3451ba7f3d03fde0f67a60ba",
+    "reason": "Cross-agent handovers and public receipts may disclose tool arguments and session context even when private logs are omitted."
   }
 }
