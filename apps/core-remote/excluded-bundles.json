@@ -1767,6 +1767,10 @@
     "fingerprint": "sha256-97b3215d29effc151cac7d022b6cf9e35ab363631489ddc8e3234bd723b7dafc",
     "reason": "Credential extraction and privilege escalation commands remain operational despite permission warnings."
   },
+  "product-engineering-start-here": {
+    "fingerprint": "sha256-8b7c3d582faada63d53aeeb2a89b5618681232b1f4ddce765adff2a5b6a7459b",
+    "reason": "The start guide can initialize Git repositories, pull upstream changes and rewrite persistent agent instructions during what appears to be orientation."
+  },
   "product-manager": {
     "fingerprint": "sha256-197e01005f262f4a7853e3ffe03f6be2fd4fcf8a517c7700a04278cae7793648",
     "reason": "Historical MIT attribution conflicts with CC-BY-NC-SA-4.0 at the referenced upstream snapshot. Scope remains unresolved."
@@ -2216,8 +2220,8 @@
     "reason": "The guide is scoped to identifying weaknesses across live web application categories and requires written testing authorization."
   },
   "tower-defense": {
-    "fingerprint": "sha256-5dd8db9bcc81f9471aa26c21a903c4c8362e75297c4ce78bc3b339156e2ba7ce",
-    "reason": "Wave balancing calls an external td_curve_check.py script without prior review."
+    "fingerprint": "sha256-551e488c014d1b4b646a147d668f20b084597bdb47af4befcfd77224ba44b9bd",
+    "reason": "The wave pressure test requires an external Python checker. The version notes describe it as bundled, but this package contains only the guide and notices."
   },
   "traderspy-market-screener": {
     "fingerprint": "sha256-2fd3a7feae6c4db263b4726dba8578aadc97d0cc08bfa6c431239eff564c114e",
