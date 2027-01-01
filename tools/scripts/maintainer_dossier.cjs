@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { startChecks, chainguard } = require("../lib/chainguard-dossier");
 const { startSnapshot, codeRabbit } = require("../lib/coderabbit-dossier");
 const { startSkillSpector, skillSpector } = require("../lib/skillspector-dossier");
 const { promisify } = require("node:util");
@@ -141,7 +142,7 @@ function collectSkillTrees(ref, records, run = execute) {
 // Keep GitHub reads asynchronous so the optional batch can finish while the
 // existing PR identity checks run. Git object inspection remains sequential.
 function runDossierCommand(command, args, options) {
-  if (command !== "gh") return execute(command, args, options);
+  if (command !== "gh" && !(command === "git" && args[0] === "fetch")) return execute(command, args, options);
   return execAsync(command, args, {
     cwd: ROOT, timeout: 60000, maxBuffer: 32 * 1024 * 1024,
   }).then(({ stdout }) => stdout);
@@ -169,7 +170,8 @@ async function collectDossier(prs, repo, run, start, scanner) {
   const rows = [];
   const finishScanner = scanner(repo, prs);
   const scopes = new Map();
-  let snapshot, scans;
+  const checks = startChecks(run === runDossierCommand ? repo : "");
+  let snapshot, scans, guard;
   try {
     for (const number of prs) {
       const readPull = async () => JSON.parse(await run("gh", ["api", `repos/${repo}/pulls/${number}`]));
@@ -183,7 +185,8 @@ async function collectDossier(prs, repo, run, start, scanner) {
       )
         throw new Error("Invalid immutable PR identity");
       // Fetch the observed commits without writing the checkout's shared FETCH_HEAD.
-      run("git", ["fetch", "--no-tags", "--no-write-fetch-head", "origin", head, base]);
+      checks.read(head);
+      await run("git", ["fetch", "--no-tags", "--no-write-fetch-head", "origin", head, base]);
       const mergeBase = run("git", ["merge-base", base, head]).trim();
       const records = parseRawDiff(
         Buffer.from(
@@ -231,6 +234,7 @@ async function collectDossier(prs, repo, run, start, scanner) {
       });
     }
   } finally {
+    guard = checks.finish();
     scans = finishScanner();
     snapshot = finish();
   }
@@ -245,7 +249,7 @@ async function collectDossier(prs, repo, run, start, scanner) {
     prs: rows.map(row => ({
       relatedGuides: repo === "sickn33/agentic-awesome-skills" ? relatedGuides([...row.skills, ...row.previousSkills]) : [],
       monitorEvidence: advisory(reports, [...row.skills, ...row.previousSkills]),
-      ...row, codeRabbit: codeRabbit(row, snapshot),
+      ...row, chainguard: chainguard(row, guard), codeRabbit: codeRabbit(row, snapshot),
       skillSpector: skillSpector(row, scans.get(row.number), scopes.get(row.number)),
     })),
   };
@@ -257,6 +261,17 @@ async function main() {
     const prs = (args[at + 1] || "").split(",").map(Number);
     if (at < 0) throw new Error("Expected --prs");
     const report = await buildDossier(prs);
+    if (!process.env.CI) {
+      function scannerRevision(base, file) {
+        try { return execute("git", ["rev-parse", "--verify", base + ":" + file]).trim(); }
+        catch { return base; }
+      }
+      require("../lib/review-memory").remember(report.prs, row => ({
+        chainguard: scannerRevision(row.base, "tools/scripts/check_skill_pr.py"),
+        skillSpector: scannerRevision(row.base, ".github/workflows/skillspector-advisory.yml"),
+        codeRabbit: "coderabbitai-v1",
+      }));
+    }
     const output = JSON.stringify(report, null, 2) + "\n";
     const out = args.indexOf("--output");
     if (out >= 0) fs.writeFileSync(args[out + 1], output, { mode: 0o600 });
