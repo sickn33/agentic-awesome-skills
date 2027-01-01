@@ -8,8 +8,8 @@ source_repo: hsinbsj/electrical-skills
 source_type: community
 source_commit: 30c0955
 date_added: '2026-12-31'
-license: MIT
-license_source: https://github.com/hsinbsj/electrical-skills/blob/30c09550052eff38c23e0708f5f8ca6516dc4513/LICENSE
+license: CC BY-NC-SA 4.0
+license_source: https://github.com/hsinbsj/electrical-skills/blob/main/LICENSE
 compatibility: Documentation-based skill; no scripts or privileged tooling required.
   Works with any Agent Skills host (Claude Code, Codex, Cursor, Copilot, Gemini CLI).
   Safety red lines (LOTO lock-before-verify, DC bus discharge per manufacturer spec below 50 V) are part of the guidance.
