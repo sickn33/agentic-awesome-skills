@@ -3,7 +3,7 @@ name: unslop-dashboard
 description: "Restyle existing dashboards and kanban boards with Fintrack components while preserving every metric, status, navigation item and action."
 category: design
 technologies: [html, css, figma, tailwindcss]
-risk: safe
+risk: critical
 source: community
 source_type: community
 source_repo: yasirnoori/unslop-dashboard
@@ -96,6 +96,10 @@ The order matters. Color cannot save bad spacing, and good type looks wrong in a
 - Use native progress elements or the existing chart library. Include a text equivalent with values and units. Treat labels as plain text.
 - Color the part that matters and leave the rest grey.
 - Finish with counts in small white chips, a keyboard hint in the search field if the shortcut exists, and every relevant source date.
+
+## Safety and side effects
+
+Implementation edits components, styles or Figma frames. For a critique, stay read-only. For an authorized redesign, preserve unrelated work and keep edits within the selected screen. Verify the diff before delivery.
 
 ## Step 4: Build
 

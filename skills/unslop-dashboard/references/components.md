@@ -60,7 +60,7 @@ Radius 10 and a 1 px line. Reading order:
 3. **Amount**, 20/600, black. The number wins over the name because people scan for it.
 4. A line, then **date** left in black and **note** right in grey, at 11.5.
 
-IDs: if people look items up by them (orders, shipments, tickets), keep the ID small and grey at the right of the title: `<h3>Oak & Pine <small>SHP-2038</small></h3>`. If nobody would ever search by it, cut it and say so. Never show the same date twice.
+IDs: if people look items up by them (orders, shipments, tickets), keep the ID small and grey at the right of the title: `<h3>Oak & Pine <small>SHP-2038</small></h3>`. Keep all source IDs unless the user approves removal. Label distinct events separately even when dates coincide, such as Due Oct 1 and Paid Oct 1. Flag possible duplicates for review.
 
 ```html
 <article class="card">
