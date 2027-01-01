@@ -56,7 +56,12 @@ def api_key(env_file=None):
         return key
     candidate = env_file or (ROOT / ".env.local")
     if candidate.is_file() and not candidate.is_symlink():
-        for line in candidate.read_text(encoding="utf-8").splitlines():
+        try:
+            text = candidate.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            print("Warning: skipped unreadable local env file.", file=sys.stderr)
+            return ""
+        for line in text.splitlines():
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
@@ -82,7 +87,7 @@ def main(argv=None):
         queries = skill_queries(ROOT / "skills", args.skill)
     except ValueError as exc:
         parser.error(str(exc))
-    client = Exa(api_key(args.env_file), args.max_cost, args.dry_run)
+    client = Exa("" if args.dry_run else api_key(args.env_file), args.max_cost, args.dry_run)
     start = since(args.days)
     groups = [client.search(query, start_published_date=start, num_results=5,
                             contents={"highlights": {"maxCharacters": 500}}) for query in queries]

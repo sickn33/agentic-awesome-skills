@@ -325,6 +325,15 @@ class ContextTests(Offline):
             self.assertEqual(context.api_key(), "local-secret")
         with patch.object(context, "ROOT", self.root), patch.dict("os.environ", {"EXA_API_KEY": "", "CI": "true"}, clear=True):
             self.assertEqual(context.api_key(), "")
+        env_file.write_bytes(b"# caf\xe9\nEXA_API_KEY=bad\n")
+        self.skill("demo", "# Developer Demo\n")
+        with patch.object(context, "ROOT", self.root), patch.dict("os.environ", {"EXA_API_KEY": ""}, clear=True):
+            self.assertEqual(context.api_key(), "")
+            dry = json.loads(capture(context.main, ["--skill", "demo", "--dry-run", "--json"]))
+            self.assertEqual(dry["telemetry"]["exaReason"], "Dry run")
+        with patch.object(context, "ROOT", self.root), patch.dict("os.environ", {"EXA_API_KEY": ""}, clear=True), \
+             patch.object(Path, "read_text", side_effect=OSError("denied")):
+            self.assertEqual(context.api_key(), "")
 
 
 if __name__ == "__main__":
