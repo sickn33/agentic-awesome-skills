@@ -1527,6 +1527,10 @@
     "fingerprint": "sha256-e91d96f3296763e6455f519edab582c996ddba5ea8a677db818c7bd97d22ae59",
     "reason": "The gateway guide provisions branch infrastructure and spends prepaid inference credits with credentials covering descendants."
   },
+  "neon-functions": {
+    "fingerprint": "sha256-095bbaadf8f14bd146fa3da161d83581df1061f7cbad78f463bdbef09a12cfd3",
+    "reason": "The deployment path provisions a public database-backed service, consumes metered model calls and configures external telemetry with live credentials."
+  },
   "neon-object-storage": {
     "fingerprint": "sha256-c5b5cbc79b8539ceb63ea384d32c59de393549e515a8c6fa43a79b4fc1a130eb",
     "reason": "The deployment provisions public buckets and pulls credentials that can access descendant branches with inherited production objects."

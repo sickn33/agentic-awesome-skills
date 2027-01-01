@@ -21,7 +21,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 type Wire = (ws: WebSocket) => void;
 
 export function createNeonWebSocket(app: Hono, baseUrl = "http://localhost") {
-  const wss = new WebSocketServer({ noServer: true });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
   // Correlate a handshake to its route handler via the per-request env object identity.
   const pending = new Map<unknown, Wire>();
 
@@ -29,7 +29,7 @@ export function createNeonWebSocket(app: Hono, baseUrl = "http://localhost") {
     if (c.req.header("upgrade")?.toLowerCase() !== "websocket") return;
     const url = c.req.url;
     pending.set(c.env, (ws) => {
-      const onError = options?.onError ?? ((e: unknown) => console.error(e));
+      const onError = options?.onError ?? (() => console.error("WebSocket event failed"));
       const ctx = new WSContext<WebSocket>({
         send: (data, opts) => ws.send(data, { compress: opts?.compress }),
         close: (code, reason) => ws.close(code, reason),
@@ -82,7 +82,9 @@ export function createNeonWebSocket(app: Hono, baseUrl = "http://localhost") {
   const handler = {
     fetch: (request: Request) => app.fetch(request),
     async upgrade(req: IncomingMessage, socket: Duplex, head: Buffer) {
-      const url = new URL(req.url ?? "/", baseUrl);
+      socket.on("error", () => socket.destroy());
+      if (req.url !== "/ws" || req.method !== "GET") return void socket.destroy();
+      const url = new URL(req.url, baseUrl);
       const headers = new Headers();
       for (const [key, value] of Object.entries(req.headers)) {
         if (value) headers.append(key, Array.isArray(value) ? value[0] : value);
@@ -94,7 +96,7 @@ export function createNeonWebSocket(app: Hono, baseUrl = "http://localhost") {
       catch { pending.delete(env); socket.destroy(); return; }
       const wire = pending.get(env);
       pending.delete(env);
-      if (!wire) {
+      if (!wire || !response.ok) {
         socket.end(`HTTP/1.1 ${response.status} ${STATUS_CODES[response.status] ?? ""}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
         return;
       }
@@ -110,7 +112,7 @@ How it works: the `upgrade` handler runs the handshake request through `app.requ
 
 ## Usage
 
-Because the handshake is routed through `app.request`, **auth and other gating are just normal Hono middleware on the route** — verify the `?token=` and return 401 before the upgrade:
+Because the handshake is routed through `app.request`, **auth and other gating are just normal Hono middleware on the route** — check the exact origin and the secure session cookie before the upgrade. Implement the verifier and close sessions on expiry or revocation.
 
 ```typescript
 // src/index.ts
@@ -125,7 +127,8 @@ app.get("/", (c) => c.text("ok"));
 app.get(
   "/ws",
   async (c, next) => {
-    const identity = await verifyToken(c.req.query("token")); // your JWT check
+    if (c.req.header("origin") !== "https://app.example.org") return c.text("Forbidden", 403);
+    const identity = await verifySession(c.req.header("cookie"), "chat:read");
     if (!identity) return c.text("Unauthorized", 401);
     await next();
   },
@@ -146,4 +149,30 @@ export default handler; // Neon's { fetch, upgrade } contract
 - **Fan-out and reconnect still apply.** This adapter only covers the per-isolate handshake. For a genuinely shared chat across isolates, broadcast with Postgres `LISTEN`/`NOTIFY`, and have clients reconnect with backoff — see [Fan-out across isolates](../SKILL.md#fan-out-across-isolates-do-not-skip-this) and [Client must reconnect](../SKILL.md#client-must-reconnect).
 - **Node-only globals.** Relies on `Event`, `MessageEvent`, and `CloseEvent` (all present on Neon's Node 24 runtime). `ErrorEvent` is intentionally avoided since it isn't a Node global.
 
-Authenticate the WebSocket Origin and tenant scope as well as the token. Enforce payload/connection limits and handle rejected async callbacks; this adapter is a version-dependent sketch, not a maintained Hono runtime adapter.
+Verify the WebSocket origin, session and tenant scope. Enforce payload/connection limits and handle rejected async callbacks; this adapter is a version-dependent sketch, not a maintained Hono runtime adapter.
+
+## Adaptation notice
+
+The Neon adapter adapts [Hono Node WS](https://github.com/honojs/middleware/tree/b5c3059c56a16dee6940e04ad20fe3d00c992e85/packages/node-ws) to a runtime-provided handshake. This version also constrains requests and payloads.
+
+MIT License
+
+Copyright (c) 2022 - present, Yusuke Wada and Hono contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
