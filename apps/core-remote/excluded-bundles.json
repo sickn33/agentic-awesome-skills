@@ -1203,6 +1203,10 @@
     "fingerprint": "sha256-06d9e8d7bee8b9fc35691326e997f102d70e6168a01eff0db14f3bca86299a3b",
     "reason": "Paid generation sends reference images to Imagera and can reuse saved likenesses or voices. It requires separate spending authority and subject consent."
   },
+  "independent-review": {
+    "fingerprint": "sha256-11d0b251055c5712afc58a2aac5340dd2e1351c189d713fc4aa899c3e3d67ba6",
+    "reason": "The helper sends a complete repository review to a separately authenticated AI CLI. Its inputs can include historical credentials, author metadata and private working files."
+  },
   "instagram": {
     "fingerprint": "sha256-9205f0263903ad11bb8dc407dc154445d29bb203f7c3fb5c8e579dc62b8a113b",
     "reason": "The 31-file account toolkit retains plaintext tokens and includes an upload path for local media. Disabled scheduling and preview defaults reduce exposure but the package still needs account-level safeguards."
@@ -1974,6 +1978,10 @@
   "shapers-x402": {
     "fingerprint": "sha256-b9aa810bc0707a8d33f93a0a6953b3857d8f429989a613c213823018e5cebc34",
     "reason": "Paid candidate searches require a wallet and settle actual USDC on Base mainnet."
+  },
+  "ship-check": {
+    "fingerprint": "sha256-f3c83c2b8462e2b9aef3830a8896333d970dbc092b5b29c6825f63fc23984b6a",
+    "reason": "The release packet workflow edits persistent agent instructions and can share unreleased source, untracked data and deleted history with an external reviewer account."
   },
   "shipping-and-launch": {
     "fingerprint": "sha256-ef2403f11cc9e0e154e93032a876960e399cd3eb27845d8e5202d618cb313b4e",

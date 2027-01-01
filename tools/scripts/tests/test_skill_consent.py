@@ -161,6 +161,42 @@ class HelperConsentTests(unittest.TestCase):
                     output = self.invoke(sys.executable, "-IB", script, *args, status=2)
                     self.assertRegex(output, r"--reviewer|--model")
 
+    def test_review_helpers_reject_invalid_scope_and_reduced_checks_offline(self):
+        for skill in ("ship-check", "independent-review"):
+            script = SKILLS / skill / "scripts/review.py"
+            for arg in ("--subject=--help", "--subject=A..-B", "--subject=A...B",
+                        "--subject=A..", "--min-chars=0", "--allow-short", "--max-turns=0"):
+                with self.subTest(skill=skill, arg=arg):
+                    self.invoke(sys.executable, "-IB", script, "--subject-only", arg, status=2)
+
+    def test_review_evidence_requires_a_completed_read_only_round(self):
+        events = [
+            {"type": "item.completed", "item": {"type": "command_execution",
+                                                "status": "completed", "exit_code": 0}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": "review"}},
+            {"type": "turn.completed"},
+        ]
+        for skill in ("ship-check", "independent-review"):
+            script = SKILLS / skill / "scripts/review.py"
+            # Load only the event parser, with synthetic JSON and no CLI or repository access.
+            tree = ast.parse(script.read_bytes())
+            parser = next(node for node in tree.body if isinstance(node, ast.ClassDef)
+                          and node.name == "CodexEvents")
+            context = {"io": io, "json": json}
+            exec(compile(ast.Module(body=[parser], type_ignores=[]), str(script), "exec"), context)
+
+            def failure(records):
+                raw = "\n".join(json.dumps(record) for record in records)
+                return context["CodexEvents"](raw).failure()
+
+            with self.subTest(skill=skill):
+                self.assertFalse(failure(events))
+                self.assertTrue(failure(events[:-1]))
+                self.assertTrue(failure(events[1:]))
+                self.assertTrue(failure([*events, {"type": "turn.started"}]))
+                for kind in ("file_change", "mcp_tool_call", "web_search", "unknown"):
+                    self.assertTrue(failure([{"type": "item.started", "item": {"type": kind}}, *events]))
+
     def test_notebooklm_ordinary_runner_cannot_bootstrap(self):
         scripts = self.root / "notebooklm/scripts"
         scripts.mkdir(parents=True)
