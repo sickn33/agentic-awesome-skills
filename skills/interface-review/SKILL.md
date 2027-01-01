@@ -87,13 +87,13 @@ Give every finding one status:
 
 Status by cause, not by location. A finding a changed line causes is `Introduced` or `Regression` wherever it surfaces, including an untouched consumer of a changed token. A finding the change neither created nor worsened is `Pre-existing`, even three lines from a hunk.
 
-To check whether a line predates the change, blame the reviewed range. A `^` prefix marks a line unchanged since the base:
+To check whether a line predates the change, set `REVIEW_HEAD` to the verified commit ID and blame the reviewed range. Substitute the actual line and path. A `^` prefix marks a line unchanged since the base:
 
 ```bash
-git blame -L <line>,<line> "$BASE"..<head-ref> -- path/to/file
+git blame -L 42,42 "$BASE..$REVIEW_HEAD" -- path/to/file
 ```
 
-For uncommitted work, drop the range. A line marked `Not Committed Yet` or blamed on a commit inside `$BASE..HEAD` belongs to the change.
+For uncommitted work, drop the range. For staged changes inspect the index instead of the worktree. A line marked `Not Committed Yet` or blamed on a commit inside `$BASE..HEAD` belongs to the change.
 
 ## 6. Hold the change to its stated intent
 
@@ -118,7 +118,7 @@ If `better-interface` is unavailable, report the scope block and the files in sc
 
 A change review is read-only, including the checkout. `git fetch` writes only to `.git` and is permitted. `gh pr checkout`, `git checkout`, `git switch` and `git stash` rewrite the files the author has open, so they are never permitted. Fetch pull request refs and read them in place.
 
-Rendered verification is opt-in here, in place of `better-interface`'s **Verify what can be verified**. Mark visual and runtime claims **Not verified** unless the project exposes a cheap preview or the user asks for a rendered review. A removal read off the diff with nothing replacing it is a source finding and needs no render. For `working` and `branch`, the checkout already is the head, so render it in place. For any other target, render an isolated worktree such as `git worktree add /tmp/review-<n> refs/remotes/pr/<n>` and remove it when done.
+Rendered verification is opt-in here, in place of `better-interface`'s **Verify what can be verified**. Mark visual and runtime claims **Not verified** unless the project exposes a cheap preview or the user asks for a rendered review. A removal read off the diff with nothing replacing it is a source finding and needs no render. Use only a trusted preview of the exact state in scope, including the index alone for staged work. Opening a pull request never authorizes executing its code. If a render needs execution, obtain approval and isolate the reviewed revision from secrets, untrusted network access and existing work. Report the check as unverified when this is unavailable.
 
 ## Before you finish
 
@@ -177,4 +177,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. AAS also clarifies revision selection, focus indicators and unverified checks in the support files.
