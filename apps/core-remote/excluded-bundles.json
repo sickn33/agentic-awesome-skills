@@ -247,6 +247,10 @@
     "fingerprint": "sha256-4a8be06b100a0fdf89f7ccc6912bc0cd1a32bbb426b1689dfd2f0ef7183ddadf",
     "reason": "Paid lead enrichment combines hiring posts and public developer contact information for sales prospecting."
   },
+  "babysit-pr": {
+    "fingerprint": "sha256-61a74c5c3d3a1b09dd391ad88c4f6dd2ccc81657a92cd90953b9eb1247e252f6",
+    "reason": "The review loop pushes fixes, posts public replies and resolves remote threads through authenticated forge accounts. The upstream MIT notice is missing."
+  },
   "backend-development-feature-development": {
     "fingerprint": "sha256-bf5e0ff071f2b3337519fa67fbb5ff2a803e1e6485d6fd4bc34fc4fafac81b84",
     "reason": "Step 8 delegates penetration testing without specifying authorized targets or containment."
