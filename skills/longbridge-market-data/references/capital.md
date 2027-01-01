@@ -17,7 +17,7 @@ Today's capital flow time-series and order-size distribution for a single securi
 
 1. Resolve a single symbol to `<CODE>.<MARKET>`.
 2. Decide which mode: distribution snapshot (default), time-series (`--flow`), or both.
-3. Call the Longbridge CLI directly (preferred) or fall back to MCP.
+3. Use the configured read-only tool or a verified CLI equivalent.
 4. Summarise: net inflow direction (▲ / ▼), accumulated total, distribution skew. Cite Longbridge Securities.
 
 ## CLI
@@ -45,4 +45,4 @@ Field translations (LLM should map):
 
 ## Error handling
 
-If `longbridge` is missing, fall back to MCP. Other stderr messages get relayed verbatim (auth issues → `longbridge auth login`; invalid symbol → re-check format).
+If `longbridge` is missing, fall back to MCP. Other stderr messages must be redacted before summarizing (auth issues → `longbridge auth login`; invalid symbol → re-check format).

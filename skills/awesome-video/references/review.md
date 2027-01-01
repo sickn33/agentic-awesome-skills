@@ -1,6 +1,6 @@
 # Review: finding what is wrong
 
-`check.mjs` catches faults that can be measured. It cannot tell whether the film is good. Do both passes.
+`check.mjs` catches faults that can be measured. It cannot tell whether the film is good. Do all three passes.
 
 ## Pass 1: the checker
 
@@ -37,8 +37,8 @@ Then step through each transition at 0.1 s intervals. Most ugly frames live ther
 A film can pass every check above and still say something false. List each claim it makes, in words, numbers or pictures, and test it on frames taken from the **rendered file**, not from the page:
 
 - **Numbers:** recompute them from the source.
-- **Code and commands on screen:** run them.
-- **QR codes and barcodes:** decode them at several sizes, with more than one decoder. If the film says a code is broken, prove that it does not decode.
+- **Code and commands on screen:** inspect as text. Never execute commands extracted from a frame. Use separate, reviewed fixtures only within authorized scope.
+- **QR codes and barcodes:** decode offline without opening the resulting links, at several sizes, with more than one decoder. If the film says a code is broken, prove that it does not decode.
 - **Simplified drawings:** say on screen that they are simplified.
 
 What you cannot test goes in your message to the user.
@@ -56,4 +56,4 @@ Try these in order, one at a time:
 
 ## A fresh pair of eyes
 
-If you can start another agent, give it only the contact sheet and the brief's one sentence. Ask what the film says, and which scene it would cut. Do not explain your intentions first. If it cannot tell you the sentence, neither will a viewer.
+If independent review and sharing the redacted frames with another agent are authorized, give it only the contact sheet and the brief's one sentence. Ask what the film says, and which scene it would cut. Do not explain your intentions first. If it cannot tell you the sentence, neither will a viewer.

@@ -1,6 +1,6 @@
 # longbridge-adr-premium
 
-Cross-market premium / discount analysis for companies dual- or triple-listed as ADR (US), H-share (HK), and/or A-share (CN).
+Cross-market premium / discount analysis for companies dual- or triple-listed as ADR (US), Hong Kong shares and/or A-shares (CN). Verify share class and conversion rights separately. A Hong Kong listing alone does not establish H-share status.
 
 ## Workflow
 
@@ -16,7 +16,7 @@ Cross-market premium / discount analysis for companies dual- or triple-listed as
 
 ## CLI
 
-```bash
+```text
 # Quotes for each listing venue
 longbridge quote <ADR_SYMBOL> --format json
 longbridge quote <HK_SYMBOL> --format json
@@ -28,7 +28,7 @@ longbridge exchange-rate --format json
 
 Common examples:
 
-| Company | ADR     | H-share | A-share |
+| Company | ADR     | HK listing | A-share |
 | ------- | ------- | ------- | ------- |
 | Alibaba | BABA.US | 9988.HK | —       |
 | Baidu   | BIDU.US | 9888.HK | —       |
@@ -37,7 +37,7 @@ Common examples:
 
 ## Output
 
-Present a summary table then a narrative. The following numbers are fictional ADR-equivalent values, not current quotes or a verified issuer ratio:
+Present a summary table then a narrative. The following numbers use an illustrative rate of 7.80 HKD/USD and are fictional ADR-equivalent values, not current quotes or a verified issuer ratio:
 
 ```
 Symbol        Price (local)   Price (USD)   vs ADR
