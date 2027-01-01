@@ -12,11 +12,12 @@ on:
         description: Radar mode
       max_cost_usd:
         type: string
-        default: '12.00'
+        default: '5.50'
         description: Maximum accounted spend in USD
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: exa-radar
@@ -33,6 +34,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /tools/scripts/exa_monthly_budget.py
             /tools/scripts/exa_client.py
             /tools/scripts/exa_radar.py
             /tools/config/exa-radar-config.json
@@ -44,11 +46,17 @@ jobs:
           key: exa-radar-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             exa-radar-v1-
+      - name: Reserve monthly Exa allowance
+        id: budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_COST: ${{ inputs.max_cost_usd || '5.50' }}
+        run: python3 -I tools/scripts/exa_monthly_budget.py exa-radar.yml
       - name: Run read-only radar
         env:
-          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          EXA_API_KEY: ${{ steps.budget.outputs.amount && steps.budget.outputs.amount != '0' && secrets.EXA_API_KEY || '' }}
           MODE: ${{ inputs.mode || 'all' }}
-          MAX_COST: ${{ inputs.max_cost_usd || '12.00' }}
+          MAX_COST: ${{ steps.budget.outputs.amount || '0' }}
         run: |
           python3 -I tools/scripts/exa_radar.py --mode="$MODE" --max-cost="$MAX_COST" \
             --output .tmp/exa-radar-report --state .tmp/exa-radar-state/radar-state.json

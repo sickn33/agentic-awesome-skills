@@ -234,6 +234,8 @@ async function collectDossier(prs, repo, run, start, scanner) {
     scans = finishScanner();
     snapshot = finish();
   }
+  const { readReports, advisory } = require("../lib/maintenance-evidence");
+  const reports = repo === "sickn33/agentic-awesome-skills" ? readReports() : [];
   return {
     schemaVersion: 1,
     repository: repo,
@@ -241,6 +243,7 @@ async function collectDossier(prs, repo, run, start, scanner) {
     authority:
       "Review material only; exact-head semantic review and protected gates still required",
     prs: rows.map(row => ({
+      monitorEvidence: advisory(reports, [...row.skills, ...row.previousSkills]),
       ...row, codeRabbit: codeRabbit(row, snapshot),
       skillSpector: skillSpector(row, scans.get(row.number), scopes.get(row.number)),
     })),

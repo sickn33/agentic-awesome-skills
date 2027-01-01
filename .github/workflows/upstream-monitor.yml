@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: upstream-monitor
@@ -25,6 +26,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /tools/scripts/exa_monthly_budget.py
             /tools/scripts/upstream_monitor.py
             /tools/scripts/upstream_exa.py
             /data/source-credits.json
@@ -47,10 +49,15 @@ jobs:
         run: |
           python3 -I tools/scripts/upstream_monitor.py --scope "$SCOPE" \
             --state .tmp/monitor-state/seen.json --output .tmp/monitor-report
+      - name: Reserve monthly Exa allowance
+        id: budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/scripts/exa_monthly_budget.py upstream-monitor.yml
       - name: Enrich report with Exa and build triage queue
         if: always() && steps.github_monitor.outcome != 'cancelled'
         env:
-          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          EXA_API_KEY: ${{ steps.budget.outputs.amount && steps.budget.outputs.amount != '0' && secrets.EXA_API_KEY || '' }}
           EXA_MAX_COST_USD: "3.00"
           EXA_MAX_SEARCH: "60"
           EXA_MAX_CONTENTS: "250"
