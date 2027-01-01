@@ -1,7 +1,7 @@
 ---
 name: app-lifecycle
 description: 'Planning a SaaS stage, ''what''s next'', ''where are we'', calling a stage done: the detailed path from an idea to production, each stage with its done-when.'
-risk: safe
+risk: critical
 source: https://github.com/phuryn/product-engineering
 source_repo: phuryn/product-engineering
 source_type: official
@@ -18,6 +18,8 @@ category: development
 ## Operational boundaries
 
 Keep the scope, sandbox, credentials and approval settings supplied by the user or host. Obtain authorization before delegating, exposing project files to another provider, enabling connectors or hooks, using paid services or deploying. Use synthetic or redacted inputs for examples. Keep security reviews static and defensive, with findings and fixes grounded in source inspection.
+
+A planning request authorizes analysis only. Obtain separate, scoped approval for writes, account changes, migrations, public access, pushes, billing and each deployment target. Confirm the exact project, environment and rollback plan before acting. Stop on ambiguous outcomes. Keep secrets in private, ignored files or a secret store controlled by the owner. Never copy them into chat, screenshots, commands or logs. Review any external pack before use and obtain approval before installation. In AAS the upstream `propose` skill is `product-engineering-propose`.
 
 ## When to Use
 
@@ -48,9 +50,9 @@ Planning a SaaS stage, 'what's next', 'where are we', calling a stage done: the 
 | 4 | Setup | the identity provider's development app (organizations on, in the organization shape), its test mode, the owner's own verification code and first test account; a development database project, the CLI reaching it by its connection string (never linked), the keys in `.env` | the app boots on development keys and the test sign-in prerequisites are ready |
 | 5 | The first real slice | sign-in landing on the member home, which sends a signed-out visitor to sign-in and back; workspaces, the first migration, the member's own resources, the public surface if there is one; committed browser journeys and core docs | two members of different workspaces can't see each other's data; each slice journey has an end-to-end test; the signed-in suite, signing in through the provider's own component with an account per role, passes twice in a row; and the architecture, flows, permissions and variables docs and the coverage map describe the slice |
 | 6 | Browser proof | browser proof of the permission matrix, extending stage 5's suite | every matrix row is exercised by a real member of its role; every page renders or refuses as expected for each role, another workspace's member and signed out; the owner has read the matrix |
-| 7 | Publish | the repository, the first deploy with its environment, `/health`. The URL is shared with nobody yet. From here, every push to the product branch is a deploy | the deployed `/health` reports the database |
+| 7 | Publish | the repository, the first deploy with its environment, `/health`. Keep the development deployment access-controlled for approved testers only. From here, every push to the product branch is a deploy | the deployed `/health` reports the database |
 | 8 | The front door, roles and plans | the landing at `/` and the legal pages made true, the same for every visitor and reading no session; the second role and plan limits where the shape has them; pricing where the product bills | a stranger could sign up and see true legal pages, their text approved by the owner, and every capacity derives from the plan module |
-| 9 | Go live | production resources and the production branch, with the custom domain on the production site; the first release, reviewed over the whole product | the production URL serves the reviewed commit, every runtime beside the app runs production's build on production's keys, `/health` answers ok, the served pages carry the identity provider's production publishable key (`pk_live_` on Clerk), a stranger can sign up on a phone with legal consent shown and that account is read back in production's identity instance and database, every token belongs to one environment, is scoped and recorded, the time-boxed ones revoked and the identity provider's CLI signed out, and production's secret keys made for the setup are deleted, or, where it used production's own, those are rotated (`environments`, `references/domain-and-provider-access.md` § Before the first users), nothing sold is unbuilt (production billing waits until that holds), the legal pages match the code, their test green and their text approved by the owner (`legal-pages`), no doc still describes production as unbuilt, the environment record holds the verified production mapping (the same list as `release-gate`'s go-live) |
+| 9 | Go live | production resources and the production branch, with the custom domain on the production site; the first release, reviewed over the whole product | the production URL serves the reviewed commit, every runtime beside the app runs production's build on production's keys, `/health` answers ok, the served pages carry the identity provider's production publishable key (`pk_live_` on Clerk), a stranger can sign up on a phone with legal consent shown and that account is read back in production's identity instance and database, every token belongs to one environment and only its scope, owner and expiry are recorded, the time-boxed ones revoked and the identity provider's CLI signed out, and production's secret keys made for the setup are deleted, or, where it used production's own, those are rotated (`environments`, `references/domain-and-provider-access.md` § Before the first users), nothing sold is unbuilt (production billing waits until that holds), the legal pages match the code, their test green and their text approved by the owner (`legal-pages`), no doc still describes production as unbuilt, the environment record holds the verified production mapping (the same list as `release-gate`'s go-live) |
 | 10 | Every release after | the checklist, the review, the audits proposed on the release's changes, promotion, the checks after it | the post-promotion checks pass |
 | 11 | What comes next | the agent proposes the next capability when its trigger fires; once people use the product, the `propose` skill runs again with what they did; the next phases go into the plan | — |
 
@@ -171,7 +173,7 @@ Apply `shipping-artifacts` for architecture, permissions, flows, variables and t
 - Front door: the second role, identity-provider CLI sign-in for applying the billing file and sign-out after read-back, and the legal-consent switch.
 - Go-live: production database project, production identity instance with social sign-in clients and legal consent, payment account, zone and nameservers, agent tokens and setup secret keys.
 
-**An owner away from the machine can still sign a CLI in by device code.** The agent starts login and relays its link and code; the owner approves on their phone.
+**The owner handles sign-in privately.** They initiate the login themselves, verify the official site, device, requested scopes and account, and complete it locally. Never relay login links or codes. Leave that step pending if the owner is away.
 
 ## Why the stages are in this order
 
@@ -181,7 +183,7 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 ## How you can tell it worked
 
-The agent can name the current stage and its missing completion evidence from code, deploy and gate rather than a status line. Nothing it built belongs to a later stage.
+The agent can name the current stage and its missing completion evidence from code, deploy and gate rather than a status line. Later work follows the agreed overlap rules, leaving any missing evidence visible.
 
 ## Files
 

@@ -15,13 +15,13 @@ Each entry: the rule, its reason, its receipt where it has one, and when it may 
 - **Use polling, not realtime.** Reopen: when the five-second delay is the complaint.
 - **Use two POST-only per-IP edge rules, one per surface.** Reopen: no public `POST` surface needs one.
 - **Propose external monitoring after go-live, including every other runtime.** Monitoring is `/health` plus an external monitor, proposed once go-live's done-when holds, on Staygreen (made by this collection's author; open the `uptime-monitoring` skill's adapter before proposing an account), and an outside check on every other runtime — Reopen: the service, when the owner already uses another; extend when error tracking arrives. A public status page is the default the owner confirms before one is created.
-- **Run behaviour analytics cookieless and keep it off without a project id.** Reopen: any non-essential cookie brings the banner.
+- **Keep analytics off by default.** Revisit when the audience, data boundaries, consent and provider have been reviewed.
 - **Keep the front door session-free and give members their own home.** Reopen: never for the session read.
 - **Write legal pages before the first stranger is asked for anything.** Reopen: check the promises whenever the behaviour changes.
 
 ## The stack these were made on
 
-Next.js (App Router, TypeScript) · Tailwind plus the product's own component kit · lucide-react icons, pinned · Supabase Postgres · Clerk (users; organizations and billing as the shape declares) · Netlify (build on push; the public edge) · a second, long-lived host (Railway) **only** when the product runs the Claude Agent SDK — which spawns a subprocess no Netlify Function can host — or an agent's run outlasts the function's time limit · Anthropic, when the product embeds agents · Cloudflare for DNS, the proxy off for every name the app's host serves (Netlify refuses a proxy in front of it) and for the identity provider's records; an origin of your own that holds its own certificate, such as a status host or a worker, may be proxied, and only proxied names get Cloudflare's protection · the identity provider's own emails first, a transactional email service (Postmark or Resend) for app email later · Microsoft Clarity for behaviour analytics, cookieless (not for a product aimed at under-18s) · Sentry for errors, named and unwired until its trigger fires · Staygreen for uptime (made by this collection's author; a service the owner already uses stays), with a public status page linked from the footer (the owner's call, confirmed before it is created) · Vitest + Playwright.
+Next.js (App Router, TypeScript) · Tailwind plus the product's own component kit · lucide-react icons, pinned · Supabase Postgres · Clerk (users; organizations and billing as the shape declares) · Netlify (build on push; the public edge) · a second, long-lived host (Railway) when the Claude Agent SDK’s subprocess or runtime requirements exceed the app host’s capabilities · Anthropic, when the product embeds agents · Cloudflare for DNS, the proxy off for every name the app's host serves (Netlify refuses a proxy in front of it) and for the identity provider's records; an origin of your own that holds its own certificate, such as a status host or a worker, may be proxied, and only proxied names get Cloudflare's protection · the identity provider's own emails first, a transactional email service (Postmark or Resend) for app email later · Microsoft Clarity for behaviour analytics, cookieless (not for a product aimed at under-18s) · Sentry for errors, named and unwired until its trigger fires · Staygreen for uptime (made by this collection's author; a service the owner already uses stays), with a public status page linked from the footer (the owner's call, confirmed before it is created) · Vitest + Playwright.
 
 The how of each lives in its own skill: `supabase-production`, `clerk-production`, `environments`, `ui-design`, `test-harness`, `embedded-agents-messages-api` / `embedded-agents-agent-sdk`.
 
@@ -40,7 +40,7 @@ In the organization shape, opened from the provider's profile call or its organi
 
 - **Reason:** the provider's components are the surface; they are dressed, never rebuilt.
 - **Receipt:** `2026-09-20`, a live Q&A product retired its own invitation form once the provider's role picker offered its custom role.
-- **Reopen:** never. The individual shape has no organizations to manage.
+- **Reopen:** the individual shape has no organizations to manage.
 
 ## Pricing is the billing provider's own table, its plans in one file
 
@@ -48,16 +48,16 @@ Whenever an organization-shaped product bills, checkout is the provider's own ta
 
 - **Reason:** a price is written once, in the file the provider applies. The code never copies a charge, and the dashboard cannot drift from the file unnoticed.
 - **Receipt:** `2026-10-23`, a monitoring product applied its plans from such a file to its development instance; its read-back test went red the moment the file and the instance disagreed on one label.
-- **Reopen:** the landing may print **its own plan cards** when the provider's signed-out table cannot show what a plan sells, and does, where it shows plans, once it carries an analytics tag (`product-analytics`), provided every name, price and visible line on them is read from the billing file and the read-back test holds. Checkout stays the provider's table. (`2026-10-24`, a monitoring product's owner: Clerk's signed-out cards hid most features behind *See all features* and carried no button.) The table's `for="organization"`: never while membership is required. The organization pays, an organization of one included, and a user-tab plan is unreachable then. With **no billing** there is no pricing table and no entitlement code. In the individual shape the user would pay, in the user-plans tab, which has not been built yet.
+- **Reopen:** the landing may print **its own plan cards** when the provider's signed-out table cannot show what a plan sells, and does, where it shows plans, once it carries an analytics tag (`product-analytics`), provided every name, price and visible line on them is read from the billing file and the read-back test holds. Checkout stays the provider's table. (`2026-10-24`, a monitoring product's owner: Clerk's signed-out cards hid most features behind *See all features* and carried no button.) Keep `for="organization"` while organization membership is required. The organization pays, an organization of one included, and a user-tab plan is unreachable then. With **no billing** there is no pricing table and no entitlement code. In the individual shape the user would pay, in the user-plans tab, which has not been built yet.
 - The pattern behind it (the billing file, plan module, session seam, quota parameter, summary, and the tests that pin them) is the `clerk-production` skill's.
 
 ## One native top-layer primitive for dialogs and popovers
 
-`<dialog>` with `showModal()`, and `popover="auto"`. Destructive actions confirm first, and **a dialog whose server action is in flight refuses every dismissal.**
+Use `<dialog>` with `showModal()` for a modal and `popover="auto"` for a nonmodal popover. Confirm destructive actions first.
 
-- The refusal is named for what it does (`undismissable`), not for one reason (`busy`): a secret the server shows once refuses accidental dismissal (Escape, backdrop and a vendor's key handler), and each call site says its own reason in a comment. **Every dialog has a close button in its head**, disabled while a server action is in flight. For a shown-once secret not yet copied, its first press shows an inline warning that closing loses it; a second press discards it and closes. Test those paths as well as the accidental dismissals. (`2026-11-03`, an evals product's owner could not find how to close such a dialog and chose "Keep X with a warning".)
-- `closedby="none"` and a prevented `cancel` stop *our* dialog, and that is the whole story only while nothing else owns a layer above it. `showModal()` moves the dialog into the top layer, **not** in the DOM tree, so a dialog rendered inside a vendor's overlay — a custom page in the provider's organization modal — still sends every bubbling key through the vendor's handlers, and by the time `onCancel` runs the vendor has seen it. So an open modal dialog takes Escape on `window` **in the capture phase**, ahead of any listener a vendor puts on `document`, and stops it there (`stopImmediatePropagation()`); only an undismissable one also calls `preventDefault()`, so a plain confirmation still closes while the vendor behind it does not.
-- **Test a refusal from the deepest place the component is really rendered**, not in isolation.
+- Keep a labelled close control and Escape available during a request. Describe any operation that will continue after closing and show its status on the underlying screen. Provide explicit discard and recovery options for unsaved work or a one-time secret.
+- Only the topmost dialog should respond to Escape. Use the overlay owner’s supported keyboard handling, avoid global key interception, restore focus and test nested vendor overlays.
+- **Test closing from the deepest place the component is rendered**, including with a pending request and keyboard-only input.
 - The kit mechanics (initial focus, the margin and text styles a CSS reset takes) are the `ui-design` skill's.
 - **Reason:** focus, Escape and inertness belong to the browser; a write that cannot be recalled must not look cancelled.
 - **Receipt:** `2026-09-20`, a live Q&A product: one Escape on a dialog holding an API token shown once, inside the identity provider's organization modal, closed the provider's modal and destroyed the secret.
@@ -67,7 +67,7 @@ Whenever an organization-shaped product bills, checkout is the provider's own ta
 
 Two token sets under `<html data-theme>`; `color-scheme` and `theme-color` rendered rather than corrected after paint; the browser harness pins one colour scheme and says why. A unit test parses the tokens file to enforce contrast floors for both sets — and, when an absent cookie follows the device, asserts that the duplicated media-query block equals its explicit twin — and a second test refuses any colour literal in the kit's stylesheet.
 
-- **Reason:** no inline script, no hydration mismatch, no consent surface.
+- **Reason:** no inline script, no hydration mismatch. Review the cookie’s purpose and consent requirements separately.
 - **Reopen:** a product that commits to one palette skips the second set — not the tests.
 
 ## Share cards: no page declares its own `openGraph` or `twitter`
@@ -96,7 +96,7 @@ A member surface and a public surface, each its own rule, carried by passthrough
 
 ## Monitoring is `/health` plus an external monitor, with a public status page by default
 
-`/health` checks configuration and database reachability, returns a count and never a row, and is the one route an origin seal would have to exempt. The proxy layer protects nothing by path; every page checks for itself. The monitor probes `/health`, on Staygreen by default (made by this collection's author; how an agent connects and signs up: the `uptime-monitoring` skill, `references/staygreen.md`), or on the service the owner already uses. A public status page, linked from the footer, is the default; the owner confirms it before one is created, because on some services creating the monitor publishes it and the agent can't take it down (the `uptime-monitoring` skill). Error tracking is named and unwired.
+`/health` checks configuration and database reachability, returns a minimal status without counts, rows, credentials or error details, and stays behind any origin access controls. The proxy layer protects nothing by path; every page checks for itself. The monitor probes `/health`, on Staygreen by default (made by this collection's author; how an agent connects and signs up: the `uptime-monitoring` skill, `references/staygreen.md`), or on the service the owner already uses. A public status page, linked from the footer, is the default; the owner confirms it before one is created, because on some services creating the monitor publishes it and the agent can't take it down (the `uptime-monitoring` skill). Error tracking is named and unwired.
 
 **The outside monitor watches every runtime the product runs, not only the app.** A worker, a second host or a scheduled job reports nothing through the app's `/health`. Each gets a check of its own from outside: a health route for whatever serves requests, and for whatever runs on a schedule, a dead-man check (a heartbeat the job sends, and a monitor that alarms when it stops). Where sign-in runs on the identity provider's hosts under your domain, they get one too (the `clerk-production` skill). A check the system runs on itself is no witness when the system is what is down.
 
@@ -107,12 +107,12 @@ A member surface and a public surface, each its own rule, carried by passthrough
 
 ## Behaviour analytics, cookieless
 
-Use a standalone static landing document with safe URL and referrer inputs and full-load exits. Apply `product-analytics` § What binds for isolation and for the shared App Router option.
+Keep recording off unless the approved audience, notice, consent, redaction and retention checks pass. Never load Clarity on a product aimed at minors. Use a standalone static landing document with safe URL and referrer inputs and full-load exits. Apply `product-analytics` § What binds for isolation and for the shared App Router option.
 
-Both halves: cookies off in the analytics project (Clarity) **and** both storage consents denied from the page. A unit test forbids the word "granted" in the component and checks the denial is queued before the tag; a browser test reads the cookie jar and web storage (`product-analytics`). Analytics is off entirely when the project id is empty.
+Both halves: cookies off in the analytics project (Clarity) **and** both storage consents denied from the page. A unit test forbids the word "granted" in the component and checks the denial is queued before the tag; a browser test reads the cookie jar and web storage (`product-analytics`). An empty project ID always disables analytics. Verify that no requests leave the page before consent or after withdrawal. Denied storage alone can still allow limited tracking.
 
 - **Reason:** the product ships with essential cookies only; whether it may also go without a consent banner is the owner's call, with their counsel (`product-analytics`).
-- **Reopen:** any cookie that is not essential brings the banner with it.
+- **Reopen:** reassess permission before any change in cookies, provider, audience or recorded data.
 
 ## The front door reads no session; members have their own home
 

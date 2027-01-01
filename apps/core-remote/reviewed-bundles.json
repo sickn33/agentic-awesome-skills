@@ -221,7 +221,6 @@
   "apify-trend-analysis": "sha256-a975719572ef56dc65256f5bf94754cc80bb034c0dcfbe0a31ca11c84e3d57c2",
   "apify-youtube-transcript-scraper": "sha256-2d1c9379438d75c2ea26d0c727389419502aa8e9c0e1271da566e1ea031374c5",
   "app-builder": "sha256-28ffae74636fe7ae54a1ecfa3795bdafac90b5144fde4e1a15cf765b081d3fc8",
-  "app-lifecycle": "sha256-a252c823f05ab2504a803d7603c35600ef4dc8bbab4b9c8c911036aeb85251ca",
   "app-store-changelog": "sha256-8052b8c7e7b3d8f114acd9369ef0e5ce2b21cd996cd552dfa9226dc79516372c",
   "app-store-optimization": "sha256-7921da6fb255883b7830b694e3a69d16c6e8043faeb59d158c8dc0cac981a74e",
   "appdeploy": "sha256-618b42c2f9f3e58f1879d273cd859d2a66793e7474d446ffd54d1fa49a628373",

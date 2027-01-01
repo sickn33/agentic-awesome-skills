@@ -8,7 +8,7 @@ The default stages carry a product to its first release. From there, **the agent
 - **A prerequisite can fire during the first stages.** Legal pages do not wait for release.
 - **A row is not a claim of implementation.** Nothing is connected until a product builds it, and each product records what is actually connected as it builds — the error tracker stays named and unwired until its trigger fires.
 - **The owner's part is named up front**, because most rows need an account, a dashboard setting or a decision only the owner can make. A proposal that hides it stalls halfway.
-- **Record now, automate later.** What is cheap to store and impossible to recover goes in the first version: people's verdicts, what they did. The machinery that consumes it waits for its trigger.
+- **Minimize data collection.** Agree on purpose, permission, redaction, access, retention and deletion before collecting feedback. Use synthetic data for prototypes.
 - **When the how below is not enough**, read a product that already shipped the row, and fold what it learned back into the skill that holds the how.
 
 ## What a proposal looks like
@@ -68,9 +68,9 @@ Error capture and alerts for failures users encounter (Sentry, on this stack); n
 - **How:** the `environments` skill (variables); record the wiring in the product's integration notes when it exists.
 
 ### Behaviour analytics, cookieless
-Session recordings and heatmaps on a standalone static landing document by default, with cookies off and both storage consents denied. The tag stays off without a project id. Apply `product-analytics` § What binds for safe inputs, full-load exits and the shared App Router option.
+Keep recordings and heatmaps off by default. Never use Clarity for products aimed at minors. Require an approved audience, purpose, masked inputs, a verified consent flow and a project ID before loading any tag. Even with both storage consents denied, requests can still transmit data. Apply `product-analytics` § What binds for safe inputs, full-load exits and the shared App Router option.
 - **When:** a landing page exists and the privacy page can promise it.
-- **Owner:** create the project, switch its cookies off, capture the setting in a screenshot, on the shared App Router have Clarity's support mask the URL parameters the agent names (or decide with counsel to record them), then supply the project id.
+- **Owner:** create the project, switch its cookies off, validate masking and URL isolation with synthetic data before activation, and supply the project ID. Block the tag when sensitive URLs or referrers could be transmitted.
 - **How:** the `product-analytics` skill; `default-choices.md` (analytics, cookieless).
 
 ### Legal pages + legal consent at sign-up
@@ -106,7 +106,7 @@ A job that enforces the retention promise, idempotent (a unique key per run, or 
 ### API tokens
 Workspace-owned, scoped, shown-once tokens with peppered hashes and revocation tombstones.
 - **When:** the phase that gives an outside agent access.
-- **Owner:** no provider account; the agent generates the pepper and the owner adds it to the deployment environment.
+- **Owner:** no provider account; the owner generates and stores the pepper in the deployment secret manager.
 - **How:** the `saas-authorization` skill (leaked tokens); the `environments` skill (generated values are generated, not left as placeholders).
 
 ### Remote MCP server with OAuth
@@ -140,19 +140,19 @@ A named production branch, the migration-ledger check, the local gate, the indep
 - **How:** `stages.md` § 9; the `release-gate`, `environments` and `supabase-production` skills.
 
 ### Embedded agent deployed
-A Claude agent reachable by someone other than the developer. On the Claude API it runs wherever the app runs, a serverless function included, when the slowest live run fits the function's time limit — measure it, don't assume it; through the Agent SDK it needs a long-lived host, because the SDK spawns a subprocess no serverless function can host.
+A Claude agent reachable by someone other than the developer. On the Claude API it runs wherever the app runs, a serverless function included, when the slowest live run fits the function's time limit — measure it, don't assume it; for the Agent SDK verify subprocess support, dependencies, memory, storage and duration on the selected runtime. Use a separate worker when those requirements exceed the host limits.
 - **When:** the first agent that must leave localhost.
 - **Owner:** create a model-provider key with a spend limit and supply it to the deployment; for the Agent SDK, or a run too long for a function, also create the long-lived host's project and approve what moves there.
 - **How:** the `embedded-agents-messages-api` skill (the default) or `embedded-agents-agent-sdk`.
 
 ### Proxy WAF + origin seal
-A proxy-side web application firewall and a secret-header origin check: a transform rule adds a secret header, the app rejects production requests without it (health check exempt), and only then trusts the proxy's client-IP header.
+A proxy-side web application firewall and a secret-header origin check: the trusted proxy overwrites the origin credential and client address. Restrict access to that proxy and validate its credential before processing requests, including health checks.
 - **When:** blocked until a host that accepts a proxy in front of it is chosen; on Netlify the DNS stays DNS-only.
-- **Owner:** choose that host; configure the proxy, the WAF and the transform rule; supply account access. The agent generates the seal secret.
+- **Owner:** choose that host; configure the proxy, the WAF and the transform rule; configure least-privilege access and provision the secret using a private store.
 - **How:** the `saas-authorization` skill (origin bypass).
 
 ### Validated evaluators
-An automated judge of the product's outputs, checked against people's verdicts. Its day-one part costs almost nothing: store each human verdict on a real output from the first one, because it cannot be recovered later, and the judge's verdict beside it once a judge exists.
+An automated judge of the product's outputs, checked against people's verdicts. Start with synthetic or authorized, minimized examples and store only approved labels under the agreed retention limits.
 - **When:** enough human labels on real outputs to measure agreement, and a decision rests on the judge; track agreement over time from the judge's second version. Before real use there are few labels, and validating on sample data measures the sample (owner, `2026-11-19`, on a new product that validated every judge first: "did we really need validated evaluators at this point?").
 - **Owner:** label real outputs, or name who does.
 - **How:** read real failures first, write a judge for a failure that keeps occurring, and validate it when something rests on it.

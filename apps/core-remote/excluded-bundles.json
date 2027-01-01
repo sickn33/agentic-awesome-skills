@@ -191,6 +191,10 @@
     "fingerprint": "sha256-a6052eb0eaf5b26698605d3fca6623dd22159cf791b6f2840d00437be7558173",
     "reason": "The eight-file package includes practical protection bypass references and a device helper. The authorization notice leaves that material unsuitable for the public teen endpoint."
   },
+  "app-lifecycle": {
+    "fingerprint": "sha256-d7d0279d449db9a1f9dc71bee7686ddaaa318cfa5408a93477fc61b623440c64",
+    "reason": "Stages 7–9 coordinate deploying pushes, access to production identities and databases, domain changes and live billing under account-owner control."
+  },
   "appcanto-app-revenue": {
     "fingerprint": "sha256-f766ace293b7ad4a360099d1215f9d06f42dc5cfa47cc90cce848f9e5ecc6b79",
     "reason": "The connector exposes confidential store earnings and advertising account metrics."
