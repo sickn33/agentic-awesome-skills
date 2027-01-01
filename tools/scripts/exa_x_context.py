@@ -50,12 +50,34 @@ def skill_queries(base, sid):
             f"{subject} {topic} developer discussion pain points workarounds"]
 
 
+def api_key(env_file=None):
+    key = os.environ.get("EXA_API_KEY", "").strip()
+    if key or os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"):
+        return key
+    candidate = env_file or (ROOT / ".env.local")
+    if candidate.is_file() and not candidate.is_symlink():
+        try:
+            text = candidate.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            print("Warning: skipped unreadable local env file.", file=sys.stderr)
+            return ""
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            name, sep, value = stripped.partition("=")
+            if sep and name.strip() == "EXA_API_KEY":
+                return value.strip().strip("\"'").strip()
+    return ""
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skill", required=True)
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--max-cost", type=dollars, default=dollars(config()["budgets"]["xContext"]))
     parser.add_argument("--limit", type=int, choices=range(1, 6), default=5)
+    parser.add_argument("--env-file", type=Path)
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
@@ -65,7 +87,7 @@ def main(argv=None):
         queries = skill_queries(ROOT / "skills", args.skill)
     except ValueError as exc:
         parser.error(str(exc))
-    client = Exa(os.environ.get("EXA_API_KEY"), args.max_cost, args.dry_run)
+    client = Exa("" if args.dry_run else api_key(args.env_file), args.max_cost, args.dry_run)
     start = since(args.days)
     groups = [client.search(query, start_published_date=start, num_results=5,
                             contents={"highlights": {"maxCharacters": 500}}) for query in queries]
