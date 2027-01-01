@@ -1788,8 +1788,8 @@
     "reason": "The messaging API reaches real phone numbers using account credentials and webhooks."
   },
   "shapers-x402": {
-    "fingerprint": "sha256-082b0f83ccbf93dda95e95985322ee644b6a2309c68204f44d268402e2328d7c",
-    "reason": "Paid lookups require a wallet and settle actual USDC on Base mainnet."
+    "fingerprint": "sha256-b9aa810bc0707a8d33f93a0a6953b3857d8f429989a613c213823018e5cebc34",
+    "reason": "Paid candidate searches require a wallet and settle actual USDC on Base mainnet."
   },
   "shodan-reconnaissance": {
     "fingerprint": "sha256-18d928cd8e7b5f8cdef0a697be5161b087bac487fdbd0caea546d59897f508d9",
@@ -2166,6 +2166,10 @@
   "weightloss-analyzer": {
     "fingerprint": "sha256-19b757e99873604b45c2bc714f137a8f7ed0fe278c6a214a3d30900094e62482",
     "reason": "The guide calculates calorie deficits and projected weight loss for individualized planning despite its cautions about minors."
+  },
+  "wgm": {
+    "fingerprint": "sha256-d607e8370976399b19fd398c8bec6fb4d8e3de7150e03b9a603993e60458adee",
+    "reason": "The wgm protocol identifies an upstream MIT license but the single-file bundle lacks its copyright and permission notice."
   },
   "who-pays-agents": {
     "fingerprint": "sha256-1c584c20a98b8f2feb3cb0ac94fa15a6dd1078c9c368ea0a10adb179016dd6b7",
