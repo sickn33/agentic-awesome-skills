@@ -7,17 +7,13 @@ On-chain data analysis framework — MVRV, NVT, SOPR, whale behaviour, TVL, and 
 ## Workflow
 
 1. Fetch crypto spot quote and recent price history from Longbridge.
-2. Ask the user to provide on-chain data, or guide them to a public source:
+2. Use public aggregate metrics only. Never request keys, seed phrases, private wallet logs, signatures or account linking. Examples of data sources include
    - Glassnode: MVRV, NVT, SOPR, active addresses
    - Dune Analytics: DEX volume, TVL by protocol
    - Nansen: whale wallet labels and flows
    - DefiLlama: cross-chain TVL
-3. Interpret metrics against asset-specific, sourced historical definitions; the following are illustrative heuristics, not universal thresholds:
-   - MVRV > 3.0 → historically overheated; < 1.0 → historically undervalued
-   - NVT > 90th percentile → overvalued relative to transaction throughput
-   - SOPR > 1 → holders selling at profit (potential distribution)
-   - SOPR < 1 → holders selling at loss (potential capitulation)
-4. Synthesise a verdict: Undervalued / Fair Value / Overheated / Distribution Zone.
+3. Compare each metric with its own historical definition, chain coverage and observation window. Transfers can include self-transfers. Address counts are not counts of individual users.
+4. Describe differences and uncertainties. A single ratio cannot identify holder intent, a trading decision or fair value.
 5. Cross-reference with price trend from Longbridge kline data.
 
 > If unsure of exact flag names, run `longbridge <subcommand> --help` before proceeding.
@@ -44,9 +40,9 @@ Current: $xx,xxx   7d: +x.x%   30d: +x.x%
 90d Range: $xx,xxx – $xx,xxx
 
 ON-CHAIN METRICS (from <source>)
-MVRV:   x.xx  → [Undervalued | Fair | Overheated]
+MVRV:   x.xx  → [range and historical percentile]
 NVT:    xxx   → [Low | Normal | High]
-SOPR:   x.xxx → [Accumulation | Neutral | Distribution]
+SOPR:   x.xxx → [definition and comparison period]
 Active Addresses (7d avg): xxx,xxx
 
 DEFI / TVL (if provided)
@@ -55,7 +51,7 @@ Top Protocol: <Name>  $xxB
 
 VERDICT
 <2–3 sentence synthesis combining price trend and on-chain signals>
-Signal: [Bullish | Neutral | Bearish | Cautious]
+Coverage and uncertainty: <limitations>
 
 DATA SOURCES
 Price: Longbridge Securities

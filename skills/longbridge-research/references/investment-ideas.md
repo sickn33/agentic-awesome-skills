@@ -2,7 +2,7 @@
 
 Scope: read-only research template; verify current CLI flags/entitlements, cite actual sources and timestamps, and distinguish estimates from observations. Never expose account credentials or raw sensitive error output. Examples and thresholds are illustrative, not current quotes or validated trading signals. Account-specific data is optional and requires user-authorized minimum read access.
 
-Surfaces actionable investment ideas through a multi-lens screening process: value, momentum, fundamental improvement, and thematic catalysts — outputting a prioritised candidate list with brief rationale for each idea.
+Compares research hypotheses through a multi-lens screening process: value, momentum, fundamental improvement, and thematic catalysts — outputting a prioritised candidate list with brief rationale for each idea.
 
 ## Workflow
 
@@ -11,7 +11,7 @@ Surfaces actionable investment ideas through a multi-lens screening process: val
    - **Theme / sector** (optional): e.g. AI, EV, healthcare, energy
    - **Style**: value / growth / momentum / contrarian / short ideas
 2. Fetch the relevant universe (index constituents or sector ETF).
-3. For top candidates, fetch valuation indices and recent 60-day price momentum.
+3. Before ranking, obtain comparable data for the eligible universe. A 60-session return needs 61 adjusted closes. Disclose missing coverage.
 4. Apply the selected screening lens (see below) to rank candidates.
 5. For top 5–8 ideas, fetch news to validate the narrative.
 6. Output a ranked candidate list with rationale.
@@ -21,8 +21,8 @@ Surfaces actionable investment ideas through a multi-lens screening process: val
 | Lens                    | Signal                                        | CLI data                                   |
 | ----------------------- | --------------------------------------------- | ------------------------------------------ |
 | Value                   | Low PE / PB vs industry median                | `longbridge industry-valuation`            |
-| Momentum                | Top 60-day price return in universe           | `longbridge kline --period day --count 60` |
-| Fundamental improvement | Revenue acceleration / margin expansion (QoQ) | `longbridge financial-report --kind IS`    |
+| Momentum                | Top 60-session price return in universe           | `longbridge kline AAPL.US --period day --count 61` |
+| Fundamental improvement | Revenue acceleration / margin expansion (QoQ) | `longbridge financial-report AAPL.US --kind IS`    |
 | Thematic                | Recent policy / product catalyst in news      | `longbridge news`                          |
 
 ## CLI
@@ -37,7 +37,7 @@ longbridge constituent <INDEX_SYMBOL> --format json
 longbridge calc-index <SYMBOL> --format json
 
 # 60-day daily price for momentum calculation
-longbridge kline <SYMBOL> --period day --count 60 --format json
+longbridge kline <SYMBOL> --period day --count 61 --format json
 
 # News for narrative validation
 longbridge news <SYMBOL> --format json
@@ -51,7 +51,7 @@ longbridge news <SYMBOL> --format json
 
 | Rank | Symbol  | Company | Market Cap | Lens                | Key Signal                  | Rationale |
 | ---- | ------- | ------- | ---------- | ------------------- | --------------------------- | --------- |
-| 1    | NVDA.US | NVIDIA  | $2.5T      | Momentum + Thematic | +40% in 60d; AI capex cycle | ...       |
+| 1 | Example | Synthetic | $2.5B | Momentum | +4% over 60 sessions | Check sector context |
 
 For each top idea, add a one-paragraph 分析摘要 / Analysis summary covering:
 
@@ -68,4 +68,4 @@ For each top idea, add a one-paragraph 分析摘要 / Analysis summary covering:
 | `command not found: longbridge`  | 回退到 MCP；否则提示安装 longbridge-terminal | 回退到 MCP；否則提示安裝 / Fall back to MCP; prompt to install    |
 | `not logged in` / `unauthorized` | 请运行 `longbridge auth login`               | 請運行 `longbridge auth login` / Run `longbridge auth login`      |
 | No market or theme specified     | 请告知目标市场和投资风格                     | 請告知目標市場和投資風格 / Please specify target market and style |
-| Other stderr                     | 原样展示错误，不重试                         | 原樣展示，不重試 / Surface a redacted error summary, no silent retry              |
+| Other stderr                     | 仅提供脱敏错误摘要，不静默重试。                         | 僅提供脫敏錯誤摘要，不靜默重試。 / Surface a redacted error summary, no silent retry              |

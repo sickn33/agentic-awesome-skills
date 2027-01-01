@@ -1376,8 +1376,8 @@
     "reason": "The quant command uploads indicator scripts, and the pairs and hedge references model positions, futures and option protection. Keep this trading workflow out of public Core for minors."
   },
   "longbridge-research": {
-    "fingerprint": "sha256-1761757404a463f1a89632ffcd2c44e44d7add20c7e42e59fd97a9d283e496db",
-    "reason": "The coverage-initiation and screening templates request investment ratings, price targets and actionable ranked candidates. Retain the catalog listing without delivering that advice workflow to minors."
+    "fingerprint": "sha256-540c284faf512127cc03a4a1310545158b2356b1cc05582b8ba9a86c96ffb43d",
+    "reason": "Optional portfolio and position queries expose private financial data, and the guide covers retirement planning, equity screens and DeFi yield comparisons for adults."
   },
   "loopling": {
     "fingerprint": "sha256-d6aa7b6b075fd2ca92a9e3aa8f88cef32016195969ce0ae07323b0e3ce962c38",

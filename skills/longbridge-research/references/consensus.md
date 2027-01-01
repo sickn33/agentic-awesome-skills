@@ -34,11 +34,11 @@ longbridge <subcommand> TSLA.US --format json   # run --help for available flags
 3. **In-LLM analysis**:
 
    | Quantity                        | Method                                                                                                                                                                            |
-   | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
+   | --- | --- |
    | **Estimate revision direction** | Compare timestamped EPS estimates for the same fiscal period and accounting basis; rating/price-target history is not EPS revision history                                                                                             |
-   | **Beat / miss**                 | Actual EPS vs consensus mean; beat threshold > +2%                                                                                                                                |
-   | **PEAD signal**                 | Consecutive beats + upward revisions → positive momentum; consecutive misses + downward revisions → negative momentum. **Note**: PEAD is a statistical tendency, not a guarantee. |
-| **Surprise %** | `(Actual - Estimate) / abs(Estimate) * 100`; undefined for zero estimate, label near-zero instability. |
+   | **Beat / miss** | Compare actual EPS with the pre-release consensus on a matching basis. Identify any materiality threshold separately. |
+   | **PEAD study** | Define a post-announcement window and benchmark. Measure abnormal returns after release, with dates. A beat streak alone cannot establish drift. |
+   | **Surprise %** | `(Actual - Estimate) / abs(Estimate) * 100`; undefined for zero estimate, label near-zero instability. |
 
 4. Output structured report; cite **Longbridge Securities**; end with disclaimer.
 
@@ -63,7 +63,7 @@ As of: {date}
 
 [Estimate revision trend]
 - Direction (past 30/90 days): {rising / flat / falling}
-- Key revisions: {summary from rating/target price change history}
+- Key revisions: {dated EPS changes for the same period and accounting basis}
 
 [Beat / miss history (last 4 quarters)]
 | Quarter | Actual EPS | Estimate | Surprise % |
@@ -74,7 +74,7 @@ As of: {date}
 [PEAD signal]
 - Pattern: {N consecutive beats / misses / mixed}
 - Revision bias: {upward / neutral / downward}
-- PEAD inference: {positive momentum / neutral / negative momentum}
+- Post-announcement performance: {dated abnormal return or unavailable}
 ⚠️ PEAD is a statistical tendency, not a forecast.
 
 ⚠️ 以上数据仅供参考，不构成投资建议。/ 以上數據僅供參考，不構成投資建議。/ For reference only. Not investment advice.
@@ -91,4 +91,4 @@ As of: {date}
 | Consensus data has < 3 analysts      | 覆盖分析师不足 3 位，一致预期仅供参考。                       | 覆蓋分析師不足 3 位，僅供參考。/ Fewer than 3 analysts — consensus is indicative only.                                                 |
 | Analyst estimates data returns empty | "{symbol} 暂无分析师预期数据。"                               | "{symbol} 暫無分析師預期。" / "{symbol} has no analyst estimates."                                                                     |
 | No actuals for beat/miss             | 跳过超预期/低于预期分析，注明无历史实际值。                   | 跳過超預期分析，注明無歷史數據。/ Skip beat/miss analysis; note no historical actuals available.                                       |
-| Other stderr                         | 直接显示原始错误，不静默重试。                                | 顯示原始錯誤。/ Surface a redacted error summary — do not retry silently.                                                                              |
+| Other stderr                         | 仅提供脱敏错误摘要，不静默重试。                                | 僅提供脫敏錯誤摘要，不靜默重試。/ Surface a redacted error summary — do not retry silently.                                                                              |

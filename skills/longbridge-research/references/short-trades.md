@@ -7,7 +7,7 @@ Daily short sale volume — shares sold short each trading day
 
 Supports US and HK markets; market is inferred from the symbol suffix.
 
-US: FINRA/NASDAQ daily short volume (`nus_amount`, `ny_amount`, `total_amount`, `rate`, `close`). Data source: NASDAQ + NYSE consolidated short sale reports. HK: HKEX daily short sale volume (`amount`, `balance`, `total_amount`, `rate`, `close`). Data source: HKEX daily short selling disclosure.
+Check the venues and dates included in each provider series. [FINRA daily volume](https://www.finra.org/sites/default/files/2019-07/information-notice-051019.pdf) covers publicly disseminated off-exchange activity and excludes exchange volume. For HK use the dated HKEX volume report. Keep denominators on the same venue basis.
 
 For total open short interest (reported open positions), use `short-positions`.
 
