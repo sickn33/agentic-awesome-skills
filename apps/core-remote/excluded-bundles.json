@@ -707,6 +707,10 @@
     "fingerprint": "sha256-73fd9d08b13cd8e210275b05fede75a4b1d804bbc085d2949b8433d693a0f8ab",
     "reason": "The file traversal guide includes operational examples for escalating file access to code execution."
   },
+  "filesystem-context": {
+    "fingerprint": "sha256-621341bebbf5609d816b235cbf9ca52c6cfead1d9a83eacbb423025f13d00cf1",
+    "reason": "The examples persist full chat histories and terminal logs alongside self-modifying agent preferences. These raw exports risk retaining sensitive material beyond the intended session."
+  },
   "firmware-analyst": {
     "fingerprint": "sha256-e331fb5d16b0eaf5df92dbc25f11236ecd668f5e60f93e32e193feafbc33209a",
     "reason": "The firmware guide includes operational reverse engineering and extraction techniques despite isolation warnings."
