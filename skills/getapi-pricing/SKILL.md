@@ -12,7 +12,7 @@ date_added: "2026-12-30"
 author: getapi-pro
 tags: [pricing, llm, cost-estimation, mcp, getapi]
 license: MIT
-license_source: "https://github.com/getapi-pro/skills/blob/5696d263dd52eaa5b977c7f92ce7146a22c9177f/LICENSE"
+license_source: "https://github.com/getapi-pro/skills/blob/5cf7bbd19dc9c41110a487e37c9e8f405ea06c04/LICENSE"
 ---
 
 # GetAPI Live Pricing and Cost Estimator
