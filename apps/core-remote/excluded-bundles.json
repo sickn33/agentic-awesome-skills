@@ -259,6 +259,10 @@
     "fingerprint": "sha256-000eef3e21b0303b9e1767b3ad5471faf2613af5bd546173996ae9c6498c8515",
     "reason": "Uploads scene files to a third-party render farm and charges a prepaid account per render."
   },
+  "blitz-copy": {
+    "fingerprint": "sha256-37164ec48233d73893b8269deb957660330d634bb79a9dcad27786d8af82d3c2",
+    "reason": "The copy prompts explicitly combine FOMO, social pressure and urgency with numerical promises. These persuasive tactics are a poor fit for teenage audiences."
+  },
   "blockrun": {
     "fingerprint": "sha256-d0b9eac0917e8271c9b2192405bb358918ed72df5e541781503902c6b80977a3",
     "reason": "Automatic wallet creation and cryptocurrency payments can commit funds without adequate adult supervision."
@@ -266,6 +270,10 @@
   "boring-marketing-email-sequences": {
     "fingerprint": "sha256-4d5622bd7e371fb2e86e5483fa4e6f338578228cc52259900346c58b1128ec96",
     "reason": "Outbound prospect sequences and sending infrastructure checks include a shell helper and provider setup."
+  },
+  "bowmark": {
+    "fingerprint": "sha256-09e6ad1bab4462e9284660af639e42f5d082d2a02f98183cebc5f162e1e2735b",
+    "reason": "Remote scripts can access signed-in sites, incur usage charges and expose run data to support personnel."
   },
   "boxfor-deploy": {
     "fingerprint": "sha256-8cf22c27b23b28d21fae749fc9f3a9aa2ff7848d736511d30c99a9aff660146f",
@@ -447,6 +455,10 @@
     "fingerprint": "sha256-b09be971505b446952b54a1bf4f34f59940fee6bb017d8f8b5df9c29bbe5a1ac",
     "reason": "Compiling presentation files requires installing or verifying an external binary with local write access."
   },
+  "define-my-content-pillars": {
+    "fingerprint": "sha256-3535b41416a6c71f2b21829175d766cc21460083297bff35fa58f18f4337fa01",
+    "reason": "The optional paid connector accesses full account history, engagement and voice patterns. Self-selected public samples would suffice for the exercise."
+  },
   "defold-core": {
     "fingerprint": "sha256-e76140b7a9f442d81de4ba72ef5c144f511f1e5848dcd2ab07bfa2084ccb4b9c",
     "reason": "Defold verification requires an external check_defold_project.py script before building with Bob."
@@ -490,6 +502,10 @@
   "dotnet-reverse": {
     "fingerprint": "sha256-8b793c86a660e7cf5f1496a8a9fbe2d165111fa72502ebcd6c74c5e250048260",
     "reason": "Managed binary analysis includes practical deobfuscation and debugging."
+  },
+  "draft-my-comments": {
+    "fingerprint": "sha256-74bf5ac276c4908afff1bb8f035f6b570c324a1e378ca8f7468bb91bdcb23a4e",
+    "reason": "The optional service scores drafts against an authenticated LinkedIn voice profile. A paid profile comparison exceeds a local drafting task for younger users."
   },
   "droidxray-debug": {
     "fingerprint": "sha256-92b42baa7f8a68e72661d4a734770d0b8413673631640d03f2ad13cdf99aae78",
@@ -630,6 +646,10 @@
   "genmagic-media": {
     "fingerprint": "sha256-9fb1539810901de016d5930d359f42d3cb2b7b2ade2fc3e1ed391481796cdcb9",
     "reason": "Paid multimodal media API workflow supporting MPP/x402 wallet payments and real credit consumption."
+  },
+  "get-seen-in-replies": {
+    "fingerprint": "sha256-1943888805f39ba83cb6c6186b4f29b4397a79eb641029bd24f59b68e02ac882",
+    "reason": "The optional service compares a personal reply with a trained Twitter profile through paid OAuth access. The adapted bundle also lacks the MIT notice text."
   },
   "gh-image": {
     "fingerprint": "sha256-1f8a970476bbda14f109c379cb121154654f283e9f8e2f4cbb605594359c0a10",
@@ -1255,6 +1275,10 @@
     "fingerprint": "sha256-6737cbfe0d756a356e0090c7a5878a78dc11abd69c9c3cfcd7f65ab934f6d93b",
     "reason": "The workflow can capture a private scene, share a photo crop with a hosted service and drive live projection through a paired workspace."
   },
+  "mare-liberum": {
+    "fingerprint": "sha256-eb211ce98ab015ce68d25903a62d461a80c6d7cbc3ac562944bf387d8008f23e",
+    "reason": "Opening a report URL changes public state and some routes retain the user query. The read and publication paths share a service."
+  },
   "marsedge-perp-arbitrage": {
     "fingerprint": "sha256-de244612f2bd337d222e7a20a0623dcc48ff2a0b1f5c4d8aba250604a02267c3",
     "reason": "Perpetual derivatives spread and funding simulations concern leveraged financial instruments."
@@ -1671,6 +1695,10 @@
     "fingerprint": "sha256-df1bae56173aa3612c1aafa5c3665c797aaa7a16b4519eedcb22da33ebc6649f",
     "reason": "The authenticated generation workflow submits billable media requests and downloads third-party output."
   },
+  "same-idea-both-platforms": {
+    "fingerprint": "sha256-f92cd1e1396452911bbf06080d56673f5740c762b9fb71f0b535a09e9401651a",
+    "reason": "Voice profiles and separate live publishing calls span two signed-in social accounts. Both audience and identity boundaries need account-level supervision."
+  },
   "scanning-tools": {
     "fingerprint": "sha256-44937f3bdf74a8471263075b9e8e26f4501928bc0d4d3ef5c08d5601473efb3a",
     "reason": "Scanner and wireless assessment instructions enable operational reconnaissance even with their authorization gate."
@@ -1822,6 +1850,10 @@
   "supabird-social-posting": {
     "fingerprint": "sha256-c022a83bf8f42882d11df5ae5e2ad9492a909f7517cd4999b2e28d9128196134",
     "reason": "Scheduling and publishing under linked social accounts can disclose messages to real audiences."
+  },
+  "supercov": {
+    "fingerprint": "sha256-bb42ca3091b1e147c71cedaf94bbb692b03fa64a317551852d47a064da820f19",
+    "reason": "The optional quality commands upload project source files to a third party using a personal API key, unlike the local coverage workflow."
   },
   "supply-chain-attack-recon": {
     "fingerprint": "sha256-f0c6e4d82fc958de106afe57bd5e28b0ccbba5cab33142e9f0f992dee18ed495",
@@ -1979,6 +2011,10 @@
     "fingerprint": "sha256-51f5907f0f607aa7b331f6d8cfc16f204526b12a68d2de813727d781f5ef35ee",
     "reason": "The voice workflow prepares credential files and installs an external project unverifiable from this bundle."
   },
+  "turn-this-into-a-thread": {
+    "fingerprint": "sha256-7bd3b66d46d0eb2aaa779c08e2f186666fa7691dea3b8967b47fc26cb5b1f2c2",
+    "reason": "The connector can turn a personal transcript into a chain of public posts on an authenticated account, with a second-call confirmation code."
+  },
   "txguard": {
     "fingerprint": "sha256-507874e27411287c2d91f3c7f72f0bd45cfced9988e785e361bafc122937205f",
     "reason": "Transaction simulations, paid checks and wallet authorization data can directly influence signing decisions."
@@ -2098,6 +2134,10 @@
   "who-pays-agents": {
     "fingerprint": "sha256-1c584c20a98b8f2feb3cb0ac94fa15a6dd1078c9c368ea0a10adb179016dd6b7",
     "reason": "Contest listings can direct minors to external services with identity, wallet and prize eligibility requirements."
+  },
+  "why-did-this-post-flop": {
+    "fingerprint": "sha256-9d065ac4f28fe5ce2b5e057fa50b871daa377214885639a38ed7136c3787b005",
+    "reason": "The paid analytics path reads account history and extension-synced LinkedIn metrics, beyond the single post supplied for review."
   },
   "wifi-wireless": {
     "fingerprint": "sha256-be974c4f67fcbfa2a44b44d325f5d2096b560442db295947d30bdfa26aa8baf8",
