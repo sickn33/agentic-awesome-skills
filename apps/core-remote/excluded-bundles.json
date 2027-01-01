@@ -127,6 +127,10 @@
     "fingerprint": "sha256-4b0e5c95cc0da7b951f401f90432f45da52f8c4e8495ac4148c7e0726896af45",
     "reason": "Transcript exports and CLI diagnostics may expose private conversations and configuration despite best-effort redaction."
   },
+  "aomi-transact": {
+    "fingerprint": "sha256-ffaa48a4b2e4fd44b335e0427052ea6414fe7317ce75793948a820c36e34f178",
+    "reason": "The Aomi workflow goes beyond wallet inspection to signing and broadcasting transactions with real funds."
+  },
   "api-fuzzing-bug-bounty": {
     "fingerprint": "sha256-8f035b63707b6068d117a1748ae476dd4acbb38d20c581e2eeef1d4e2431cd22",
     "reason": "The guide covers hands-on vulnerability discovery against real APIs."
@@ -2034,6 +2038,10 @@
   "tower-defense": {
     "fingerprint": "sha256-5dd8db9bcc81f9471aa26c21a903c4c8362e75297c4ce78bc3b339156e2ba7ce",
     "reason": "Wave balancing calls an external td_curve_check.py script without prior review."
+  },
+  "traderspy-position-check": {
+    "fingerprint": "sha256-1b2a056581d411cb8ef5861bce4a7ad7dfd010131ca2c75899be4d1683fd6e56",
+    "reason": "The leveraged futures guide gives conflicting instructions about estimating liquidation distance without an exchange price, including in its risk-math reference."
   },
   "traderspy-trading-signals": {
     "fingerprint": "sha256-96d1370cab56b407f315ff279a6113d0a3d5b98bd62df90e408433803c0152de",
