@@ -9,6 +9,7 @@ Standard library only. Hex in, numbers out; nothing is fetched or written.
 """
 import argparse
 import math
+import re
 
 
 def _channel(c: float) -> float:
@@ -17,11 +18,11 @@ def _channel(c: float) -> float:
 
 
 def _rgb(hex_: str) -> tuple[float, float, float]:
-    h = hex_.strip().lstrip("#")
+    h = hex_.strip().removeprefix("#")
+    if not re.fullmatch(r"[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?", h):
+        raise ValueError(f"not a hex colour: {hex_}")
     if len(h) == 3:
         h = "".join(ch * 2 for ch in h)
-    if len(h) != 6:
-        raise ValueError(f"not a hex colour: {hex_}")
     return tuple(_channel(int(h[i:i + 2], 16)) for i in (0, 2, 4))  # type: ignore[return-value]
 
 
@@ -44,21 +45,43 @@ def contrast(fg: str, bg: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
+def report(fg: str, bg: str) -> None:
+    value = contrast(fg, bg)
+    # Compare before formatting, including ratios just below an AA threshold.
+    normal = "pass" if value >= 4.5 else "fail"
+    large = "pass" if value >= 3 else "fail"
+    print(f"{fg} on {bg}: {value!r}:1  AA normal {normal}, large {large}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("colours", nargs="*", help="hex colours: each gets OKLCH, and every pair gets a contrast")
     p.add_argument("--pairs", nargs="*", default=[], help="fg/bg pairs to measure on their own")
     a = p.parse_args()
+    if not (a.colours or a.pairs):
+        p.error("provide at least one colour or pair")
+    if len(a.colours) > 64 or len(a.pairs) > 256:
+        p.error("use up to 64 colours or 256 pairs per call")
+    try:
+        for colour in a.colours:
+            _rgb(colour)
+        for pair in a.pairs:
+            if pair.count("/") != 1:
+                p.error("expected a foreground/background pair")
+            for colour in pair.split("/"):
+                _rgb(colour)
+    except ValueError as exc:
+        p.error(str(exc))
     for c in a.colours:
         L, C, H = oklch(c)
-        hue = f"{H:5.1f}" if C >= 0.008 else "  -  "  # below this chroma a hue is invisible
+        hue = f"{H:5.1f}" if C >= 0.008 else "  -  "  # omit hue for near-neutral samples
         print(f"{c:>9}  L {L:.3f}  C {C:.3f}  hue {hue}")
     for i, x in enumerate(a.colours):
         for y in a.colours[i + 1:]:
-            print(f"{x} on {y}: {contrast(x, y):.2f}:1")
+            report(x, y)
     for pair in a.pairs:
         fg, bg = pair.split("/")
-        print(f"{fg} on {bg}: {contrast(fg, bg):.2f}:1")
+        report(fg, bg)
 
 
 if __name__ == "__main__":

@@ -12,9 +12,9 @@ This adaptation condenses and reorganizes material from the collections. See the
 
 The collections were rechecked at their source on `2026-11-05`: Impeccable `c8891a9a`, UI/UX Pro Max `b7d5353`, and the installed official `frontend-design` plugin; Taste on `2026-12-25`, at 2.6.0. Taste's app-screen checklist below preserves its last app chapter at `939b564`; 2.5.0 removed that chapter, and 2.6.0 covers dashboards again without it. Paths in brackets are inside each repository, so a claim can be checked. They change often, so re-read one before relying on a detail that matters.
 
-## `frontend-design` (Anthropic): direction, always on
+## `frontend-design` (Anthropic): direction
 
-**What it is.** A design lead's brief: make choices specific to this subject, not the defaults any similar page would get. ([anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design).) Enable it in the product's committed settings so every checkout has it (§ How a product gets them).
+**What it is.** A design lead's brief: make choices specific to this subject, not the defaults any similar page would get. ([anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design).) Use the checklist below without changing project settings.
 
 **It leads when there is no look yet, or the look is the problem.** That means the first directions put to the owner before any screen is built, a public page whose job is to persuade (the front door, pricing), and a surface someone has called generic or templated. Once a direction is picked it stops leading: a new screen composes the kit rather than getting a direction of its own.
 
@@ -136,14 +136,7 @@ A Python script queries it and can also generate a whole design system. ([nextle
 - **Its truncation rules:** ellipsis with a tooltip, `truncate`, `line-clamp`. The method refuses them; keep its wrapping rules, which match ours.
 - **`references/pro-rules.md`** is scoped to native mobile apps by its own notice.
 
-**Get it.** In Claude Code:
-
-```
-/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
-/plugin install ui-ux-pro-max@ui-ux-pro-max-skill
-```
-
-It needs Python 3 (standard library only), and the search makes no network calls.
+Use this checklist locally. A plugin installation may also add the unrelated skills listed above.
 
 ## Taste: the app-screen checklist
 
@@ -202,7 +195,7 @@ It needs Python 3 (standard library only), and the search makes no network calls
   - A sign on every change.
   - A missing value is a grey dash; a real zero is printed.
   - A full list states its total ("1–50 of 1,284").
-  - A status pill is a pale tint with dark text of the same hue, and it never wraps.
+  - A status pill is a pale tint with dark text of the same hue, and it wraps if needed to fit the label.
 - **Forms and settings.**
   - Label above the field; no floating labels.
   - One control height per context.
@@ -289,7 +282,7 @@ It needs Python 3 (standard library only), and the search makes no network calls
   - Each API failure has its own state: 400 shows validation, 401 goes to sign-in, 403 is a permission state, 404 a not-found, 429 a rate limit, 500 a generic error with a way to get help.
   - Leave 30–40% room for translated text.
   - Use CSS logical properties, `Intl` number and date formats, and plurals from a library, never `count !== 1`.
-  - Click submit ten times fast.
+  - Check repeated submissions with a local stub that cannot send real requests.
   - Keep what the person typed when an error occurs.
   - One failed component never blocks the whole screen.
   - Zoom to 200%.
@@ -367,7 +360,7 @@ It needs Python 3 (standard library only), and the search makes no network calls
 2. Assign colour by its job: categorical, sequential, diverging or status.
 3. Run the validator, never eyeball it.
 4. Apply the mark specs.
-5. Add hover by default.
+5. Offer equivalent keyboard, pointer and touch access to each detail.
 6. Do the accessibility pass.
 7. Look at the render.
 
@@ -394,11 +387,11 @@ The pre-ship row gives the full visual checks. Apply the scope in `SKILL.md` § 
 | Stage | Leads | Take | Keep out |
 |---|---|---|---|
 | The jobs. Before any screen | this skill, § Before any screen | the jobs map; the data rules kept out of the copy | a screen per table |
-| Direction. No look yet; the look is the problem; a public page whose job is to persuade | `frontend-design` (always on) | a direction grounded in the product's subject; a plan (palette, type, layout, principles) checked against the generic defaults before anything is built; keeping brand colours still runs the kit stage | a new direction per screen. Once one is picked, it stops leading |
+| Direction. No look yet; the look is the problem; a public page whose job is to persuade | `frontend-design` (optional) | a direction grounded in the product's subject; a plan (palette, type, layout, principles) checked against the generic defaults before anything is built; keeping brand colours still runs the kit stage | a new direction per screen. Once one is picked, it stops leading |
 | A choice between options. A palette, a font pairing, a chart type, a stack's convention | UI/UX Pro Max | candidates to choose from. The pick goes into the kit by hand | its persisted design-system files and its installer: a second design system beside the kit |
 | The kit | the method, with `frontend-design`'s plan | tokens and primitives that satisfy every rule in `method.md`, each held by a test where one can be written | anything a collection proposes that the method forbids |
 | Screens people work in. Dashboards, admin, tables, settings | the app-screen checklist in `references/collections.md § Taste`, distilled from its last upstream app chapter | the screen's one question and face; every block's empty, zero, loading and error state; colour only on data, status and the one primary action; its screenshot critique, three rounds at most | Taste's current run, and its palette and type when a kit exists |
-| Charts | `dataviz` (built in) | form first, colour last; its palette validator; one axis; hover by default | state colours reused as series colours |
+| Charts | `dataviz` (built in) | form first, colour last; its palette validator; one axis; keyboard, touch and pointer access | state colours reused as series colours |
 | What a screen says | `references/screens.md § What a screen may claim`, and `frontend-design`'s section on writing | sentences only as true as what the renderer is handed; one function for every summary of a state | — |
 | Before it ships | `references/screens.md § What to verify visually`, then Impeccable | every width, state, theme and role; Pro Max's web checks (`quick-reference.md` §1–3, §8, §9, inside the UI/UX Pro Max skill; without it, its distilled list in `collections.md`) as a quick pass; Impeccable's audit, hardening and polish | Pro Max's native/mobile pre-delivery checklist for web work; Impeccable's commands that write their own design documents, and any redesign through it; ellipsis for text a person typed |
 | The owner judges the look | `references/review.md` | measured claims, before/after specimens in the real tokens, fixes split from the owner's calls | opinions without numbers |
@@ -420,7 +413,4 @@ The pre-ship row gives the full visual checks. Apply the scope in `SKILL.md` § 
 
 ## How a product gets them
 
-- **`frontend-design`**: enable it in the product's committed `.claude/settings.json` as `frontend-design@claude-plugins-official`. Anthropic's own marketplace, which Claude Code adds by itself in an interactive session, lists it by a relative path, so a fresh checkout loads it once the folder is trusted, with no install step. A machine that also has it at user scope from another source (`@anthropic-plugin-directory`, `@synced`) may list it twice; uninstall that one.
-- **This skill** comes from the `app-stack` pack, installed in every agent that builds screens; the product keeps no copy of it (`SKILL.md § Where the method lives`).
-- **`dataviz` and `artifact-design`** ship with Claude Code.
-- **The three third-party collections** are linked above, installed per machine from their own READMEs, and used when present. Don't vendor or enable them in the product's repository: registering a third-party marketplace for every checkout, and a plugin whose launcher downloads a binary and installs hooks, is the owner's call on each machine. Without them, design from the method, `frontend-design` and the checklists in this file.
+Use the local checklists by default. Check availability before relying on any optional tool. Do not install or remove plugins, change settings, launch hooks or publish artifacts as part of this review.
