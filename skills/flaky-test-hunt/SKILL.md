@@ -50,7 +50,7 @@ done
 echo "$f failures out of $n, output of the last one: $bad"
 ```
 
-Read that output before believing the number: a command that cannot start counts as a failure too.
+Read that output before believing the number: a command that cannot start counts as a failure too. Inside the suite, another test can fail: count only the runs where the suspicious test ran and failed, by looking for its name in the kept output. If a run can hang, put `timeout 60` in front of the command (`gtimeout` on macOS).
 
 Choose the number of runs before the loop starts. A loop that stops right after a failure makes the rate look higher than it is, and the proof of step 5 too short.
 
@@ -151,6 +151,7 @@ At 5% failures, three green runs happen 86% of the time without any fix, and the
 ## Limitations
 
 - The calculation assumes independent runs. Runs that share a database or a cache are not independent, and the number is then too small.
+- It also compares like with like: same machine, same load and same settings before and after the fix. If the load has dropped in between, the test fails less often without being repaired. Measure both again side by side, or write "not proven yet".
 - The rate on a laptop is not the rate of continuous integration. Prove the fix where the test failed.
 - Some orderings never show up under load. For critical concurrent code, use a tool that explores the possible orders.
 - Zero failures never prove that a rate is zero, only that the old rate has become unlikely.
