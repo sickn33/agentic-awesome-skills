@@ -435,6 +435,10 @@
     "fingerprint": "sha256-f6e9c3a50720e1ef2a65b4a18bf2ab222076c926af87dd248f660fe1939d3124",
     "reason": "Installs external packages and sends scripts to remote TTS and LLM services for video generation."
   },
+  "code-simplification": {
+    "fingerprint": "sha256-2051f2a8fb539576a713fd28ffb69c40e4634452eec87da47966b247de05de32",
+    "reason": "The refactoring guide reproduces Addy Osmani’s examples but links to a moving MIT license without including the copyright and permission notice in the delivered file."
+  },
   "compare-ai-chats": {
     "fingerprint": "sha256-2a49cf04d543ca52c7b161240be99113f46c630a6a013d791245e686f34a1f91",
     "reason": "Signed-in browser automation transmits attachments to multiple providers and can incur account charges."
@@ -764,7 +768,7 @@
     "reason": "Runner and supply-chain attachments cover persistence and artifact poisoning, including proof-of-concept checks."
   },
   "git-sync-push": {
-    "fingerprint": "sha256-a0c2681082149b1cc3e9144af51d3984bb2342218da122aadacba78ef3b95d3a",
+    "fingerprint": "sha256-2d94d2c0954eed2ab05ef1564be1d41b80420bdde8fb333c18c9f25308270c3c",
     "reason": "Stages and commits project files and can publish changes to a remote repository using existing Git credentials."
   },
   "go-playwright": {
@@ -2120,7 +2124,7 @@
     "reason": "The leaderboard workflow profiles individual crypto derivatives accounts by leverage, balances and open positions for copy-trading comparisons."
   },
   "traderspy-trading-signals": {
-    "fingerprint": "sha256-96d1370cab56b407f315ff279a6113d0a3d5b98bd62df90e408433803c0152de",
+    "fingerprint": "sha256-4b1fecea253c024da19a2d5c78c548fc5dfd5c07d1f3e3665a3a62b250d4eb06",
     "reason": "The guide surfaces live futures trade signals with specific entries, profit targets and stops. A non-advice disclaimer does not make these actionable signals suitable for teenagers."
   },
   "transcriptfetch": {
