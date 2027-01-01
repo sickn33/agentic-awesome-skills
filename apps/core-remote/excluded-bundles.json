@@ -1923,6 +1923,10 @@
     "fingerprint": "sha256-1d93b00b1879fb0346a5910a6f084147349b43ec9ea27b2408972593efff2b82",
     "reason": "The daily workflow directs site changes and redirects, and its weekly report goes to a configured Slack channel without an explicit recipient review."
   },
+  "seo-blog-images": {
+    "fingerprint": "sha256-5014db9056e833e0ca0f9842f4763bd45c8e711195c5b18a6edf17f94782660c",
+    "reason": "The image script posts prompts to a paid provider, logs raw response fragments on failure and overwrites caller-selected paths. Its safe label understates those effects."
+  },
   "shapers-x402": {
     "fingerprint": "sha256-b9aa810bc0707a8d33f93a0a6953b3857d8f429989a613c213823018e5cebc34",
     "reason": "Paid candidate searches require a wallet and settle actual USDC on Base mainnet."
