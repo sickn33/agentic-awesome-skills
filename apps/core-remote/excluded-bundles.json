@@ -1703,6 +1703,10 @@
     "fingerprint": "sha256-97b3215d29effc151cac7d022b6cf9e35ab363631489ddc8e3234bd723b7dafc",
     "reason": "Credential extraction and privilege escalation commands remain operational despite permission warnings."
   },
+  "product-analytics": {
+    "fingerprint": "sha256-092e2f028bc260af9009ebbbedb1fb871391c391257f4a859d1935ed30198650",
+    "reason": "The setup includes Clarity session recording, shared-router tracking and authenticated analytics exports. Clarity excludes sites targeting minors, and deployment needs an adult operator’s privacy and consent review."
+  },
   "product-engineering-start-here": {
     "fingerprint": "sha256-8b7c3d582faada63d53aeeb2a89b5618681232b1f4ddce765adff2a5b6a7459b",
     "reason": "The start guide can initialize Git repositories, pull upstream changes and rewrite persistent agent instructions during what appears to be orientation."
