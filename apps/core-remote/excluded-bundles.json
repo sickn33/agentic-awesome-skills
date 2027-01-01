@@ -1727,6 +1727,10 @@
     "fingerprint": "sha256-2f8a97fdd4fec0fcbafd385663d7d34be4fe3b52b38ce865e7c050fff1fca851",
     "reason": "The binary research workflow explicitly aims to produce a working exploit."
   },
+  "qoder-delegate": {
+    "fingerprint": "sha256-808de3b27b0b21eaf9931e72d02647bf1d6b696e4bd255517388061c283e600f",
+    "reason": "The Qoder relay dispatches workspace context to an authenticated external coding agent, inherits access to credentials, and supports metered write-capable runs."
+  },
   "qrx": {
     "fingerprint": "sha256-97c68856cdd2cfe16ef8f5c6d2ce2b64ad5ed3d7228f50736aacdc49802bf38a",
     "reason": "Hosted branded QR generation sends destinations and artwork to an external API."
