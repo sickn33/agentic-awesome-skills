@@ -55,7 +55,7 @@ Bug: "Users can't save drafts after the cache update deployed yesterday"
 
 ### 3. Prompt Optimization
 
-Define a pass condition before editing. For the ticket example, a response must parse as JSON, include all three fields and leave an absent error code null. Reserve a few unseen tickets, including a delivery complaint with an order number that could be mistaken for an error code.
+Define a pass condition before editing. For the ticket example, a response must parse as JSON, include all three fields, match the expected issue, error code, and priority values for each labeled case, and leave an absent error code null. Reserve a few unseen tickets, including a delivery complaint with an order number that could be mistaken for an error code.
 
 Compare the original prompt with a version that changes one instruction. Keep the model, settings, surrounding instructions and test inputs fixed. When authorized to run evaluations, repeat each variant in fresh sessions within the agreed budget. Record failures and token use for each variant. Inspect failures by hand and report the sample size. If both versions pass, the test gives no evidence that the extra instruction helps.
 
