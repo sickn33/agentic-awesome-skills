@@ -859,10 +859,6 @@
     "fingerprint": "sha256-7bc13f67e53414570ee1723d88eddb20395ee364aec929f4b1c1307d34fd9800",
     "reason": "Mixer verification requires an external check_audio_buses.gd script."
   },
-  "godot-gdscript": {
-    "fingerprint": "sha256-c23e9b4e71837d8fa69f08f8247b2237e72a7a13434fbc49e2d5e59a45f691cf",
-    "reason": "Compilation checks require an external check_scripts_compile.gd script without explicit prior review."
-  },
   "godot-multiplayer": {
     "fingerprint": "sha256-fae8b9105d8b9ce24ec4cadaf9d0af0d9df5a3f940140bc2edd1e86c50cb61f6",
     "reason": "The ENet test uses a local client but does not explicitly bind its test server to loopback."
@@ -871,17 +867,9 @@
     "fingerprint": "sha256-2a182a7f4d78e869b5f1c12eb6aea31defaa1543d206516024d874d91d4e78d7",
     "reason": "The required scene rename and resource UID checks depend on check_godot_project.py distributed separately upstream."
   },
-  "godot-resources": {
-    "fingerprint": "sha256-fb8be5469e0af8c2f1957b5d9bbad5a72e2188d46d379f78a7db830bf9992f1d",
-    "reason": "Post-move resource path checks require an external check_godot_project.py script."
-  },
   "godot-shaders": {
     "fingerprint": "sha256-2cbedfb411845454473ea31fde9e0dbc7e48907d43df7e1631fa511bd3e323d3",
     "reason": "Scene material checks require check_godot_project.py, which is absent from the bundle."
-  },
-  "godot-signals-groups": {
-    "fingerprint": "sha256-857d55a19293a1f093d48be684c15a38d2b63dc8297d1053546144242c7328a1",
-    "reason": "Changed connections require an external check_godot_project.py script without explicit review."
   },
   "godot-tilemap": {
     "fingerprint": "sha256-520c3cfb5f3d3fcb0779f55017862c4d10d22b18234343f1b52c35abc0e82026",

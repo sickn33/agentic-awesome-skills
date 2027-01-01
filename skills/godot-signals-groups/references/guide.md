@@ -11,7 +11,7 @@ func _ready() -> void:
     body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body: Node2D) -> void:
-    if body.is_in_group("player"):
+    if body.is_in_group("player") and not is_queued_for_deletion():
         collected.emit(10)
         queue_free()
 ```
@@ -45,7 +45,7 @@ func pause_all_enemies() -> void:
     get_tree().call_group("enemies", "set_paused", true)   # skips nodes without the method
 ```
 
-### 4. Headless test that a signal reaches its handler once
+### 4. Headless check for exactly one signal connection
 
 ```gdscript
 # res://tests/test_signals.gd
@@ -57,7 +57,7 @@ func _initialize() -> void:
     await process_frame
     var coin: Node = get_first_node_in_group("coins")
     var failed := 0
-    if coin == null or coin.collected.get_connections().size() != 1:
+    if coin == null or coin.get_signal_connection_list("collected").size() != 1:
         failed += 1
         push_error("coin.collected should have exactly one connection")
     print("Results: %d failed" % failed)
@@ -90,7 +90,7 @@ state it should change.
 - **`call_group` silently ignores nodes lacking the method**, so a typo fails quietly.
   Prefer a typed signal when the contract matters.
 - **A `[connection]` to a method that doesn't exist fails silently**: the scene loads, the
-  connection is made and emitting prints no error, so neither the checker nor a smoke run
+  connection is made and emitting prints no error, so neither a path check nor a smoke run
   sees it. Check each `method=` against a `func` in the `to` node's script, or assert in a
   headless test that no node in the instanced scene has a dead incoming connection: for
   each `n` in `[scene] + scene.find_children("*", "", true, false)`, count every `c` in
@@ -107,7 +107,7 @@ state it should change.
 ## Related skills
 
 - `godot-gdscript` for signal and `await` syntax.
-- `godot-nodes-scenes` for autoloads used as global event buses, and the checker.
+- `godot-nodes-scenes` for autoloads used as global event buses.
 - `godot-gdscript-headless-testing` to keep Pattern 4 in CI.
 - `game-ai` for state machines that drive and consume these events.
 

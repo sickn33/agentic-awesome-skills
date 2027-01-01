@@ -1,6 +1,6 @@
 ---
 name: "godot-signals-groups"
-description: "Godot 4.7 signals and node groups: typed signals, connect() with Callables, one-shot and deferred connections, event-bus autoloads and call_group broadcasts."
+description: "Godot 4.8 signals and node groups: typed signals, connect() with Callables, one-shot and deferred connections, event-bus autoloads and call_group broadcasts."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-signals-groups/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -52,22 +52,10 @@ autoload registration → `godot-nodes-scenes`.
    iterate `get_nodes_in_group(...)`.
 6. **For cross-scene events, put signals on an autoload** (event bus, see the reference).
 7. **Check before you finish.**
-   - If you edited `.tscn` connections, run the `godot-nodes-scenes` skill's
-     `scripts/check_godot_project.py <project-dir>`; it reports `[connection]` entries
-     whose `from`/`to` node does not exist. It does not check method names, and Godot does
-     not report a missing one either (see Gotchas).
-   - Prove the wiring at runtime with a headless test (Pattern 4), or smoke-run the scene
-     and grep the log:
-
-     ```bash
-     godot --headless --path . --fixed-fps 60 --quit-after 300 --scene res://level.tscn > run.log 2>&1
-     grep -nE "^ *(SCRIPT ERROR|ERROR):" run.log   # signal errors print as ERROR: lines
-     ```
-
+   - Resolve each changed `from` and `to` path relative to the scene root. Check the source signal, target method and expected arguments against the scripts.
+   - In a trusted local project use Pattern 4 to count listeners. Run `godot --headless --path . --fixed-fps 60 --quit-after 300 --scene res://level.tscn` and inspect both output streams for script errors.
      Trace a specific emission, receiver and effect. Reload the scene and check the count.
      Duplicate connections and stale listeners often surface only on the second run.
-
-## Patterns
 
 ## Continue the workflow
 

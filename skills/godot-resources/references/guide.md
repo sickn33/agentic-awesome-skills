@@ -51,7 +51,7 @@ func _initialize() -> void:
 - **`res://` is read-only in exported games.** Write runtime data to `user://`.
   `ResourceSaver.save` to `res://` works only while running from the project folder.
 - **Moving a `.gd` or `.tres` outside the editor breaks `ext_resource` paths.** Move the
-  `.uid` sidecar with scripts, then run the checker; a uid that still resolves keeps the
+  `.uid` sidecar with scripts, then verify paths and IDs as in step 6; a uid that still resolves keeps the
   link working.
 - **Nodes stored in a Resource don't serialize.** Resources hold data; reference scenes as
   `PackedScene`, not node instances.
@@ -72,7 +72,7 @@ func _initialize() -> void:
 ## Related skills
 
 - `godot-gdscript` for the `@export` annotations that define resource fields.
-- `godot-nodes-scenes` for instancing scenes vs sharing resource data, and the checker.
+- `godot-nodes-scenes` for instancing scenes vs sharing resource data.
 - `save-systems` for persisting runtime progress (separate from static data).
 - `godot-gdscript-headless-testing` to keep data tests in CI.
 - `unity-scriptableobjects` for the equivalent Unity pattern.
