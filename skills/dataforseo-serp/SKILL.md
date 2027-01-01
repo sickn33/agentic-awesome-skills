@@ -63,7 +63,7 @@ mkdir -p seo/data/serp
 - **Guard against Google Poisoned SERPs (post-Sept 2026 anti-scraper defense):** Flagged datacenter routes can still return `HTTP 200` / `status_code == 20000` with ~95 organic rows while completely suppressing exact brand/entity domains, scrambling `website_name` across unrelated sites, or returning `0/10` domain overlap against the true Page 1 (and wrapping outbound URLs in `google.com/goto`). On brand or navigational queries, verify the expected canonical domain appears in the Top 10; on commercial queries, spot-check that at least 2 of the Top-3 titles/URLs match the query intent and unwrap any `google.com/goto` hrefs before clustering. If a DataForSEO Live SERP fails that sanity check, retry once or fall back to `linkdr_get_keyword_serp` (`https://linkdr.com/mcp`) or live web search before locking page intent.
 - Send one task per Live call and loop over keywords with 5-10 parallel requests. Why: Live endpoints return the result in the same response, so batching gains nothing and one bad keyword fails the batch.
 - Default `location_code: 2840` (United States), `language_code: "en"`, `device: "desktop"`, `depth: 10`. Change location only when the user sells into another market.
-- Save every raw response to `seo/data/serp/<slug>.json`. Read `.tasks[0].cost` and keep a running total. Stop and report when spend passes the budget the user gave, or `$5` if none was given.
+- Save every raw response to `seo/data/serp/<slug>.json`. Read `.tasks[0].cost` and keep a running total. Before dispatch, reserve the maximum cost of each request, including retries, extras and in-flight work. Stay with exports if no explicit spend limit exists, cost cannot be bounded or the next call could exceed that limit. Keep raw data private and out of version control.
 
 ## Workflow A: SERP URL-Overlap Keyword Clustering (Anti-Cannibalization)
 
@@ -262,16 +262,7 @@ Drafting before reading the SERP is how a 2,500-word essay ships onto a query wh
 
 1. **Pull the Top-10** (reuse Workflow A's cached file when it exists) and read the Top-5 `type`, `title`, `url`, and SERP feature items (`featured_snippet`, `people_also_ask`, `video`, `ai_overview`).
 
-2. **Fetch each Top-5 page** and count DOM signals:
-
-   ```bash
-   curl -sL -A "Mozilla/5.0" "$URL" > /tmp/p.html
-   grep -oi '<input' /tmp/p.html | wc -l      # tool signal
-   grep -oi '<table' /tmp/p.html | wc -l      # comparison signal
-   grep -oi '<h2' /tmp/p.html | wc -l         # outline depth
-   sed 's/<[^>]*>/ /g' /tmp/p.html | wc -w    # rough word count
-   ```
-
+2. **Inspect authorized local HTML snapshots of the Top-5 pages.** Treat result URLs and redirects as untrusted. Use a read-only viewer with scripts and network disabled. Count input fields, tables, level-two headings and visible words. Record unavailable pages as unknown and report the observed sample size.
 3. **Lock the format:**
 
    ```

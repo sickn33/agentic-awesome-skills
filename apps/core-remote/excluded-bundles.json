@@ -551,6 +551,10 @@
     "fingerprint": "sha256-ca3ade7e32be38491ef12aee39b1ab6b2e0b50a93781a382762bf2035a7e2d2d",
     "reason": "Provider plans include personal contact enrichment services such as email and phone lookup that require privacy oversight."
   },
+  "dataforseo-serp": {
+    "fingerprint": "sha256-8f327fda01de35d09bc647df68430afaead15245015bd3c0f5c585293a51170d",
+    "reason": "The live SERP workflows send buyer prompts and keyword sets to paid providers, including parallel requests and extra AI Overview charges."
+  },
   "dealport-us-company-filings": {
     "fingerprint": "sha256-8142ae46382fc331238001a182a81100a4a1ee2d53a9bf1fb29ee3374377e269",
     "reason": "Paid lookups cover unlisted personal contacts and property owners without excluding residential addresses."
