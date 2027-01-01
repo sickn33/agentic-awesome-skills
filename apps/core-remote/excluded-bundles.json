@@ -252,7 +252,7 @@
     "reason": "The attached guide includes technical modeling of weapons and their components."
   },
   "blender-meshy-3d": {
-    "fingerprint": "sha256-621966632a0937544435b2442804c6a4f57b815ea6af24092cb648bc2b5c8c50",
+    "fingerprint": "sha256-65e1c2cad445570c2f241dd9e1b2db88987d3df7b04323dc4e713283d53f00e9",
     "reason": "Even with confirmation, the workflow uploads photos or models to Meshy, spends credits and runs Python through MCP."
   },
   "blenderapi-cycles-render": {
