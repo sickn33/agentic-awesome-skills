@@ -587,6 +587,10 @@
     "fingerprint": "sha256-73e8eb856bf640b540e533fb41f77d89c35e8580d60ce893dbb0d9bbfc8d943a",
     "reason": "Facial measurement bands and weighted appearance scores could encourage harmful body comparisons on the teen endpoint."
   },
+  "fact-check-x-complete": {
+    "fingerprint": "sha256-43d6aa0d94dbcc283deb2c1e1c84f6a45311ffbc4c1501d773e8aefc7c3551d3",
+    "reason": "The Fact-Check-X adaptation includes the upstream Apache license hash and URL but no copy of the Apache 2.0 terms in the distributed bundle."
+  },
   "feraterra-arena-trading": {
     "fingerprint": "sha256-7a4de4dd3af4443314ba9dfc3d4dc6157988e4a4977b7cbb7b7bded0a47be1ca",
     "reason": "The guide optimizes prediction market and derivatives bots ahead of live trading and tests a Polymarket strategy."
@@ -1862,6 +1866,10 @@
   "sparkray": {
     "fingerprint": "sha256-f132e31928e803fac57ea9165c49ffa9cb649c6a48ee2a39a4bd52b1c045a8f9",
     "reason": "Triggers paid multimodal API generation with real account spend and permanent deletion endpoints."
+  },
+  "spec-driven-development": {
+    "fingerprint": "sha256-c627f30aa4ca49cf3969aa5f08b12da1d8ec12fdb766f501316517f9474b47ec",
+    "reason": "The specification workflow links to Addy Osmani’s MIT license but the distributed guide lacks the accompanying copyright and permission notice."
   },
   "spec-steward": {
     "fingerprint": "sha256-e0a9d3baeeda15c855e5a7540ca44cf248cae233a858bf94c62d4ceb0a93c151",
