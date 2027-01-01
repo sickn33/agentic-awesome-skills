@@ -1,6 +1,6 @@
 ---
 name: "unreal-niagara"
-description: "Unreal Engine 5 (UE 5.8) Niagara VFX: systems, emitters, User parameters, spawning from C++ or Blueprints, bounds and GPU vs CPU sim."
+description: "Unreal Engine 5 (5.8 examples with 5.9 notes) Niagara VFX: systems, emitters, User parameters, spawning from C++ or Blueprints, bounds and GPU vs CPU sim."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-niagara/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -51,7 +51,6 @@ Material and shader logic → `shader-programming`. Juice such as screen shake a
    looping effects keep the returned component and call `Deactivate()` when done.
 7. **Check it (see Verify).**
 
-## Patterns
 
 ## Continue the workflow
 

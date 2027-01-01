@@ -1,6 +1,6 @@
 ---
 name: "unreal-cpp-gameplay"
-description: "Unreal Engine 5 (UE 5.8) C++ gameplay code: UCLASS and UPROPERTY reflection, the Gameplay Framework, GC-safe pointers, Build.cs and command-line builds."
+description: "Unreal Engine 5 (5.8 examples with 5.9 notes) C++ gameplay code: UCLASS and UPROPERTY reflection, the Gameplay Framework, GC-safe pointers, Build.cs and command-line builds."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-cpp-gameplay/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -55,7 +55,6 @@ follow Epic's source-build instructions for the engine's GitHub repository.
 7. **Build and test from the command line (see Verify).** Use Live Coding (Ctrl+Alt+F11) only
    for function-body edits while the editor is open.
 
-## Patterns
 
 ## Continue the workflow
 

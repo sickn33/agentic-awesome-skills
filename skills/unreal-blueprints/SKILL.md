@@ -1,6 +1,6 @@
 ---
 name: "unreal-blueprints"
-description: "Unreal Engine 5 (UE 5.8) Blueprint visual scripting: Blueprint Classes vs the Level Blueprint, Event Graph, and Cast, Interfaces and Event Dispatchers."
+description: "Unreal Engine 5 (5.8 examples with 5.9 notes) Blueprint visual scripting: Blueprint Classes vs the Level Blueprint, Event Graph, and Cast, Interfaces and Event Dispatchers."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-blueprints/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"

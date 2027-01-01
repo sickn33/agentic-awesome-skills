@@ -1,6 +1,6 @@
 ---
 name: "unreal-packaging"
-description: "Packages and ships Unreal Engine 5 (UE 5.8) projects: Shipping builds, cooking, pak/IoStore and RunUAT BuildCookRun with UAT and cook log reading."
+description: "Packages and ships Unreal Engine 5 (5.8 examples with 5.9 notes) projects: Shipping builds, cooking, pak/IoStore and RunUAT BuildCookRun with UAT and cook log reading."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-packaging/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
