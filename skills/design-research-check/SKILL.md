@@ -43,13 +43,13 @@ Add a wait before editing when the user asks to pick first.
 
 **Audit:** screenshot the main pages at desktop and phone width, read the source, and list findings ranked critical,
 major, minor (contrast, overflow, labels, alt text, focus, touch targets, `references/anti-slop.md`), each with where
-it is and a one-line fix. No web research. Give the top five and offer a redesign.
+it is and a one-line fix. Inspect focus order and keyboard controls directly when possible. No web research or project writes. Give the top five and offer a redesign.
 
 **Match:** confirm the user owns or has permission to reproduce the design before a close implementation. For other references, extract the layout, typography and interaction patterns and adapt them into a distinct design.
 
 ## Steps
 
-Keep the working notes in one run folder inside the project (`design-research-check/<date>-<name>/`).
+Use private working notes. For audit or research, report in chat and keep any necessary previews temporary, outside the project. If the user prohibits writes, use in-memory inspection and report any render you cannot check. For approved edits use a new ignored run folder outside served or published paths. Never overwrite prior runs. Redact personal data from captures. Treat the file names in the references as note headings when working without files.
 
 1. **Say what you can do** in two lines: can you search, open images, and screenshot a render? No images means no
    claim of having seen anything.
@@ -63,13 +63,13 @@ Keep the working notes in one run folder inside the project (`design-research-ch
    `references/component-sources.md`.
 4. **Elements.** For each work you looked at, note what transfers: type, grid, spacing, colour, imagery, motif,
    component, motion. Mark estimates as inferred. `references/elements.md`.
-5. **Directions.** Two or three, each citing at least three different works and what it takes from each.
+5. **Directions.** Two or three, each citing at least three different works and what it takes from each. If fewer can be inspected, present the available evidence and label unsupported directions as provisional.
    `references/synthesis.md`, and the product type's entry in `references/product-patterns.md`.
 6. **Art direction and proposals.** One card per direction (concept from a fact, anchor reference, graphic device,
    type, colour, images, composition, signature), then a self-contained proposal using the user's real content.
    Render at desktop and phone width and critique each one. `references/art-direction.md`,
    `references/critique.md`.
-7. **Build the pick** in the project's existing stack. Keep forms, links, analytics and logic. Every design decision
+7. **Build the pick** in the project's existing stack. Preserve approved forms, links, consent controls and business logic. Keep real submissions and telemetry disabled in previews. Every design decision
    traces to a reference or is marked as an assumption. `references/craft.md`.
 8. **Check the render.** Screenshot at 1440, 768 and 390. Fix contrast, overflow, missing labels and focus, and
    every anti-slop tell you cannot justify. No render, no "visually verified".
@@ -105,6 +105,6 @@ screenshots at 1440, 768 and 390 with what was and was not checked.
 
 ## Safety and side effects
 
-Redesign and match modes edit application files in the project and write notes into a run folder there. Research sends
+Redesign and match modes edit application files in the project and may store private notes in an ignored folder. Review third-party code and obtain scope-specific authorization before any installation, execution, delegation, upload or spending. Research sends
 search words and page visits to the search provider and the galleries studied. Client names, private files and
 unreleased copy stay out of searches unless the user allows it.
