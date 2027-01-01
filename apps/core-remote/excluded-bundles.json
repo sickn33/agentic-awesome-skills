@@ -923,6 +923,14 @@
     "fingerprint": "sha256-02f51cd9c5dccc63f63fab70b25786c22bb18cae5661f157768559a28f067578",
     "reason": "VoiceOver, Wallet and other technology references contain Apple HIG material excluded by the supplied MIT license."
   },
+  "honest-link-outreach": {
+    "fingerprint": "sha256-0267790142b8cc8b2f5243cb2b83abc5b2ffc9cd4ee44d2cbc2a2f40ab30d488",
+    "reason": "The backlink pitches offer fees and indirect link exchanges, collect guessed editor addresses and send low-yield campaigns toward a paid placement checkout despite the opening restrictions."
+  },
+  "hosted-agents": {
+    "fingerprint": "sha256-41c67030e3f278d2ab75bbc2a5dc777e8e62ee8a415400be59411e68421fe175",
+    "reason": "The hosted workflow combines predictive provisioning, cross-session inspection, browser DOM capture and delegated GitHub writes with user tokens. Those capabilities require supervised tenant administration."
+  },
   "hotapi": {
     "fingerprint": "sha256-e85ced584ca76f373ef47069a5e4dbd40ae93e5381f2ba26cfd623abd91acddc",
     "reason": "Connects billing, credentialed media jobs and incoming webhook data to a third-party generation service."
