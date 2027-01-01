@@ -383,6 +383,10 @@
     "fingerprint": "sha256-3850e6a961b6f7941017819960f5d4c27c2cfe19ab97969f99724e2a98078089",
     "reason": "Uploads private audio recordings and royalty statements to a third-party MCP service for external processing and export."
   },
+  "bun-development": {
+    "fingerprint": "sha256-5583900890e711bd89fbf093c73278425a1d18cc80a719b0ddfe79911671b434",
+    "reason": "The Bun guide includes global runtime installs and execution from alternative registries, with separate terms for examples outside the original MIT text."
+  },
   "burp-suite-testing": {
     "fingerprint": "sha256-217f330a1d6c118188ee3f4e465984e76d9e5992e0b43be9d569695ff519cfa8",
     "reason": "Offensive proxy exercises include live credential and injection testing."
@@ -1986,6 +1990,10 @@
   "seo-blog-images": {
     "fingerprint": "sha256-5014db9056e833e0ca0f9842f4763bd45c8e711195c5b18a6edf17f94782660c",
     "reason": "The image script posts prompts to a paid provider, logs raw response fragments on failure and overwrites caller-selected paths. Its safe label understates those effects."
+  },
+  "seo-roast": {
+    "fingerprint": "sha256-a59d53c89ce53c2d71c4ce3f51d3d11efe798a0f5774163af52b8b96c68b1a39",
+    "reason": "The roadmap recommends ordering editorial links and deindexing entire locales by traffic thresholds, despite the opening restriction on paid ranking manipulation."
   },
   "setup-matt-pocock-skills": {
     "fingerprint": "sha256-92ffb11bbf93d214e51516aad861041167b891d6c12e1643c1eacd3194f32024",
