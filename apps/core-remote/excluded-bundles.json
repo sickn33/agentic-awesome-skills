@@ -799,10 +799,6 @@
     "fingerprint": "sha256-a15b576ade3ffccd3925dbf345aa223be964582371c414a6762e09a976bc5074",
     "reason": "The guide runs check_docs.py on project documents without bundling it or requiring review."
   },
-  "gamedev-router": {
-    "fingerprint": "sha256-009c79e3e76b112efe067ddde63cbe069da0506f41122527add9f4b1b701466b",
-    "reason": "The guide routes users to paid loot boxes and odds without distinguishing minors."
-  },
   "gdocs-agent-memory": {
     "fingerprint": "sha256-38b5f11ba417950e8d5ba6d9fede4912f78faefe297b17e16a70be43843c29be",
     "reason": "Stores persistent personal preferences and project history in a potentially shared Google document."
