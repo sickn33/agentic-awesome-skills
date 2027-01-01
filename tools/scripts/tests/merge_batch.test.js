@@ -1114,8 +1114,14 @@ test("protected squash keeps reviewed coauthors even when the PR begins with a h
   assert.equal(payload.commit_message, first + "\n" + second);
   assert.equal(mergeBatch.buildSquashMergeBody({ body: "Intro" }, coauthors),
     "Intro\n\n" + first + "\n" + second);
-  const batch = "Batch\n\n" + first + "\n" + second;
-  assert.equal(mergeBatch.buildSquashMergeBody({ body: batch + "\n\n## Summary" }, coauthors), batch);
+  const repaired = mergeBatch.buildSquashMergeBody({ body: "Intro\n" + first }, coauthors);
+  assert.equal(repaired, "Intro\n\n" + first + "\n" + second);
+  commit("squash\n\n" + repaired);
+  assert.equal(git("log", "-1", "--format=%(trailers:key=Co-authored-by)"), first + "\n" + second);
+  const batch = "Consolidates 3 reviewed pull request heads on `" + base + "`.\n\nRows\n\n" + first;
+  assert.throws(() => mergeBatch.buildSquashMergeBody({ body: batch }, coauthors), /consolidated PR prefix/);
+  const complete = batch + "\n" + second;
+  assert.equal(mergeBatch.buildSquashMergeBody({ body: complete + "\n\n## Summary" }, coauthors), complete);
   assert.equal(mergeBatch.buildSquashMergeBody(pr, ""), "");
   assert.throws(() => mergeBatch.buildSquashMergeBody(pr, "not an identity"), /Invalid Co-authored-by/);
 });

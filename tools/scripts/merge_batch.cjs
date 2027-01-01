@@ -698,11 +698,16 @@ function readCoauthorTrailers(projectRoot, base, head) {
 
 function buildSquashMergeBody(prDetails, coauthors = "") {
   const summary = stripDisallowedCoauthorTrailers(extractSummaryBlock(prDetails.body));
+  if (!coauthors) return summary;
+  // A trailer block must be separated from free text by a blank line.
+  const lines = summary.split("\n");
   const seen = new Set();
-  // Consolidated PRs already end with a list of contributor credits.
-  const footer = summary.split(/\n\s*\n/).pop();
-  for (const match of footer.matchAll(/^Co-authored-by:[^<>\n]*<([^<>\s]+)>[ \t]*$/gim)) {
+  let start = lines.length;
+  while (start > 0) {
+    const match = /^Co-authored-by:[^<>]*<([^<>\s]+)>[ \t]*$/i.exec(lines[start - 1]);
+    if (!match) break;
     seen.add(match[1].toLowerCase());
+    start--;
   }
   const additions = [];
   for (const line of coauthors.split("\n")) {
@@ -716,9 +721,16 @@ function buildSquashMergeBody(prDetails, coauthors = "") {
     seen.add(email);
     additions.push(trailer);
   }
-  if (!additions.length) return summary;
-  const separator = !summary ? "" : /^Co-authored-by:/im.test(footer) ? "\n" : "\n\n";
-  return summary + separator + additions.join("\n");
+  const intro = lines.slice(0, start).join("\n").trimEnd();
+  const credits = [...lines.slice(start), ...additions].join("\n");
+  const result = [intro, credits].filter(Boolean).join("\n\n");
+  // close-consolidated authenticates the exact PR prefix against the squash.
+  // Never land a batch whose subsequent closure would fail that check.
+  if (/^Consolidates [1-9][0-9]* reviewed pull request heads on `[a-f0-9]{40}`\./.test(summary)
+      && result !== summary) {
+    throw new Error("Include all reviewed coauthor trailers in the consolidated PR prefix before merging.");
+  }
+  return result;
 }
 
 function loadPullRequestDetails(projectRoot, repoSlug, prNumber) {
