@@ -491,6 +491,10 @@
     "fingerprint": "sha256-b424c2a4c931c650cf83f9092f25fc4f133c05154dd291ffff908a74d3477efb",
     "reason": "The continuation brief can transfer private transcript excerpts and file paths to another agent without a mandatory secret-redaction pass."
   },
+  "deja-history": {
+    "fingerprint": "sha256-8a1ec7a7d526470470983cf574e6843988eee35f0b37873f6123252d92b751d9",
+    "reason": "The default pre-edit search spans private transcripts from unrelated coding clients, including prior user prompts and command history."
+  },
   "deja-reflect": {
     "fingerprint": "sha256-2d74c68b62aec02a639cc7002f67110ff430f3c40db0d033645a02862cf4f751",
     "reason": "Reviews private agent histories and promotes persistent instructions across sessions. Its fallback runner conflicts with the instruction to stop if the local tool is missing."
@@ -2244,8 +2248,8 @@
     "reason": "The imported writing rules have an MIT declaration but no complete notice for redistribution."
   },
   "x-apikey": {
-    "fingerprint": "sha256-b85aee8f6c94d9b0d138bcdf6059c2443597b5f3229990c670740ac1e3e653da",
-    "reason": "The prepaid metered gateway serves multiple models and voice features. Access conditions for minors need review."
+    "fingerprint": "sha256-05726b6c1236539f244e7afad84b6468b2bbb3ebb46bfc6fcf56db7e1eb4004b",
+    "reason": "The metered gateway sends prompts and voice inputs to external services and its curl examples expand bearer credentials in process arguments."
   },
   "x402-express-wrapper": {
     "fingerprint": "sha256-cb986a4afad8327b111f33695a06af81554598e82c7eb7ea34d097df2b43041a",
