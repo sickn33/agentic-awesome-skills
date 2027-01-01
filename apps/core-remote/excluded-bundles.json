@@ -2307,10 +2307,6 @@
     "fingerprint": "sha256-7a41ea6044190a93085f3383ad1cf49bf6a7ef0f6fb5f2776c061ea87ade5d5b",
     "reason": "Two external Python scripts read the project and logs. A generated repair command can overwrite textures."
   },
-  "unity-scriptableobjects": {
-    "fingerprint": "sha256-ab88428c0fc0f6555dc93cacd112461d89f606ee2cea4b0a12f3694fdcca6634",
-    "reason": "GUID checks require an unbundled check_unity_project.py from unity-csharp-scripting without explicit review."
-  },
   "unslop-ui": {
     "fingerprint": "sha256-8d7fa4f0393e1d87c6ff88b1c1afb74d3e63b4f57526fbf8be204a91a33c5dfe",
     "reason": "Required snapshot reopening preserves iframes and inline handlers while the story server exposes directory files on the same origin."

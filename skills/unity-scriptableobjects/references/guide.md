@@ -18,26 +18,32 @@ public static class WeaponAssets
         if (!AssetDatabase.IsValidFolder("Assets/Data"))
             AssetDatabase.CreateFolder("Assets", "Data");
 
+        const string path = "Assets/Data/Pistol.asset";
+        if (!AssetDatabase.IsValidFolder("Assets/Data") || System.IO.File.Exists(path) ||
+            System.IO.File.Exists(path + ".meta") || AssetDatabase.LoadMainAssetAtPath(path))
+        {
+            Debug.LogWarning("Cannot safely create the default asset. Check the folder and existing files.");
+            return;
+        }
         var pistol = ScriptableObject.CreateInstance<WeaponData>();
         pistol.displayName = "Pistol";
         pistol.damage = 10;
-        AssetDatabase.CreateAsset(pistol, "Assets/Data/Pistol.asset");   // writes .asset and .meta
-        AssetDatabase.SaveAssets();
+        AssetDatabase.CreateAsset(pistol, path);   // writes .asset and .meta
+        AssetDatabase.SaveAssetIfDirty(pistol);
     }
 }
 ```
 
 To change an existing asset from editor code, load it with
 `AssetDatabase.LoadAssetAtPath<WeaponData>(path)`, set the fields, call
-`EditorUtility.SetDirty(asset)` and then `AssetDatabase.SaveAssets()`; without `SetDirty` the
+`EditorUtility.SetDirty(asset)` and then `AssetDatabase.SaveAssetIfDirty(asset)`; without `SetDirty` the
 change is lost on the next reload.
 
 ## Verify
 
-- **No Editor needed:** an SO asset is YAML. Each `.asset` has a `MonoBehaviour:` document
+- **No Editor needed:** with text serialization, each `.asset` has a `MonoBehaviour:` document
   with `m_Script: {fileID: 11500000, guid: ..., type: 3}`, `m_Name`, and one line per
-  serialized field (`damage: 10`). Grep the values, and run `unity-csharp-scripting`'s
-  `check_unity_project.py` to confirm every `m_Script` GUID resolves to a script.
+  serialized field (`damage: 10`). Match each `m_Script` GUID to exactly one script metadata file and verify its class. Use the Inspector for binary assets.
 - **Unity CLI with a ready Editor:** read the loaded value back:
   `unity command script eval --code 'return AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Pistol.asset").damage;'`
 - **Tests:** an EditMode test can load the asset with `AssetDatabase.LoadAssetAtPath` and
@@ -78,8 +84,7 @@ change is lost on the next reload.
 
 ## Related skills
 
-- `unity-csharp-scripting`: the MonoBehaviours that use these assets, tests and the `.meta`
-  checker.
+- `unity-csharp-scripting`: the MonoBehaviours that use these assets and their tests.
 - `save-systems`: writing progress to disk.
 - `card-game`, `rpg`, `survival-crafting`: genres built on SO data.
 
