@@ -13,7 +13,7 @@ Exact props, types, and defaults. Options passed to `toast()` override the same 
 | `id` | `string` | – | Toaster id, targeted by `toast()`'s `toasterId` option. |
 | `position` | `string` | `'bottom-right'` | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`. |
 | `closeButton` | `boolean` | `false` | Adds a close button to all toasts. |
-| `offset` | `string \| number \| object` | `'24px'` | Offset from screen edges. Object form is per-side: `{ bottom: '24px', right: '16px' }`. |
+| `offset` | `string \| number \| object` | version-dependent | Offset from screen edges. Object form is per-side: `{ bottom: '24px', right: '16px' }`. |
 | `mobileOffset` | `string \| number \| object` | `'16px'` | Offset when screen width < 600px. |
 | `swipeDirections` | `array` | based on position | Allowed swipe-to-dismiss directions. |
 | `dir` | `'ltr' \| 'rtl' \| 'auto'` | document direction | Text directionality. |
