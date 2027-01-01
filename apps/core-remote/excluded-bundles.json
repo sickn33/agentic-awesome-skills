@@ -635,6 +635,10 @@
     "fingerprint": "sha256-7a9a0d8fe9cdd3514062b1d21677ece2ec862905b401f25a6382149c202bfd51",
     "reason": "The service can write usage logs and account data and returns private font URLs with license restrictions."
   },
+  "foragent-call": {
+    "fingerprint": "sha256-f2df0dfa44acf10a89de31f17fd3a76f993cdd1e24dfce78bf468ab288994ca7",
+    "reason": "Calls relay private conversation text and project files to another machine or owner through ForAgent, requiring verified recipients and independent sharing consent."
+  },
   "fps-shooter": {
     "fingerprint": "sha256-69ea0db69aad2ab3eb1d9ce0ddfa1e0992e913d0f6fac2cc55ff98bf29f0f459",
     "reason": "First-person weapon balancing and simulated lethality need editorial review for teenage users."
