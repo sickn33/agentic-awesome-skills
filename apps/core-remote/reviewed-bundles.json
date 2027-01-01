@@ -2870,7 +2870,6 @@
   "shipvela-publish": "sha256-9378f3f975f5db41e444aea83e718cdaaa4c2a218808d1b4e9daa156446ac6d7",
   "shopify-apps": "sha256-6751130a0bc10cbc8f2af0215a0dc179a46306d1199e7ef4cdf552371f157fc0",
   "shopify-automation": "sha256-1e293d33da705d0ee8fc121d9401bc32910a387085a536aba6457e19da1c3a59",
-  "shopify-development": "sha256-7669cfbc5525442409fd2b966757837f981084f1a29ce035697758f3b57597da",
   "shopify-firebase-app": "sha256-84bfb4402141124d711f6dcd56e2bf57d7c38610de5304cec383802097d6addf",
   "shopify-jan1-audit": "sha256-ac62be3143295728f223a69d9b0f36a862ed33f836f0dcf89bf36312a3f16aca",
   "shopify-review-triage": "sha256-0f2a9b13418406322678decca87a9d45ac7c90961cfee1acaab0b37f8c6059cc",

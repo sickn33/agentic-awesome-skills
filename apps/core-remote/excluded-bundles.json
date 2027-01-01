@@ -1995,6 +1995,10 @@
     "fingerprint": "sha256-18d928cd8e7b5f8cdef0a697be5161b087bac487fdbd0caea546d59897f508d9",
     "reason": "The workflow includes operational external reconnaissance queries and API configuration."
   },
+  "shopify-development": {
+    "fingerprint": "sha256-1010cddb545bc234c4b960f6d09f88c7107e90c1804d931367b24df58b89ae84",
+    "reason": "The workflow covers live store deployments, order fulfillment, usage charges and access to protected customer data with merchant credentials."
+  },
   "short-form-video": {
     "fingerprint": "sha256-54cc60bffb6f3592280ee0aeade00811f495c85e9416f0055ccfb5917b6e3b2a",
     "reason": "The guide recommends concealing repetition to increase watch time and cites unsupported algorithm thresholds."

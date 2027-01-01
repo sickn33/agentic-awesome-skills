@@ -16,48 +16,13 @@ https://{shop}.myshopify.com/admin/oauth/authorize?
   state={nonce}
 ```
 
-**2. Handle Callback:**
+**2. Validate the callback and exchange the code.**
 
-```javascript
-app.get("/auth/callback", async (req, res) => {
-  const { code, shop, state } = req.query;
-
-  // Incomplete pseudocode: validate a strict myshopify.com host, callback HMAC,
-  // timestamp and a single-use session-bound state with Shopify's official SDK.
-  // Do not exchange a code from this sketch until all checks pass.
-  // Verify state to prevent CSRF
-  if (state !== storedState) {
-    return res.status(403).send("Invalid state");
-  }
-
-  // Exchange code for access token
-  const accessToken = await exchangeCodeForToken(shop, code);
-
-  // Store token securely
-  await storeAccessToken(shop, accessToken);
-
-  res.redirect(`https://${shop}/admin/apps/${appHandle}`);
-});
-```
-
-**3. Exchange Code for Token:**
-
-```javascript
-async function exchangeCodeForToken(shop, code) {
-  const response = await fetch(`https://${shop}/admin/oauth/access_token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      client_id: process.env.SHOPIFY_API_KEY,
-      client_secret: process.env.SHOPIFY_API_SECRET,
-      code,
-    }),
-  });
-
-  const { access_token } = await response.json();
-  return access_token;
-}
-```
+Use Shopify’s supported server SDK. Validate the canonical store hostname,
+callback signature, timestamp and single-use state bound to the initiating
+session before exchange. Keep the token server-side, encrypted and bound to
+that shop. Reject redirects or an unexpected host. Never construct the token
+destination from unchecked request parameters.
 
 ### Access Scopes
 
@@ -76,35 +41,27 @@ Full list: https://shopify.dev/api/usage/access-scopes
 
 ### Session Tokens (Embedded Apps)
 
-For embedded apps using App Bridge:
-
-```javascript
-import { getSessionToken } from '@shopify/app-bridge/utilities';
-
-async function authenticatedFetch(url, options = {}) {
-  const app = createApp({ ... });
-  const token = await getSessionToken(app);
-
-  return fetch(url, {
-    ...options,
-    headers: {
-      ...options.headers,
-      'Authorization': `Bearer ${token}`
-    }
-  });
-}
-```
+Use the matching App Bridge integration for requests to the approved app
+backend. Verify the session token and store on the server. Never forward a
+session token or Admin API token to a caller-supplied URL.
 
 ## GraphQL Admin API
 
 ### Making Requests
 
 ```javascript
-async function graphqlRequest(shop, accessToken, query, variables = {}) {
+// Read the destination and token together from the verified installation.
+async function graphqlRequest(installation, query, variables = {}) {
+  const { shop, accessToken } = installation;
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$/.test(shop)) {
+    throw new Error("Invalid installation");
+  }
   const response = await fetch(
-    `https://${shop}/admin/api/2026-01/graphql.json`,
+    `https://${shop}/admin/api/2027-01/graphql.json`,
     {
       method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
       headers: {
         "X-Shopify-Access-Token": accessToken,
         "Content-Type": "application/json",
@@ -113,13 +70,15 @@ async function graphqlRequest(shop, accessToken, query, variables = {}) {
     },
   );
 
-  const data = await response.json();
-
-  if (data.errors) {
-    throw new Error(`GraphQL errors: ${JSON.stringify(data.errors)}`);
+  if (!response.ok || response.headers.get("X-Shopify-API-Version") !== "2027-01") {
+    throw new Error("Unexpected API response. Reconcile any write.");
   }
-
-  return data.data;
+  const envelope = await response.json();
+  if (!envelope?.data || envelope.errors?.length || Object.values(envelope.data)
+      .some(payload => payload == null || payload.userErrors?.length)) {
+    throw new Error("GraphQL operation failed");
+  }
+  return envelope;
 }
 ```
 
@@ -221,11 +180,6 @@ query GetOrders($first: Int!) {
             currencyCode
           }
         }
-        customer {
-          email
-          firstName
-          lastName
-        }
       }
     }
   }
@@ -261,7 +215,7 @@ In `shopify.app.toml`:
 
 ```toml
 [webhooks]
-api_version = "2026-01"
+api_version = "2027-01"
 
 [[webhooks.subscriptions]]
 topics = ["orders/create"]
@@ -290,14 +244,15 @@ import crypto from "crypto";
 
 function verifyWebhook(req) {
   const hmac = req.headers["x-shopify-hmac-sha256"];
-  const body = req.rawBody; // Raw body buffer
+  const body = req.rawBody; // Bounded raw bytes, before JSON parsing
+  if (typeof hmac !== "string" || !Buffer.isBuffer(body) || !process.env.SHOPIFY_API_SECRET) return false;
 
   const hash = crypto
     .createHmac("sha256", process.env.SHOPIFY_API_SECRET)
     .update(body, "utf8")
     .digest("base64");
 
-  if (typeof hmac !== 'string' || !Buffer.isBuffer(body)) return false;
+  if (hmac.length !== hash.length) return false;
   const supplied = Buffer.from(hmac, 'base64');
   const expected = Buffer.from(hash, 'base64');
   return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
@@ -308,13 +263,13 @@ app.post("/webhooks/orders/create", async (req, res) => {
     return res.status(401).send("Unauthorized");
   }
 
-  const order = req.body;
-  console.log("New order:", order.id, order.name);
-
-  // Durably enqueue using the webhook ID for idempotency before acknowledging.
-  // Never log customer payloads; authenticate the raw body before JSON parsing.
-
-  res.status(200).send("OK");
+  const delivery = req.headers["x-shopify-webhook-id"];
+  if (typeof delivery !== "string" || !delivery.trim()) return res.sendStatus(400);
+  // App-defined helpers validate the authenticated payload and bind the shop.
+  // Insert the delivery ID and job atomically. A known duplicate is a no-op.
+  const order = validateOrder(JSON.parse(req.rawBody.toString("utf8")));
+  await enqueueOnce(delivery, order);
+  return res.sendStatus(200);
 });
 ```
 
@@ -354,6 +309,8 @@ approval and verify charge status server-side. A redirect alone is not payment.
 
 **Recurring Charge (Subscription):**
 
+Use a development store, test transactions and the approved callback. Verify merchant approval and status before fulfilling. Never run these examples on a live account.
+
 ```graphql
 mutation CreateSubscription(
   $name: String!
@@ -366,6 +323,7 @@ mutation CreateSubscription(
     returnUrl: $returnUrl
     lineItems: $lineItems
     trialDays: $trialDays
+    test: true
   ) {
     appSubscription {
       id
@@ -386,7 +344,7 @@ Variables:
 ```json
 {
   "name": "Monthly Subscription",
-  "returnUrl": "https://your-app.com/billing/callback",
+  "returnUrl": "https://example.invalid/billing/callback",
   "trialDays": 7,
   "lineItems": [
     {
@@ -403,16 +361,20 @@ Variables:
 
 **Usage-based Billing:**
 
+For a test usage line item, persist one unique idempotency key per usage event. Reuse it only for that same event.
+
 ```graphql
 mutation CreateUsageCharge(
   $subscriptionLineItemId: ID!
   $price: MoneyInput!
   $description: String!
+  $idempotencyKey: String!
 ) {
   appUsageRecordCreate(
     subscriptionLineItemId: $subscriptionLineItemId
     price: $price
     description: $description
+    idempotencyKey: $idempotencyKey
   ) {
     appUsageRecord {
       id
@@ -436,7 +398,8 @@ Variables:
 {
   "subscriptionLineItemId": "gid://shopify/AppSubscriptionLineItem/123",
   "price": { "amount": "5.00", "currencyCode": "USD" },
-  "description": "100 API calls used"
+  "description": "100 API calls used",
+  "idempotencyKey": "synthetic-usage-event-123"
 }
 ```
 
@@ -494,32 +457,18 @@ Variables:
 **Check Cost:**
 
 ```javascript
-const response = await graphqlRequest(shop, token, query);
-// graphqlRequest above returns data only; preserve the raw envelope to read extensions.
-const cost = rawResponse.extensions?.cost;
-
-console.log(
-  `Cost: ${cost.actualQueryCost}/${cost.throttleStatus.maximumAvailable}`,
-);
-```
-
-**Handle Throttling:**
-
-```javascript
-async function graphqlWithRetry(shop, token, query, retries = 3) {
-  for (let i = 0; i < retries; i++) {
-    try {
-      return await graphqlRequest(shop, token, query);
-    } catch (error) {
-      if (error.message.includes("Throttled") && i < retries - 1) {
-        await sleep(Math.pow(2, i) * 1000); // Exponential backoff
-        continue;
-      }
-      throw error;
-    }
-  }
+const envelope = await graphqlRequest(installation, query, variables);
+const cost = envelope.extensions?.cost;
+if (cost?.throttleStatus) {
+  showCost(cost.actualQueryCost, cost.throttleStatus.maximumAvailable);
 }
 ```
+
+**Handle throttling**
+
+Use bounded backoff only on verified read operations with explicit throttling
+errors. Honor retry hints. Reconcile an uncertain mutation against the server
+before deciding whether a retry is safe.
 
 ## Best Practices
 
@@ -542,7 +491,7 @@ async function graphqlWithRetry(shop, token, query, retries = 3) {
 
 - Implement exponential backoff for retries
 - Handle webhook delivery failures
-- Log errors for debugging
+- Log redacted status codes without payloads or credentials
 - Monitor app health metrics
 
 **Compliance:**
