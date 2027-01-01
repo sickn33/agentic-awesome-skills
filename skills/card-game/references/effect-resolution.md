@@ -45,15 +45,16 @@ through an explicit structure so order is deterministic:
 # Stack model (pseudocode): pushing during resolution lets responses resolve first.
 stack = []
 def push_effect(fx, ctx): stack.append((fx, ctx))
-MAX_PUSHES = 100                       # per player action; stops A-triggers-B-triggers-A loops
+MAX_EFFECTS = 100                       # per player action; stops A-triggers-B-triggers-A loops
 def resolve_stack():
-    pushes = 0
-    while stack:
+    resolved = 0
+    while stack and resolved < MAX_EFFECTS:
         fx, ctx = stack.pop()          # LIFO: last in resolves first
         resolve_effect(fx, ctx)        # may push more (triggers) -> they resolve next
-        pushes += 1
-        if pushes > MAX_PUSHES:
-            stack.clear(); log("trigger loop stopped", fx); break
+        resolved += 1
+    if stack:
+        log("trigger loop stopped", stack[-1][0])
+        stack.clear()
 ```
 
 Decide simultaneity rules up front: when several triggers fire at once, order them by a fixed
@@ -68,7 +69,7 @@ rule (active player first, then by timestamp) so outcomes are reproducible.
 
 ```python
 # Event bus (pseudocode): triggers subscribe; effects fire when the event is published.
-on("creature_died", lambda ev: [push_effect(t, ctx_for(t)) for t in triggers_for("on_death", ev)])
+on("creature_died", lambda ev: [push_effect(t, ctx_for(t)) for t in reversed(list(triggers_for("on_death", ev)))])
 ```
 
 ## 4. Targeting
@@ -119,7 +120,7 @@ def shuffle(cards, rng):                 # Fisher–Yates
 | Engine | Seedable generator | Integer in `0..i` inclusive | Built-in shuffle |
 |--------|--------------------|-----------------------------|------------------|
 | Godot 4.7 | `RandomNumberGenerator` (`seed`, `state`) | `rng.randi_range(0, i)` | `Array.shuffle()` uses the **global** seed, not your instance |
-| Unity 6.3 | `System.Random` or `Unity.Mathematics.Random` per run | `rnd.Next(0, i + 1)` / `UnityEngine.Random.Range(0, i + 1)` (max exclusive) | none |
+| Unity 6.3 | `System.Random` or `Unity.Mathematics.Random` per run | `rnd.Next(0, i + 1)` / `rnd.NextInt(0, i + 1)` (max exclusive) | none |
 | Phaser 4 | `new Phaser.Math.RandomDataGenerator([seed])` (`state()`) | `rnd.between(0, i)` | `rnd.shuffle(array)` (uses that generator) |
 
 `UnityEngine.Random` is one global generator; anything else that calls it (particles, AI)

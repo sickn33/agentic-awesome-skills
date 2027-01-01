@@ -55,7 +55,7 @@ def play(card, player, targets):
         return False                                         # nothing changed yet
     player.energy -= cost(card)
     move(card, frm=player.hand, to=player.limbo)             # in play while resolving
-    for op in card.ops:
+    for op in reversed(card.ops):  # LIFO resolves the printed order
         push_effect(op, Ctx(player, card, targets))
     resolve_stack()                                          # refs §2
     move(card, frm=player.limbo, to=destination(card))       # discard, exhaust, board
@@ -72,9 +72,9 @@ card that is being played back into the draw pile.
 - **Draw effect shuffles the played card back in** → the card went to discard before its
   effects resolved. Resolve from a limbo zone (Pattern 1).
 - **Triggers loop forever** → A triggers B triggers A. Cap resolution depth (for example 100
-  pushes per action), stop with a log line, and add a test for the known loop.
+  resolved effects per action), stop with a log line, and add a test for the known loop.
 - **Order changes between runs** → triggers collected from a hash map or unordered set. Sort
-  by a fixed key (controller, then timestamp) before pushing.
+  by a fixed key (controller, then timestamp) and push in reverse resolution order for LIFO.
 - **Biased shuffle** → sort with a random comparator, or swap with any index instead of
   `0..i`. Use Fisher-Yates with an inclusive upper bound and check the engine's range
   convention (refs §6).
