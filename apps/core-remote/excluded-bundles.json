@@ -203,6 +203,10 @@
     "fingerprint": "sha256-8b772ce1dfab3e93e1b2d4547f3db9eadd24c9a0427bee14f0059bdbe46e0080",
     "reason": "The MCP server can enumerate personal recordings, download media and write clips through local programs."
   },
+  "awesome-tools": {
+    "fingerprint": "sha256-34c7c3ac026addd1ac9b291bba45a5becf3f6d430abf3f2972275741e0f19d95",
+    "reason": "Directory submission stores real contact details and budget information and directs users to publish a reciprocal link or request paid placement. Keep this commercial workflow discovery-only."
+  },
   "awesome-video": {
     "fingerprint": "sha256-6137f5b20be552f43e42c575c991c36b061d9fe89704c62507e7b122be9e09ba",
     "reason": "The video workflow delegates browser rendering, font fetching and model downloads to external scripts with local file access."
@@ -538,6 +542,10 @@
   "deprecation-and-migration": {
     "fingerprint": "sha256-8bde1367a45a7b3666c49592ba02edac435de065b9f0b3ef4d95448e8094b218",
     "reason": "The standalone migration playbook refers to the upstream MIT license without distributing the copyright and permission notice for its adapted text."
+  },
+  "desearch-mcp": {
+    "fingerprint": "sha256-bc1cf48fcf3af3ee9ed2ee35fd55c2474cd5af85a57aa1cc43efb1042c48ba70",
+    "reason": "Desearch starts billed searches for social profiles and infers individual email addresses during company enrichment. These contact discovery workflows are unsuitable for public teen delivery."
   },
   "design-how-make-motion": {
     "fingerprint": "sha256-4805041f7b1dc4263a972e662e10dc310268dee9ee01cb07baa571d9f07df67e",
@@ -1490,6 +1498,10 @@
   "neolit-world": {
     "fingerprint": "sha256-bd8fe3d6f236fed4cdb8f80c5ff76c72d6d4c33e88c522ded6219ab8d6f3c4d1",
     "reason": "External listings and handoffs can expose young users to unverified freelance or marketplace contacts."
+  },
+  "neon-ai-gateway": {
+    "fingerprint": "sha256-dad61fe2da77a32177448ea2199bf217adaf713cbe24872b4e17fd58f14f82a2",
+    "reason": "The gateway guide provisions branch infrastructure and spends prepaid inference credits with credentials covering descendants. Its Apache 2.0 license text is also absent from this bundle."
   },
   "neon-object-storage": {
     "fingerprint": "sha256-670c2001c5b798b6c2731a7e2e88d73d6764ca260ecde83ebe37f94eb3636fee",
