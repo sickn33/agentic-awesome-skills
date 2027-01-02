@@ -52,17 +52,25 @@ For PgBouncer and Neon, pass your deployed `max_prepared_statements` value with 
 
 ### 2. Reproduce bugs against a local or CI database
 
-Route `DATABASE_URL` through `pgseam` using the matching `<profile>` (`supavisor`, `pgbouncer`, `neon`, `hyperdrive`, or `rds-proxy`) with `--shuffle-backends` so every `ReadyForQuery('I')` swaps the client onto a different upstream backend:
+Route `DATABASE_URL` through `pgseam` using the matching `<profile>` (`supavisor`, `pgbouncer`, `neon`, `hyperdrive`, or `rds-proxy`):
+
+- **Poolers that disallow named prepared statements** (`supavisor`, `rds-proxy`, `strict`, or `pgbouncer` with `max_prepared_statements = 0`): enable `--shuffle-backends --pool-size 2` so every `ReadyForQuery('I')` swaps onto a different upstream backend and fails session leaks live:
 
 ```bash
-pgseam run --profile <profile> --shuffle-backends --pool-size 2 --format json --redact -- <test-command>
+pgseam run --profile <profile> --shuffle-backends --pool-size 2 --format json --report-out pgseam.json --redact -- <test-command>
 ```
 
-If the client insists on TLS (`sslmode=require`), add `--tls=mitm` (default `--tls=reject` logs an explicit diagnostic). For incremental adoption on a legacy test suite, write a baseline once and fail only on new findings using the exact same `<profile>`, `--shuffle-backends`, and `--pool-size` flags:
+- **Poolers that multiplex named prepared statements** (`pgbouncer` with `max_prepared_statements > 0`, `neon`, or `hyperdrive` on supported drivers): omit `--shuffle-backends` and run in pass-through mode. Because `pgseam` does not re-prepare statements across swapped backends, shuffling triggers `cross-tx-bind` / `26000` false positives on apps that work on those poolers. Verify prepared-statement cache behavior against the deployed pooler separately.
 
 ```bash
-pgseam run --profile <profile> --shuffle-backends --pool-size 2 --write-baseline .pgseam-baseline.json --no-fail -- <test-command>
-pgseam run --profile <profile> --shuffle-backends --pool-size 2 --baseline .pgseam-baseline.json -- <test-command>
+pgseam run --profile <profile> --format json --report-out pgseam.json --redact -- <test-command>
+```
+
+If the client insists on TLS (`sslmode=require`), add `--tls=mitm` (default `--tls=reject` logs an explicit diagnostic). For incremental adoption on a legacy test suite, note that `--no-fail` and `--baseline` only suppress `pgseam` findings — if `--shuffle-backends` causes PostgreSQL itself to fail a test, `pgseam` still exits with the test command's failure code and early aborts can leave baselines incomplete. Fix live failures first, or record and compare baselines in pass-through mode (without `--shuffle-backends`) before enabling backend shuffling:
+
+```bash
+pgseam run --profile <profile> --write-baseline .pgseam-baseline.json --no-fail -- <test-command>
+pgseam run --profile <profile> --baseline .pgseam-baseline.json -- <test-command>
 ```
 
 If `pgseam` is unavailable, inspect driver configuration manually and search for the SQL patterns listed below inside migrations and data-access code.
@@ -87,7 +95,13 @@ If `pgseam` is unavailable, inspect driver configuration manually and search for
 
 ### 4. Verify the result
 
-Re-run the same test command through `pgseam` with `--shuffle-backends` and confirm exit code `0`, `violations=0` (or only baseline-suppressed legacy items), **and nonzero `conns` and `queries` counts** (if the suite bypassed `DATABASE_URL`, `pgseam` reports `0` connections and exits `0` without testing anything). Confirm no production database DSN was used and that no temporary baseline or report files containing sensitive literals were committed.
+Re-run the same test command through `pgseam` (with the same `--shuffle-backends` setting chosen in Step 2) and confirm exit code `0` and `violations=0` (or only baseline-suppressed legacy items). Because `pgseam run` exits `0` if the test suite bypasses `DATABASE_URL`, assert nonzero proxy traffic from the JSON report in CI (JSON uses `connections`; text output prints `conns`):
+
+```bash
+jq -e '.connections > 0 and .queries > 0' pgseam.json
+```
+
+Confirm no production database DSN was used and that no temporary baseline or report files containing sensitive literals were committed.
 
 ## Examples
 
@@ -102,7 +116,7 @@ Expected result: Running `pgseam run --profile supavisor --shuffle-backends --po
 - `pgseam` only observes queries executed by the test command; untested code paths are not covered.
 - Wire-level findings have no source file path (SARIF output uses synthetic URI `pgseam-wire-session`).
 - Pooled chaos mode refuses non-loopback bind addresses by design, so it cannot act as a shared staging proxy.
-- For AWS RDS Proxy, pinning rules are static checks based on documented RDS Proxy behavior rather than AWS's proprietary proxy runtime. Notably, `pgseam` does not currently flag `set_config(..., true)` or `CREATE TEMP TABLE ... ON COMMIT DROP`, both of which still pin AWS RDS Proxy sessions.
+- For AWS RDS Proxy, pinning rules are static checks based on documented RDS Proxy behavior rather than AWS's proprietary proxy runtime. `pgseam` v0.2.1 does not flag `set_config(..., true)`, `CREATE TEMP TABLE ... ON COMMIT DROP`, or sequence-manipulation calls (`nextval`, `setval`), all of which still pin AWS RDS Proxy sessions — search for explicit `nextval`/`setval` calls separately.
 
 ## Safety and side effects
 
