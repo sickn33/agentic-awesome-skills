@@ -1,0 +1,36 @@
+16 reviews, 2026-11-25 to 2026-12-29, 3.4★ on average. 5 in no topic.
+
+**Problems**
+
+| Topic | Reviews | Share | Stars | Worth knowing |
+| --- | --- | --- | --- | --- |
+| Reminders stop or come late | 4 | 25 % | 1.8★ | all on version 3.2, first on 2026-12-20 |
+| The calendar closes the app | 2 | 13 % | 1.0★ |  |
+
+**Wishes**
+
+| Topic | Reviews | Share | Stars | Worth knowing |
+| --- | --- | --- | --- | --- |
+| Share the plant list | 2 | 13 % | 4.0★ |  |
+| Widget for the home screen | 1 | 6 % | 4.0★ |  |
+
+**Praise**
+
+| Topic | Reviews | Share | Stars | Worth knowing |
+| --- | --- | --- | --- | --- |
+| Recognizes plants from a photo | 2 | 13 % | 5.0★ |  |
+| Reminders on time | 1 | 6 % | 5.0★ |  |
+
+**Quotes**
+
+- Reminders stop or come late: “Since the update the reminders never come.” (no. 1, 1★, 3.2, USA, 2026-12-29)
+- The calendar closes the app: “I open the calendar and it just closes.” (no. 4, 1★, 3.2, USA, 2026-12-27)
+- Widget for the home screen: “Ein Widget für den Startbildschirm wäre toll.” (no. 10, 4★, 3.1, DEU, 2026-12-10)
+- Recognizes plants from a photo: “it knew my orchid from one photo” (no. 3, 5★, 3.2, GBR, 2026-12-28)
+- Reminders on time: “The reminders arrive to the minute.” (no. 15, 5★, 3.1, CAN, 2026-11-28)
+
+TO CORRECT in topics.txt before you report anything (additions go below, the same TOPIC title continues the topic):
+- In no topic and not under NO TOPIC: review 12
+- There is no review 18
+- “Seit dem letzten Update kommt gar keine Erinnerung mehr” isn't word for word in review 2
+- “Would love a shared list for the whole family.” is in review 14, not in 5
