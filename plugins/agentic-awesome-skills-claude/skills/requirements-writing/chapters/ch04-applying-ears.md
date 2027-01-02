@@ -12,21 +12,21 @@ Adopting EARS in practice is two moves: pick the right pattern from the trigger,
 ## Key Concepts
 - **Implicit trigger**: free-form requirements often *imply* a condition ("on failure…", "during startup…") without making it a clause — surface it.
 - **Named responsible system**: replace "it shall be possible to…" and passive voice with "the `<system>` shall…".
-- **Single response**: if the rewrite still contains "and", split into two requirements before finalising.
+- **Single response**: check whether “and” joins independent obligations. Keep a single interval or joint condition together.
 
 ## Mental Models
 - **Rewrite shrinks scope creep.** Forcing one trigger and one response usually exposes that the original sentence was two or three requirements wearing a trench coat.
 - **If no pattern fits cleanly, the requirement is probably not behavioural** (it may be a constraint, an interface definition, or a design note) — handle it as that, not by bending EARS.
 
 ## Worked Example
-Before/after conversions (original):
+These examples assume agreement on the added timings, actors, format and recovery method. Record their source in a real specification. Until verified, keep these choices open.
 - *Before:* "The system should quickly recover and notify the user if something goes wrong."
   *After (Unwanted-behaviour, requirement 1):* "If a processing error occurs, then the gateway shall restart the affected service within 5 seconds."
   *After (Unwanted-behaviour, requirement 2):* "If a processing error occurs, then the gateway shall post a fault notification to the operator console."
 - *Before:* "Reports can be exported when needed."
   *After (Event-driven):* "When the user selects Export, the reporting module shall produce a PDF of the current view within 2 seconds."
 - *Before:* "The interface must be available."
-  *After (Ubiquitous):* "The web interface shall be available 99.5% of each calendar month."
+  *After (Ubiquitous):* "The web interface shall pass at least 99.5% of the scheduled one-minute availability checks in each UTC calendar month."
 
 ## Anti-patterns
 - **Mechanically prefixing "When" to everything**: misclassifies always-on (Ubiquitous) and state-based (While) requirements; choose the trigger honestly.

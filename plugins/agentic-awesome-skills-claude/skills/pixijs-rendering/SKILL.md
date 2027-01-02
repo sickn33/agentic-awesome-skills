@@ -2,19 +2,21 @@
 name: "pixijs-rendering"
 description: "Builds and debugs 2D browser game rendering with PixiJS v8: async init, Assets loading, the Container and Sprite scene graph, pointer dragging and v7-to-v8 migration."
 risk: "critical"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/pixijs-rendering/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/pixijs-rendering/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # PixiJS 8 rendering for games
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/pixijs-rendering/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/pixijs-rendering). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/pixijs-rendering/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/pixijs-rendering). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
+
+Use a disposable browser profile against an authorized local test URL. Keep test globals, logs and screenshots private. Confirm downloads or dependency changes first.
 
 Sets up and structures a PixiJS **8.23** game renderer: the async `Application`, asset
 loading through `Assets`, the `Container` scene graph, the ticker loop, pointer events and
@@ -46,7 +48,7 @@ screen manager and the collision code yourself.
 6. **Turn on input per object** with `eventMode = 'static'`, then `on('pointerdown', ...)`.
 7. **Clean up on screen changes**: `destroy()` what you remove and `Assets.unload()` what the
    next screen does not need.
-8. **Verify** with [Verify](#verify).
+8. **Verify** with [Verify](references/guide.md#verify).
 
 ## Patterns
 

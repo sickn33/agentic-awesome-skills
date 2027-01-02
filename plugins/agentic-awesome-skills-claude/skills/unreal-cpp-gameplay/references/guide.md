@@ -66,8 +66,9 @@ check.
    `RunTest` takes a full name, a dotted prefix, `Test1+Test2`, or `Group:<name>`. Read the
    JSON report or the `Test Completed` lines in the log, and confirm the expected tests ran: a
    wrong filter runs nothing and still looks clean.
-3. **When behavior needs a person,** ask the user to open the editor, check that the new class
-   and its properties appear, run PIE, and report the Output Log lines for your category.
+3. **Check integration.** Inspect the reflected class and its properties in a connected
+   editor. Run PIE or a test map and match the log category to the expected transition.
+   State what still needs editor or target platform testing.
 4. **Optional:** with Epic's `unreal-mcp` skill connected to a running editor, its testing
    toolset can discover and run automation tests and return detailed results.
 
@@ -97,7 +98,7 @@ check.
 
 ## References
 
-- Read [`references/components-and-gc.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-cpp-gameplay/references/components-and-gc.md) when creating or attaching components at runtime,
+- Read `references/components-and-gc.md` when creating or attaching components at runtime,
   choosing between `TObjectPtr`, `TWeakObjectPtr`, `TStrongObjectPtr` and `FGCObject`, adding
   `USTRUCT`/`UENUM` data, or replicating a property with `OnRep_`.
 - Epic docs: [Gameplay Framework](https://dev.epicgames.com/documentation/unreal-engine/gameplay-framework-in-unreal-engine),
@@ -113,16 +114,20 @@ check.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Reviewed the 5.9 release notes on 2026-12-14. The examples are based on 5.8
+documentation. Check the specified engine version in the editor before shipping.
 
-- Current release: UE 5.8 (5.8.4 hotfix, October 2026); UE 5.9 is in Preview.
-- 5.8 Windows toolchain: Visual Studio 2022 17.14 or newer (2026 recommended), MSVC 14.38
-  minimum (14.50 recommended), Windows SDK 10.0.22621.0 minimum. Since 5.8.4 the editor
-  recognizes Visual Studio 2026 `.slnx` solutions and opens them over a `.sln`.
-- 5.8 macOS: Xcode 15.2 minimum (15.4 or newer recommended). Linux: clang 20.1.8.
-- 5.9 Preview adds the Modular Test Framework for scoped plugin tests.
-- Sources: [UE 5.8 release notes, Platform SDK Upgrades](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
+- On Windows use Visual Studio 2022 17.14+ (2026 recommended), MSVC 14.38+
+  (14.50 recommended), Windows SDK 10.0.22621.0+ (10.0.26100.0 default).
+  VS 2026 uses .NET 10. Linux uses Clang 20.1.8. On macOS use Xcode 16+,
+  or 26.1.1 for Mac App Store builds. Check platform-specific requirements before
+  updating an existing build machine.
+- The `bNoStaticDestructors` build option requires LLVM 20.1 or newer. A Clang
+  toolchain can meet the general minimum yet be rejected for this option.
+- Since 5.8.4 the editor recognizes Visual Studio 2026 `.slnx` solutions and opens
+  them in preference to a `.sln`.
+- [UE 5.9 release notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes?application_version=5.9),
+  [UE 5.8 release notes, Platform SDK Upgrades](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [5.8.4 hotfix announcement](https://forums.unrealengine.com/t/5-8-4-hotfix-released/2842775)
   and [5.8.4 summary](https://www.digitaldeveloper.io/releases/unreal-engine/5-8-4),
-  [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
   [Write C++ Tests](https://dev.epicgames.com/documentation/unreal-engine/write-cplusplus-tests-in-unreal-engine).

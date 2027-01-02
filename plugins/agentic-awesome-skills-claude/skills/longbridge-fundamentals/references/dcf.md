@@ -1,6 +1,6 @@
 # longbridge-dcf
 
-Build a step-by-step DCF model for any listed company using Longbridge financial data, arriving at an intrinsic value per share and margin of safety versus the current price.
+Build a step-by-step DCF model where unlevered cash flows are meaningful using Longbridge financial data, arriving at an intrinsic value per share and margin of safety versus the current price.
 
 ## Workflow
 
@@ -25,7 +25,7 @@ Run `longbridge financial-report --help` and `longbridge calc-index --help` to v
 
 Use unlevered FCFF with WACC. Reported OCF minus capex may be levered and must be reconciled for interest/tax classification; do not discount an equity cash flow at WACC. Normalize capex sign, units, fiscal periods and nonrecurring items. Do not compute CAGR across nonpositive endpoints.
 
-Extract the last 3–5 years of operating cash flow and capex from the CF statement. Compute FCF for each year and derive the compound annual growth rate (CAGR).
+Reconstruct 3–5 years of FCFF from the income statement, cash flows and opening and closing operating balances. In this example FCF means FCFF throughout. Annual CAGR uses the number of intervals between observations.
 
 ### Step 3 — Project FCF
 
@@ -46,9 +46,9 @@ Re  = Rf + β × ERP
 | Beta (β)                  | `longbridge calc-index <SYMBOL> --format json`                                    |
 | Risk-free rate (Rf)       | Dated risk-free benchmark consistent with cash-flow currency and duration |
 | Equity risk premium (ERP) | Dated, cited equity risk premium with country/exposure assumptions                               |
-| Debt ratio (Wd)           | From balance sheet (total debt / (total debt + market cap))                       |
-| Cost of debt (Rd)         | Interest expense / total debt from IS + BS                                        |
-| Tax rate (t)              | Effective tax rate from IS                                                        |
+| Debt ratio (Wd)           | Debt market value / (debt market value + equity market value). We = 1 − Wd in this two-source model. Disclose book proxies.                       |
+| Cost of debt (Rd)         | Current borrowing cost. Historical interest / average debt is only a proxy.                                        |
+| Tax rate (t)              | Applicable marginal tax rate and ability to use the tax shield                                                        |
 
 ### Step 5 — Terminal value
 
@@ -68,7 +68,7 @@ Common alternative: exit multiple method — apply an EV/EBITDA multiple consist
 
 `Margin of Safety = (Intrinsic Value − Current Price) / Intrinsic Value × 100%`
 
-Positive = undervalued; negative = overvalued. Show sensitivity table for ±1% WACC and ±1% terminal growth.
+Require a positive model value, positive diluted share count and matching price basis. A positive result means the observed price falls below this scenario estimate. Vary WACC and growth by ±1 percentage point and omit every cell where WACC ≤ g. [Valuation principles](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/val.html).
 
 ## CLI
 

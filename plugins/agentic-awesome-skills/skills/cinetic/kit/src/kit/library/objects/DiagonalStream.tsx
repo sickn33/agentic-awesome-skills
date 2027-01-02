@@ -44,6 +44,7 @@ export const DiagonalStream: React.FC<{
   const pitch = s * 0.7;
   const L = Math.hypot(W, H) + s * 2;
   const n = Math.ceil(L / pitch);
+  if (!Number.isSafeInteger(n) || n < 1 || n > 512 || !pics.length) throw new RangeError('DiagonalStream needs pictures and a positive card size');
   const len = n * pitch;
   const cards: React.ReactNode[] = [];
   [-1, 1].forEach((b, bi) => {
@@ -53,7 +54,7 @@ export const DiagonalStream: React.FC<{
     for (let j = 0; j < n; j++) {
       const travel = speed * W * t * dir;
       const sPos = (((j * pitch + travel + bi * pitch * 0.5) % len) + len) % len - len / 2;
-      const k = j + bi * 100;
+      const k = j + bi * Math.max(100, n);
       const px = ox + u.x * sPos;
       const py = oy + u.y * sPos;
       // which lap of the stream this card is on (for the develop: a card that wraps is a new card)

@@ -23,22 +23,36 @@
  * size), don't guess: a wrong crop reads as motion divergence.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { lstatSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, relative, sep } from "node:path";
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
   return i > -1 ? process.argv[i + 1] : fallback;
 }
-const reference = arg("reference");
-const render = arg("render");
-if (!reference || !render) {
+if (!arg("reference") || !arg("render")) {
   console.error(
     "usage: verify-motion.mjs --reference ref.mp4 --render out.mp4 [--crop WxH+X+Y] [--interval 0.2] [--min-motion-psnr 15]",
   );
   process.exit(2);
 }
+// AAS: validate both inputs before invoking any decoder. Force the MP4
+// demuxer so a renamed playlist or image pattern cannot request extra inputs.
+function projectClip(input) {
+  if (!/\.mp4$/i.test(input) || /[%*?\[\]]/.test(input) || !lstatSync(input).isFile()) {
+    throw new Error("Expected one regular project MP4 file");
+  }
+  const file = realpathSync(input);
+  const local = relative(realpathSync("."), file);
+  if (isAbsolute(local) || local === ".." || local.startsWith(".." + sep)) {
+    throw new Error("Clip must be inside the current project");
+  }
+  return file;
+}
+const reference = projectClip(arg("reference"));
+const render = projectClip(arg("render"));
+const inputFlags = ["-protocol_whitelist", "file", "-f", "mov", "-enable_drefs", "0"];
 const crop = arg("crop", null);
 const interval = Number(arg("interval", "0.2"));
 const minMotion = Number(arg("min-motion-psnr", "15"));
@@ -56,8 +70,7 @@ const ffprobe = (file) =>
       "format=duration",
       "-of",
       "csv=p=0",
-      "--",
-      file,
+      ...inputFlags, "-i", file,
     ])
       .toString()
       .trim(),
@@ -74,19 +87,21 @@ const dims = execFileSync("ffprobe", [
   "-v",
   "error",
   "-select_streams",
-  "v",
+  "v:0",
   "-show_entries",
   "stream=width,height",
   "-of",
   "csv=p=0",
-  "--",
-  reference,
+  ...inputFlags, "-i", reference,
 ])
   .toString()
   .trim()
   .split(",")
   .map(Number);
 const [rw, rh] = dims;
+if (dims.length !== 2 || !dims.every(n => Number.isSafeInteger(n) && n > 0)) {
+  throw new Error("Invalid reference dimensions");
+}
 
 let cropFilter = "";
 if (crop) {
@@ -98,11 +113,12 @@ if (crop) {
   cropFilter = `crop=${m[1]}:${m[2]}:${m[3]}:${m[4]},`;
 }
 
-const dir = mkdtempSync(join(tmpdir(), "verify-motion-"));
 const frame = (src, t, vf, dst) => {
-  const args = ["-y", "-v", "error", "-ss", String(t), "-i", src, "-frames:v", "1"];
+  const args = ["-nostdin", "-v", "error", "-ss", String(t), ...inputFlags, "-i", src, "-map", "0:v:0", "-frames:v", "1"];
   if (vf) args.push("-vf", vf);
+  rmSync(dst, { force: true });
   execFileSync("ffmpeg", args.concat(dst));
+  if (!lstatSync(dst).size) throw new Error("Missing frame");
 };
 const diff = (a, b, dst) =>
   execFileSync("ffmpeg", [
@@ -129,21 +145,25 @@ const psnr = (a, b) => {
 
 const renderVf = `${cropFilter}scale=${rw}:${rh}`;
 const results = [];
-for (let t = 0; t <= end; t = Math.round((t + interval) * 1000) / 1000) {
-  const t1 = Math.round((t + interval) * 1000) / 1000;
-  frame(reference, t, null, join(dir, "ra.png"));
-  frame(reference, t1, null, join(dir, "rb.png"));
-  frame(render, t, renderVf, join(dir, "oa.png"));
-  frame(render, t1, renderVf, join(dir, "ob.png"));
-  diff(join(dir, "ra.png"), join(dir, "rb.png"), join(dir, "rd.png"));
-  diff(join(dir, "oa.png"), join(dir, "ob.png"), join(dir, "od.png"));
-  results.push({
-    t,
-    motion: psnr(join(dir, "rd.png"), join(dir, "od.png")),
-    abs: psnr(join(dir, "rb.png"), join(dir, "ob.png")),
-  });
+const dir = mkdtempSync(join(tmpdir(), "verify-motion-"));
+try {
+  for (let t = 0; t <= end; t = Math.round((t + interval) * 1000) / 1000) {
+    const t1 = Math.round((t + interval) * 1000) / 1000;
+    frame(reference, t, null, join(dir, "ra.png"));
+    frame(reference, t1, null, join(dir, "rb.png"));
+    frame(render, t, renderVf, join(dir, "oa.png"));
+    frame(render, t1, renderVf, join(dir, "ob.png"));
+    diff(join(dir, "ra.png"), join(dir, "rb.png"), join(dir, "rd.png"));
+    diff(join(dir, "oa.png"), join(dir, "ob.png"), join(dir, "od.png"));
+    results.push({
+      t,
+      motion: psnr(join(dir, "rd.png"), join(dir, "od.png")),
+      abs: psnr(join(dir, "rb.png"), join(dir, "ob.png")),
+    });
+  }
+} finally {
+  rmSync(dir, { recursive: true, force: true });
 }
-rmSync(dir, { recursive: true, force: true });
 
 if (!results.length || results.some((r) => !Number.isFinite(r.motion) || !Number.isFinite(r.abs))) {
   console.error("VERDICT: FAIL — missing or non-finite comparison samples");

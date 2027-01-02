@@ -170,8 +170,8 @@ adapter:
 | File | Build Tool | Build Command | Test Command |
 |------|-----------|---------------|--------------|
 | `pom.xml` | Maven | `mvn package` | `mvn test` |
-| `build.gradle` | Gradle (Groovy) | `./gradlew build -x test` | `./gradlew test` |
-| `build.gradle.kts` | Gradle (Kotlin DSL) | `./gradlew build -x test` | `./gradlew test` |
+| `build.gradle` | Gradle (Groovy) | `./gradlew build` | `./gradlew test` |
+| `build.gradle.kts` | Gradle (Kotlin DSL) | `./gradlew build` | `./gradlew test` |
 
 If `mvnw` or `gradlew` wrapper exists, prefer the wrapper over system-installed tool.
 
@@ -179,7 +179,7 @@ If `mvnw` or `gradlew` wrapper exists, prefer the wrapper over system-installed 
 
 1. Existing `harness/config/environment.json` startup command, if present
 2. Spring Boot → `./gradlew bootRun` or `mvn spring-boot:run`
-3. Fat JAR exists → `java -jar target/<verified-single-application-artifact>.jar` or `java -jar build/libs/*.jar`
+3. Fat JAR exists → `java -jar target/<verified-single-application-artifact>.jar` or `java -jar build/libs/<verified-single-application-artifact>.jar`
 4. Main class annotated with `@SpringBootApplication` → infer from pom.xml/build.gradle
 
 ## Framework-Specific Notes

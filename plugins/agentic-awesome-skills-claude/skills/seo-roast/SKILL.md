@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -48,7 +48,7 @@ Why: an alt tag on a page Bing cannot crawl earns nothing, and teams that fix fl
 
 1. Domain, the 1-3 money pages, and the main conversion (signup, demo, purchase).
 2. Repo access: detect framework from `package.json`, find `robots.txt`/`robots.ts`, `sitemap`, middleware, dynamic routes (`app/**/[slug]`, `pages/**/[slug]`).
-3. If available: GSC top pages, Ahrefs or DataForSEO access (see ahrefs-research and dataforseo-serp).
+3. If available: GSC top pages and URL Inspection for the authorized property (an existing LinkDR connector can provide `linkdr_query_my_gsc` and `linkdr_inspect_my_gsc_url`), Ahrefs or DataForSEO access (see ahrefs-research and dataforseo-serp).
 
 ## The 6-Point Roast Decision Procedure
 
@@ -231,7 +231,7 @@ For each money page:
 | Check | Fail |
 |---|---|
 | In sitemap | Missing |
-| Indexed (GSC URL Inspection or `site:` query) | Not indexed |
+| Indexed (verify with GSC URL Inspection, use `site:` only as a hint) | Not indexed |
 | Canonical | Points elsewhere, or missing on a page with query variants |
 | Linked from homepage or main nav | No |
 | Contextual body links pointing in (nav and footer excluded) | Fewer than 3 |
@@ -311,4 +311,4 @@ When the roast goes to a founder, board, or client, turn `seo/roast-roadmap.md` 
 
 Validate claims against dated project and market evidence. Examples are illustrative and outcomes depend on the audience, site and distribution conditions.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/seo-roast).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/seo-roast).

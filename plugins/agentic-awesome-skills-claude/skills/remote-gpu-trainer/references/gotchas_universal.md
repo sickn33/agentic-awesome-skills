@@ -12,12 +12,12 @@ To jump: `grep -in '<keyword>' references/gotchas_universal.md` (e.g. `inode`, `
 
 ## Table of contents (by theme)
 
-- **Process & SSH** — U1 SSH-dies-on-kill · U2 tmux-holds-script-in-memory · U3 vanished-process-4-causes · U4 kill-drops-SSH-before-relaunch · U5 hook-safe-launch
+- **Process & SSH** — U1 SSH-dies-on-kill · U2 live-script edits · U3 vanished-process-4-causes · U4 kill-drops-SSH-before-relaunch · U5 hook-safe-launch
 - **Disk & Storage** — U6 disk-full-crashes-torch.save · U7 storage-fails-on-inodes · U8 stage-hot-data-to-NVMe
 - **Memory & OOM** — U9 cgroup-OOM-num_workers×tensor · U10 VRAM-OOM-vs-cgroup-OOM · U11 zombie-VRAM-nvidia-smi-cant-see · U41 host-metrics-lie/oom_kill-counter
 - **Transfer & Download** — U12 scp-resets→resumable-loop · U13 scp-into-uncreated-dir · U14 egress-surcharge+same-AZ · U15 compress-before-the-wire
 - **Monitoring** — U16 stale-waiters/zombie-monitors · U17 unquoted-pipe-grep-hang+robust-poll · U18 two-leg-remote-self-completion · U19 tracker-deletion-lags · U20 hosted-tracker-survives-teardown · U39 live-panel/TB-silently-empty (path/port/process mismatch) · U43 block-buffered-stdout-looks-frozen
-- **GPU health** — U21 nvidia-smi-util%-is-a-liar · U22 Xid-48/79-dead-GPU-re-rent · U23 thermal/power-throttle-steals-25-40%
+- **GPU health** — U21 nvidia-smi-util%-is-a-liar · U22 Xid 48/79 investigation · U23 thermal/power-throttle-steals-25-40%
 - **Dataloader & IO** — U24 dataloader-starvation-knobs · U25 many-small-files→shard-into-tar · U40 intra-op-thread-oversubscription-starves-GPU
 - **Env & Container** — U26 CRLF-breaks-sh · U27 overlay-config-files · U28 CUDA-toolkit-vs-driver-vs-torch · U29 install-from-lockfile · U30 pin-image-by-sha256 · U31 container-runs-but-no-GPU · U42 box-code-drift/verify-deploy
 - **Cost & teardown** — U32 task-epoch-default · U33 silent-checked-sync
@@ -37,7 +37,7 @@ To jump: `grep -in '<keyword>' references/gotchas_universal.md` (e.g. `inode`, `
 
 **Fix**: identify the exact owned run PID/job ID and verify its command, owner and start time. Request graceful termination first; escalate only for that confirmed run when necessary. Reconnect and verify process state before any relaunch. Never use a broad kill pattern as routine cleanup.
 
-### U2 — tmux holds the script in memory; editing it mid-run re-executes blocks
+### U2 — Editing active shell scripts can skip or repeat commands
 
 **Symptom**: a queue/launcher script is updated mid-run, but the running job still uses the old logic; or
 an ablation completes cleanly yet **restarts from epoch 1** with a second tracker run and the queue never
@@ -49,17 +49,15 @@ mid-command, and re-execute a block (duplicate runs, stalled queue). A child inv
 IS re-read fresh for the *next* item — but only if none is parked mid-script. (principle #6.)
 
 **Fix**: **never overwrite a script any process is executing** — check `pgrep -af <script>` first; version
-the filename for hot changes (`run_one_v2.sh`), point only *new* launches at it. Appending lines to a queue
-file is safe (`while read < file` sees appended bytes); changing structure is not. To hot-swap, kill +
-restart the detach session so fresh bash reads from the top. Recovery: kill the session, copy the finished
-`best.pth` to durable storage, restart `run_queue.sh queue.txt <start_index>` to skip done items, delete any
-duplicate tracker run (cross-link verifying-dl-experiments **REQUIRED**).
+the filename for hot changes (`run_one_v2.sh`), point only *new* launches at it. Keep the complete queue immutable. Recover only the missing
+items after verifying the original roster, latest full state and budget.
+Track duplicate results separately and retain evidence.
 
 **Related detach trap — a non-exported var doesn't cross into the detach primitive.** A `VAR=x` set in
 your shell before `tmux new-session` / `nohup` is **not** in the detached job's environment unless
 **exported** (or inlined in the launched command) — the job sees it empty, and a launcher/monitor that
 interpolates it silently misdirects (writes output to the wrong path, mis-reports "died"). `export VAR`
-before launch, or inline it: `tmux new-session -d "VAR=$VAR bash run.sh"`.
+in the reviewed wrapper and verify the actual environment of the detached job.
 
 ### U3 — A vanished remote process ≠ OOM: enumerate the 4 causes
 
@@ -84,16 +82,10 @@ Low uptime supports a recent reboot; clean dmesg and current free memory do not 
 ≠ the training dying — re-ssh and check the process/artifact directly (`pgrep -af train`, log tail,
 `best.pth` mtime) before concluding the run died (principle #3).
 
-### U4 — `kill` drops the SSH before a relaunch in the SAME command runs
+### U4 — A dropped SSH session leaves launch status unknown
 
-**Symptom**: `ssh <host> 'pkill -f X; relaunch X'` kills X but X is **not** relaunched; ssh returns 255.
-
-**Root cause**: killing a session-tied process drops the SSH (U1, normal) at the kill, so everything after
-it in that one command never executes.
-
-**Fix**: split — kill in one ssh call, relaunch (with NO kill) in the next. To stop a kill/poll pattern
-from matching the matcher's own command line, split the literal: `A=base; B=lines.; pgrep -f "${A}${B}"`
-(the contiguous string `baselines.` never appears in the cmdline running `pgrep`).
+Check scheduler state and the exact job before any approved relaunch. Avoid
+pattern-based stops. If an earlier request is unresolved, do not repeat it.
 
 ### U5 — Hook-safe remote launch: keep env activation VISIBLE in the launch command
 
@@ -104,11 +96,9 @@ misfires on heredocs that inline `python -m <pkg>.train`.
 **Root cause**: the hook scans the **command string** — it cannot see inside an scp'd script, and a bare
 `bash job.sh` launch has no visible `conda activate <env>`, so the guard assumes base.
 
-**Fix**: write the heavy script via Write/`scp` (so `python -m ...train` lives in the file, not the command)
-and put a VISIBLE activation in the launch ssh command:
-`ssh <host> 'source /path/to/conda.sh; conda activate <env>; nohup bash /root/job.sh ...'` — the script
-re-activating is harmless. Never `--no-verify` / never bypass the guard. (On a single-tenant rental whose
-base IS the env, explain the verified image contract and resolve the guard through its documented configuration with appropriate authorization; do not bypass it.)
+**Fix**: verify the approved environment and launcher with the operator.
+Resolve any conflict using the guard’s documented configuration. If activation
+or policy validation fails, stop before training.
 
 ---
 
@@ -187,7 +177,7 @@ to fit *alongside* any concurrent job; set `PYTORCH_CUDA_ALLOC_CONF=expandable_s
 fragmentation. (Run heavy DL on the box; do static/shape checks locally — cross-link
 verifying-dl-experiments **REQUIRED** for local-OOM rationale.)
 
-### U11 — A zombie holds VRAM `nvidia-smi` cannot see → OOM on an "empty" GPU
+### U11 — Unexplained device memory use on an apparently empty GPU
 
 **Symptom**: `nvidia-smi` lists no process and shows free memory, yet a fresh job OOMs immediately; common
 after a crashed DDP run or a killed container.
@@ -214,10 +204,7 @@ needless kill-and-restart of a healthy run.
   (`grep oom_kill /sys/fs/cgroup/memory.events`); a delta supports attribution within that cgroup lifetime; no delta does not exclude a parent-cgroup/host OOM, recreated cgroup or wrong path, however red host `free` looks;
 - CPU pressure — `/sys/fs/cgroup/cpu.stat` / `cpu.pressure`.
 
-A high host load with your cgroup roomy and `oom_kill 0` is a **noisy neighbor**, not your bug — don't
-shrink your batch or blame your code (a neighbor genuinely starving you on the shared card is U21/U23
-throttle territory or a re-rent, not a code fix). Sharpens the **U3** vanished-process ladder: the
-authoritative OOM check is the cgroup `oom_kill` counter, not host `dmesg`/`free` noise.
+Correlate counters with the job lifetime, parent limits, scheduler events and logs before assigning a cause.
 
 ---
 
@@ -274,8 +261,7 @@ ssh-polling every ~20 s, while the GPU is idle and the experiment finished hours
 
 **Root cause**: every kill+restart of a flaky saga armed a NEW `until ssh grep MARKER; do sleep; done`
 waiter but never stopped the OLD one — its marker (in a superseded log) never appears, so it loops forever.
-A `run_in_background` waiter is **not** time-capped (a 781 s task ran to completion + notified; the ~600 s
-cap is on **foreground** Bash only). The real silent-failure mode is a waiter that never EXITS (U17).
+Check the active host’s timeout and notification rules. Keep every wait bounded.
 
 **Fix**: one waiter per live run — superseding a run, stop the old waiter first (`TaskStop`; cross-session
 IDs aren't stoppable from a resumed session — dismiss those from the UI). Multi-hour wait → a **persistent
@@ -292,7 +278,7 @@ session resume → after any resume, check the remote ground-truth directly (`tm
 **unquoted `|` in grep** — `grep -hE noise-sweep|snr=|wrote log` — the shell splits it into THREE piped
 commands, and the first (`grep -hE noise-sweep`, no filename) reads **stdin** → blocks forever → the
 pipeline never returns → ssh never returns → the local background process never exits → no completion
-notification. (Background tasks notify on EXIT only — no 600 s cap; foreground Bash is the capped one, U16.)
+notification. Check the host contract (U16).
 
 **Fix — robust remote-poll template**:
 - **Quote every regex AND give grep a filename**: `grep -hE 'noise-sweep|snr=|wrote' log` (a `|` inside quotes is alternation; a filename means read the file, never stdin).
@@ -310,7 +296,7 @@ marker then runs eval) sequences stages while the host remains healthy but gives
 assistant on a timer. (b) A cloud schedule does not automatically inherit local SSH credentials or network access; verify the actual runner and authorized secret mechanism before promising polling. Local automation can have a different execution environment.
 
 **Fix — the two-leg pattern**:
-- **Remote self-completion (survives session/SSH death, not host failure)**: chain `train → eval → touch marker` under one `nohup ... </dev/null >log 2>&1 &`. Detect "done" by a **log marker** (`grep -q 'QUEUE DONE' master.log`), NEVER by `pgrep` — the waiter's own command line contains the pattern, so `pgrep -f` matches itself and loops forever (U17).
+- **Remote self-completion (survives session/SSH death, not host failure)**: chain `train → eval → touch marker` under one `nohup ... </dev/null >log 2>&1 &`. Check the actual job exit status and artifacts. A `QUEUE DONE` line also appears when cells fail.
 - **Live progress (best-effort)**: a session-bound local loop (e.g. `/loop 30m` / cron `3,33 * * * *`) that ssh-polls with the *local* key. Be honest it dies when the session closes — the remote still finishes; the user re-pings to pull.
 - **Don't promise autonomous cross-session polling you can't deliver.** (`tmux` is often absent on a fresh box and `apt-get install` fails offline — `nohup ... </dev/null >log 2>&1 &` is zero-dependency and survives SSH drop; verify with `pgrep -af <script>`.) Full architecture → `references/monitoring_patterns.md`.
 
@@ -364,11 +350,12 @@ most common false "dead run."
 **Symptom**: the perf tile reads 100% util but throughput is poor; or util looks "busy" while the job is
 actually starved (the inverse of U38, which is the 0%-but-running case).
 
-**Root cause**: `GPU-Util` means "≥1 kernel ran in the sampling window," not "useful work filled the
-window." A trickle of tiny kernels reads as 100%.
+**Root cause**: [NVIDIA GPU utilization](https://docs.nvidia.com/deploy/nvidia-smi/index.html)
+measures the fraction of sample time during which kernels ran. Even continuous
+small kernels can leave many execution units idle.
 
 **Fix**: correlate util with **SM clock** (`clocks.current.sm`), memory-bandwidth util, and power draw —
-`nvidia-smi dmon -s pucvmet -d 1`. Low SM clock or low power at "100% util" means the GPU is underfed (go to
+`nvidia-smi dmon -s pucvmet -d 1`. Low SM clock or low power at "100% util" suggests checking the input path and power limits (go to
 U24). Always sample over several seconds, never one snapshot.
 
 ### U22 — Xid 48/79 requires hardware/driver investigation
@@ -381,17 +368,12 @@ U24). Always sample over several seconds, never one snapshot.
 burn hours debugging code for a hardware fault. Check `dmesg | grep -i xid` as part of the "vanished
 process" ladder (U3) when the GPU goes idle unexpectedly.
 
-### U23 — Thermal/power throttling silently steals 25–40% with no error
+### U23 — Check model-specific thermal and power limits
 
-**Symptom**: "the same code is slower than yesterday" — no error, no crash, just lower throughput.
-
-**Root cause**: the GPU is thermal- or power-throttling (an H100 throttles around 83 °C; target <75 °C). On
-a shared rental, cooling/power headroom is outside tenant control.
-
-**Fix**: detect — SM clock falling below base while temp >83 °C, or
-`nvidia-smi -q -d PERFORMANCE` showing a throttle reason. A tenant can't fix cooling → **flag it and
-re-rent** a healthier box; don't read the slowdown as a model/data regression. Pairs with U21 (clocks expose
-it where util% hides it).
+Compare throughput, active throttle reasons, temperature and clocks under
+comparable loads. A low idle clock is normal. Use model-specific limits and
+provider diagnostics. A heuristic threshold alone cannot prove throttling.
+Any replacement, reset or spend needs approval.
 
 ---
 
@@ -459,7 +441,7 @@ CRLF; Linux `bash` treats the trailing `\r` as part of each token. `.py` is unaf
 newlines); it is specifically `bash`/`.sh` that breaks.
 
 **Fix**: add `.gitattributes` with `*.sh text eol=lf` (so `git archive`/checkout always emits LF); immediate
-on-box unblock: `sed -i 's/\r$//' scripts/*.sh`.
+workaround: normalize only an approved staging copy before deployment.
 
 ### U27 — `-o dotted.key=value` overrides explode on null parents → freeze protocols as overlay config FILES
 
@@ -512,11 +494,10 @@ contract.)
 **Symptom**: a containerized job runs to completion but is absurdly slow; loss curves look normal, just
 glacial.
 
-**Root cause**: the container has no GPU — launched without `--gpus all`, or the NVIDIA Container Toolkit is
-missing/too old, so CUDA silently fell back to CPU.
-
-**Fix**: `docker run --gpus all …`, NVIDIA Container Toolkit ≥1.14, and **validate `nvidia-smi` *inside* the
-container before training** — never assume GPU attachment from a clean `docker run`.
+**Possible cause**: the container lacks the intended GPU or the application
+selected CPU. Verify the supported NVIDIA runtime and expose only the assigned
+devices. Check `nvidia-smi`, framework availability and actual tensor placement
+inside the container before the full run.
 
 ### U42 — The box runs a hand-synced copy with no git remote; a fix you "committed" may not be deployed — verify it is ON the box before trusting a run or tearing down
 
@@ -566,12 +547,8 @@ fails but the success line still fires, so monitoring looks green while nothing 
 
 **Fix — checked, gated sync**:
 ```bash
-TMP="$DST/.best.pth.$$.tmp"
-if mkdir -p "$DST" && cp "$CKPT_DIR/best.pth" "$TMP" && cmp -s "$CKPT_DIR/best.pth" "$TMP" && mv -f "$TMP" "$DST/best.pth"; then
-    echo "[$(date +%H:%M:%S)] auto-synced $NAME to durable storage"
-else
-    echo "[$(date +%H:%M:%S)] !! SYNC FAILED for $NAME (check df -i) — data disk is still source-of-truth"
-fi
+# Dedicated private roots on verified mounts, immutable inputs and unique cell names.
+bash "$AGGREGATE_SCRIPT" "$NAME" || exit 1
 ```
 Until a download is verified locally, trust the **data-disk** copy, not the "synced" log line. The shipped
 `scripts/run_one.sh.template` carries the checked version.

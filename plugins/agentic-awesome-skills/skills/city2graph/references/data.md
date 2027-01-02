@@ -152,7 +152,9 @@ def closed_backward(rules):
 
 
 # A later rule such as "motor vehicles allowed" can hide the one-way rule, mostly on motorways
-one_way = roads["access_restrictions"].map(closed_backward) | (roads["class"] == "motorway")
+one_way = roads["access_restrictions"].map(closed_backward)
+# Check exceptions and conflicts in the source before applying a correction.
+# Motorway classification alone cannot determine permitted directions.
 roads.loc[one_way & (roads["oneway"] == "both"), "oneway"] = "forward"
 
 nodes, edges = c2g.segments_to_graph(roads, directed=True, oneway_col="oneway")
@@ -160,6 +162,8 @@ nodes, edges = c2g.segments_to_graph(roads, directed=True, oneway_col="oneway")
 # Fill missing speed limits by road class, which is better than one value for all
 typical = edges.groupby("class")["max_speed_kph"].transform("median")
 speed = edges["max_speed_kph"].fillna(typical).fillna(30)
+if not speed.between(0, float("inf"), inclusive="neither").all():
+    raise ValueError("Verify nonpositive or nonfinite speed limits")
 edges["drive_sec"] = edges.length / (speed / 3.6)
 print(f"{edges['max_speed_kph'].notna().mean():.0%} of edges have a posted limit")
 ```

@@ -2,7 +2,7 @@
 name: "shader-programming"
 description: "Engine-neutral shader technique in GLSL with HLSL equivalents: how dissolve, outline, fresnel rim and post effects work, and porting GLSL to HLSL."
 risk: "critical"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/shader-programming/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/shader-programming/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,7 +14,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/shader-programming/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/shader-programming). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/shader-programming/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/shader-programming). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
 
 Shaders run per vertex and per pixel on the GPU. The pipeline, coordinate spaces, UV tricks and
 the maths behind common effects port across engines; only the dialect and built-in names
@@ -46,18 +46,17 @@ per-pixel cost in a profiler (`gamedev-performance-optimization`).
    uniform is cheap.
 5. **Keep texture samples few**; they are usually the main cost.
 6. **Compile before looking** (see "Check it").
-7. **Ask for a visual check on the target device** with specific questions.
+7. **Inspect it in motion.** Compare the effect in a rendered scene on an available
+   target. Check edges against light and dark backgrounds. Name any untested device.
 
 ## Patterns
 
-GLSL fragment snippets for desktop `#version 330`; each compiles with `glslangValidator` under
+GLSL fragment snippets for desktop `#version 330`; check each with `glslangValidator` under
 that header. For GLSL ES 3.00 (WebGL 2, three.js `ShaderMaterial`, PixiJS filters) add
 `precision highp float;` and set uniform defaults from code: ES rejects `uniform float edge =
 0.05;` with "cannot initialize this type of qualifier", while Godot's shading language accepts
-it. HLSL forms and the longer effects are in [`references/effects.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/shader-programming/references/effects.md).
+it. HLSL forms and the longer effects are in `references/effects.md`.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Check it · Gotchas · References

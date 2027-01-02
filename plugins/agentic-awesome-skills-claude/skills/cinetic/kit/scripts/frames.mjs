@@ -16,8 +16,8 @@
 //   node scripts/frames.mjs audio [--film main]                                           (out/audio.wav)
 //   node scripts/frames.mjs mux out/part-a.mp4 out/part-b.mp4 ... [--audio out/audio.wav] [--out out/main.mp4]
 //        joins the parts without re-encoding, lays the sound on the picture's own start time, sets the loudness.
-//        Without --audio and without out/audio.wav it joins muted parts into a silent file (a loop, a preview in parts)
-//   node scripts/frames.mjs check [out/main-preview.mp4] [--film main] [--lockup 2] [--format launch|loop|sting] [--silent]
+//        Without --audio it joins muted parts into a silent file (a loop, a preview in parts)
+//   node scripts/frames.mjs check [out/main-preview.mp4] [--film main] [--lockup 2] [--format launch|loop|sting] [--silent] [--preview] [--reduced-motion]
 //        measures a rendered film against the bar: air (how much of the frame is sharp detail, how many separate things,
 //        how often the frame edge cuts them), pace (how much changes in every half second), empty frames, how long the
 //        ending is (from the film's exported LOCKUP or T.lockup frame when it has one), the sound, and which
@@ -63,11 +63,14 @@
 // Concurrency: CINETIC_CONCURRENCY (default 2; set 1 when the machine offers one thread: "concurrency 2 > 1 core").
 // CINETIC_BROWSER: a Chrome Headless Shell shared by every film project. CINETIC_TIMEOUT: milliseconds a frame may wait
 // for its assets (Remotion's --timeout, default 30000); raise it when footage frames time out under load.
-// Nothing here uploads anything.
+// Rendering executes the project's code. Review it and approve the browser, dependencies and asset access first.
 import { spawn, spawnSync } from 'node:child_process';
 import { deflateSync } from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { local, input, fresh, exclusive, source, scratch } from './scope.mjs';
+import { readConstant } from './data-constants.mjs';
 import { createRequire } from 'node:module';
 import { CATEGORIES, loadLibrary } from './library-catalog.mjs';
 import { staleKitWarning } from './kit-version.mjs';
@@ -75,18 +78,46 @@ import { staleKitWarning } from './kit-version.mjs';
 const require = createRequire(path.join(process.cwd(), 'package.json'));
 const args = process.argv.slice(2);
 const cmd = args[0];
-const opt = (name, dflt) => {
-  const i = args.indexOf(`--${name}`);
-  return i >= 0 && i + 1 < args.length && !args[i + 1].startsWith('--') ? args[i + 1] : dflt;
+const commands = {
+  sheet: 'film grid from to frames out half safe', still: 'film frame out full', render: 'film final range out muted',
+  final: 'film out', audio: 'film out', mux: 'film audio out', join: 'film out', check: 'film lockup format silent preview reduced-motion',
+  motion: 'range out cuts json', strip: 'at dur fps out', joins: 'film at pad file full out',
+  library: 'category purpose subject mood json show strip out',
 };
-const has = (name) => args.includes(`--${name}`);
+const flags = new Set('half safe full final muted silent preview reduced-motion json'.split(' '));
+const opts = new Map(), positional = [];
+const has = (name) => opts.has(name);
+const opt = (name, fallback) => opts.get(name) ?? fallback;
+if (cmd && !['-h', '--help', 'help'].includes(cmd)) {
+  if (!Object.hasOwn(commands, cmd)) throw new Error('Unknown command. See --help');
+  for (let i = 1; i < args.length; i++) {
+    const a = args[i], name = a.slice(2);
+    if (!a.startsWith('-')) { positional.push(a); continue; }
+    if (!a.startsWith('--') || !commands[cmd].split(' ').includes(name) || has(name)) throw new Error('Unknown or repeated flag');
+    const v = flags.has(name) ? true : args[++i];
+    if (v !== true && (!v?.trim() || v.startsWith('-') || /[\x00-\x1f\x7f]/.test(v))) throw new Error(`Missing or invalid ${a} value`);
+    opts.set(name, v);
+  }
+  const max = ['mux', 'join', 'library'].includes(cmd) ? 64 : ['strip', 'motion', 'check'].includes(cmd) ? 1 : 0;
+  if (positional.length > max || (['motion', 'strip'].includes(cmd) && !positional.length)) throw new Error('Wrong file count');
+}
+const bounded = (v, min, max, integer = true) => {
+  const n = Number(v);
+  if (!/^\d+(?:\.\d+)?$/.test(String(v)) || !Number.isFinite(n) || n < min || n > max || (integer && !Number.isSafeInteger(n))) throw new Error(`Expected a value between ${min} and ${max}`);
+  return n;
+};
 const film = opt('film', 'main');
+if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,80}$/.test(film)) throw new Error('Invalid film name');
+if (has('range')) {
+  const m = /^(\d+)-(\d+)$/.exec(opt('range'));
+  if (!m || bounded(m[2], 0, 100000) < Number(m[1])) throw new Error('Invalid frame range');
+}
+if (has('show') && has('strip')) throw new Error('Choose a single library action');
+if (has('frames') && (has('from') || has('to'))) throw new Error('Choose a frame list or an interval');
+if (cmd === 'library' && has('out') && !has('strip')) throw new Error('--out requires --strip');
 const gl = process.env.CINETIC_GL ? [`--gl=${process.env.CINETIC_GL}`] : [];
-const conc = [`--concurrency=${process.env.CINETIC_CONCURRENCY || 2}`];
-// CINETIC_BROWSER: a Chrome Headless Shell to share between film projects (otherwise Remotion downloads ~300 MB into each)
-const browser = process.env.CINETIC_BROWSER ? [`--browser-executable=${process.env.CINETIC_BROWSER}`] : [];
-// CINETIC_TIMEOUT: Remotion's per-frame wait for assets (a footage frame under a loaded CPU), in ms
-const timeout = /^\d+$/.test(process.env.CINETIC_TIMEOUT ?? '') ? [`--timeout=${process.env.CINETIC_TIMEOUT}`] : [];
+const conc = [`--concurrency=${bounded(process.env.CINETIC_CONCURRENCY ?? 2, 1, 16)}`];
+const timeout = [`--timeout=${bounded(process.env.CINETIC_TIMEOUT ?? 30000, 1000, 600000)}`];
 
 // resolved on first use: check, strip, join and mux need only ffmpeg, not Remotion
 let cliPath;
@@ -94,25 +125,66 @@ const cli = () => {
   if (cliPath) return cliPath;
   try {
     cliPath = path.join(path.dirname(require.resolve('@remotion/cli/package.json')), 'remotion-cli.js');
-    return cliPath;
+    return input(cliPath, path.join(process.cwd(), 'node_modules'));
   } catch {
-    console.error('Remotion is not installed here: run npm install in the film project first.');
+    console.error('Check the approved local Remotion installation and reviewed lockfile.');
     process.exit(1);
   }
 };
 
-const run = (bin, a) => {
-  const r = spawnSync(bin, a, { stdio: 'inherit', shell: false });
-  if (r.status !== 0) process.exit(r.status ?? 1);
+// Local media only. Force each demuxer so a playlist renamed to .mp4 cannot choose its own inputs.
+const formats = new Map(Object.entries({
+  '.mp4': 'mov', '.mov': 'mov', '.m4a': 'mov', '.webm': 'matroska', '.wav': 'wav', '.mp3': 'mp3',
+  '.flac': 'flac', '.ogg': 'ogg', '.aac': 'aac', '.png': 'image2', '.jpg': 'image2', '.jpeg': 'image2',
+}));
+const mediaArgs = (file) => {
+  const fmt = formats.get(path.extname(file).toLowerCase());
+  if (!fmt) throw new Error('Unsupported media type');
+  return ['-protocol_whitelist', 'file', '-f', fmt, ...(fmt === 'image2' ? ['-pattern_type', 'none'] : []), '-i', input(file)];
 };
-const remotion = (a) => run(process.execPath, [cli(), ...a, ...browser, ...timeout]);
-const ensureDir = (p) => fs.mkdirSync(path.dirname(path.resolve(p)), { recursive: true });
+const ffArgs = (args) => {
+  const out = ['-nostdin', '-n', '-xerror'];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '-i') {
+      if (args[i - 1] === '1' && args[i - 2] === '-safe' && args[i - 3] === 'concat') out.push('-protocol_whitelist', 'file', '-i', input(args[++i]));
+      else out.push(...mediaArgs(args[++i]));
+    } else out.push(args[i]);
+  }
+  return out;
+};
+const media = (bin, a, options = {}) => {
+  const argv = bin === 'ffprobe' ? [...a.slice(0, -1), ...mediaArgs(a.at(-1))] : ffArgs(a);
+  const r = spawnSync(bin, argv, { timeout: 180000, killSignal: 'SIGKILL', maxBuffer: 8 * 1024 * 1024, ...options });
+  if (r.error || r.status !== 0 || (bin === 'ffprobe' && r.stderr?.length)) throw new Error(`${bin} could not process local media`);
+  return r;
+};
+const run = (bin, a) => {
+  media(bin, a, { stdio: 'inherit' });
+  if (!fs.statSync(input(a.at(-1))).size) throw new Error('Empty media output');
+};
+const remotion = (a) => {
+  const chrome = process.env.CINETIC_BROWSER;
+  if (!chrome || !path.isAbsolute(chrome) || !fs.statSync(chrome).isFile()) throw new Error('Set CINETIC_BROWSER to an approved local browser');
+  if (!a.includes('--sequence')) fresh(a[3]);
+  const r = spawnSync(process.execPath, [cli(), ...a, `--browser-executable=${chrome}`, ...timeout], { timeout: 3600000, stdio: 'inherit' });
+  if (r.error || r.status !== 0) throw new Error('Render failed');
+  if (!a.includes('--sequence') && !fs.statSync(input(a[3])).size) throw new Error('Empty render');
+};
+const output = (file, ext) => {
+  if (!ext.includes(path.extname(file).toLowerCase()) || /[%*?[\]]/.test(file)) throw new Error(`Expected a plain ${ext.join(' or ')} output`);
+  return fresh(file);
+};
+const dimensions = (w, h) => {
+  if (![w, h].every((v) => Number.isSafeInteger(v) && v >= 16 && v <= 8192) || Math.max(w/h, h/w) > 4 || w*h > 16777216) throw new Error('Unsupported frame dimensions');
+  return [w, h];
+};
 
 /** Start time (s) of the first video stream: an encoder delay or edit list shifts it from 0. */
 const videoStart = (file) => {
-  const r = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=start_time', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+  const r = media('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=start_time', '-of', 'csv=p=0', file], { encoding: 'utf8' });
   const t = parseFloat((r.stdout || '').trim());
-  return Number.isFinite(t) ? t : 0;
+  if (!Number.isFinite(t)) throw new Error('Cannot read video offset');
+  return t;
 };
 
 /** Picture from `video`, sound from `audioSrc` laid on the picture's own start time, loudness -16 LUFS / -1.5 dBTP. */
@@ -121,22 +193,27 @@ const loudMux = (video, audioSrc, out) => {
   const a = off > 0.0005 ? ['-itsoffset', off.toFixed(4), '-i', audioSrc] : ['-i', audioSrc];
   // Pass 1: measure the mix. Pass 2: ONE static gain to -16 LUFS (the quiet opener stays quiet, the dynamics stay), then
   // an oversampled true-peak limiter with headroom for the AAC encode (which overshoots sharp transients).
-  const m = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', audioSrc, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' });
-  const I = parseFloat(((m.stderr || '').match(/I:\s+(-?[\d.]+) LUFS/g) || []).pop()?.match(/-?[\d.]+/)?.[0] ?? '-16');
-  const gain = Number.isFinite(I) ? Math.max(-20, Math.min(20, -16 - I)) : 0;
+  const m = media('ffmpeg', ['-hide_banner', '-nostats', '-i', audioSrc, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' });
+  const I = parseFloat(((m.stderr || '').match(/I:\s+(-?[\d.]+) LUFS/g) || []).pop()?.match(/-?[\d.]+/)?.[0] ?? 'NaN');
+  if (!Number.isFinite(I) || I < -60) throw new Error('No measurable mix for loudness normalization');
+  const gain = Math.max(-20, Math.min(20, -16 - I));
   const af = `volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=0.74:attack=1:release=60:level=false,aresample=48000`;
   // the sound is cut to the picture's length: joining parts with sound never lengthens the film (AAC priming and
   // -shortest alone leave up to a tenth of a second of sound past the last frame)
-  const vd = parseFloat(spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=duration', '-of', 'csv=p=0', video], { encoding: 'utf8' }).stdout);
-  const len = Number.isFinite(vd) && vd > 0 ? ['-t', vd.toFixed(4)] : [];
-  run('ffmpeg', ['-v', 'error', '-y', '-i', video, ...a, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-af', af, '-c:a', 'aac', '-b:a', '256k', '-shortest', ...len, '-movflags', '+faststart', out]);
+  const vd = parseFloat(media('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=duration', '-of', 'csv=p=0', video], { encoding: 'utf8' }).stdout);
+  if (!Number.isFinite(vd) || vd <= 0) throw new Error('Cannot measure video duration');
+  const len = ['-t', vd.toFixed(4)];
+  run('ffmpeg', ['-v', 'error', '-i', video, ...a, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-af', af + ',apad', '-c:a', 'aac', '-b:a', '256k', '-shortest', ...len, '-movflags', '+faststart', out]);
 };
 
 /** Loudness and true peak of a file's sound: { I, TP } (LUFS, dBTP). */
 const loudness = (file) => {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' });
+  const audio = media('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+  if (!audio.stdout.trim()) return { I: NaN, TP: NaN };
+  const r = media('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' });
   const txt = r.stderr || '';
   const num = (re) => parseFloat(((txt.match(re) || []).pop() || '').match(/-?[\d.]+/)?.[0] ?? 'NaN');
+  if (!/Summary:/.test(txt)) throw new Error('Incomplete loudness scan');
   return { I: num(/I:\s+-?[\d.]+ LUFS/g), TP: num(/Peak:\s+-?[\d.]+ dBFS/g) };
 };
 
@@ -145,23 +222,21 @@ const loudness = (file) => {
  * startFrom and enterAt only) and compares the track's length with the film's.
  */
 function musicRunsOut(dur) {
-  const dir = path.join(process.cwd(), 'src', 'films', film);
   const out = [];
-  if (!fs.existsSync(dir)) return out;
-  for (const f of fs.readdirSync(dir)) {
-    if (!/\.tsx?$/.test(f)) continue;
-    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+  const fps = filmEntry().fps;
+  for (const {src} of filmSources()) {
     for (const m of src.matchAll(/<Music\b[\s\S]*?\/>/g)) {
       const file = m[0].match(/src=["']([^"']+)["']/)?.[1];
       const start = m[0].match(/startFrom=\{\s*([\d.]+)\s*\}/)?.[1];
-      if (!file || start === undefined) continue;
-      const track = path.join(process.cwd(), 'public', file);
-      if (!fs.existsSync(track)) continue;
-      const len = parseFloat(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', track], { encoding: 'utf8' }).stdout);
-      if (!Number.isFinite(len)) continue;
-      const enter = Number(m[0].match(/enterAt=\{\s*([\d.]+)\s*\}/)?.[1] ?? 0) / 30;
-      const until = enter + len - Number(start);
-      if (until < dur - 0.4) out.push(`music: ${file} runs out at ${Math.max(0, until).toFixed(1)} s of the ${dur.toFixed(1)} s film (the track is ${len.toFixed(0)} s long and starts at ${start} s): start it earlier (sfx.mjs fit finds the start)`);
+      if (!file) continue;
+      const track = local(file, path.resolve('public'));
+      if (!fs.existsSync(track)) { out.push('missing local music file'); continue; }
+      if (start === undefined && m[0].includes('startFrom=')) continue;
+      const len = parseFloat(media('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', track], { encoding: 'utf8' }).stdout);
+      if (!Number.isFinite(len)) throw new Error('Cannot measure music duration');
+      const enter = Number(m[0].match(/enterAt=\{\s*([\d.]+)\s*\}/)?.[1] ?? 0) / fps;
+      const until = enter + len - Number(start ?? 0);
+      if (until < dur - 0.4) out.push(`music: ${file} runs out at ${Math.max(0, until).toFixed(1)} s of the ${dur.toFixed(1)} s film (the track is ${len.toFixed(0)} s long and starts at ${start ?? 0} s): start it earlier (sfx.mjs fit finds the start)`);
     }
   }
   return out;
@@ -169,14 +244,14 @@ function musicRunsOut(dur) {
 
 const GROUND_LIT = process.env.CINETIC_CHECK_OLDGROUND ? false : true; // switch for the older ground measure
 // a frame is empty when almost nothing differs from the ground (a single clean line of type is NOT empty)
-const EMPTY_FILL = Number(process.env.CINETIC_CHECK_EMPTY || 0.006);
+const EMPTY_FILL = bounded(process.env.CINETIC_CHECK_EMPTY ?? 0.006, 0, 1, false);
 // air: sharp detail = type, UI, hard edges; soft light, gradients and blur are not
-const CROWD = Number(process.env.CINETIC_CHECK_CROWD || 0.27); // FAIL: share of samples with 35 %+ of the frame in sharp detail
-const BUSY = Number(process.env.CINETIC_CHECK_BUSY || 0.25); // LOOK: share of samples with 3+ separate things and 20 %+ detail
-const CUT = Number(process.env.CINETIC_CHECK_CUT || 0.25); // LOOK: share of samples where the frame edge cuts detail on 2+ sides
+const CROWD = bounded(process.env.CINETIC_CHECK_CROWD ?? 0.27, 0, 1, false); // FAIL: share of samples with 35 %+ of the frame in sharp detail
+const BUSY = bounded(process.env.CINETIC_CHECK_BUSY ?? 0.25, 0, 1, false); // LOOK: share of samples with 3+ separate things and 20 %+ detail
+const CUT = bounded(process.env.CINETIC_CHECK_CUT ?? 0.25, 0, 1, false); // LOOK: share of samples where the frame edge cuts detail on 2+ sides
 // a picture under the interface: one connected textured region (a photograph, footage) of this share of the frame or more
 // is a picture, and its own texture is not crowding (CINETIC_CHECK_PICTURE=0 counts it as before)
-const PICTURE = Number(process.env.CINETIC_CHECK_PICTURE ?? 0.4);
+const PICTURE = bounded(process.env.CINETIC_CHECK_PICTURE ?? 0.4, 0, 1, false);
 
 /**
  * Air: 2 samples a second, grey, the long side 640 px, cut into 20-px cells (60 px of a 1080p frame). A cell is detail when
@@ -191,8 +266,9 @@ function airSamples(file, vw, vh) {
   const L = 640, C = 20;
   const W = vw >= vh ? L : Math.round((L * vw) / vh / 5) * 5;
   const H = vw >= vh ? Math.round((L * vh) / vw / 5) * 5 : L;
-  const buf = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-an', '-vf', `fps=2,scale=${W}:${H}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 }).stdout;
+  const buf = media('ffmpeg', ['-v', 'error', '-i', file, '-an', '-vf', `fps=2,scale=${W}:${H}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 256 * 1024 * 1024 }).stdout;
   const FS = W * H, n = Math.floor(buf.length / FS);
+  if (!n || buf.length % FS) throw new Error('Incomplete frame samples');
   const cw = Math.floor(W / C), ch = Math.floor(H / C), N = cw * ch;
   const cnt = new Uint16Array(N), flat = new Uint16Array(N), lab = new Int32Array(N);
   const out = [];
@@ -262,11 +338,11 @@ function airSamples(file, vw, vh) {
  */
 function loopSeam(file, W, H) {
   const FS = W * H * 3;
-  const grab = (pre, post) => spawnSync('ffmpeg', ['-v', 'error', ...pre, '-i', file, '-an', '-vf', `scale=${W}:${H}:flags=area`, ...post, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 30 }).stdout;
+  const grab = (pre, post) => media('ffmpeg', ['-v', 'error', ...pre, '-i', file, '-an', '-vf', `scale=${W}:${H}:flags=area`, ...post, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 256 * 1024 * 1024 }).stdout;
   const head = grab([], ['-frames:v', '1']);
   const tail = grab(['-sseof', '-1'], []);
   const n = Math.floor(tail.length / FS);
-  if (!head || head.length < FS || n < 2) return null;
+  if (!head || head.length !== FS || n < 2 || tail.length % FS) return null;
   const last = tail.subarray((n - 1) * FS, n * FS);
   const prev = tail.subarray((n - 2) * FS, (n - 1) * FS);
   const diff = (a, b) => {
@@ -291,11 +367,17 @@ function loopSeam(file, W, H) {
 function filmSources() {
   const dir = path.join(process.cwd(), 'src', 'films', film);
   const out = [];
+  let bytes = 0, count = 0;
   const walk = (d) => {
-    for (const e of fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []) {
+    for (const e of fs.existsSync(local(d)) ? fs.readdirSync(d, { withFileTypes: true }) : []) {
       const p = path.join(d, e.name);
+      if (e.isSymbolicLink() || ++count > 500) throw new Error('Unexpected or oversized film tree');
       if (e.isDirectory()) walk(p);
-      else if (/\.(tsx?|jsx?)$/.test(e.name)) out.push({ file: p, src: fs.readFileSync(p, 'utf8') });
+      else if (/\.(tsx?|jsx?)$/.test(e.name)) {
+        const src = source(p);
+        if ((bytes += src.length) > 2 ** 22) throw new Error('Film source exceeds limit');
+        out.push({ file: p, src });
+      }
     }
   };
   walk(dir);
@@ -325,6 +407,7 @@ function libraryUse(sources) {
       }
     }
   const count = new Map();
+  for (const name of local.keys()) if (!/^[A-Za-z_]\w*$/.test(name)) throw new Error('Invalid piece alias');
   for (const [name, k] of local) count.set(k, (count.get(k) || 0) + placements(sources, name));
   const used = [...new Set(local.values())].sort();
   return { used, known: pieces.size, count, section: (k) => pieces.get(k) };
@@ -357,13 +440,13 @@ function registryEntry(source, id) {
 
 /** The film's entry in src/films.ts: its component's source file (resolved from the import), fps and size. */
 function filmEntry() {
-  const reg = fs.existsSync('src/films.ts') ? fs.readFileSync('src/films.ts', 'utf8') : '';
+  const reg = fs.existsSync(local('src/films.ts')) ? source('src/films.ts') : '';
   const entry = registryEntry(reg, film);
   const comp = entry.match(/component:\s*(\w+)/)?.[1];
   let file = null;
   if (comp) {
     const imp = [...reg.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)].find((m) => m[1].split(',').some((n) => n.trim().split(/\s+as\s+/).pop() === comp));
-    if (imp) for (const ext of ['.tsx', '.ts', '/index.tsx', '/index.ts']) { const p = path.join('src', imp[2] + ext); if (fs.existsSync(p)) { file = p; break; } }
+    if (imp) for (const ext of ['.tsx', '.ts', '/index.tsx', '/index.ts']) { const p = local(imp[2] + ext, path.resolve('src')); if (fs.existsSync(p)) { file = p; break; } }
   }
   return {
     file,
@@ -377,77 +460,31 @@ function filmEntry() {
 function filmTexts() {
   const { file } = filmEntry();
   const out = [];
-  if (file) out.push(fs.readFileSync(file, 'utf8'));
+  if (file) out.push(source(file));
   for (const { file: f, src } of filmSources()) if (!file || path.resolve(f) !== path.resolve(file)) out.push(src);
   return out;
 }
 
-/** The initialiser of a top-level `const NAME = ...` (exported or not) in a source text, comments dropped; null if none. */
-function constText(src, name) {
-  const m = new RegExp(`^(?:export\\s+)?const\\s+${name}\\b\\s*(?::[^=\\n]+)?=\\s*`, 'm').exec(src);
-  if (!m) return null;
-  let i = m.index + m[0].length, depth = 0, str = null, out = '';
-  for (; i < src.length; i++) {
-    const c = src[i];
-    if (str) { out += c; if (c === '\\') { out += src[++i]; continue; } if (c === str) str = null; continue; }
-    if (c === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); i = (e < 0 ? src.length : e) - 1; continue; }
-    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = (e < 0 ? src.length : e + 2) - 1; continue; }
-    if (c === '"' || c === "'" || c === '`') { str = c; out += c; continue; }
-    if ('([{'.includes(c)) depth++;
-    if (')]}'.includes(c)) depth--;
-    if (depth <= 0 && c === ';') break;
-    if (depth <= 0 && c === '\n' && out.trim()) {
-      // the expression continues when the next line starts with an operator
-      const rest = src.slice(i + 1).replace(/^\s+/, '');
-      if (!/^[.?:+\-*/|&,]/.test(rest)) break;
-    }
-    out += c;
-  }
-  return out.replace(/\bas\s+const\b/g, '').replace(/\bsatisfies\s+[\w<>[\], ]+/g, '').trim();
-}
-
-/**
- * The value of a plain constant of the film (JOINS, LOCKUP, T): numbers, arrays, objects and arithmetic on other plain
- * constants of the film's files. Throws when it calls something that is not one (an imported helper).
- */
-function filmConst(name, texts = filmTexts(), env = {}, depth = 0) {
-  if (Object.prototype.hasOwnProperty.call(env, name)) return env[name];
-  if (depth > 16) throw new Error(`${name}: too many nested constants`);
-  let expr = null;
-  for (const s of texts) { expr = constText(s, name); if (expr !== null) break; }
-  if (expr === null) throw new Error(`no plain const ${name} in the film's files`);
-  for (let k = 0; k < 40; k++) {
-    try {
-      const keys = Object.keys(env);
-      const v = new Function(...keys, `"use strict"; return (${expr});`)(...keys.map((x) => env[x]));
-      env[name] = v;
-      return v;
-    } catch (e) {
-      const miss = /^(\w+) is not defined/.exec(e.message)?.[1];
-      if (!miss || miss === name) throw e;
-      env[miss] = filmConst(miss, texts, env, depth + 1);
-    }
-  }
-  throw new Error(`${name} could not be read`);
-}
+const filmConst = (name, texts = filmTexts()) => readConstant(texts, name);
 
 /** Frame numbers out of a value (a number, or arrays of them, nested). */
-const frameList = (v) => [v].flat(Infinity).map(Number).filter(Number.isFinite).map(Math.round);
+const frameList = (v) => [v].flat(Infinity).filter((f) => Number.isSafeInteger(f) && f >= 0);
 
 /**
  * One join, from JOINS or --at: a bare frame (`245`: the nine frames round it, the old form), or the move's first frame
  * and its length (`{ at: 245, len: 14 }`, `{ at: 245, to: 258 }`, `"245+14"` on the command line). null when unreadable.
  */
 function joinSpec(v) {
-  const n = (x) => (Number.isFinite(Number(x)) && String(x).trim() !== '' ? Math.round(Number(x)) : null);
+  const n = (x) => (/^\d+$/.test(String(x)) ? bounded(x, 0, 100000) : null);
   if (v && typeof v === 'object') {
     const at = n(v.at ?? v.from);
     if (at === null) return null;
     const len = v.len != null ? n(v.len) : v.to != null && n(v.to) !== null ? n(v.to) - at + 1 : null;
-    return { at, len: len !== null && len > 0 ? len : null };
+    if ((v.len !== undefined || v.to !== undefined) && (!len || len < 1)) return null;
+    return { at, len };
   }
   const m = /^\s*(-?\d+)\s*\+\s*(\d+)\s*$/.exec(String(v));
-  if (m) return { at: Number(m[1]), len: Math.max(1, Number(m[2])) };
+  if (m) return { at: bounded(m[1], 0, 100000), len: bounded(m[2], 1, 100000) };
   const at = n(v);
   return at === null ? null : { at, len: null };
 }
@@ -456,19 +493,20 @@ function joinSpec(v) {
 function lockupFrame() {
   const texts = filmTexts();
   for (const [label, read] of [['LOCKUP', () => filmConst('LOCKUP', texts)], ['T.lockup', () => filmConst('T', texts)?.lockup]]) {
-    try { const f = frameList(read())[0]; if (Number.isFinite(f)) return { f, label }; } catch { /* not there, or not plain */ }
+    try { const f = frameList(read())[0]; if (Number.isFinite(f)) return { f, label }; } catch (e) { if (!e.message.startsWith('no plain const')) console.warn(`Could not read ${label}. Check the ending manually or pass --lockup`); }
   }
   return null;
 }
 
 /** Every decoded picture, without resampling time. Only small measurements survive the stream. */
 async function motionFrames(file, range) {
-  const pr = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,avg_frame_rate,r_frame_rate,duration,start_time,nb_frames', '-of', 'json', file], { encoding: 'utf8' });
+  const pr = media('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,avg_frame_rate,r_frame_rate,duration,start_time,nb_frames', '-of', 'json', file], { encoding: 'utf8' });
   if (pr.status !== 0) throw new Error(`cannot probe ${file}: ${pr.stderr || pr.error?.message}`);
   const s = JSON.parse(pr.stdout).streams?.[0];
   const rate = (v) => { const [a, b = 1] = String(v).split('/').map(Number); return a / b; };
   const fps = rate(s?.avg_frame_rate) || rate(s?.r_frame_rate);
-  if (!s?.width || !s.height || !(fps > 0)) throw new Error(`no readable video stream: ${file}`);
+  dimensions(s?.width, s?.height);
+  if (!(fps > 0 && fps <= 240)) throw new Error(`no readable video stream: ${file}`);
   const match = range === undefined ? null : /^(\d+)-(\d+)$/.exec(range);
   if (range !== undefined && (!match || Number(match[2]) < Number(match[1]))) throw new Error('--range needs inclusive zero-based frames a-b');
   const from = match ? Number(match[1]) : 0, to = match ? Number(match[2]) : Infinity;
@@ -480,7 +518,7 @@ async function motionFrames(file, range) {
     ids[i] = k; cells[i] = c; sizes[k]++; cellSizes[c]++;
   }
   const frames = [], times = [];
-  let previous, pending = Buffer.alloc(0), logs = '', line = '';
+  let previous, pending = Buffer.alloc(0), line = '';
   const consume = (buf) => {
     const sums = new Float64Array(256), sq = new Float64Array(256), black = new Uint32Array(256), changes = new Float64Array(64), tileChanges = new Float64Array(256);
     let total = 0;
@@ -495,22 +533,30 @@ async function motionFrames(file, range) {
   };
   const trim = `trim=start_frame=${first}${Number.isFinite(to) ? `:end_frame=${to + 1}` : ''}`;
   await new Promise((resolve, reject) => {
-    const child = spawn('ffmpeg', ['-hide_banner', '-nostats', '-loglevel', 'info', '-copyts', '-hwaccel', 'none', '-threads', '2', '-i', file, '-an', '-sn', '-dn', '-vf', `${trim},scale=${W}:${H}:flags=area,format=gray,showinfo`, '-filter_threads', '1', '-fps_mode', 'passthrough', '-threads', '1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { windowsHide: true });
+    const child = spawn('ffmpeg', ffArgs(['-hide_banner', '-nostats', '-loglevel', 'info', '-copyts', '-hwaccel', 'none', '-threads', '2', '-i', file, '-an', '-sn', '-dn', '-vf', `${trim},scale=${W}:${H}:flags=area,format=gray,showinfo`, '-filter_threads', '1', '-fps_mode', 'passthrough', '-threads', '1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-']), { windowsHide: true, timeout: 180000, killSignal: 'SIGKILL' });
     child.stdout.on('data', (chunk) => {
       pending = pending.length ? Buffer.concat([pending, chunk]) : chunk;
-      let i = 0; for (; i + size <= pending.length; i += size) consume(pending.subarray(i, i + size));
+      let i = 0;
+      for (; i + size <= pending.length; i += size) {
+        if (frames.length >= 7200) { child.kill('SIGKILL'); reject(new Error('Use a range of fewer than 7200 frames')); return; }
+        consume(pending.subarray(i, i + size));
+      }
       pending = Buffer.from(pending.subarray(i));
     });
     child.stderr.on('data', (chunk) => {
-      logs = (logs + chunk).slice(-6000); line += chunk;
-      const lines = line.split(/\r?\n/); line = lines.pop();
-      for (const l of lines) { const m = /\bn:\s*(\d+).*?pts_time:([\d.e+\-]+)/.exec(l); if (m) times[Number(m[1])] = Number(m[2]); }
+      line += chunk;
+      const lines = line.split(/\r?\n/); line = lines.pop().slice(-6000);
+      for (const l of lines) { const m = /\[Parsed_showinfo_[^\]]*\]\s+n:\s*(\d+).*?pts_time:([\d.e+\-]+)/.exec(l); if (m && Number(m[1]) < 7200) times[Number(m[1])] = Number(m[2]); }
     });
     child.on('error', reject);
-    child.on('close', (code) => code === 0 && !pending.length && frames.length ? resolve() : reject(new Error(`motion decode failed (${code}): ${logs}`)));
+    child.on('close', (code) => code === 0 && !pending.length && frames.length ? resolve() : reject(new Error(`motion decode failed (${code})`)));
   });
   const start = Number(s.start_time) || 0;
-  frames.forEach((f, i) => { f.time = Number.isFinite(times[i]) ? times[i] - start : f.frame / fps; });
+  if (Number.isFinite(to) ? frames.at(-1).frame !== to : (Number(s.nb_frames) > 0 && frames.length !== Number(s.nb_frames))) throw new Error('Incomplete frame range');
+  frames.forEach((f, i) => {
+    if (!Number.isFinite(times[i])) throw new Error('Missing decoded timestamp');
+    f.time = times[i] - start;
+  });
   const duration = Number(s.duration) || (Number(s.nb_frames) / fps) || (frames.at(-1).time + 1 / fps);
   return { file, fps, width: s.width, height: s.height, sampleWidth: W, sampleHeight: H, from, to: frames.at(-1).frame, duration, frames };
 }
@@ -721,36 +767,28 @@ function writePng(out, W, H, rgb) {
   const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 2;
   const scan = Buffer.alloc((W * 3 + 1) * H);
   for (let yy = 0; yy < H; yy++) rgb.copy(scan, yy * (W * 3 + 1) + 1, yy * W * 3, (yy + 1) * W * 3);
-  ensureDir(out);
-  fs.writeFileSync(out, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(scan)), chunk('IEND', Buffer.alloc(0))]));
+  const file = output(out, ['.png']);
+  fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(scan)), chunk('IEND', Buffer.alloc(0))]), exclusive);
 }
 
 /**
  * joins --file: the same join images cut from a RENDERED file (the final), so a polish fix is checked on what ships.
- * Every frame named by the rows is decoded in one ffmpeg pass (zero-based decoded frame numbers), scaled to the cell and
+ * Each join is decoded in bounded groups (zero-based decoded frame numbers), scaled to the cell and
  * laid out as the Joins composition does: a band naming the join, the frame number on each cell, the move outlined.
  */
 function joinsFromFile(file, rows, plan, cols, cellW, dir, base) {
-  const pr = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=width,height,avg_frame_rate,r_frame_rate,nb_read_packets', '-of', 'json', file], { encoding: 'utf8' });
+  const pr = media('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_frames', '-show_entries', 'stream=width,height,avg_frame_rate,r_frame_rate,nb_read_frames', '-of', 'json', file], { encoding: 'utf8' });
   const st = pr.status === 0 ? JSON.parse(pr.stdout).streams?.[0] : null;
   if (!st?.width) { console.error(`joins: cannot read a video stream from ${file}`); process.exit(1); }
   const rate = (v) => { const [a, b = 1] = String(v).split('/').map(Number); return a / b; };
-  const fps = rate(st.avg_frame_rate) || rate(st.r_frame_rate) || 30;
-  const total = Number(st.nb_read_packets) || Infinity;
+  dimensions(st.width, st.height);
+  const fps = rate(st.avg_frame_rate) || rate(st.r_frame_rate);
+  if (!(fps > 0 && fps <= 240)) throw new Error('Cannot read frame rate');
+  const total = bounded(st.nb_read_frames, 1, 100000);
+  if (rows.some((r) => r.end >= total)) throw new Error('Join is outside the rendered file');
   const cw = cellW % 2 ? cellW + 1 : cellW;
   const ch = Math.round((cw * st.height) / st.width / 2) * 2;
   const clampF = (f) => Math.max(0, Math.min(total - 1, f));
-  const want = [...new Set(rows.flatMap((r) => r.frames.map(clampF)))].sort((a, b) => a - b);
-  const pics = new Map();
-  const size = cw * ch * 3;
-  // select keeps the named frames in order, scaled to the cell (a long list goes in parts to keep the expression short)
-  for (let i = 0; i < want.length; i += 120) {
-    const part = want.slice(i, i + 120);
-    const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', `select='${part.map((f) => `eq(n\\,${f})`).join('+')}',scale=${cw}:${ch}:flags=lanczos`, '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 2 ** 31 - 1 });
-    const got = r.stdout ? Math.floor(r.stdout.length / size) : 0;
-    if (r.status !== 0 && !got) { console.error(`joins: ffmpeg could not decode ${file}: ${String(r.stderr || r.error?.message).trim()}`); process.exit(1); }
-    for (let k = 0; k < Math.min(got, part.length); k++) pics.set(part[k], r.stdout.subarray(k * size, (k + 1) * size));
-  }
   const band = Math.max(32, Math.round((cols * cw) / 120));
   const label = Math.max(16, Math.round(Math.max(cw, ch) / 40));
   const outs = [];
@@ -758,6 +796,18 @@ function joinsFromFile(file, rows, plan, cols, cellW, dir, base) {
     const rs = rows.slice(first, first + n);
     const W = Math.min(cols, Math.max(...rs.map((r) => r.frames.length))) * cw;
     const H = n * (band + ch);
+    if (W * H > 96000000) throw new Error('Split the join or reduce its cell size');
+    const want = [...new Set(rs.flatMap((r) => r.frames.map(clampF)))].sort((a, b) => a - b);
+    const pics = new Map();
+    const size = cw * ch * 3;
+    // select keeps the named frames in order, scaled to the cell (a long list goes in parts to keep the expression short)
+    const batch = Math.max(1, Math.floor(67108864 / size));
+    for (let i = 0; i < want.length; i += batch) {
+      const part = want.slice(i, i + batch);
+      const r = media('ffmpeg', ['-v', 'error', '-i', file, '-vf', `select='${part.map((f) => `eq(n\\,${f})`).join('+')}',scale=${cw}:${ch}:flags=lanczos`, '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 67108864 + size });
+      if (r.stdout.length !== part.length * size) throw new Error('Incomplete join decode');
+      for (let k = 0; k < part.length; k++) pics.set(part[k], r.stdout.subarray(k * size, (k + 1) * size));
+    }
     const rgb = Buffer.alloc(W * H * 3, 17);
     const rect = (x, y, w, h, c) => {
       for (let yy = Math.max(0, y); yy < Math.min(H, y + h); yy++) for (let xx = Math.max(0, x); xx < Math.min(W, x + w); xx++) { const o = (yy * W + xx) * 3; rgb[o] = c[0]; rgb[o + 1] = c[1]; rgb[o + 2] = c[2]; }
@@ -887,7 +937,7 @@ function motionChart(report, out) {
 }
 
 async function motionCommand() {
-  const file = args[1]; if (!file || file.startsWith('--')) throw new Error('motion needs a rendered video file');
+  const file = input(positional[0]);
   const declared = opt('cuts', '').split(',').filter(Boolean).map((v) => { if (!/^\d+$/.test(v.trim())) throw new Error('--cuts needs comma-separated zero-based frame numbers'); return Number(v); });
   const data = await motionFrames(file, opt('range')), report = measureMotion(data, declared);
   const out = opt('out', path.join(path.dirname(file), `${path.parse(file).name}-motion.png`));
@@ -915,22 +965,25 @@ async function checkFilm(file, lockupS, format = 'launch', silentOk = false, loc
   // the film's own lockup frame (LOCKUP or T.lockup), when its source is here: the ending is measured from it, so a held
   // picture before the claim is judged as a hold, not as the ending
   const lock = loop ? null : lockupFrame();
-  const lockFps = filmEntry().fps || 30;
+  const lockFps = bounded(filmEntry().fps, 1, 240);
   const FPS = 4;
   // sample at the film's own aspect (a vertical film is measured vertical): the long side 192 px
-  const dims = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file], { encoding: 'utf8' }).stdout.trim().split(',').map(Number);
-  const [vw, vh] = dims.length === 2 && dims.every((v) => v > 0) ? dims : [1920, 1080];
+  const dims = media('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file], { encoding: 'utf8' }).stdout.trim().split(',').map(Number);
+  const [vw, vh] = dimensions(...dims);
   const W = vw >= vh ? 192 : Math.round((192 * vw) / vh / 2) * 2;
   const H = vw >= vh ? Math.round((192 * vh) / vw / 2) * 2 : 192;
-  const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+  const probe = media('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' });
   const dur = parseFloat(probe.stdout);
-  if (!Number.isFinite(dur)) throw new Error(`cannot read ${file}`);
+  if (!(dur > 0 && dur <= 240)) throw new Error('Expected a clip of at most 240 s');
+  if (lockupGiven && lockupS >= dur) throw new Error('The lockup needs to be shorter than the film');
+  if (!lockupGiven && lockupS >= dur) lockupS = 0;
   const lockT = lock && lock.f / lockFps < dur - 0.2 ? lock.f / lockFps : null;
   // without an explicit --lockup the body runs to the film's own lockup frame
   if (lockT !== null && !lockupGiven) lockupS = Math.max(0, dur - lockT);
-  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', `fps=${FPS},scale=${W}:${H}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 30 });
+  const r = media('ffmpeg', ['-v', 'error', '-i', file, '-vf', `fps=${FPS},scale=${W}:${H}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 256 * 1024 * 1024 });
   const buf = r.stdout;
-  const n = Math.floor(buf.length / (W * H * 3));
+  const n = buf.length / (W * H * 3);
+  if (!Number.isSafeInteger(n) || !n) throw new Error('Missing or incomplete video samples');
   const px = (f, x, y) => { const i = (f * W * H + y * W + x) * 3; return [buf[i], buf[i + 1], buf[i + 2]]; };
   const frames = [];
   for (let f = 0; f < n; f++) {
@@ -1027,8 +1080,8 @@ async function checkFilm(file, lockupS, format = 'launch', silentOk = false, loc
       if (n > 2 && (sec === 'type' || sec === 'turn')) console.log(`  LOOK       ${k} is placed ${n} times: ${sec === 'type' ? 'every line arrives the same way' : 'every join turns the same way'}; at most twice, and the claim arrives differently from the statements (references/film-grammar.md#devices)`);
     }
     // a words-led brief with no type piece: the words were set by hand, usually mid-weight on an empty ground
-    const brief = ['BRIEF.md', path.join('src', 'films', film, 'BRIEF.md')].find((p) => fs.existsSync(p));
-    const wordsLed = brief && /words[- ]led|mostly words|type[- ]led|all type|kinetic type/i.test(fs.readFileSync(brief, 'utf8'));
+    const brief = ['BRIEF.md', path.join('src', 'films', film, 'BRIEF.md')].find((p) => fs.existsSync(local(p)));
+    const wordsLed = brief && /words[- ]led|mostly words|type[- ]led|all type|kinetic type/i.test(source(brief));
     if (wordsLed && !lib.used.some((k) => lib.section(k) === 'type')) console.log(`  LOOK       ${brief} says the film is led by words, and it imports no library type piece: take the type moves that do the job (references/library-type.md) and make the brief's adjectives choices (references/type.md#4-weight)`);
   }
   // one word arrival repeated: <Words arrive="..."> with the same arrival on more than two lines
@@ -1044,7 +1097,8 @@ async function checkFilm(file, lockupS, format = 'launch', silentOk = false, loc
   const seamOpen = !!seam && (seam.seam.mean > Math.max(0.012, 2 * seam.step.mean + 0.004) || seam.seam.cell > Math.max(0.1, 2 * seam.step.cell + 0.03));
   if (seam) console.log(`  loop seam  last frame against the first: ${(seam.seam.mean * 100).toFixed(1)} % mean, ${(seam.seam.cell * 100).toFixed(0)} % in the most changed cell (the film's last step: ${(seam.step.mean * 100).toFixed(1)} %, ${(seam.step.cell * 100).toFixed(0)} %)`);
   // a sting under 8 s builds and then holds the mark: no pace gate
-  const noPace = sting && dur < 8;
+  const noPace = (sting && dur < 8) || has('reduced-motion');
+  if (has('reduced-motion')) console.log('  Reduced motion: idle and pace limits omitted. Review accessibility separately.');
   const fails = [];
   const mdata = await motionFrames(file);
   const painted = unpaintedRegions(mdata);
@@ -1055,8 +1109,9 @@ async function checkFilm(file, lockupS, format = 'launch', silentOk = false, loc
   const mstill = mrep.stillness;
   console.log(`  motion     ${mrep.pops.length} pops, ${mrep.deadStops.length} dead stops, ${mrep.hardStarts.length} hard starts, ${mrep.stepping.length} stepping, median tail ${mrep.medianTail === null ? 'n/a' : `${mrep.medianTail.toFixed(1)} f`} (good motion: tail about 9-10 f, no stepping; pops and stops are frames to look at: frames.mjs motion draws them)`);
   console.log(`  stillness  ${(mstill.share * 100).toFixed(1)} % of frames fully still before the last 1.5 s (good motion: about 7 %); longest ${mstill.longest ? `${mstill.longest.frames} f at ${motionWhere(mstill.longest)}` : 'none over 8 f'}`);
-  const deadHolds = mstill.stretches.filter((e) => e.frames > Number(process.env.CINETIC_CHECK_STILL_RUN || 15));
-  const stillLimit = Number(process.env.CINETIC_CHECK_STILL_SHARE || 0.15);
+  const holdLimit = bounded(process.env.CINETIC_CHECK_STILL_RUN ?? 15, 8, 10000);
+  const deadHolds = mstill.stretches.filter((e) => e.frames > holdLimit);
+  const stillLimit = bounded(process.env.CINETIC_CHECK_STILL_SHARE ?? 0.15, 0, 1, false);
   if (!noPace && (deadHolds.length || mstill.share > stillLimit))
     fails.push(`dead holds: ${deadHolds.length ? `nothing moves for ${deadHolds.map((e) => `${e.frames} f at ${e.from}`).join(', ')}` : ''}${deadHolds.length && mstill.share > stillLimit ? '; ' : ''}${mstill.share > stillLimit ? `${(mstill.share * 100).toFixed(0)} % of frames fully still (well-made films about 7 %)` : ''}: every hold keeps a slow idle (live, a camera drift) and a scene hands its motion to the next; only the ending may freeze`);
   else if (!noPace && mstill.stretches.length) console.log(`  LOOK       still stretches of 9-15 f at ${mstill.stretches.map((e) => e.from).join(', ')}: give each hold an idle (live)`);
@@ -1066,23 +1121,24 @@ async function checkFilm(file, lockupS, format = 'launch', silentOk = false, loc
   // holds that are read (a statement, a result) are fine; past a quarter the frames are named, past 40 % it fails
   const stillShare = slow.length / Math.max(1, pace.length);
   // the dead-hold gate above replaces the old 40 % gate on still half-seconds; the share stays as a LOOK line
-  if (!noPace && stillShare > Number(process.env.CINETIC_CHECK_STILL_LOOK || 0.25)) console.log(`  LOOK       ${pc(stillShare)} of the half-seconds hold still [from ${fmt(slow)} s]: each hold must have something to read (a statement, a result held until read), never a wait`);
+  if (!noPace && stillShare > bounded(process.env.CINETIC_CHECK_STILL_LOOK ?? 0.25, 0, 1, false)) console.log(`  LOOK       ${pc(stillShare)} of the half-seconds hold still [from ${fmt(slow)} s]: each hold must have something to read (a statement, a result held until read), never a wait`);
   // limits set generously (2.5 s still, 3.5 s sparse): this catches a true freeze or a long stretch of small things, not a slow
   // creep over a finished state (pixels still change there): judge that by eye with the rubric
   if (!noPace && stillRun.s > 2.5) fails.push(`a ${stillRun.s.toFixed(1)} s stretch from ${stillRun.at.toFixed(1)} s where almost nothing changes`);
   // 37 of 40 references never hold small, sparse frames longer than 3.5 s (a calm frame holds 2-3 s)
   if (sparseRun.s > 3.5) fails.push(`${sparseRun.s.toFixed(1)} s of small, sparse frames from ${sparseRun.at.toFixed(1)} s: a calm frame holds 2-3 s, this long reads as a gap`);
   if ((frames[0] && frames[0].fill < EMPTY_FILL / 4) || longest / FPS >= 1) fails.push(`empty frames: ${frames[0] && frames[0].fill < EMPTY_FILL / 4 ? 'frame 0 is empty' : `${(longest / FPS).toFixed(1)} s of nothing from ${runAt.toFixed(1)} s`}`);
-  if (!loop && !sting && endStill > Math.max(2.5, dur * 0.12)) fails.push('the ending is too long: lockup at most 2.5 s, claim and lockup together at most a fifth of the film (3.5 s under 18 s)');
+  if (!loop && !sting && !has('reduced-motion') && endStill > 2.5) fails.push('the ending is too long: lockup at most 2.5 s, claim and lockup together at most a fifth of the film (3.5 s under 18 s)');
   if (loop && !seam) fails.push('the loop seam could not be read (is the file shorter than two frames?)');
   if (seamOpen) fails.push('the loop does not close: the last frame differs visibly from the first (render frames 0 to N-1, where frame N equals frame 0, and give every cycle a period that divides N)');
-  const isPreview = /preview/i.test(path.basename(file));
+  const isPreview = has('preview');
   if (isPreview && Number.isFinite(snd.TP) && snd.TP > -1) console.log('  (a preview is not limited: judge loudness and true peak on the muxed master)');
   if (!isPreview && Number.isFinite(snd.TP) && snd.TP > -1) fails.push(`sound: true peak ${snd.TP.toFixed(1)} dBTP clips; re-mux (frames.mjs mux) or lower the loudest cue`);
   if (!isPreview && Number.isFinite(snd.I) && (snd.I > -13 || snd.I < -20)) fails.push(`sound: ${snd.I.toFixed(1)} LUFS is off the -16 LUFS target`);
   if (!loop) fails.push(...musicRunsOut(dur));
   // a film whose code plays sound but whose file is silent: the sound never reached the render
   const silentFile = !Number.isFinite(snd.I) || snd.I < -45;
+  if (!loop && !silentOk && !wantsSound && silentFile) fails.push('silent mix: check audio or use --silent for an intentional silent render');
   if (!loop && !silentOk && wantsSound && silentFile) fails.push(`silent: src/films/${film} plays sound (Cues, Music or Sfx) but ${path.basename(file)} is silent (${Number.isFinite(snd.I) ? `${snd.I.toFixed(1)} LUFS` : 'no audio stream'}): the sound insert failed (a part rendered --muted, parts joined without --audio, a file missing from public/sfx or public/music); render the sound (frames.mjs audio) and mux it, or pass --silent for a film meant to be silent`);
   // LOOK lines name the frames; the share at which they speak is where 3 in 4 references stay (a small subject alone on calm
   // ground is NOT flagged: 28 of 40 references hold one)
@@ -1106,6 +1162,7 @@ async function checkFilm(file, lockupS, format = 'launch', silentOk = false, loc
   if (cutRuns.length) console.log(`  LOOK       cut on 2+ sides for over 1 s at ${cutRuns.slice(0, 10).join(', ')}${cutRuns.length > 10 ? ' ...' : ''}: an interface line or resting statement cut by the frame for longer than a move is a FIX (look at a full-size still of each stretch; a lone giant word or one component off one side is fine)`);
   if (cut.length && share(cut) > CUT) console.log(`  LOOK       the frame edge cuts detail on 2+ sides at ${fmt(cut)} s (${pc(share(cut))} of samples; 3 in 4 references stay under ${pc(CUT)}): crop only a lone giant word, or one component off one side`);
   console.log(fails.length ? `  FIX: ${fails.join('\n  FIX: ')}` : '  pass');
+  if (fails.length) process.exitCode = 1;
   if (!fails.length) console.log('  (passing is necessary, not sufficient: check cannot see a hold with nothing to read, a join that carries a token instead of the subject, a repeated layout, a second full demo, faint or blurred text used as texture, or a weak idea; score the sheet with the rubric)');
 }
 
@@ -1113,7 +1170,7 @@ async function checkFilm(file, lockupS, format = 'launch', silentOk = false, loc
  * sheet --safe: a thin outline of the 8 % safe margin in every cell, drawn by ffmpeg over the finished sheet. The cells are
  * found the way Sheet.tsx lays them out (the grid that shows the film's aspect biggest in 1920x1080).
  */
-function safeMargins(out, props, scale) {
+function safeMargins(out, props, scale, tmp) {
   const { width: FW, height: FH } = filmEntry();
   const cols = props.cols ?? 6;
   const count = props.frames ? props.frames.length : cols * cols;
@@ -1129,22 +1186,26 @@ function safeMargins(out, props, scale) {
     const x = (i % best.c) * w, y = Math.floor(i / best.c) * h;
     boxes.push(`drawbox=x=${Math.round(x + w * 0.08)}:y=${Math.round(y + h * 0.08)}:w=${Math.round(w * 0.84)}:h=${Math.round(h * 0.84)}:color=0x00e5ff@0.8:t=1`);
   }
-  const tmp = out.replace(/(\.\w+)$/, '.safe$1');
-  run('ffmpeg', ['-v', 'error', '-y', '-i', out, '-vf', boxes.join(','), '-frames:v', '1', '-update', '1', tmp]);
-  fs.renameSync(tmp, out);
+  run('ffmpeg', ['-v', 'error', '-i', out, '-vf', boxes.join(','), '-frames:v', '1', '-update', '1', tmp]);
 }
 
 /** Print the master's length, size and loudness. */
 const report = (file) => {
   const { I, TP } = loudness(file);
+  if (!Number.isFinite(I) || !Number.isFinite(TP)) throw new Error('Invalid master loudness');
   console.log(`master: ${file}  ${I.toFixed(1)} LUFS  true peak ${TP.toFixed(1)} dBTP${TP > -1 ? '  WARNING: true peak over -1 dBTP (it will clip on some players): lower the loudest cue or re-mux' : ''}`);
 };
 
 /** One still of frozen frames of a film (props: film, cols, frames or from/to), written to `out`. */
 const sheet = (props, out, scale = 1, safe = false) => {
-  ensureDir(out);
-  remotion(['still', 'src/index.ts', 'Sheet', out, `--props=${JSON.stringify(props)}`, '--frame=0', `--scale=${scale}`, ...gl, '--log=error']);
-  if (safe) safeMargins(out, props, scale);
+  const target = output(out, ['.png']);
+  const draw = (file) => remotion(['still', 'src/index.ts', 'Sheet', file, `--props=${JSON.stringify(props)}`, '--frame=0', `--scale=${scale}`, ...gl, '--log=error']);
+  if (safe) scratch(path.dirname(target), (dir) => {
+    const raw = path.join(dir, 'sheet.png');
+    draw(raw);
+    safeMargins(raw, props, scale, target);
+  });
+  else draw(target);
   console.log(`sheet: ${out}`);
 };
 
@@ -1156,7 +1217,9 @@ function library() {
     process.exit(1);
   }
   const byName = (n) => {
-    const e = lib.find((x) => x.name.toLowerCase() === String(n).toLowerCase());
+    const matches = lib.filter((x) => x.name.toLowerCase() === String(n).toLowerCase());
+    const e = matches.find((x) => x.name === n) ?? (matches.length === 1 ? matches[0] : null);
+    if (!e && matches.length > 1) throw new Error(`Choose the exact spelling: ${matches.map((x) => x.name).join(' or ')}`);
     if (!e) {
       const near = lib.filter((x) => x.name.toLowerCase().includes(String(n).toLowerCase())).map((x) => x.name);
       console.error(`library: no piece "${n}"${near.length ? ` (did you mean ${near.join(', ')}?)` : ''}`);
@@ -1167,7 +1230,7 @@ function library() {
   const stripCmd = (e) => `node scripts/frames.mjs library --strip ${e.name}`;
   if (opt('strip')) {
     const e = byName(opt('strip'));
-    sheet({ film: e.reel.film, from: e.reel.from, to: e.reel.to, cols: 4 }, opt('out', `out/library/${e.name}.png`));
+    sheet({ film: e.reel.film, from: e.reel.from, to: e.reel.to, cols: 4 }, opt('out', `out/library/${e.category}-${e.name}.png`));
     return;
   }
   if (opt('show')) {
@@ -1182,11 +1245,12 @@ function library() {
     // its props, read from the types (a few seconds); silent when TypeScript is not installed
     const propsTool = new URL('./library-props.mjs', import.meta.url);
     if (fs.existsSync(propsTool)) {
-      const r = spawnSync(process.execPath, [propsTool.pathname.replace(/^\/([A-Za-z]:)/, '$1'), '--props', e.name], { encoding: 'utf8' });
+      const r = spawnSync(process.execPath, [fileURLToPath(propsTool), '--props', e.name], { encoding: 'utf8', timeout: 30000 });
+      if (r.status !== 0) console.warn('Props not available. Check the trusted project types separately.');
       const rows = r.status === 0 ? r.stdout.split(/\r?\n/).slice(1).filter((l) => l.trim()) : [];
       for (const l of rows) console.log(`  ${l.trim().replace(/^(required|optional)\s+/, (m, k) => (k === 'required' ? 'props     required: ' : '          optional: '))}`);
     }
-    console.log(`  file      src/kit/library/${where.folder}/${e.name}.tsx`);
+    console.log(`  file      src/kit/library/${where.folder}/${e.name}.${e.category === 'design' ? 'ts' : 'tsx'}`);
     console.log(`  docs      references/${where.doc}, the section on ${e.name} (its props, numbers and a usage line)`);
     console.log(`  reel      --film ${e.reel.film}, frames ${e.reel.from}-${e.reel.to}${e.reel.shownIn ? ` (inside ${e.reel.shownIn}'s segment)` : ''}`);
     console.log(`  strip     ${stripCmd(e)}`);
@@ -1242,87 +1306,71 @@ function library() {
 
 if (cmd === 'sheet') {
   const props = { film };
-  if (opt('grid')) props.cols = Number(opt('grid'));
-  if (opt('frames')) props.frames = opt('frames').split(',').map(Number);
-  if (opt('from')) props.from = Number(opt('from'));
-  if (opt('to')) props.to = Number(opt('to'));
+  if (opt('grid')) props.cols = bounded(opt('grid'), 2, 6);
+  if (opt('frames')) props.frames = opt('frames').split(',').map((x) => bounded(x, 0, 100000));
+  if (props.frames?.length > 36) throw new Error('Use up to 36 sheet frames');
+  if (opt('from')) props.from = bounded(opt('from'), 0, 100000);
+  if (opt('to')) props.to = bounded(opt('to'), props.from ?? 0, 100000);
   sheet(props, opt('out', opt('frames') ? `out/${film}-moment.png` : `out/${film}-sheet.png`), has('half') ? 0.5 : 1, has('safe'));
 } else if (cmd === 'motion') {
   await motionCommand();
 } else if (cmd === 'library') {
   library();
 } else if (cmd === 'still') {
-  const frame = opt('frame', '0');
+  const frame = bounded(opt('frame', '0'), 0, 100000);
   const out = opt('out', `out/${film}-f${frame}.png`);
-  ensureDir(out);
-  remotion(['still', 'src/index.ts', film, out, `--frame=${frame}`, `--scale=${has('full') ? 1 : 0.5}`, ...gl, '--log=error']);
+  remotion(['still', 'src/index.ts', film, output(out, ['.png']), `--frame=${frame}`, `--scale=${has('full') ? 1 : 0.5}`, ...gl, '--log=error']);
   console.log(`still: ${out}`);
 } else if (cmd === 'render') {
   const final = has('final');
   const range = opt('range');
   const out = opt('out', `out/${film}${final ? '' : '-preview'}${range ? `-${range}` : ''}.mp4`);
-  ensureDir(out);
-  remotion(['render', 'src/index.ts', film, out, `--scale=${final ? 1 : 0.5}`, ...(range ? [`--frames=${range}`] : []), ...(has('muted') ? ['--muted'] : []), ...gl, ...conc, '--log=error']);
+  remotion(['render', 'src/index.ts', film, output(out, ['.mp4']), `--scale=${final ? 1 : 0.5}`, ...(range ? [`--frames=${range}`] : []), ...(has('muted') ? ['--muted'] : []), ...gl, ...conc, '--log=error']);
   console.log(`video: ${out}`);
 } else if (cmd === 'audio') {
   const out = opt('out', 'out/audio.wav');
-  ensureDir(out);
-  remotion(['render', 'src/index.ts', film, out, '--codec=wav', '--scale=0.1', ...gl, ...conc, '--log=error']);
+  remotion(['render', 'src/index.ts', film, output(out, ['.wav']), '--codec=wav', '--scale=0.1', ...gl, ...conc, '--log=error']);
   console.log(`audio: ${out}`);
 } else if (cmd === 'final') {
-  const raw = 'out/.final-raw.mp4';
-  ensureDir(raw);
-  remotion(['render', 'src/index.ts', film, raw, '--scale=1', ...gl, ...conc, '--log=error']);
-  const out = opt('out', `out/${film}.mp4`);
-  loudMux(raw, raw, out);
-  fs.rmSync(raw);
+  const out = output(opt('out', `out/${film}.mp4`), ['.mp4']);
+  scratch(path.dirname(out), (dir) => {
+    const raw = path.join(dir, 'render.mp4');
+    remotion(['render', 'src/index.ts', film, raw, '--scale=1', ...gl, ...conc, '--log=error']);
+    loudMux(raw, raw, out);
+  });
   report(out);
-} else if (cmd === 'mux') {
-  // an mp4 given as the sound source (--audio out/preview.mp4) is not a picture part
-  const parts = args.slice(1).filter((a) => a.endsWith('.mp4') && a !== opt('out') && a !== opt('audio'));
-  const out = opt('out', `out/${film}.mp4`);
-  const audio = opt('audio', 'out/audio.wav');
-  if (!parts.length) throw new Error('mux needs the video parts');
-  // no sound given and none rendered: join the muted parts into a silent file (a loop, a preview in parts)
-  const silent = !opt('audio') && !fs.existsSync(audio);
-  if (!silent && !fs.existsSync(audio)) throw new Error(`no ${audio}: run node scripts/frames.mjs audio first`);
-  ensureDir(out);
-  if (silent) {
-    const list = path.resolve(path.dirname(path.resolve(out)), '.join.txt');
-    fs.writeFileSync(list, parts.map((p) => `file '${path.resolve(p).replace(/\\/g, '/')}'`).join('\n'));
-    run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-map', '0:v:0', '-c', 'copy', '-an', '-movflags', '+faststart', out]);
-    fs.rmSync(list);
-    console.log(`silent: ${out} (no --audio and no ${audio}: the parts joined without sound)`);
-    process.exit(0);
-  }
-  let video = parts[0];
-  if (parts.length > 1) {
-    fs.mkdirSync('out', { recursive: true });
-    const list = path.resolve('out', '.join.txt');
-    video = 'out/.joined.mp4';
-    fs.writeFileSync(list, parts.map((p) => `file '${path.resolve(p).replace(/\\/g, '/')}'`).join('\n'));
-    run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-an', video]);
-    fs.rmSync(list);
-  }
-  loudMux(video, audio, out);
-  if (video !== parts[0]) fs.rmSync(video);
-  report(out);
-} else if (cmd === 'join') {
-  console.log('note: join copies the parts as they are; for a master with sound use render --muted parts + audio + mux');
-  const parts = args.slice(1).filter((a) => a.endsWith('.mp4') && a !== opt('out'));
-  const out = opt('out', `out/${film}.mp4`);
-  if (parts.length < 2) throw new Error('join needs two or more parts');
-  ensureDir(out);
-  const list = path.resolve('out', '.join.txt');
-  fs.writeFileSync(list, parts.map((p) => `file '${path.resolve(p).replace(/\\/g, '/')}'`).join('\n'));
-  run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', out]);
-  fs.rmSync(list);
-  console.log(`joined: ${out}`);
+} else if (cmd === 'mux' || cmd === 'join') {
+  if (positional.length < (cmd === 'join' ? 2 : 1)) throw new Error('Missing picture parts');
+  const parts = positional.map((p) => {
+    if (!/\.mp4$/i.test(p)) throw new Error('Expected MP4 parts');
+    return input(p);
+  });
+  const audio = has('audio') ? input(opt('audio')) : null;
+  if (audio) mediaArgs(audio);
+  const out = output(opt('out', `out/${film}.mp4`), ['.mp4']);
+  scratch(path.dirname(out), (dir) => {
+    const list = path.join(dir, 'parts.txt');
+    const entries = parts.map((p, i) => {
+      // Only generated basenames reach the concat interpreter. Probe each MP4 before staging.
+      const probe = media('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', p], {encoding: 'utf8'});
+      if (!probe.stdout.includes('video')) throw new Error('Missing video stream');
+      const name = `part-${i}.mp4`;
+      fs.copyFileSync(p, path.join(dir, name), fs.constants.COPYFILE_EXCL | fs.constants.COPYFILE_FICLONE);
+      return `file ${name}`;
+    });
+    fs.writeFileSync(list, entries.join('\n') + '\n', exclusive);
+    const video = audio ? path.join(dir, 'joined.mp4') : out;
+    const tracks = cmd === 'join' ? ['-map', '0:v:0', '-map', '0:a:0?'] : ['-map', '0:v:0', '-an'];
+    run('ffmpeg', ['-v', 'error', '-f', 'concat', '-safe', '1', '-i', list, ...tracks, '-c', 'copy', '-movflags', '+faststart', video]);
+    if (audio) loudMux(video, audio, out);
+  });
+  if (audio) report(out);
+  else console.log(`${cmd === 'join' ? 'joined' : 'silent (no --audio)'}: ${out}`);
 } else if (cmd === 'check') {
   const format = opt('format', 'launch');
   if (!['launch', 'loop', 'sting'].includes(format)) throw new Error('--format is launch, loop or sting');
   // a loop has no lockup: its body runs to the last frame
-  await checkFilm(args[1] && !args[1].startsWith('--') ? args[1] : `out/${film}-preview.mp4`, Number(opt('lockup', format === 'loop' ? '0' : '2')), format, has('silent'), opt('lockup') !== undefined);
+  await checkFilm(input(positional[0] ?? `out/${film}-preview.mp4`), bounded(opt('lockup', format === 'loop' ? '0' : '2'), 0, 240, false), format, has('silent'), opt('lockup') !== undefined);
 } else if (cmd === 'joins') {
   // every join at real size, the whole move: one render call (one browser); the Joins composition draws one row of six
   // frames on each of its frames, and the rows of a join are stacked into one image
@@ -1337,16 +1385,18 @@ if (cmd === 'sheet') {
   const specs = [];
   for (const v of raw) {
     const s = joinSpec(v);
-    if (s && s.at >= 0 && !specs.some((x) => x.at === s.at && x.len === s.len)) specs.push(s);
+    if (!s || s.at < 0 || specs.some((x) => x.at === s.at) || specs.length >= 32) throw new Error('Use up to 32 distinct, valid joins');
+    specs.push(s);
   }
   specs.sort((x, y) => x.at - y.at);
   if (!specs.length) { console.error('joins: no joins (JOINS is empty and no --at)'); process.exit(1); }
-  const pad = Math.max(1, Math.min(6, Number(opt('pad', '4'))));
+  const pad = bounded(opt('pad', '4'), 1, 6);
   // --file out/main.mp4: cut the join images from the rendered file (the final), not from the composition
-  const fromFile = opt('file');
+  const fromFile = has('file') ? input(opt('file')) : null;
   if (fromFile && !fs.existsSync(fromFile)) { console.error(`joins: no file ${fromFile}`); process.exit(1); }
-  const probeSize = (f) => spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f], { encoding: 'utf8' }).stdout.trim().split(',').map(Number);
+  const probeSize = (f) => media('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f], { encoding: 'utf8' }).stdout.trim().split(',').map(Number);
   const { width: FW, height: FH } = fromFile ? (([w, h]) => ({ width: w, height: h }))(probeSize(fromFile)) : filmEntry();
+  dimensions(FW, FH);
   const full = has('full');
   const cols = full ? 3 : 6;
   const cell = (FW >= FH ? 960 : 540) * (full ? 2 : 1);
@@ -1369,7 +1419,8 @@ if (cmd === 'sheet') {
     plan.push({ sp, first: rows.length, n });
     for (let r = 0; r < n; r++) rows.push({ frames: frames.slice(r * cols, (r + 1) * cols), start, end, title: `${title}${n > 1 ? `  [row ${r + 1}/${n}]` : ''}` });
   }
-  const dir = opt('out', 'out/joins');
+  const dir = local(opt('out', 'out/joins'));
+  if (fs.existsSync(dir) && !fs.statSync(dir).isDirectory()) throw new Error('Expected an output folder');
   if (fromFile) {
     const base = `${path.basename(fromFile).replace(/\.[^.]+$/, '')}-final`;
     const { outs, cell: cw } = joinsFromFile(fromFile, rows, plan, cols, cell, dir, base);
@@ -1379,22 +1430,19 @@ if (cmd === 'sheet') {
     if (bare.length) console.log(`  given without a length: ${bare.join(', ')}: only the ${2 * pad + 1} frames round each. Give each move's first frame and length (--at ${bare[0]}+14)`);
     process.exit(0);
   }
-  const seq = path.join(dir, `_frames_${process.pid}`); // no dot: Remotion reads a dot as an extension
-  fs.mkdirSync(seq, { recursive: true });
-  const props = { film, rows, cols, cell };
-  remotion(['render', 'src/index.ts', 'Joins', seq, '--sequence', '--image-format=png', `--frames=0-${rows.length - 1}`, `--props=${JSON.stringify(props)}`, ...gl, ...conc, '--log=error']);
-  const files = fs.readdirSync(seq).filter((f) => /\.png$/i.test(f)).sort((a, b) => Number(a.match(/(\d+)\D*$/)?.[1] ?? 0) - Number(b.match(/(\d+)\D*$/)?.[1] ?? 0)).map((f) => path.join(seq, f));
-  const outs = [];
-  for (const { sp, first, n } of plan) {
-    const parts = files.slice(first, first + n);
-    if (parts.length < n) continue;
-    const to = path.join(dir, `${film}-join-${sp.at}.png`);
-    fs.rmSync(to, { force: true });
-    if (n === 1) fs.renameSync(parts[0], to);
-    else run('ffmpeg', ['-v', 'error', '-y', ...parts.flatMap((p) => ['-i', p]), '-filter_complex', `vstack=inputs=${n}`, '-frames:v', '1', '-update', '1', to]);
-    outs.push(to);
-  }
-  fs.rmSync(seq, { recursive: true, force: true });
+  const outs = plan.map(({ sp }) => output(path.join(dir, `${film}-join-${sp.at}.png`), ['.png']));
+  scratch(dir, (seq) => {
+    const props = { film, rows, cols, cell };
+    remotion(['render', 'src/index.ts', 'Joins', seq, '--sequence', '--image-format=png', `--frames=0-${rows.length - 1}`, `--props=${JSON.stringify(props)}`, ...gl, ...conc, '--log=error']);
+    const index = (name) => Number(name.match(/(\d+)\.png$/i)?.[1]);
+    const files = fs.readdirSync(seq).filter((f) => /\.png$/i.test(f)).sort((a, b) => index(a) - index(b));
+    if (files.length !== rows.length || files.some((f, i) => index(f) !== i + index(files[0]))) throw new Error('Missing or unordered render rows');
+    for (const [k, { first, n }] of plan.entries()) {
+      const parts = files.slice(first, first + n).map((p) => input(p, seq));
+      if (n === 1) fs.copyFileSync(parts[0], outs[k], fs.constants.COPYFILE_EXCL);
+      else run('ffmpeg', ['-v', 'error', ...parts.flatMap((p) => ['-i', p]), '-filter_complex', `vstack=inputs=${n}`, '-frames:v', '1', '-update', '1', outs[k]]);
+    }
+  });
   for (const o of outs) console.log(`join: ${o}`);
   const bare = specs.filter((s) => s.len === null).map((s) => s.at);
   const long = specs.filter((s) => s.len > MAX).map((s) => `${s.at}+${s.len}`);
@@ -1403,17 +1451,17 @@ if (cmd === 'sheet') {
   if (long.length) console.log(`  sampled, not every frame (longer than ${MAX} f): ${long.join(', ')}; split a long move into parts to see every frame`);
   console.log('  Look at every cell, one by one: anything cut by the frame or its box, overlapping or overprinted text, an empty slab or a plate without its text, a one-frame pop or flip of ground, the old scene left round the new one, a camera snap, misaligned parts, a thing leaving before the cut.');
 } else if (cmd === 'strip') {
-  const src = args[1];
-  const at = opt('at', '0');
-  const dur = opt('dur', '2');
-  const fps = opt('fps', '15');
+  const src = input(positional[0]);
+  const at = String(bounded(opt('at', '0'), 0, 3600, false));
+  const dur = String(bounded(opt('dur', '2'), 0.01, 36, false));
+  const fps = String(bounded(opt('fps', '15'), 1, 120, false));
   const out = opt('out', `out/strip-${at}s.jpg`);
-  ensureDir(out);
+  if (Number(dur) * Number(fps) > 36) throw new Error('Limit strips to 36 frames. Shorten --dur or reduce --fps');
   // the grid fits the frames: few frames are drawn larger, never a sheet that is half black
   const count = Math.max(1, Math.min(36, Math.ceil(Number(dur) * Number(fps))));
   const cols = count <= 12 ? Math.min(4, count) : 6;
   const rows = Math.ceil(count / cols);
-  run('ffmpeg', ['-v', 'error', '-y', '-ss', at, '-t', dur, '-i', src, '-vf', `fps=${fps},scale=${cols === 6 ? 320 : 480}:-2,tile=${cols}x${rows}:padding=2`, '-frames:v', '1', '-q:v', '4', '-threads', '2', out]);
+  run('ffmpeg', ['-v', 'error', '-ss', at, '-t', dur, '-i', src, '-vf', `fps=${fps},scale=${cols === 6 ? 320 : 480}:-2,tile=${cols}x${rows}:padding=2`, '-frames:v', '1', '-q:v', '4', '-threads', '2', output(out, ['.jpg', '.jpeg'])]);
   console.log(`strip: ${out}`);
 } else {
   const head = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n');

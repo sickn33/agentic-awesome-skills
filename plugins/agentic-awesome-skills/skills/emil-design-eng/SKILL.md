@@ -9,7 +9,7 @@ source_type: community
 date_added: "2026-06-25"
 author: Emil Kowalski
 license: MIT
-license_source: https://github.com/emilkowalski/skills/blob/a81dbca07f2217b7103e510c0f13f8d5b017afc9/LICENSE
+license_source: https://github.com/emilkowalski/skills/blob/3ee2f065beba5b627beba0217d79d17b9c2a8423/LICENSE
 ---
 
 # Design Engineering
@@ -17,6 +17,8 @@ license_source: https://github.com/emilkowalski/skills/blob/a81dbca07f2217b7103e
 ## Detailed guide
 
 Read [the complete design engineering guide](references/detailed-guide.md) before applying this skill. It contains the pinned upstream procedure and AAS safety boundaries. Read it fully for end-to-end work, or load the relevant sections for a focused request.
+
+See [recipes](references/RECIPES.md) for individual controls and [techniques](references/TECHNIQUES.md) for transforms, springs and debugging.
 
 ## When to Use
 
@@ -32,4 +34,4 @@ Project requirements and accessibility take precedence over opinionated defaults
 
 ## Source
 
-Emil Kowalski, MIT; see LICENSE. Imported from `emilkowalski/skills` at `a81dbca07f2217b7103e510c0f13f8d5b017afc9`; the complete attribution and procedure are retained in the detailed guide.
+Emil Kowalski, MIT; see LICENSE. Imported from `emilkowalski/skills` at `3ee2f065beba5b627beba0217d79d17b9c2a8423`; the complete attribution and procedure are retained in the detailed guide.

@@ -31,6 +31,7 @@ Assistant: Inspect the existing billing integration and account permissions, def
 
 ## Bundled references
 
+- [Architecture questions for stack and scaling decisions](references/forcing_questions.md)
 - [Stack inspection checklist](references/tech_stack_guide.md)
 - [Boundary and contract review](references/architecture_patterns.md)
 - [Implementation and verification workflow](references/development_workflows.md)

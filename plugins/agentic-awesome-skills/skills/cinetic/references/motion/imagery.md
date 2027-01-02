@@ -61,6 +61,7 @@ lifted black) through its mids to a warm or cool near-white, mixed ~80/20 with t
 
 ```tsx
 const lut = { r: [0.10, 0.22, 0.62, 0.93, 0.98, 1.0], g: [0.08, 0.20, 0.42, 0.55, 0.72, 0.96], b: [0.10, 0.25, 0.40, 0.48, 0.55, 0.92] };
+<>
 <svg width={0} height={0}><filter id="world" colorInterpolationFilters="sRGB">
   <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" result="l" />
   <feComponentTransfer in="l" result="m"><feFuncR type="table" tableValues={lut.r.join(' ')} />
@@ -68,6 +69,7 @@ const lut = { r: [0.10, 0.22, 0.62, 0.93, 0.98, 1.0], g: [0.08, 0.20, 0.42, 0.55
   <feComposite in="m" in2="SourceGraphic" operator="arithmetic" k2={0.8} k3={0.2} />
 </filter></svg>
 <Img src={staticFile('img/coast.jpg')} style={{ filter: 'url(#world) contrast(0.9)' }} />
+</>
 ```
 **Avoid:** a different grade per scene; a LUT that crushes blacks to 0; grading UI along with the pictures.
 
@@ -176,9 +178,9 @@ The stepped clock is the collage's own look (paper cut-outs placed by hand); it 
 
 ```tsx
 const step = Math.floor(frame / 5);
-const wobble = [7, 12, 15, 21].includes(step) ? (rand(step * 3.1 + i) - 0.5) * 3 : 0;
+const wobble = (i: number) => [7, 12, 15, 21].includes(step) ? (rand(step * 3.1 + i) - 0.5) * 3 : 0;
 {pieces.filter((p) => step >= p.step).map((p, i) => (
-  <Img key={i} src={staticFile(step >= p.full ? p.src : p.fragment)} style={{ position: 'absolute', left: p.x + wobble, top: p.y }} />
+  <Img key={i} src={staticFile(step >= p.full ? p.src : p.fragment)} style={{ position: 'absolute', left: p.x + wobble(i), top: p.y }} />
 ))}
 ```
 **Avoid:** drop shadows on pieces; smooth slides; scaling pieces individually.
@@ -195,15 +197,17 @@ paper, or a band of edge dots between photos. Text lives on each layer (`text.md
 Cut-outs exist to change **layer order or ground**, never as stickers.
 - **Type behind the subject:** a word in front of a person until the "mask" moment, then between the backdrop and the cut-out.
 - **Product locked, world swaps:** the product cut-out stays at frame centre with a slow push (1.00 -> 1.12, every frame)
-  while the ground cuts every 7-8 f (white with a soft drop shadow, then 2-3 saturated grounds built in code, or the brand's own photographs); a giant word
+  while the ground cuts every 15 f at 30 fps with matched luminance (white with a soft drop shadow, then 2-3 saturated grounds built in code, or the brand's own photographs); a giant word
   rises in front to hide a variant swap (`text.md` 7.4). With host products behind the artefact instead of textures, this
   is the object-lock swap (`cards-ui.md`).
 - **Before / after on one picture:** pose fixed, one property changed by a cut (backdrop, garment colour, a label line). The
   most convincing way to show an edit is no transition at all.
 
 ```tsx
-<AbsoluteFill><Img src={staticFile(grounds[Math.floor((frame - s) / 7) % grounds.length])} /></AbsoluteFill>
+<>
+<AbsoluteFill><Img src={staticFile(grounds[Math.floor(Math.max(0, frame - s) / 15) % grounds.length])} /></AbsoluteFill>
 <AbsoluteFill style={{ transform: `scale(${1 + 0.12 * (frame - s) / 90})` }}><Img src={staticFile('product-cutout.png')} /></AbsoluteFill>
+</>
 ```
 
 ---

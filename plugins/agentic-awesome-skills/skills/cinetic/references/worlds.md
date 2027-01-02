@@ -304,7 +304,7 @@ off-green for invented brands (cyan for ok, amber for warn, coral for error); re
 **Type:** statements in one sans (`geist` or `inter` 450-550, sentence case), centred on the graphite or set beside the
 window they answer; `mono` only inside the terminal and windows (commands, output, file names, numbers), as written,
 26-40 px on screen after the push. Never a mono statement, never uppercase labels.
-**Materials:** windows (`Window` or chrome-less panes), block carets, ASCII rules and boxes, progress bars, real command output.
+**Materials:** windows (`Window` or chrome-less panes), block carets, ASCII rules and boxes, progress bars, approved, redacted output or a labelled fictional transcript.
 **Motion character:** stepped: characters, carets, spinners (45 deg steps), counters by cuts; the camera smooth (push 1.4-1.8x
 to make text legible, pull back after).
 **Signature devices:** commands typed with real cadence; cipher-settle labels; multi-select checklists ticking; output bursts;

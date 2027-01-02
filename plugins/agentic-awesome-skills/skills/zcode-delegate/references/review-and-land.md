@@ -13,7 +13,7 @@ hypothesis. You are the reviewer; the commit is yours.
 4. **Read the DECISIONS section** of the report. Anything ZCode chose that the brief did not specify
    is something you now own. Surface it; do not absorb it silently.
 5. **On a `--read-only` run**, confirm `readOnlyViolation` is `false` and compare `touchedFiles` with the pre-run baseline (`[]` only when the tree started clean).
-   Plan mode refuses edits, but the relay measures rather than assumes — see below.
+   Plan mode requests no edits, but the relay measures rather than assumes — see below.
 6. **Run your guard skills** on the diff if you have them installed. This skill produces the work;
    those skills judge it.
 7. For schema or migration changes, round-trip them. For removals, grep for dangling references.
@@ -34,7 +34,7 @@ and compares afterwards:
 ## The commit boundary
 
 **The relay never commits.** Not on success, not on a clean gate run, not ever. Committing belongs
-to whoever reviewed the diff, and that is you.
+to the authorized reviewer.
 
 This is not a limitation to work around. If you find yourself wanting the implementer to commit, the
 review step is being skipped.
@@ -57,8 +57,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief delta-brief.txt --cd /path/to/repo 
 
 ## Authorization model
 
-Delegation is something the human opts into. Once they have — "run this queue", "proceed" —
-committing verified, gate-passing work is the agreed contract. Two limits on that mandate:
+Delegation alone authorizes no commits. Two limits on that mandate:
 
 **Surface, don't absorb.** Report ZCode's design decisions, its defensible-but-unasked turns, and
 non-blocking nitpicks. Your reviewer's summary should let the human disagree with a choice they
@@ -80,4 +79,4 @@ After landing, say what actually happened:
 If a gate failed, say so with the output. If a step was skipped, say that. A clean report of a messy
 run is more useful than a confident summary that does not survive contact with the diff.
 
-The Git tripwire does not cover ignored files, files outside the repository, transient writes restored before the snapshot, or independently committed changes that leave identical status. It is evidence of detected changes, not containment. Use OS isolation for a strict read-only requirement.
+The Git tripwire does not cover ignored files, files outside the repository, transient writes restored before the snapshot, or changes fully reverted before the check. It compares HEAD as well as file state. It is evidence of detected changes, not containment. Use OS isolation for a strict read-only requirement.

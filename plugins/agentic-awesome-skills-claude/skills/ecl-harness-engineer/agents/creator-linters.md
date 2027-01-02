@@ -89,13 +89,13 @@ Use templates from `references/linter-templates.md` as starting points, then cus
 
 ## Critical Rules
 
-1. **Day-one pass required**: The linter MUST pass on the current codebase without errors. If the codebase has existing violations, document them in `docs/exec-plans/tech-debt-tracker.md` instead of failing the linter.
+1. **Report the baseline**. Preserve failures and record the affected paths. Do not ignore violations to make the first run green.
 
 2. **Complete coverage**: Every package in the codebase must appear in the layer map. Missing packages = blind spots = undetected violations.
 
 3. **Executable**: Scripts must run from the project root. Bash/Node/Python scripts should be executable when the environment supports file modes; Windows-only profiles may use explicit interpreter commands.
 
-4. **Makefile integration**: Ensure `make lint-arch` target runs these scripts.
+4. **Integration**. Wire scripts into the established command surface, such as `make lint-arch` when supported.
 
 5. **Generated index, evolution, and handoff discipline**: `lint-ecl` verifies `INDEX.json` freshness, auto-evolve state presence, and `docs/STATUS.md` presence, but never rewrites those files. Rewriting belongs to the generated `harness-change reindex`, `harness-evolve check/mark-complete`, and explicit agent/human handoff updates.
 
@@ -111,7 +111,7 @@ After creating linters, verify:
 
 ```bash
 # Linters are executable
-chmod +x scripts/lint-deps* scripts/lint-quality*
+# Check the selected file paths individually. Change mode only for reviewed, newly created scripts that require it.
 
 # Linters pass on current codebase
 make lint-arch

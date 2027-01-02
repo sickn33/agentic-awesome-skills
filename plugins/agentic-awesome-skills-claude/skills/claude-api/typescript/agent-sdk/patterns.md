@@ -2,6 +2,8 @@
 
 > AAS-reviewed adaptation of the upstream Anthropic skill; see the root SKILL.md for authorization and resource boundaries. SDK/model feature claims below are version-sensitive examples; verify the selected model and pinned SDK before running. No live API or agent execution was performed during this catalog review.
 
+Use a disposable project with approved sample data and an isolated configuration. Supply a private display function that escapes control characters and never logs raw content. Enforce a deadline, spending ceiling and permission callbacks outside these excerpts. Treat missing final results as incomplete. Only connect a reviewed MCP server after restricting its tools, credentials and network access to this task.
+
 ## Basic Agent
 
 ```typescript
@@ -11,12 +13,14 @@ async function main() {
   for await (const message of query({
     prompt: "Explain what this repository does",
     options: {
+      maxTurns: 8,
       cwd: "/path/to/project",
       tools: ["Read", "Glob", "Grep"], allowedTools: ["Read", "Glob", "Grep"],
     },
   })) {
-    if ("result" in message) {
-      console.log(message.result);
+    if (message.type === "result") {
+      if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+      displayPrivateResult(message.result);
     }
   }
 }
@@ -31,29 +35,28 @@ main();
 ### After Tool Use Hook
 
 ```typescript
-import { query, HookCallback } from "@anthropic-ai/claude-agent-sdk";
-import { appendFileSync } from "fs";
+import { query, type HookCallback } from "@anthropic-ai/claude-agent-sdk";
 
-const logFileChange: HookCallback = async (input) => {
-  const filePath = (input as any).tool_input?.file_path ?? "unknown";
-  appendFileSync(
-    "./audit.log",
-    `${new Date().toISOString()}: modified ${filePath}\n`,
-  );
+const logFileChange: HookCallback = async () => {
+  console.info("Approved fixture edit completed"); // no untrusted path in logs
   return {};
 };
 
 for await (const message of query({
   prompt: "Refactor utils.py to improve readability",
   options: {
-    allowedTools: ["Read", "Edit", "Write"],
+    maxTurns: 8,
+    tools: ["Read", "Edit", "Write"], allowedTools: ["Read"],
     permissionMode: "default",
     hooks: {
       PostToolUse: [{ matcher: "Edit|Write", hooks: [logFileChange] }],
     },
   },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -67,7 +70,8 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 for await (const message of query({
   prompt: "Use the code-reviewer agent to review this codebase",
   options: {
-    allowedTools: ["Read", "Glob", "Grep", "Agent"],
+    maxTurns: 8,
+    tools: ["Read", "Glob", "Grep", "Agent"], allowedTools: ["Read", "Glob", "Grep"],
     agents: {
       "code-reviewer": {
         description: "Expert code reviewer for quality and security reviews.",
@@ -77,7 +81,10 @@ for await (const message of query({
     },
   },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -91,12 +98,17 @@ for await (const message of query({
 for await (const message of query({
   prompt: "Open example.com and describe what you see",
   options: {
+    maxTurns: 8,
+    tools: [],
     mcpServers: {
       playwright: { command: "/absolute/path/to/reviewed-playwright-mcp", args: [] },
     },
   },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -112,9 +124,9 @@ let sessionId: string | undefined;
 // First query: capture the session ID
 for await (const message of query({
   prompt: "Read the authentication module",
-  options: { allowedTools: ["Read", "Glob"] },
+  options: { tools: ["Read", "Glob"], maxTurns: 8 },
 })) {
-  if (message.type === "system" && message.subtype === "init") {
+  if (message.type === "result" && message.subtype === "success" && !message.is_error) {
     sessionId = message.session_id;
   }
 }
@@ -125,7 +137,10 @@ for await (const message of query({
   prompt: "Now find all places that call it",
   options: { resume: sessionId, tools: ["Read", "Glob"], maxTurns: 8 },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -139,6 +154,7 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 for await (const message of query({
   prompt: "Review this code",
   options: {
+    maxTurns: 8,
     tools: ["Read", "Glob", "Grep"], allowedTools: ["Read", "Glob", "Grep"],
     systemPrompt: `You are a senior code reviewer focused on:
 1. Security vulnerabilities
@@ -148,7 +164,10 @@ for await (const message of query({
 Always provide specific line numbers and suggestions for improvement.`,
   },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 

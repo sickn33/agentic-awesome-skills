@@ -118,7 +118,7 @@ export const Sheet: React.FC<{ film?: string; from?: number; to?: number; frames
             </Scoped>
           </div>
           <div style={{ position: 'absolute', left: 6, top: 4, font: `600 ${cols > 4 ? 12 : 15}px monospace`, color: '#ff0', background: 'rgba(0,0,0,.6)', padding: '1px 5px' }}>
-            {fr} · {(fr / 30).toFixed(2)}s
+            {fr} · {(fr / F.fps).toFixed(2)}s
           </div>
         </div>
       ))}

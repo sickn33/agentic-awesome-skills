@@ -216,6 +216,10 @@ For non-engineering users:
 
 ## Practical Guidance
 
+### Recover a lost acknowledgment
+
+Bind an edit ID to the actor, session, base revision and exact payload. After a disconnect, recheck access and look up that ID before attempting another write. Return the recorded outcome for an identical request and reject reuse with different content. Resume from the last contiguous event acknowledgment. Test a revoked session and a second client editing during the outage.
+
 ### Follow-Up Message Handling
 
 Decide how to handle messages sent during execution:

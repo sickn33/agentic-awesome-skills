@@ -31,13 +31,13 @@ typography:
   label:   { fontFamily: "IBM Plex Mono", cqw: 0.72, weight: 500, tracking: "0.14em", upper: true }
   # — display / hero ramp (Barlow, lowercase, negative tracking) —
   h3:      { fontFamily: "Barlow", cqw: 2.8, weight: 600, lineHeight: 1.2, lower: true }
-  quote-text:{ fontFamily: "Barlow", cqw: 3.8, weight: 700, lineHeight: 1.15, tracking: "-0.02em", lower: true }
+  quote-text: { fontFamily: "Barlow", cqw: 3.8, weight: 700, lineHeight: 1.15, tracking: "-0.02em", lower: true }
   h2:      { fontFamily: "Barlow", cqw: 4.5, weight: 700, lineHeight: 1.1, tracking: "-0.02em", lower: true }
-  stat-value:{ fontFamily: "Barlow", cqw: 5.5, weight: 900, lineHeight: 1.0, tracking: "-0.04em" }
+  stat-value: { fontFamily: "Barlow", cqw: 5.5, weight: 900, lineHeight: 1.0, tracking: "-0.04em" }
   h1:      { fontFamily: "Barlow", cqw: 7.5, weight: 800, lineHeight: 0.9, tracking: "-0.03em", lower: true }
-  fadelist-item:{ fontFamily: "Barlow", cqw: 7.5, weight: 900, lineHeight: 1.0, tracking: "-0.03em", lower: true }
-  quote-mark:{ fontFamily: "Barlow", cqw: 10.0, weight: 900, lineHeight: 0.6 }
-  fadelist-title:{ fontFamily: "Barlow", cqw: 10.5, weight: 900, lineHeight: 0.9, tracking: "-0.04em", lower: true }
+  fadelist-item: { fontFamily: "Barlow", cqw: 7.5, weight: 900, lineHeight: 1.0, tracking: "-0.03em", lower: true }
+  quote-mark: { fontFamily: "Barlow", cqw: 10.0, weight: 900, lineHeight: 0.6 }
+  fadelist-title: { fontFamily: "Barlow", cqw: 10.5, weight: 900, lineHeight: 0.9, tracking: "-0.04em", lower: true }
   display: { fontFamily: "Barlow", cqw: 13.0, weight: 900, lineHeight: 0.88, tracking: "-0.04em", lower: true }
 
 spacing:
@@ -86,9 +86,11 @@ components:
     payoff: "right panel may fill {colors.fire-orange}"
     description: "Before/after."
   fadelist:
-    typography: "{typography.fadelist-item} ×3 at opacity 1.0/0.5/0.22 + {typography.fadelist-title}"
+    typography: "{typography.fadelist-item} ×3 at opacity 1.0/0.72/0.52 + {typography.fadelist-title}"
     description: "Three stacked words + one oversized title opposite."
 ---
+
+> AAS adaptation. The preset metadata is valid YAML. For essential text, the delivery size and contrast checks in the project take priority over decorative examples.
 
 # Broadside — Frame (video / frame layer)
 
@@ -158,7 +160,7 @@ Flat plane, the only technique. Hierarchy from:
 
 - **Weight + size contrast** — the dominant signal (900 lowercase display).
 - **1px hairlines** — chrome bars, stat-card top, compare divider, bar-track left, chart baseline.
-- **Color shift** — orange on ink, ink on cream, cream-muted on cream.
+- **Color shift** — orange and cream on ink, ink on orange.
 - **Negative space** — generous, intentional empty regions.
 
 **Ceiling:** no box-shadow, no elevation, no rounded surface (save nav dots), no gradient ground.
@@ -171,7 +173,7 @@ Flat plane, the only technique. Hierarchy from:
 
 - **registers** — the two-surface system. **slide-chrome** — optional hairline bars, suppressed on declarative frames.
 - **kicker** (mono eyebrow) / **rule** (36×2 stub) / **broadside-num** (catalogue mark) — the chrome ornament set.
-- **stat-card** (top-border only) / **bullet** (orange `/`, max 3) / **bar-track** (one accent bar) / **compare-panel** (orange payoff) / **fadelist** (1.0/0.5/0.22 stack).
+- **stat-card** (top-border only) / **bullet** (orange `/`, max 3) / **bar-track** (one accent bar) / **compare-panel** (orange payoff) / **fadelist** (1.0/0.72/0.52 stack).
 
 ## Frame Treatments
 
@@ -203,7 +205,7 @@ numerals, 1px hairlines. **Free** figures (from script), labels. **Density** den
 
 ### 4 · Fadelist (narrative · move: opacity stack · DARK)
 
-**Ground** ink-black. **Composes** fadelist (3 stacked Barlow-900 words at 1.0/0.5/0.22), fadelist-title.
+**Ground** ink-black. **Composes** fadelist (3 stacked Barlow-900 words at 1.0/0.72/0.52), fadelist-title.
 **Focal** the three-stage word stack opposite an oversized display title in `{colors.fire-orange}`
 (before/during/after). **Accent** the orange title. **Silence** moderate. **Fixed** the opacity
 ladder, lowercase 900. **Free** the three words, the title. **Density** low-moderate.

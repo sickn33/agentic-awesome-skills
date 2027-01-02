@@ -29,8 +29,7 @@ Trace how an operation's result finds its originating entity. Establish the corr
 **uniqueness, stability and lifetime** under overlapping operations, reordering, removal and reuse. A
 label, an index, a position or arrival order is suspicious exactly when one of those can fail.
 
-**Probe:** run two operations concurrently and complete them out of order. Then remove one mid-flight
-and reuse its slot.
+**Probe:** model two operations completing out of order, including removal and slot reuse while one is still pending.
 
 ### 3. Freshness and generations
 Mark every value captured before a yield, await, callback, timer or lock release. Determine what can

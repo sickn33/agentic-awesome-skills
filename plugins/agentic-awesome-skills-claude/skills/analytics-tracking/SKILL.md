@@ -344,6 +344,8 @@ UTMs exist to **explain performance**, not inflate numbers.
 
 ## Privacy & Compliance
 
+For GTM, check `ad_storage`, `ad_user_data`, `ad_personalization` and `analytics_storage` before the first tag runs. In Preview, test denial, partial acceptance and withdrawal. Inspect network requests for custom pixels separately because they can lack built-in checks.
+
 * Consent before tracking where required
 * Data minimization
 * User deletion support

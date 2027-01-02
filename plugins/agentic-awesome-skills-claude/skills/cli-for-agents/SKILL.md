@@ -7,7 +7,7 @@ risk: safe
 source: https://github.com/PerrinYong/awesome-cli-for-agents
 source_repo: PerrinYong/awesome-cli-for-agents
 source_type: community
-upstream_commit: c655ebcc7bf43344b799e68082a76749d9a866c9
+upstream_commit: 60e0e51b6e75e8604a75906fd2ad3b746e6df624
 license: MIT
 license_source: https://github.com/PerrinYong/awesome-cli-for-agents/blob/c655ebcc7bf43344b799e68082a76749d9a866c9/skills/cli-for-agents/LICENSE
 compatibility: Works in any coding agent with local shell access; individual third-party CLIs must already be present in PATH or explicitly approved by the user before installation.
@@ -70,6 +70,8 @@ Apply five invocation rules before executing any command:
 
 ### 3. Verify the result
 
+Choose the smallest representation that preserves the required fields. For recent commit subjects, `git --no-pager log -n 15 --oneline` can be shorter than JSON. For lint diagnostics keep the file, line, column, code and message. A per-file match limit still needs a total output cap. Preserve the producer’s exit status when filtering so a successful formatter cannot hide a failed check.
+
 Check both the process exit code and the parsed JSON/SARIF output:
 
 - Confirm exit code `0` (or the tool's documented non-error exit code, such as `rg` exit code `1` for zero matches) before trusting stdout.
@@ -113,6 +115,7 @@ Illustrative expected result:
 
 ## Sources and related skills
 
-- Upstream catalog and portable skill repository: https://github.com/PerrinYong/awesome-cli-for-agents — adapted by the upstream author and pinned at commit `c655ebcc7bf43344b799e68082a76749d9a866c9` (`skills/cli-for-agents/SKILL.md`), MIT license (see bundled `LICENSE`).
-- Searchable web directory of all 94 verified agent-first CLIs: https://perrinyong.github.io/awesome-cli-for-agents/
+- Upstream catalog and portable skill repository: https://github.com/PerrinYong/awesome-cli-for-agents — adapted by the upstream author and pinned at commit `60e0e51b6e75e8604a75906fd2ad3b746e6df624` (`skills/cli-for-agents/SKILL.md`), MIT license (see bundled `LICENSE`).
+- The [pinned upstream catalog](https://github.com/PerrinYong/awesome-cli-for-agents/blob/60e0e51b6e75e8604a75906fd2ad3b746e6df624/skills/cli-for-agents/references/catalog.txt) lists 100 entries. Filter by language and supported flags in a reviewed local copy. Check benchmark evidence separately before claiming a measured improvement.
+- Searchable web directory of CLI tools: https://perrinyong.github.io/awesome-cli-for-agents/
 - Related skills in this catalog: `gdb-cli`, `redis-cli`, `obsidian-cli`, and `vexor-cli` cover deep operation of one specific CLI product, whereas `cli-for-agents` handles cross-workflow tool selection and output-bounded invocation rules.

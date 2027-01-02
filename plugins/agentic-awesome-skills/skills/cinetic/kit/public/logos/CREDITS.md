@@ -1,10 +1,9 @@
 # The marks in public/logos
 
-Written by scripts/logos.mjs from logos.json (the full record). Every mark is its owner's trademark, whatever the
-licence of the file: it is shown only to name the product it belongs to (what a product works with, imports from or
-runs on), unaltered, never as an endorsement or partnership, and nothing is credited on screen. "owner-supplied"
-is the brand's own file from its brand, press or site page, used the same way. A dark-ground file marked .dark is the
-brand's own dark version or, for a mark drawn only in black and white, its neutrals reversed.
+Written by scripts/logos.mjs from logos.json. These are historical source and collection licence notes.
+Verify each artwork, permitted variant, required credit and trademark use with its owner before publication.
+A match does not establish permission. Show only genuine integrations and avoid implying endorsement.
+The entry owner-supplied describes a local import. Check its source. Some dark variants invert neutral colours.
 
 | Mark | Files | Source (licence of the file) | From | Trademark owner | Last compared with the brand's own logo |
 | --- | --- | --- | --- | --- | --- |
@@ -52,7 +51,7 @@ brand's own dark version or, for a mark drawn only in black and white, its neutr
 | WhatsApp | whatsapp.svg | SVG Logos (gilbarbara/logos) (CC0-1.0) | https://raw.githubusercontent.com/gilbarbara/logos/main/logos/whatsapp-icon.svg | Meta Platforms, Inc. | 2026-10-29: https://about.meta.com/brand/resources/whatsapp/whatsapp-brand/ |
 | X | x.svg, x.dark.svg | SVG Logos (gilbarbara/logos) (CC0-1.0) | https://raw.githubusercontent.com/gilbarbara/logos/main/logos/x.svg | X Corp. | 2026-11-25: x.com site icon |
 | YouTube | youtube.svg | Wikimedia Commons (PD) | https://upload.wikimedia.org/wikipedia/commons/f/fd/YouTube_full-color_icon_%282024%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original | Google LLC | 2026-11-25: youtube.com site icon |
-| Zapier | zapier.svg | Simple Icons (CC0-1.0) | https://cdn.jsdelivr.net/npm/simple-icons@16/icons/zapier.svg | Zapier, Inc. | 2026-11-25: zapier.com site icon (the orange tile) and brand.zapier.com |
+| Zapier | zapier.svg | Simple Icons (CC0-1.0 collection only, individual terms unverified) | https://cdn.jsdelivr.net/npm/simple-icons@16/icons/zapier.svg | Zapier, Inc. | 2026-11-25: zapier.com site icon (the orange tile) and brand.zapier.com |
 | Zoom | zoom.wordmark.svg | SVG Logos (gilbarbara/logos) (CC0-1.0) | https://raw.githubusercontent.com/gilbarbara/logos/main/logos/zoom.svg | Zoom Communications, Inc. | 2026-11-25: zoom.com media kit: the wordmark only (zoom-logo-2025.png); zoom.com and brand.zoom.com favicons: the "zm" squircle, no vector file published |
 
 The svgl files retain their [MIT license notice](LICENSE-svgl.txt).

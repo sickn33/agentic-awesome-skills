@@ -1,13 +1,11 @@
 // AAS modification (2026-11-01): reject media output paths that escape the project.
 import { existsSync } from "node:fs";
 import { extname, join, isAbsolute, win32 } from "node:path";
-import { AGENT_SOURCES, latestRecordFor, recordInPlace } from "../../../scripts/lib/manifest.mjs";
+import { localPath } from "../../../scripts/lib/local-path.mjs";
+import { recordInPlace } from "../../../scripts/lib/manifest.mjs";
 import { regenerateIndex } from "../../../scripts/lib/index-gen.mjs";
 
-/**
- * Where the engine may write `rel`: there, unless another file of this run has `taken` it or the file there is
- * the person's (not `reusable` and not recorded as agent-made). Then the first free `name-2.ext`, with an anomaly.
- */
+// Reuse only independently verified bytes. Never overwrite an existing take.
 export function agentWritePath(
   hyperframesDir,
   rel,
@@ -17,20 +15,21 @@ export function agentWritePath(
       isAbsolute(rel) || win32.isAbsolute(rel) || rel.split("/").includes("..")) {
     throw new Error("media output must be a relative path within the project");
   }
-  const free = (path) =>
-    !taken.has(path) &&
-    (!existsSync(join(hyperframesDir, path)) ||
-      reusable(path) ||
-      AGENT_SOURCES.includes(latestRecordFor(hyperframesDir, path)?.source));
+  const free = (path) => {
+    const file = localPath(hyperframesDir, path, { max: 256 * 1024 * 1024 });
+    return !taken.has(path.toLowerCase()) && (!existsSync(file) || reusable(path));
+  };
   if (free(rel)) return rel;
   const ext = extname(rel);
   const stem = rel.slice(0, rel.length - ext.length);
   let n = 2;
-  while (!free(`${stem}-${n}${ext}`)) n++;
+  while (!free(`${stem}-${n}${ext}`)) {
+    if (++n > 10000) throw new Error("Too many existing takes");
+  }
   const path = `${stem}-${n}${ext}`;
-  const why = taken.has(rel)
+  const why = taken.has(rel.toLowerCase())
     ? "another file of this run goes there"
-    : "the file there is yours (the media manifest does not record it as made by the engine)";
+    : "an existing file occupies the path";
   const note = `${rel}: kept, because ${why}; writing ${path} instead (audio_meta.json has the path used)`;
   if (!anomalies.includes(note)) anomalies.push(note);
   return path;
@@ -40,9 +39,14 @@ export function agentWritePath(
 export function voicePaths(hyperframesDir, lines, anomalies) {
   const taken = new Set();
   const paths = new Map();
+  const ids = new Set();
   for (const line of lines.filter((l) => String(l.text ?? "").trim())) {
+    const key = String(line.id).toLowerCase();
+    if (!/^[a-z0-9_-]{1,80}$/.test(key) || ids.has(key))
+      throw new Error("Expected unique IDs for a relative path within the project");
+    ids.add(key);
     const rel = agentWritePath(hyperframesDir, `assets/voice/${line.id}.wav`, { anomalies, taken });
-    taken.add(rel);
+    taken.add(rel.toLowerCase());
     paths.set(String(line.id), rel);
   }
   return paths;

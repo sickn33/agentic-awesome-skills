@@ -70,18 +70,23 @@ so a `Timer` started there errors ("not inside the tree") and its `timeout` neve
 ### 3. CI step (GitHub Actions)
 
 ```yaml
-- name: Import project (fresh checkout has no .godot/)
-  run: godot --headless --path . --import
-- name: Run GDScript tests
+- name: Import and test in Godot
+  shell: bash
   timeout-minutes: 5
-  run: godot --headless --path . --script res://tests/test_runner.gd > test.log 2> test.err
-- name: Show test output
-  if: always()
-  run: cat test.log test.err
+  run: |
+    set -euo pipefail
+    godot --headless --path . --import 2>&1 | tee import.log
+    godot --headless --path . --script res://tests/test_runner.gd 2>&1 | tee test.log
+    if grep -E '^[[:space:]]*(SCRIPT ERROR:|ERROR:|Parse Error:)' import.log test.log; then
+      exit 1
+    fi
+    grep -Eq '^Results: [1-9][0-9]* passed, 0 failed' test.log
 ```
 
-The `run:` step fails on a non-zero exit code by itself; the discipline lives in the runner's
-`quit()`. `timeout-minutes` is a backstop for a hung `await`.
+`pipefail` keeps the exit code visible through `tee`. The diagnostic scan catches errors
+that Godot logs while returning zero. The final line checks the first example's completion
+marker and rejects a run with no assertions. Use your own runner's equivalent. A timeout
+keeps a stalled `await` from blocking the job.
 
 ## Gotchas
 
@@ -122,11 +127,9 @@ The `run:` step fails on a non-zero exit code by itself; the discipline lives in
 
 ## Version notes
 
-Last verified: 2026-11-30 with a Godot 4.7.2 headless binary (every behaviour above was
-reproduced) and the 4.7.2 CLI help.
+Last verified: 2026-12-16 with a Godot 4.8-stable headless binary: every behaviour above was
+reproduced, Patterns 1 and 2 run as published, and the flags used are in the 4.8 `--help`.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
 - Sources: [Godot releases](https://github.com/godotengine/godot/releases),
   [Command line tutorial](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html),
-  [main.cpp @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp).
+  [main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp).

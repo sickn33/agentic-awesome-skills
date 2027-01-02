@@ -53,6 +53,7 @@ export const FaceDive: React.FC<
   const D = sp(dur, speed);
   if (frame < start - preview) return <AbsoluteFill>{from}</AbsoluteFill>;
   if (frame >= start + D) return <AbsoluteFill>{to}</AbsoluteFill>;
+  if (!(r > 0 && sides >= 3 && sides <= 256)) throw new RangeError('Invalid FaceDive geometry or excessive grid size');
   const n = Math.max(3, Math.round(sides));
   const Rend = Math.hypot(W / 2, H / 2) / Math.cos(Math.PI / n) + 6;
   const p = frame < start ? 0 : D > 1 ? (frame - start) / (D - 1) : 1;

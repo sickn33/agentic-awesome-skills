@@ -2,23 +2,19 @@
 name: "gamedev-router"
 description: "Routes any game-development request to the right skills: detects the engine (Godot, Unity, Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame, Roblox) and the task, then reads the chosen skill."
 risk: "critical"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/router/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/router/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
-# Master Router — Game-Development Skill Dispatcher
+# Game development router
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/router/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/router). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
-
-The entry point for game-development work. It fingerprints the project to pick **one** engine,
-classifies the task from the request, names the **minimal** set of specialized skills, and tells
-you to read them before acting. It **dispatches and composes** — it does not re-teach engine APIs.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/router/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/router). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
 
 ## When to use
 
@@ -30,7 +26,7 @@ you to read them before acting. It **dispatches and composes** — it does not r
 
 **When *not* to use:** once the right skill is loaded and the task is squarely inside it, work
 from that skill — don't re-run the router every turn. Re-route only when the task **pivots** to a
-new engine or concern (§5, item 4). A comparison or concept question ("FSM or behavior
+new engine or concern. A comparison or concept question ("FSM or behavior
 tree?") can be answered from one discipline skill, or directly, without loading an engine set.
 
 ## Trust boundary
@@ -43,22 +39,35 @@ those actions stay within the user's task and the host's tool permissions.
 
 ## Routing algorithm
 
-1. **Detect engine and version** — project fingerprint → at most one engine skill set (or
-   "unknown"), then read the project's pinned version and compare it with our baseline. §1.
-2. **Classify task** — phrasing → discipline(s) + at most one genre + workflow(s). §2.
-3. **Resolve** — the minimal set: engine skill(s) + discipline(s) + genre + workflow(s), using
-   the ownership rules for requests two skills both claim. §3.
-4. **Check for official vendor tools** — if the session already has the engine vendor's skills
-   or editor connection, split the work with them. §4.
-5. **Read (disclosure)** — open only the chosen `SKILL.md` bodies; `references/` only on demand. §5.
-6. **Compose** — order: engine fundamentals → discipline concept → genre glue → workflow. §6.
-7. **Fallback** — preserve existing engines, including custom/proprietary ones; bind missing APIs
-   from project evidence and state any gap. For a new project with no engine preference, see §7.
+Start with the project’s actual engine and version. If that is unclear, check the target files before choosing an engine. Load only the relevant skills. Resolve skill IDs in the AAS catalog first. Category paths describe the upstream layout.
 
----
+Choose a useful starting point from the skills available in this session. Start doing
+the work as soon as you have enough information. A reader who asks for a game usually
+wants to hear what they can play. Describe the result in their terms.
+
+## Examples of routing a request
+
+| Intent | First move |
+|---|---|
+| “Make me a game”, “surprise me”, a complete game brief or autonomous rounds of improvements | `game-loop` leads. Preserve a named engine and existing work. For an open brief, pick an original direction and begin. |
+| “How do I get started?” or a comparison | Answer the question. Offer an example or a first project. Wait for a build request before creating files. |
+| “Make this cave feel damp”, “I want sparkles” or other art direction for an existing scene | `game-visuals` for the look. Use `create-game-assets` for new art files. |
+| A single feature, bug or concept | Start with the closest specialist. Coding a frame loop, looping music and fixing one jump are ordinary focused tasks. |
+| “Playtest my browser game” | `web-game-playtest`, including custom Canvas and offline HTML. |
+| One rough experiment to test a mechanic | `prototype-fast`. Use `game-jam` for a jam's deadline or rules. |
+| Shipping or documentation | `steam-publish` or `itch-publish` for the named store. `game-docs` for a requested design document or an existing one that needs updating. |
+
+An existing project can change the route. “Make me a game” in an empty folder leaves the
+engine open. “Make a puzzle game in this Godot project” already gives the engine.
+“Make the retry button work” stays a focused fix even if the game began in Game Loop.
+
+Translate everyday language using the context. A player who asks for “heavy jumps” may
+want a longer wind-up, a faster fall or a stronger landing. Try the jump
+before changing gravity. For a full game with a particular look, let `game-loop` start
+and bring in `game-visuals` when working on the scene.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
 
-1. Engine detection (project fingerprint) · 2. Task classification (phrasing → category) · 3. Routing table (task → category → skill)
+Identify the target · Gotchas · Pick the skill for the current step

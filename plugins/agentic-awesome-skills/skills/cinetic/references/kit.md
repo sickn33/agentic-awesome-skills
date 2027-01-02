@@ -342,7 +342,7 @@ object carries the film.
   names). `on="dark"` (or `color="white"`) takes the white file of a mark drawn in black (GitHub, Notion, X, Vercel); a
   full-colour mark is never recoloured. `file` names an official file by hand (a wordmark). A name with no file falls back
   to Simple Icons' one-colour glyph (black or white by ground, else the brand's hex). Missing mark:
-  `node scripts/logos.mjs get <name...>`, then the same `<Brand name>`; `logos.mjs verify` lists the fallbacks left.
+  import one approved SVG using [the local command](assets.md#1-company-marks), then the same `<Brand name>`; `logos.mjs verify` lists the fallbacks left.
 - **`brandHex(name)`** the brand colour (for a glow, never a tile). **`<BrandTile name size bg radius shadow>`**: the mark
   as its app icon looks: a mark that is its own tile (Jira, Trello, Stripe) fills it, any other sits on a white tile
   (`bg`, default white); never a coloured tile the product does not have. **`logoFor(name)`** the mark's index entry or null.
@@ -356,7 +356,7 @@ object carries the film.
 ## 8. Sound
 
 - **`<Cues cues={[{ at, src, leadMs, volume, rate, maxS }]}>`**: each effect starts `leadMs` early so its transient (or, for
-  whooshes and swells, its peak) lands exactly on frame `at`. Spread the entries of `src/sfx.ts`: `{ at: T.press, ...sfx['mixkit-3124'], volume: 0.5 }`.
+  whooshes and swells, its peak) lands exactly on frame `at`. Spread the entries of `src/sfx.ts`: `{ at: T.press, ...sfx['mixkit-3124'], volume: db(-14) }`.
   **`<Sfx at src leadMs volume>`** is one such cue on its own (what `sfx.mjs` help names).
 - **`db(-6)`** dB to gain; **`beats(bpm, offsetFrame)`** a beat grid (`.at(n)`, `.bar(n)`, `.snap(f)`, `.half(f)`).
 - **`<Music src startFrom volume fadeIn fadeOut duck breaths breathLen enterAt endAt>`**: the bed (`endAt`: the frame it has
@@ -371,7 +371,7 @@ UI), `fonts.geist` (a tighter technical sans for a developer brand, then the who
 and data only), `fonts.serif` (Newsreader, with italic and optical sizing: only for a brand whose voice is a serif, or a
 wordmark), `fonts.hand` (Caveat: a sketch or note inside a product only). All local. When each is allowed, and the
 sizes, weights and tracking: [type.md](type.md). To add a face,
-`npm install @fontsource/<name>` and import it in `src/kit/fonts.ts`; for a brand font, put the woff2 in `public/fonts` and use
+approve the exact package, version, licence and lockfile change first. Install with scripts disabled and import it in `src/kit/fonts.ts`; for a brand font, put the woff2 in `public/fonts` and use
 `@font-face` with `staticFile`.
 
 ## 10. Project layout and scripts
@@ -391,12 +391,13 @@ src/kit/library/          the motion library: a folder a category (type, turns, 
 src/films/library/        the motion library's reels, one a category (--film library-type | library-turns | library-fx |
                           library-camera | library-ui | library-hosts | library-objects | library-grounds |
                           library-designs), each a list of segments
-scripts/library-docs.mjs  writes the library's section tables from the catalogue; --check: docs, exports, catalogue and
+scripts/library-docs.mjs  original kit only. --write updates section tables from the catalogue; --check: docs, exports, catalogue and
                           reel segments agree
 scripts/library-props.mjs --props <Name>: a piece's props from its types (frames.mjs library --show prints them);
-                          --check: every prop a usage line in the library's docs names exists on the piece
+                          --check (original kit only): every prop a usage line in the library's docs names exists on the piece
 scripts/sfx.mjs           roles | list | get | pick | shortlist | music | analyze | fit | credits   (music/analyze/fit decode audio: light, seconds)
-scripts/logos.mjs         search | get | list | check | verify   scripts/new-film.mjs  start a project (copies only by default; --install runs npm install; --no-install accepted)
+scripts/logos.mjs         search | get | list | check | verify
+scripts/new-film.mjs      original kit only. Copies by default. Approved --install uses npm ci --ignore-scripts
 ```
 
 **What the film exports for the scripts** (beside `T`, in `src/films/main/Film.tsx`):

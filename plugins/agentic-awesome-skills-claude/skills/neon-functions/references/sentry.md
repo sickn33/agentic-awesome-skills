@@ -22,18 +22,16 @@ Put `Sentry.init` in its own module and import it as the very first import of yo
 // src/instrument.ts
 import * as Sentry from "@sentry/node";
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
-  enabled: Boolean(process.env.SENTRY_DSN),
-  tracesSampleRate: 0.1, // tune deliberately for data volume and cost
-  // NEON_BRANCH (the branch name) is injected on EVERY branch, including the default — so it
-  // can't be used as a truthy "is this a branch?" flag. Treat the project's default branch as
-  // "production" (its name passed in via neon.ts env) and tag every other branch by its name.
-  environment:
-    process.env.NEON_BRANCH && process.env.NEON_BRANCH !== process.env.PRODUCTION_BRANCH
-      ? process.env.NEON_BRANCH
-      : "production",
-});
+if (process.env.SENTRY_DSN && process.env.ENABLE_ERROR_REPORTING === "true") {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    sendDefaultPii: false,
+    tracesSampleRate: 0,
+    environment: process.env.NEON_BRANCH && process.env.NEON_BRANCH === process.env.PRODUCTION_BRANCH
+      ? "production" : "test",
+    beforeSend: approvedEventFilter, // application allowlist, drop unrecognized events
+  });
+}
 
 export { Sentry };
 ```
@@ -46,28 +44,26 @@ import { Hono } from "hono";
 // ... rest of the function
 ```
 
-- **Gate `enabled` on the DSN.** Local dev (`neon dev`) and any branch where you haven't configured the secret then become a no-op — collection disabled — without changing code.
-- **Tag the environment off the injected branch name.** Each Neon branch runs its own copy of the function and the runtime injects `NEON_BRANCH` (the branch **name**, e.g. `main` or `preview/add-auth`) into every one of them — including the default branch. The same value is written into local dev by `neon env pull` / `neon-env run` / `neon dev`, so local and deployed runs agree. Because it's always present, don't use it as a boolean flag (that tags every branch the same). Instead compare it against your default branch name (pass it in as e.g. `PRODUCTION_BRANCH` via `neon.ts` `env`) so the default branch reads as `production` and feature/preview branches are tagged by name — keeping them separable in the Sentry dashboard.
+- Implement and test `approvedEventFilter` before enabling the SDK. Drop request bodies, credentials, query strings, personal identifiers, breadcrumbs and untrusted exception details. Review all enabled integrations, retention, cost and sampling with the owner before exporting. Keep local runs disabled.
 
-### 2. Provide the DSN as a deploy-time secret
+### 2. Configure deployment
 
-The DSN is your own secret, so set it per-deployment (see "Environment variables" in `SKILL.md`). Either pass it on deploy:
-
-```bash
-neon functions deploy <slug> --path . --entry src/index.ts \
-  --env "SENTRY_DSN=https://…@…ingest.us.sentry.io/…"
-```
-
-or declare it under the function's `env` in `neon.ts` (read from `process.env` to avoid hardcoding):
+Use a private deployment environment. Avoid command-line values. Configure only approved branches.
 
 ```typescript
-functions: {
-  <slug>: {
-    name: "…",
-    source: "src/index.ts",
-    env: { SENTRY_DSN: process.env.SENTRY_DSN! },
+const configFragment = {
+  functions: {
+    api: {
+      name: "example",
+      source: "src/index.ts",
+      env: {
+        SENTRY_DSN: process.env.SENTRY_DSN ?? "",
+        ENABLE_ERROR_REPORTING: process.env.ENABLE_ERROR_REPORTING ?? "false",
+        PRODUCTION_BRANCH: process.env.PRODUCTION_BRANCH ?? "",
+      },
+    },
   },
-}
+};
 ```
 
 ### 3. Catch unhandled route errors
@@ -76,7 +72,7 @@ Wire a top-level error handler in your HTTP framework so any error thrown in a r
 
 ```typescript
 app.onError((err, c) => {
-  Sentry.captureException(err);
+  Sentry.captureMessage("route failed", "error");
   // Apply the same explicit allowed-origin policy used on successful responses.
   return c.json({ error: "internal_error" }, 500);
 });
@@ -86,39 +82,23 @@ app.onError((err, c) => {
 
 Long-running agent workloads — the case Neon Functions are built for — typically **catch their own errors and fall back** (retry a different model, return a degraded result) rather than throwing. Those failures never reach the route error handler, so report them explicitly with the same `Sentry` instance, and tag them so you can filter and group in the dashboard.
 
-A representative agent that parses a page across several models reports three distinct cases:
+A representative agent that parses a page across several models can report a failed attempt and a terminal error:
 
 ```typescript
-// Recoverable: one model attempt failed, the agent will try the next model.
-Sentry.captureException(err, {
+Sentry.captureMessage("agent step failed", {
   level: "warning",
-  tags: { component: "agent", phase: "parse-attempt", model },
-  extra: { source }, // omit raw URLs/content; redact secrets and personal data
+  tags: { component: "agent", phase: "parse-attempt" },
 });
-
-// Terminal: every model failed.
-Sentry.captureException(err, {
-  level: "error",
-  tags: { component: "agent", phase: "parse-all-failed" },
-  extra: { source }, // omit raw URLs/content; redact secrets and personal data
-});
-
-// Non-exception failure: the agent couldn't fetch the input page at all.
-Sentry.captureMessage("agent could not fetch page", {
-  level: "warning",
-  tags: { component: "agent", phase: "fetch" },
-  extra: { source }, // omit raw URLs/content; redact secrets and personal data
-});
+Sentry.captureMessage("agent unavailable", { level: "error" });
 ```
 
 - Use `level` to separate recoverable (`warning`) from terminal (`error`) failures.
 - Use `tags` for the dimensions you'll filter/group by — `component`, `phase`, `model`.
-- Use `extra` for per-event context — the URL being processed, the content source.
+- Keep tags restricted to approved constants. Exclude source URLs and user content.
 
 ### Verifying the wiring
 
-- Temporarily add a route that throws (`app.get("/debug-sentry", () => { throw new Error("sentry test"); })`), hit it, confirm the 500 surfaces in Sentry, then remove the route.
-- Trigger a real downstream failure (e.g. point a fetch at `https://httpstat.us/500`) to confirm the explicit agent-level captures fire.
+Simulate a route failure and a downstream error in a private test harness using synthetic data and a local transport. Confirm reporting is off by default. Inspect outbound fields before testing with an authorized project.
 
 ## Other Node integrations
 
@@ -126,6 +106,6 @@ The same pattern generalizes to any Node integration (OpenTelemetry, structured 
 
 1. Initialize once at module scope in a dedicated init module, imported before your handler.
 2. Gate it on an env var so local dev and unconfigured branches are a no-op.
-3. Pass secrets via `--env KEY=VALUE` on deploy or the function's `env` in `neon.ts`.
+3. Use a private deployment environment and the function’s `env` in `neon.ts`.
 
 Verify each integration against the deployed bundler/runtime; native modules and auto-instrumentation may need extra configuration.

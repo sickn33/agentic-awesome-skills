@@ -41,7 +41,7 @@ export const EchoStack: React.FC<{
   const { width, height } = useVideoConfig();
   const style = { fontFamily: font, fontWeight: weight, fontSize: size, letterSpacing: '-0.035em', lineHeight: 1 } as const;
   const L = useTextLayout(text, style);
-  if (!L.ready || frame < at || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!L.ready || !text.trim() || frame < at || (leaveAt !== undefined && frame >= leaveAt)) return null;
   const cx = x ?? width / 2;
   const cy = y ?? height / 2;
   const W = L.width;

@@ -18,6 +18,8 @@ class SplitMix64:
         return z ^ (z >> 31)
 
     def below(self, n: int) -> int:            # 0 <= result < n, without modulo bias
+        if not 1 <= n <= self.MASK + 1:
+            raise ValueError("expected a bound in 1..2**64")
         limit = self.MASK - (self.MASK + 1) % n
         while (x := self.next_u64()) > limit:
             pass
@@ -31,7 +33,9 @@ assert [rng.next_u64() for _ in range(3)] == [
 
 Use it when seeds must survive engine, runtime or library updates (daily challenges, seed-only
 saves, cross-platform shared seeds). Port the same arithmetic to C# with `ulong` or to GDScript
-with care: GDScript `int` is a signed 64-bit value, so mask shifts and compare as unsigned.
+with care: GDScript `int` is a signed 64-bit value, so mask shifts and compare as unsigned. Hex
+literals above 2^63 - 1 are clamped with an error, so subtract 2^64 from these constants
+(`0x9E3779B97F4A7C15` becomes `-0x61C8864680B583EB`).
 
 ### 3. Weighted drop table
 
@@ -49,16 +53,17 @@ def weighted_pick(rng, table):           # table: list of (item, weight); weight
 
 Built-ins do the same: Python `rng.choices(items, weights)`, Godot
 `rng.rand_weighted(PackedFloat32Array(weights))` (returns an index). Pure rolls produce streaks;
-for a guaranteed rate use a bag or pity timer ([`references/dungeon-generation.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen/references/dungeon-generation.md)).
+for a guaranteed rate use a bag or pity timer (`references/dungeon-generation.md`).
 
 ### 4. Seed sweep (determinism, connectivity, distribution)
 
 ```python
 import hashlib, json, random, statistics
 
-def sweep(generate, seeds=range(200), spawn=None):
+def sweep(generate, reachable_floor, seeds=range(200), spawn=None):
     """generate(rng) -> grid (0 wall, 1 floor, solid border). Prints and returns a report."""
-    bad, ratios, digests = [], [], set()
+    seeds = list(seeds)
+    bad, ratios, digests = [], [], {}
     for seed in seeds:
         grid = generate(random.Random(seed))
         if grid != generate(random.Random(seed)):
@@ -72,17 +77,17 @@ def sweep(generate, seeds=range(200), spawn=None):
         if len(reachable_floor(grid, start)) != len(floor):   # from dungeon-generation.md
             bad.append((seed, "unreachable floor"))
         ratios.append(len(floor) / (len(grid) * len(grid[0])))
-        digests.add(hashlib.sha1(json.dumps(grid).encode()).hexdigest())
+        digests[seed] = hashlib.sha256(json.dumps(grid).encode()).hexdigest()
     report = {"seeds": len(seeds), "failure_count": len(bad), "failures": bad[:10],
-              "distinct_maps": len(digests),
+              "distinct_maps": len(set(digests.values())), "digests_by_seed": digests,
               "floor_ratio": (min(ratios), statistics.median(ratios), max(ratios)) if ratios else None}
     print(report)
     return report
 
-# report = sweep(lambda rng: drunkard(40, 30, rng)); raise SystemExit(report["failure_count"] > 0)
+# report = sweep(lambda rng: drunkard(40, 30, rng), reachable_floor); raise SystemExit(report["failure_count"] > 0)
 ```
 
-Run it twice in separate processes and compare the digests too: that catches hash-randomized
+Supply a flood-fill function that accepts the grid and start cell and returns the reachable cells. Run it twice in separate processes and compare the digests too: that catches hash-randomized
 set order and other per-process state that a same-process rerun cannot see. Add the checks your
 game needs (spawn not in a hazard, exit reachable, key before its door) as more `bad.append`
 lines.
@@ -96,8 +101,8 @@ lines.
 3. If seeds are shared or saved, pin the first outputs of the PRNG in a test (Pattern 2).
 4. For engine-side generators, port the sweep to a headless test (Godot: follow
    `godot-gdscript-headless-testing`) and print the same report.
-5. Ask the user to play a handful of named seeds and report any map that felt broken, samey or
-   unfair, with its seed, so you can replay it.
+5. Play a few named seeds, including one unseen during tuning. Compare routes, choices
+   and difficulty. Save any broken or repetitive map’s seed so it can be replayed.
 
 ## Gotchas
 
@@ -126,10 +131,10 @@ lines.
 
 ## References
 
-- [`references/dungeon-generation.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen/references/dungeon-generation.md): read when implementing rooms and corridors, BSP,
+- `references/dungeon-generation.md`: read when implementing rooms and corridors, BSP,
   drunkard's walk or cellular caves, wave function collapse, the `reachable_floor` flood fill,
   or bag and pity distributions. Its Python is tested by the repo.
-- [`references/noise.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/procedural-gen/references/noise.md): read when building terrain or biomes: frequency, octaves,
+- `references/noise.md`: read when building terrain or biomes: frequency, octaves,
   redistribution, ridges and terraces, two-field biome lookup, island shaping, scatter
   placement, and seamless wraparound.
 

@@ -1,3 +1,5 @@
+This fictional product study uses mock commands, endpoints and performance figures. Read the timeline as source only.
+
 Concept: one task, start to finish, because the brief is literally one flow (one command deploys a model, and the
 endpoint it returns carries the load and idles at zero); rejected: the number (the load alone cannot show the thirty
 chores the command replaces), before and after (it would spend half the film on the chores). The worked examples all
@@ -37,7 +39,7 @@ the dive into the lit face (to sun), and the tiles take the face from sun back t
 - output-big: the load it carries, "12,480" requests a second at about 330 px on the block's lit face, then the steps to 0
 - integrations: none (the film hinges on the command and the load, not on partners)
 - lockup: a mark built from the film's object: the idle block splits into its eight cubes, which unfold into an F, each
-  lighting sun as it lands; the F is the first letter of the wordmark, "orge" cut on beside it, forge.dev under it
+  lighting sun as it lands; the F is the first letter of the wordmark, "orge" cut on beside it, forge.example under it
 - budget: no flood, no relay, no tour; one grid of chores, one grid of replicas; one count (the load, up and back to
   zero); one spectacle
 
@@ -45,18 +47,18 @@ the dive into the lit face (to sun), and the tiles take the face from sun back t
 
 | # | Frames | Composition | What the viewer sees | Moves | Hands off by | Sound |
 |---|---|---|---|---|---|---|
-| 1 | 0-14 | object | the model's white block falls into frame and lands on the beat | gravity fall, a small shake on impact, camera settles from 1.95x | the line arrives under it | sub hit, bed enters |
+| 1 | 0-14 | object | the model's white block falls into frame and lands on the beat | gravity fall, camera settles from 1.95x | the line arrives under it | sub hit, bed enters |
 | 2 | 14-38 | object + line | "One model." (176 px) built under the block on clean ground | append build, camera creep | the line lifts away as the camera pulls back | key ticks |
 | 3 | 32-82 | quantity | thirty identical slabs rise round the model in an orderly 7 x 5 grid, nearest first; "Thirty things to run it." (96 px) above the grid | ease.out rises 1 f apart, log pull-back to 0.64x | the grid sinks outside in | clicks |
-| 4 | 76-118 | type-on-surface | the camera swings top-down onto the model's white top face; "Or one command." (112 px) is set on it | ease.inOut swing, accel sinks, append build | the line rides the dive out | whoosh |
+| 4 | 76-118 | type-on-surface | the camera swings top-down onto the model's white top face; "Or one command." (90 px) is set on it | ease.inOut swing, accel sinks, append build | the line rides the dive out | whoosh |
 | 5 | 118-141 | macro | falling into the top face, the prompt and caret appearing on it | t^2 zoom | the face is the frame (ground cut 1, paper) | reverse impact, breath |
 | 6 | 141-170 | giant-type | `forge deploy` typed at 84 px, centred, then `llama-3.1-70b` lands in one burst | the dive's carry zoom | Enter: the line drops to be the log's first line | keys, one firm key on the burst |
-| 7 | 170-222 | full-ui | four log lines at 52 px, each a stepped spinner closing to a check, real marks inline (Hugging Face, Docker, NVIDIA); at 211 the endpoint is marked sun. No chrome, no corner text | 8 f stagger, creep | the camera snaps back out of the face | ticks, paper slice |
+| 7 | 170-222 | full-ui | four log lines at 68 px, each a stepped spinner closing to a check, real marks inline (Hugging Face, Docker, NVIDIA); at 211 the endpoint is marked sun. No chrome, no corner text | 8 f stagger, creep | the camera snaps back out of the face | ticks, paper slice |
 | 8 | 222-273 | object | the terminal shrinks back onto the top face as the block rises to a cube; on the beat (244) it lights sun: live; the count on its face steps 0 to 3,184 | front-loaded snap-out with smear, swing to iso, then a pull-back begins | the load spills into the first replica | whoosh, sub + click on the light |
-| 9 | 273-347 | quantity (spectacle, 2.2 s) | cascade: 24 white replicas rise in a 5 x 5 grid behind the sun cube, nearest first; the camera pulls back ahead of them to the widest frame; "25 replicas" (150 px) steps flat under the grid | ease.in rises with a 2 f settle, compressing gaps, ease.inOut pull-back | dive into the model's lit face | a tick per replica rising in pitch, one low hit on the last |
+| 9 | 273-347 | quantity (spectacle, 2.2 s) | cascade: 24 white replicas rise in a 5 x 5 grid behind the sun cube, nearest first; the camera pulls back ahead of them to the widest frame; "25 replicas" (150 px) steps flat under the grid | ease.in rises with a 2 f settle, compressing gaps, ease.inOut pull-back | dive into the model's lit face | a tick every third replica rising in pitch, one low hit on the last |
 | 10 | 347-389 | macro (output-big) | the dive lands square on the face: "12,480" (about 330 px) "requests a second" on full-frame sun; at 369 the load leaves: the count steps to 0 while the face's cells switch off to white one by one | accelerating dive, creep; stepped count on twos; tiles sweep from the top left, 3 f each | pull back | sub on landing, reverse and ticks on the drain |
 | 11 | 389-428 | object + line | pulling back: the replicas sink outside in, the idle white cube stands alone; "Zero when idle." (140 px) under it, bookending row 2 | ease.out pull-back, sink wave, creep | the block splits | whoosh, key ticks |
-| 12 | 428-484 | lockup (1.9 s) | the cube splits into eight, which unfold into an F at close range and light sun one by one; the camera settles to a near-front view and "orge" is cut on beside it a letter every 3 f (the F is the wordmark's first letter); forge.dev | 13 f unfold each, staggered, camera close then up to the lockup framing, creep | end | breath, sub, ticks, bed rings out |
+| 12 | 428-484 | lockup (1.9 s) | the cube splits into eight, which unfold into an F at close range and light sun one by one; the camera settles to a near-front view and "orge" is cut on beside it a letter every 3 f (the F is the wordmark's first letter); forge.example | 13 f unfold each, staggered, camera close then up to the lockup framing, creep | end | bed rings out |
 
 Mean beat 1.34 s. Two clocks: the spinners, the load count, the replica count and the face's cells step; everything
 physical eases. End type: the lockup, 56 f (11.6 %); "Zero when idle." is the proof's claim (391-434, its 1.5 s reading time); it cuts away as the block splits.

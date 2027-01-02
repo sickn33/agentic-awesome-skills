@@ -2,7 +2,7 @@
 name: "blender-qa-review"
 description: "Production QA gate for Blender assets using viewport screenshots, validation checklists, naming audits, and ship/no-ship verdicts via MCP."
 risk: "safe"
-source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/qa-review/SKILL.md"
+source: "https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/qa-review/SKILL.md"
 source_repo: "arjun988/blender-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,7 +14,7 @@ license_source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c977
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/qa-review/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/qa-review). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
+Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/qa-review/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/qa-review). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
 
 Screenshot-backed review. Checklist gate. Explicit ship / no-ship.
 
@@ -40,7 +40,7 @@ Gather brief budgets → Screenshot key angles → Run checklists
 4. Material/light beauty
 5. Vs reference (if reference task)
 
-Use `get_viewport_screenshot` via MCP when connected.
+See [MCP tool reference](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/references/mcp-tools.md) for viewport screenshots and bpy fallbacks.
 
 ## Checklists (load as needed)
 
@@ -87,5 +87,5 @@ Use `get_viewport_screenshot` via MCP when connected.
 
 | Topic | Reference | Load When |
 |-------|-----------|----------|
-| Qa Verdict Template | [`references/qa-verdict-template.md`](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/qa-review/references/qa-verdict-template.md) | When needed |
-| Screenshot Angles | [`references/screenshot-angles.md`](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/qa-review/references/screenshot-angles.md) | When needed |
+| Qa Verdict Template | [`references/qa-verdict-template.md`](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/qa-review/references/qa-verdict-template.md) | When needed |
+| Screenshot Angles | [`references/screenshot-angles.md`](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/qa-review/references/screenshot-angles.md) | When needed |

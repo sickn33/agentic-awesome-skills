@@ -2,12 +2,12 @@
 name: "roblox-luau"
 description: "Roblox Luau scripting and code structure: services, Instances, Script vs LocalScript vs ModuleScript, the task library and typed Luau, with selene and luau-lsp checks."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-luau/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-luau/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Roblox Luau scripting
@@ -18,7 +18,7 @@ Roblox Luau scripting and code structure: services, Instances, Script vs LocalSc
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-luau/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-luau). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-luau/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-luau). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Write Luau that runs in the right place, cleans up after itself, and passes static checks before
 anyone presses Play. Remote events appear here only as basic mechanics; contract design and
@@ -41,8 +41,8 @@ validation belong to `roblox-networking`.
    shared between server and client.
 7. **Check before reporting.** Run the project's static tools (below). With the Studio MCP server
    connected, `start_stop_play`, exercise the change with `execute_luau` on the matching datamodel,
-   then read `get_console_output` and report any new error or warning. Without it, ask the user to
-   press Play and paste the Output, from both the server and client views when both sides changed.
+   then read `get_console_output` and report any new error or warning. Without it, run available
+   offline tests and identify any client or server behavior that still needs Play mode.
 
 ### Static checks the agent can run
 

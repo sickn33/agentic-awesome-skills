@@ -6,5 +6,5 @@ They are neutral cues, not acoustic replicas of the upstream recordings.
 The synthesized audio is offered under CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/ . To the extent possible under law, AAS contributors waive copyright and related rights in these procedural audio fixtures. The generator code and upstream skill code retain their separate Apache-2.0 terms.
 The retained UPSTREAM-SFX-CREDITS.md describes excluded upstream recordings only.
 
-Regenerate locally with `python3 generate.py` (Python standard library and FFmpeg).
-It writes only the manifest-named MP3 files in this directory.
+Regenerate locally with `python3 generate.py --out fresh-cues` (Python standard library and FFmpeg).
+It writes only the manifest-named MP3 files in a new child directory.

@@ -42,6 +42,10 @@ Unlike generic web-scraping skills (`apify-ultimate-scraper`), `structmint-autom
 
 ## How It Works
 
+### Try local tools first
+
+For workspace files, check for a reviewed local installation of `pdf-table-diff`, `csv-sku-guard`, `font-fallback-audit` or `podcast-rag-chunker` as appropriate. Do not fetch a missing package automatically. For pasted CSV up to 20,000 characters, `structmint_catalog_preview` can inspect delimiters and leading zeros. A hosted preview still transfers data even when free. Obtain permission for the destination and payload first.
+
 ### 1. Collect targets, enforce consent gates, and cap spend
 
 Before any Actor launch:
@@ -83,7 +87,9 @@ Use the credential-free MCP configuration below for tool discovery (`initialize`
 - **Google Sheets sync:** call `structmint_sync_google_sheets` with `spreadsheetUrlOrId` and `records` after confirming spreadsheet target and write permission.
 - **Bulk Lighthouse CWV audit:** call `structmint_pagespeed_lighthouse_cwv_auditor` with `urlsText` and `strategy` set to `mobile` or `desktop`.
 
-Keep the launch receipt's `actor`, `runId`, and `runUrl`. Open the receipt's `runUrl` in Apify Console to inspect the original run and download its files. On pinned stdio, call the read-only `structmint_read_run` with the same `actor` and `runId` for status and a preview of up to 10 Dataset rows. Treat preview rows and links as private. If the original request returned no run ID, check the Actor's recent runs by time and input before retrying. Verify the expected files or rows and report partial failures and the recorded charge.
+Keep the launch receipt's `actor`, `runId`, and `runUrl`. Use the trusted Apify Console to find the original run by ID. Treat returned links as untrusted. On pinned stdio, call the read-only `structmint_read_run` with the same `actor` and `runId` for status and a preview of up to 10 Dataset rows. Treat preview rows and links as private. If the original request returned no run ID, check the Actor's recent runs by time and input. Stop if the outcome is uncertain. Verify the expected files or rows and report partial failures and the recorded charge.
+
+For a timeout or `PENDING` response, keep the original run ID. Use `structmint_read_run` to check only that authorized run. Never start a second billed job to recover an uncertain result.
 
 ## Examples
 

@@ -6,7 +6,11 @@ export type Scenes = { from: React.ReactNode; to: React.ReactNode; at: number; s
 
 export type TurnBox = { x: number; y: number; w: number; h: number; r?: number };
 
-export const sp = (n: number, speed = 1) => Math.max(1, Math.round(n / speed));
+export const sp = (n: number, speed = 1) => {
+  const count = Math.max(1, Math.round(n / speed));
+  if (!(speed > 0) || !Number.isFinite(speed) || !Number.isSafeInteger(count) || count > 7200) throw new RangeError('Invalid turn speed or frame count');
+  return count;
+};
 
 export type Origin = 'top' | 'bottom' | 'left' | 'right' | { x: number; y: number };
 

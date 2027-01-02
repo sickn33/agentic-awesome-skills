@@ -9,7 +9,7 @@ source_repo: amElnagdy/delegate-skills
 source_type: community
 date_added: '2026-08-26'
 license: MIT
-license_source: https://github.com/amElnagdy/delegate-skills/blob/master/LICENSE
+license_source: https://github.com/amElnagdy/delegate-skills/blob/3aa72d681a79e2a9d09bd9a316353003ae1cb4a7/LICENSE
 compatibility: Requires the `zcode` CLI (Z.AI ZCode) with a configured model provider,
   Node 18+, and git. ZCode ships its CLI inside the desktop app rather than on PATH
   or npm — see Prerequisites. The orchestrating agent must be able to run shell commands
@@ -41,7 +41,7 @@ designed-for, not yet proven.)
 
 - The task is small enough to just do inline — delegation overhead is not worth it.
 - ZCode is not installed, or its CLI has no model provider configured.
-- You want to write the code yourself, or you only need a review.
+- The user has not authorized the provider, data access, budget or task.
 
 ## Prerequisites (check once)
 
@@ -58,35 +58,7 @@ install is visible after the fact.
 
 ## Authenticating the headless CLI
 
-**Signing into the ZCode desktop app does not authenticate the CLI this relay drives.** The CLI
-keeps its own config at `~/.zcode/cli/config.json`, separate from the desktop app's, and nothing
-bridges the two. `zcode login` is the intended path, but where it fails with `OAuth response is
-not valid JSON` the way in is a Z.AI API key.
-
-Two pieces are needed, and they are separate:
-
-1. **The provider block** must exist in `~/.zcode/cli/config.json`. It defines the provider, its
-   endpoint and its models — the environment cannot supply this:
-
-   ```jsonc
-   {
-     "provider": {
-       "zai": {
-         "kind": "anthropic",
-         "options": { "apiKeyRequired": true, "baseURL": "https://api.z.ai/api/anthropic" },
-         "models": { "glm-5.1": { "name": "GLM-5.1" } }
-       }
-     },
-     "model": { "main": "zai/glm-5.1" }
-   }
-   ```
-
-2. **The key** can live either in `provider.zai.options.apiKey` in that file, or in the
-   environment as any one of `ZAI_API_KEY`, `ZCODE_API_KEY`, or `ANTHROPIC_API_KEY`. Prefer the
-   environment — it keeps the secret off disk.
-
-If a run fails with `Model provider is missing an API key: <provider>`, the provider block resolved
-but no key was found: set one of those variables and re-run.
+Verify the trusted executable, configured provider endpoint, model and CLI authentication with the account owner. Keep credentials under user control. Never repurpose another provider's key. Use a disposable host sandbox with scoped credentials, a reviewed Git checkout with an existing HEAD and no private data beyond the approved scope. Omit `--lane` unless a compatible resolver was installed and audited separately. AAS delegate-setup lacks that runtime.
 
 ## Autonomy — read this before dispatching
 
@@ -94,8 +66,8 @@ ZCode's own term is **mode**. It has four values; only two are usable headlessly
 
 | mode | Behaviour |
 | --- | --- |
-| `yolo` | **Writes.** ZCode's own default for `--prompt`, and this relay's write-capable default. |
-| `plan` | **Refuses edits.** What `--read-only` selects. |
+| `yolo` | Unrestricted tools. Requires explicit authorization for unprompted commands in a disposable sandbox. Never use as a fallback. |
+| `plan` | Default. Requests planning and checks Git state. Enforce filesystem limits separately. |
 | `build` | **Rejected by this relay.** No permission client exists headlessly, so tools are blocked and the run exits 0 having done nothing. |
 | `edit` | Rejected for the same reason. |
 
@@ -131,7 +103,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # continue the latest session for --cd:     add --resume-last
 # withhold tools (denylist):                add --disallowed-tools "Write,Edit,Bash"
 # point at the CLI explicitly:              add --zcode-path /path/to/zcode.cjs
-# hard time limit (watchdog):               add --timeout 2h  (default: off)
+# hard time limit (watchdog):               add --timeout 2h  (default: 30m)
 # see all options:                          node .../relay.mjs --help
 ```
 
@@ -165,7 +137,7 @@ Full checklist: [references/review-and-land.md](references/review-and-land.md).
 
 ### 5. Land it
 
-**The orchestrator commits.** Only after the gates pass and the diff holds:
+**Only an authorized orchestrator may commit.** Only after the gates pass and the diff holds:
 
 - Commit the verified work yourself, with a clear message.
 - If it needs changes, send a delta brief with `--session <sessionId>` from the prior `result.json`,
@@ -180,8 +152,7 @@ enforced here, compare Git state against the pre-run baseline instead of assumin
 
 ## Authorization model
 
-Delegation is something the human opts into. Once they have, committing verified, gate-passing work
-is the agreed contract. Two limits: **surface, don't absorb** (report ZCode's design decisions and
+Delegation is something the human opts into. Commit and publication require separate authorization. Two limits: **surface, don't absorb** (report ZCode's design decisions and
 defensible-but-unasked turns rather than silently keeping them) and **stop for scope changes** (if
 correct completion needs going beyond the brief, ask). The full treatment is in
 [references/review-and-land.md](references/review-and-land.md).

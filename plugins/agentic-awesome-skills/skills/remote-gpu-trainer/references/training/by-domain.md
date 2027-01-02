@@ -44,12 +44,12 @@ To jump: `grep -in '<keyword>' references/training/by-domain.md` (e.g. `padding`
 ### L4 — Sequence packing leaks attention across documents → contaminated training
 **Symptom**: throughput jumps after enabling packing, but quality drops vs unpacked; the model "completes" one doc with content from a packed neighbor.
 **Root cause**: naive packing concatenates examples into one `max_len` sequence; a vanilla causal mask lets a token in doc 2 attend back into doc 1 — cross-sequence contamination.
-**Fix**: **document masking** — emit `position_ids` that reset per sub-sequence + an attention impl that honors boundaries. TRL/HF `DataCollatorWithFlattening` packs into one stream, returns `position_ids`, and sets each example's first label to `-100`; FlashAttention-2 varlen restricts attention within-document. Requires `attn_implementation="flash_attention_2"` — other backends can also support explicit document boundaries. Position resets or first-label masking alone do not block cross-document attention; verify the selected model/backend boundary contract. ([HF blog](https://huggingface.co/blog/packing-with-FA2), [transformers #31629](https://github.com/huggingface/transformers/pull/31629), [IBM](https://research.ibm.com/blog/hugging-face-training-flash-attention))
+**Fix**: **document masking** — emit `position_ids` that reset per sub-sequence + an attention impl that honors boundaries. TRL/HF `DataCollatorWithFlattening` packs into one stream, returns `position_ids`, and sets each example's first label to `-100`; FlashAttention-2 varlen restricts attention within-document. The FlashAttention-2 example assumes matching support. Other backends can also support explicit document boundaries. Position resets or first-label masking alone do not block cross-document attention; verify the selected model/backend boundary contract. ([HF blog](https://huggingface.co/blog/packing-with-FA2), [transformers #31629](https://github.com/huggingface/transformers/pull/31629), [IBM](https://research.ibm.com/blog/hugging-face-training-flash-attention))
 
 ### L5 — Fine-tuning past pretrain context without RoPE scaling → garbage past N tokens
 **Symptom**: a 4k-context model is incoherent past ~4k at inference even when trained on longer sequences; or long-context finetune won't converge.
-**Root cause**: RoPE frequencies are calibrated to the pretrain context; longer positions extrapolate into unseen rotation angles. Linear interp degrades past ~4×; YaRN holds to 16–32×.
-**Fix**: set `rope_scaling={"type":"linear"|"dynamic"|"yarn","factor":<target/orig>}` in config and finetune **with scaling active** (`"yarn"` for big jumps, `"linear"` only ≤4×). Train-time vs inference-time `rope_scaling` mismatch is a silent regression. ([RoPE deep dive](https://amaarora.github.io/posts/2025-09-21-rope-context-extension.html), [HF guide](https://medium.com/@leannetan/extending-context-length-with-hugging-faces-transformers-6b04db05b39a))
+**Root cause**: RoPE frequencies are calibrated to the pretrain context; longer positions extrapolate into unseen rotation angles. The usable extension depends on the architecture and task.
+**Fix**: verify the scaling method and schema against the specific model version. Evaluate long and short inputs. Train-time vs inference-time `rope_scaling` mismatch is a silent regression. ([RoPE deep dive](https://amaarora.github.io/posts/2025-09-21-rope-context-extension.html), [HF guide](https://medium.com/@leannetan/extending-context-length-with-hugging-faces-transformers-6b04db05b39a))
 
 ### L6 — Loss spikes / logit drift in long LM training → z-loss + the precision-layer knobs
 **Symptom**: pretraining/long-SFT loss is stable then spikes; in bf16/fp16 it can NaN; logits grow unboundedly over training.
@@ -74,7 +74,7 @@ To jump: `grep -in '<keyword>' references/training/by-domain.md` (e.g. `padding`
 ### L10 — Gated/private model 401s mid-Trainer → authenticate BEFORE construction
 **Symptom**: `401`/`GatedRepoError` when the Trainer loads a Llama/Gemma/Mistral base despite granted access; or `push_to_hub` can't write.
 **Root cause**: the token must be visible to the process **before** the gated `from_pretrained` / Trainer-internal load; setting it after is too late.
-**Fix**: push the token first (env/stdin, **never inline the literal**): set `HF_TOKEN`, or `huggingface_hub.login(token=os.environ["HF_TOKEN"])` at the top before any `from_pretrained`. `push_to_hub` needs a **write**-scope token + `hub_model_id` in `TrainingArguments`. Verify `huggingface-cli whoami` before launch — on a metered box a 401 wastes a full reload. Secrets transport → `references/ssh_transport.md` (U34); offline-without-key → gotchas_universal.md U35. ([HF gated](https://huggingface.co/docs/hub/en/models-gated))
+**Fix**: the operator must provision short-lived read-only access for the approved model at the official endpoint before download. Never send tokens to a mirror. Keep publication disabled unless separately authorized. See `references/ssh_transport.md` and [gated models](https://huggingface.co/docs/hub/en/models-gated).
 
 ---
 
@@ -92,7 +92,7 @@ To jump: `grep -in '<keyword>' references/training/by-domain.md` (e.g. `padding`
 
 ### V3 — Detection mAP=0 despite a falling loss → box-format / label-id / scale mismatch
 **Symptom**: detection loss decreases normally but mAP is exactly 0 (or ~0) at every eval.
-**Root cause**: a format mismatch the loss tolerates but eval doesn't — (1) box format `cxcywh`/`xywh` vs evaluator's `xyxy`, or normalized `[0,1]` vs absolute pixels; (2) class id off-by-one (0-indexed model vs 1-indexed COCO, 0=background); (3) boxes in resized space matched against original-res GT; (4) eval score threshold so high everything is filtered.
+**Root cause**: a format mismatch the loss tolerates but eval doesn't — (1) box format `cxcywh`/`xywh` vs evaluator's `xyxy`, or normalized `[0,1]` vs absolute pixels; (2) class id off-by-one (contiguous predictions vs sparse COCO category IDs, including any model-specific background offset); (3) boxes in resized space matched against original-res GT; (4) eval score threshold so high everything is filtered.
 **Fix**: assert the eval pipeline's box format + class indexing, convert explicitly (`torchvision.ops.box_convert`), and visualize 2–3 predicted boxes before trusting the metric. mAP=0 with healthy loss is almost never the model — it's eval glue; the all-zero-metric pattern → cross-link **verifying-dl-experiments** (**REQUIRED**). ([tf/models #10778](https://github.com/tensorflow/models/issues/10778), [bbox formats](https://www.learnml.io/posts/a-guide-to-bounding-box-formats/))
 
 ### V4 — Detections vanish after NMS / anchor mismatch → no boxes survive
@@ -139,7 +139,7 @@ To jump: `grep -in '<keyword>' references/training/by-domain.md` (e.g. `padding`
 **Root cause**: betas/alphas schedule (linear/cosine/scaled-linear), `num_train_timesteps`, or `prediction_type` differs between training and the inference scheduler; e.g. trained on `epsilon`, sampled as `v`/`x0`.
 **Fix**: keep the **same** `beta_schedule`, `num_train_timesteps`, `prediction_type` in both — in `diffusers` build the inference scheduler from the training `scheduler.config`. Mismatched `prediction_type` is a silent quality killer.
 
-### DF5 — Conditioning never dropped during training → CFG is a no-op / model ignores prompt
+### DF5 — Conditioning never dropped during training → unreliable guidance
 **Symptom**: changing `guidance_scale` at inference barely changes output, or the model ignores conditioning.
 **Root cause**: CFG needs a learned **unconditional** path, trained by randomly replacing the condition with a null embedding for a fraction `p_drop` of examples. Without suitable unconditional training, the unconditional prediction is unreliable; CFG can still change outputs but may degrade them rather than becoming a literal no-op.
 **Fix**: during training drop the condition `p_drop≈0.1` (replace with null embedding). At inference use `guidance_scale` ~5–15 for T2I (higher = more prompt adherence, lower diversity). Model-ignores-input is a verifying-dl-experiments concern (**REQUIRED**); the training-side root cause is the missing dropout. ([CFG theory](https://apxml.com/courses/advanced-diffusion-architectures/chapter-4-advanced-diffusion-training/classifier-free-guidance-theory))
@@ -151,7 +151,7 @@ To jump: `grep -in '<keyword>' references/training/by-domain.md` (e.g. `padding`
 
 ### DF7 — Uniform-timestep loss weighting → blurry samples → Min-SNR weighting
 **Symptom**: samples are systematically blurry / low-detail despite long training.
-**Root cause**: uniform loss weight over-weights high-noise (easy) steps relative to low-noise steps that carry fine detail; the gradient is dominated by the easy regime.
+**Possible cause**: competing timestep objectives contribute differently to the gradient. Check the trained target and per-timestep errors.
 **Fix**: apply **Min-SNR-γ** weighting (γ≈5) to rebalance conflicting timestep objectives using the objective-specific formula; do not infer its direction from a generic easy/hard-step story; `diffusers` scripts expose `--snr_gamma`. Compounds with DF2/DF3 — fix these details together, not in isolation. ([Min-SNR](https://arxiv.org/abs/2303.09556))
 
 ---
@@ -185,8 +185,8 @@ To jump: `grep -in '<keyword>' references/training/by-domain.md` (e.g. `padding`
 
 ### R6 — A single seed's result is not the result → RL variance is huge
 **Symptom**: identical hyperparameters + different seeds give non-overlapping curves; an ablation "win" disappears on re-run.
-**Root cause**: extreme seed variance from algorithm, policy sampling, and environment stochasticity (comparing 5-run point estimates yields >50% Type-I error).
-**Fix**: report aggregate over **≥5 seeds** (more for noisy envs), use **IQM** (interquartile mean) over mean/median, show CIs. A single-seed delta is not a result — squarely **verifying-dl-experiments** territory (bug-vs-real-effect, seed discipline; **REQUIRED**). ([Henderson](https://arxiv.org/pdf/1708.04133), [how-many-seeds](https://arxiv.org/pdf/1806.08295))
+**Root cause**: extreme seed variance from algorithm, policy sampling, and environment stochasticity can make small studies inconclusive. The false-positive rate depends on the analysis.
+**Fix**: justify the seed count using estimated variance, desired precision and budget, use **IQM** (interquartile mean) over mean/median, show CIs. A single-seed delta is not a result — squarely **verifying-dl-experiments** territory (bug-vs-real-effect, seed discipline; **REQUIRED**). ([Henderson](https://arxiv.org/pdf/1708.04133), [how-many-seeds](https://arxiv.org/pdf/1806.08295))
 
 ---
 
@@ -200,7 +200,7 @@ To jump: `grep -in '<keyword>' references/training/by-domain.md` (e.g. `padding`
 ### X2 — Projector trained from scratch with the LLM hot → unstable stage-1
 **Symptom**: stage-1 alignment loss is unstable or the projector output is garbage.
 **Root cause**: the projector (linear or 2-layer MLP, often concatenating groups of vision tokens into the LLM embedding space) is **randomly initialized**; flowing gradients into the LLM through an un-aligned projector destabilizes both.
-**Fix**: stage 1 trains the projector **alone** against a frozen LLM so it learns the LLM's embedding space first; only then (stage 2) unfreeze the LLM. Confirm projector output dim == LLM hidden size (else a silent shape-broadcast bug). ([projector adapter](https://rohitbandaru.github.io/blog/Vision-Language-Models/))
+**Fix**: stage 1 trains the projector **alone** against a frozen LLM so it learns the LLM's embedding space first; only then (stage 2) unfreeze the LLM. Confirm projector output dim == LLM hidden size (a mismatch may also fail immediately). ([projector adapter](https://rohitbandaru.github.io/blog/Vision-Language-Models/))
 
 ### X3 — One global LR for all towers → vision encoder drifts or LLM underfits
 **Symptom**: a shared LR either over-updates the pretrained vision encoder (forgets visual features) or leaves projector/LLM undertrained.

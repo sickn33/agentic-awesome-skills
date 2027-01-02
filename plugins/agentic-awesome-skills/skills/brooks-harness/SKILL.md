@@ -25,7 +25,7 @@ parallel team.
 
 ## Imported prerequisites
 
-This tree contains only SKILL.md, not `.claude/agents/`, eval harnesses, manifests or release tooling. Use this only in the actual reviewed upstream maintenance checkout with current user authorization for delegation and each publication effect; unavailable stages must be reported, not invented.
+This tree includes the guide and license. It omits `.claude/agents/`, eval harnesses, manifests or release tooling. Use this only in the actual reviewed upstream maintenance checkout with current user authorization for delegation and each publication effect; unavailable stages must be reported, not invented.
 
 ## Pipeline
 
@@ -45,17 +45,7 @@ This tree contains only SKILL.md, not `.claude/agents/`, eval harnesses, manifes
 
 ## Phase 0 — Context check
 
-Determine the run mode before doing anything:
-
-- `_workspace/brooks-harness/` exists + maintainer asks to redo part of a prior run →
-  **partial re-run**: invoke only the affected stage(s), reusing prior notes.
-- `_workspace/brooks-harness/` exists + a fresh request → **new run**: move the old
-  folder to `_workspace/brooks-harness_prev/`, start clean.
-- No `_workspace/brooks-harness/` → **initial run**: create it.
-
-Run notes and the QA report live under `_workspace/brooks-harness/`. The *real*
-artifacts are the repo files themselves — agents edit `skills/`, `evals/`, manifests
-directly; `_workspace/` only holds the run's notes and the PASS/FAIL verdict for audit.
+Inspect the branch and diff first. Create a unique ignored run directory under `_workspace/` for an authorized run. Share its path with each stage. Preserve earlier evidence and reuse notes only after confirming the inputs and revision still match. Keep the QA verdict with the notes and verify that it covers the final diff.
 
 ## Phase 1 — Classify the request
 
@@ -76,7 +66,7 @@ gated.
 
 Spawn each selected stage as a subagent in order. Pass each agent (a) the task
 contract and (b) the previous stage's summary. Agents write their summaries to
-`_workspace/brooks-harness/`; read them between stages.
+the run directory; read them between stages.
 
 1. **skill-author** — creates/edits the content. For a brand-new skill it invokes the
    `new-skill` scaffold. Returns the list of files touched + convention-relevant

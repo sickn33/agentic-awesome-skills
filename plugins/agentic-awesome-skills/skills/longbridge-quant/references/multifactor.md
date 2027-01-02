@@ -1,6 +1,6 @@
 # longbridge-multifactor
 
-Cross-sectional multi-factor quantitative stock selection. Scores a universe of stocks on value, momentum, quality, and low-volatility factors; composites the scores; ranks stocks; and outputs a TopN buy list and bottom-N short list with factor-level attribution.
+Cross-sectional multi-factor quantitative stock selection. Scores a universe of stocks on value, momentum, quality, and low-volatility factors; composites the scores; ranks stocks; and outputs a descriptive top and bottom ranks with factor-level attribution.
 
 ## Workflow
 
@@ -10,7 +10,7 @@ Cross-sectional multi-factor quantitative stock selection. Scores a universe of 
 
 2. **Fetch valuation factors** for each symbol (batched, up to 20 stocks for manageable output):
    `longbridge calc-index <SYMBOL> --format json`
-   Extract PE, PB, ROE. Value factors: `f_value = 0.5 × Z(1/PE) + 0.5 × Z(1/PB)` after standardizing the two components separately. Exclude or explicitly handle nonpositive/missing PE and PB; do not treat losses/negative equity as cheap.
+   Extract PE and PB. Value factors: `f_value = 0.5 × Z(1/PE) + 0.5 × Z(1/PB)` after standardizing the two components separately. Exclude or explicitly handle nonpositive/missing PE and PB; do not treat losses/negative equity as cheap.
 
 ROE is the quality factor; obtain it from supported dated financial-report fields rather than assuming calc-index supplies it.
 
@@ -26,9 +26,9 @@ ROE is the quality factor; obtain it from supported dated financial-report field
    - IC-weighted (if the user specifies): weight each factor by its historical IC (information coefficient); if IC data unavailable, default to equal-weight.
 
 6. **Rank and output**:
-   - Top 20%: buy / long signal
-   - Bottom 20%: avoid / short signal
-   - Display top-10 and bottom-10 stocks with individual factor Z-scores and composite score.
+   - Top 20%: upper score group
+   - Bottom 20%: lower score group
+   - Display up to 10 stocks from each group without overlap with individual factor Z-scores and composite score.
 
 Run `longbridge constituent --help`, `longbridge calc-index --help`, and `longbridge kline --help` to verify current flag names.
 
@@ -66,5 +66,5 @@ Output: top-10 / bottom-10 ranked table → factor dispersion summary → compos
 | `command not found: longbridge`  | 回退到 MCP 或提示安装 longbridge-terminal | 回退到 MCP 或提示安裝 longbridge-terminal | Fall back to MCP or install longbridge-terminal |
 | `not logged in` / `unauthorized` | 请运行 `longbridge auth login`            | 請執行 `longbridge auth login`            | Run `longbridge auth login`                     |
 | `calc-index` returns null PE/PB  | 跳过该标的，标注"数据缺失"                | 跳過該標的，標注"數據缺失"                | Skip symbol; mark as "data missing"             |
-| Universe > 50 stocks             | 自动截取前50只成交额最大的标的            | 自動截取前50只                            | Auto-limit to top-50 by turnover                |
-| Other stderr                     | 直接显示原始错误                          | 直接顯示原始錯誤                          | Surface verbatim                                |
+| Universe > 50 stocks | 分批处理并注明覆盖范围 | 分批處理並註明覆蓋範圍 | Batch the selected universe. Never silently change its composition. |
+| Other stderr | 脱敏后概述 | 去識別後摘要 | Summarize after removing secrets and private account information. |

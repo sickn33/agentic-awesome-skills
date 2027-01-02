@@ -49,7 +49,7 @@ to the human. Run relevant guard skills if installed.
 
 ## The commit boundary
 
-When the gates pass and the diff holds, **the orchestrator commits**, never the implementer. Write a
+Only the orchestrator may commit, after authorization, review and successful gates. Write a
 clear message describing what landed.
 
 From dispatch until that commit, the uncommitted working tree is the authoritative copy of Vibe's
@@ -67,16 +67,15 @@ echo "The fix is right, but the test mocks the DB session. Use the real migrated
 the unused import." | node "<skill-dir>/scripts/relay.mjs" --resume-last --cd /path/to/repo
 ```
 
-Vibe's stream does not expose a session id, so use `--resume-last` normally. Use `--session <id>` only
+Vibe's stream does not expose a session id, so use `--resume-last` only after verifying the latest session. Use `--session <id>` only
 when the id came from outside the relay. Rework gets the same gate rerun, test review, diff review, and
 implementer sweep.
 
-Default `accept-edits` runs cannot execute most gates headlessly; the orchestrator runs them.
-`--full-access` permits arbitrary shell/tool execution and requires explicit human authorization.
+Planning is the default. Add `--accept-edits` only for authorized changes. The orchestrator runs approved gates.
 
 ## Surface, do not absorb
 
-The human opted into delegation, so committing verified, gate-passing work is the contract. Keep them
+Delegation alone authorizes no commits. Keep them
 in the loop when the work changes shape:
 
 - Report design decisions and defensible-but-unrequested turns.

@@ -20,12 +20,12 @@ longbridge kline --help
 longbridge option --help
 
 # Beta calculation (60-day daily returns)
-longbridge kline <SYMBOL> --period day --count 60 --format json
+longbridge kline <SYMBOL> --period day --count 61 --format json
 
 # Option chain for hedge instruments
 longbridge option chain <SYMBOL> --format json
 
-# Current portfolio positions (requires login with trade scope)
+# Optional positions read only with explicit authorization and existing access. Prefer redacted inputs.
 longbridge positions --format json
 ```
 
@@ -37,9 +37,11 @@ longbridge positions --format json
 β_portfolio = Σ(w_i × β_i)
 ```
 
-Compute individual Beta for each holding from 60-day returns vs benchmark (SPX / HSI / CSI300). Fetch benchmark kline with `longbridge kline <BENCHMARK> --period day --count 60 --format json`.
+Compute individual Beta for each holding from 60-day returns vs benchmark (SPX / HSI / CSI300). Fetch benchmark kline with `longbridge kline <BENCHMARK> --period day --count 61 --format json`.
 
-**Hedge ratio (index futures or inverse ETF)**:
+Require 61 aligned closes for 60 daily returns. The index futures illustration assumes a matched underlying and common currency. An [inverse ETF with a daily reset](https://www.finra.org/investors/insights/lowdown-leveraged-and-inverse-exchange-traded-products) needs a separate path-dependent analysis.
+
+**Illustrative short index futures contract count**
 
 ```
 Contracts needed = (Portfolio Value × β_portfolio) / (Futures Price × Contract Multiplier)
@@ -75,11 +77,11 @@ Present: number of contracts, hedge cost, and residual Beta after hedge.
 | Tool                     | Instrument            | Mechanism                          |
 | ------------------------ | --------------------- | ---------------------------------- |
 | VIX-linked exposure      | VIX options / UVXY options | Distinct derivatives; UVXY is a leveraged VIX-futures ETF, not spot VIX       |
-| Gold                     | GLD.US / 518880.SH    | Safe-haven in risk-off             |
+| Gold                     | GLD.US / 518880.SH    | May diversify in some periods. Test changing correlations.             |
 | Long-dated US Treasuries | TLT.US                | Correlation varies by inflation/rate regime |
 | Put on index             | SPY puts / HSI puts   | Direct market hedge                |
 
-Note: fetch current price and recent kline for any hedge instrument before recommending.
+Note: fetch current price and recent kline for any hedge instrument before comparing hypothetical outcomes.
 
 ### Step 6 — Currency hedge
 
@@ -94,7 +96,7 @@ Present notional hedge amount, instrument, tenor, and estimated cost.
 ### Step 7 — Hedge cost assessment
 
 ```
-Cost efficiency = Protection value / Premium paid
+Cost efficiency = Protection value / Premium paid (only for a positive premium under a defined scenario)
 ```
 
 Present: premium as % of protected notional, breakeven move, and expected cost per 1% of downside protection.
@@ -106,7 +108,7 @@ longbridge kline --help
 longbridge option --help
 longbridge positions --help
 
-longbridge kline <SYMBOL> --period day --count 60 --format json
+longbridge kline <SYMBOL> --period day --count 61 --format json
 longbridge option chain <SYMBOL> --format json
 longbridge positions --format json
 ```
@@ -116,7 +118,7 @@ longbridge positions --format json
 Present:
 
 1. Hedge objective summary.
-2. Recommended strategy with rationale.
+2. Hypothetical strategies and assumptions.
 3. Implementation details (strikes, contracts, premium).
 4. Cost vs protection table.
 5. Scenarios: portfolio value if market falls 10% / 20% with and without hedge.
@@ -131,6 +133,6 @@ Explain the actual payoff: protective puts retain upside before premium/fees, wh
 | Situation                       | 简体回复                                                  | 繁體回覆                                                  | English reply                                                      |
 | ------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------ |
 | `command not found: longbridge` | 请安装 longbridge-terminal 或检查 MCP 配置。              | 請安裝 longbridge-terminal 或檢查 MCP 配置。              | Install longbridge-terminal or check MCP config.                   |
-| stderr: `not logged in`         | 请运行 `longbridge auth login`（需 Trade 权限查看持仓）。 | 請執行 `longbridge auth login`（需 Trade 權限查看持倉）。 | Run `longbridge auth login` (Trade scope needed for positions).    |
+| Account unavailable | 使用已脱敏数据 | 使用已去識別資料 | Use redacted inputs. Do not request broader trading permissions. |
 | No option chain data            | 该标的无期权数据，请尝试对应指数期权或 ETF 期权。         | 該標的無期權數據，請嘗試指數或 ETF 期權。                 | No option chain for this symbol; try index or ETF options instead. |
 | Negative or missing Beta        | 不得用默认值替代；核实估计或报告未知。 | 不得用默認值替代；核實估計或報告未知。 | Negative beta may be valid; missing beta is unknown, never silently replace it with 1.                    |

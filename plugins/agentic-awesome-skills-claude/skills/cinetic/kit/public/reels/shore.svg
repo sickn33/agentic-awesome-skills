@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Reel illustration, shore</title>
+  <rect width="1600" height="900" fill="#0D4963"/>
+  <circle cx="704" cy="266" r="160" fill="#F6DFB1"/>
+  <path d="M0 386 Q480 548 860 405 T1600 412 V900 H0Z" fill="#1BA4A6"/>
+  <path d="M0 566 Q530 502 935 605 T1600 600 V900 H0Z" fill="#7ECDD0"/>
+  <path d="M0 765 Q420 640 970 760 T1600 688 V900 H0Z" fill="#0D4963"/>
+</svg>

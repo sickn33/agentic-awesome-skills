@@ -130,7 +130,7 @@ Sum the per-category scores to compute the Eligibility Index used in §"Eligibil
 | ------ | --------------------- | ------------------------------------- |
 | 85–100 | **Strong Candidate**  | Schema is appropriate and low risk    |
 | 70–84  | **Valid but Limited** | Use selectively, expect modest impact |
-| 55–69  | **High Risk**         | Implement only with strict controls   |
+| 55–69  | **High Risk**         | Fix gaps and rescore before implementation   |
 | <55    | **Do Not Implement**  | Likely invalid or harmful             |
 
 If verdict is **Do Not Implement**, stop and explain why.
@@ -349,7 +349,7 @@ Where and how to add it
 ### Validation Checklist
 
 - [ ] Valid JSON-LD
-- [ ] Passes Rich Results Test
+- [ ] Passes Rich Results Test where supported
 - [ ] Matches visible content
 - [ ] Meets Google eligibility rules
 

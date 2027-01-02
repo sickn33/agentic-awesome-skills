@@ -2,7 +2,8 @@
 // catalogue frames, with its name in a small corner label, on flat grounds, silent. A new type piece: its look in
 // SEGS (ground and node) and one segment appended to SEGMENTS.
 import React from 'react';
-import { AbsoluteFill, Img, Sequence, staticFile } from 'remotion';
+import { localMedia } from '../../kit/media';
+import { AbsoluteFill, Img, Sequence } from 'remotion';
 import { fonts } from '../../kit/fonts';
 import { AppIcon, Icon } from '../../kit/icons';
 import {
@@ -86,7 +87,7 @@ const inkLineDemo = (
   </>
 );
 
-const PICS = ['img/hokianga-tide-out.jpg', 'img/waves-009.jpg', 'img/seaweed-farms-in-south-korea.jpg', 'img/cloud-streets-over-the-bering-sea.jpg'];
+const PICS = ['reels/tide.svg', 'reels/waves.svg', 'reels/farms.svg', 'reels/cloud.svg'];
 
 const tagDemo = (
   <>
@@ -98,7 +99,7 @@ const tagDemo = (
 const hingeDemo = (
   <>
     <div style={{ position: 'absolute', left: 560, top: 380, width: 320, height: 320, borderRadius: 28, overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,.08), 0 18px 50px rgba(0,0,0,.12)' }}>
-      <Img src={staticFile('img/hokianga-tide-out.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      <Img src={localMedia('reels/tide.svg')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
     </div>
     <HingeWord words={['Coastlines', 'Harbours', 'Islands']} times={[4, 30, 54]} x={940} y={540} size={84} />
   </>
@@ -120,7 +121,7 @@ const SEGS: Record<string, Seg> = {
   SlideOff: { ground: PAPER, node: <SlideOff lines={['Plan less', 'ship more']} at={16} dur={14} dir="shear" size={150} color={INK} /> },
   PartStack: {
     ground: NIGHT,
-    node: <PartStack text="Every coast matters" after={0} at={8} size={96} pictures={[...PICS, 'img/earth-observations-taken-by-expedition-26.jpg', 'img/earth-observations-taken-by-the-expedition.jpg']} />,
+    node: <PartStack text="Every coast matters" after={0} at={8} size={96} pictures={[...PICS, 'reels/delta.svg', 'reels/shore.svg']} />,
   },
   StepWhip: { ground: PAPER, node: <StepWhip text="Your inbox is a little full" times={[4, 6, 8, 18, 20, 22]} still={50} size={84} color={INK} /> },
   HingeWord: { ground: WHITE, node: hingeDemo },
@@ -129,7 +130,7 @@ const SEGS: Record<string, Seg> = {
     ground: PAPER,
     node: <ClipExit text="Your team in one view" at={22} objectAt={0} size={92} color={INK} w={150} h={150} node={<AppIcon size={150} colors={['#FF8A5C', '#F2552C']} glyph={<Icon name="LayoutGrid" size={70} color="#FFFFFF" />} />} />,
   },
-  SplitWord: { ground: WHITE, node: <SplitWord text="Mapping" split={3} at={4} pictures={['img/hokianga-tide-out.jpg', 'img/seaweed-farms-in-south-korea.jpg']} swaps={[34]} size={210} color={INK} /> },
+  SplitWord: { ground: WHITE, node: <SplitWord text="Mapping" split={3} at={4} pictures={['reels/tide.svg', 'reels/farms.svg']} swaps={[34]} size={210} color={INK} /> },
   EchoStack: { ground: DARK, node: <EchoStack text="Growing" at={3} size={180} labels={['team of four', 'first hundred users', 'twelve cities', 'week nine', 'two offices', 'six new hires']} zoomAt={36} ground={DARK} /> },
   TagSlap: { ground: WHITE, node: tagDemo },
   GatherLine: { ground: PAPER, node: <GatherLine text="Every note finds its place" at={0} gatherAt={26} spread={[0.72, 0.4]} size={84} color={INK} /> },
@@ -205,7 +206,7 @@ const shot =
   ({ n, name }) => (
     <AbsoluteFill style={{ background: s.ground, overflow: 'hidden' }}>
       {s.node}
-      <div style={{ position: 'absolute', left: 40, bottom: 34, fontFamily: fonts.inter, fontWeight: 500, fontSize: 24, color: isDark(s.ground) ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.55)' }}>
+      <div style={{ position: 'absolute', left: 40, bottom: 34, fontFamily: fonts.inter, fontWeight: 500, fontSize: 24, color: isDark(s.ground) ? '#FFFFFF' : '#111318', background: isDark(s.ground) ? '#111318' : '#FFFFFF', padding: '6px 12px', borderRadius: 10 }}>
         {n}. {name}
       </div>
     </AbsoluteFill>

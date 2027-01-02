@@ -98,6 +98,12 @@ provides immutable file inventories. `skills` describes current trees;
 and old rename paths. Inspect both as needed; no entry grants approval. Advisory
 Jev priorities never exempt other changed skills from semantic review.
 
+The `chainguard` field uses the newest official Chainguard app skill-review
+check on the observed head. Its notices include unchanged files in affected
+trees. A pending, partial, missing or mismatched response requires inspection.
+The reader never waits for a check. See [private review history](review-memory.md)
+for recording and revisiting decisions. All three sources are advisory.
+
 Each PR also has a read-only `skillSpector` snapshot. The dossier starts up to four readers
 in parallel with normal work and drops unfinished reads at completion or ten seconds.
 It never requests a scan, polls or waits. The reader checks the AAS workflow, PR artifact

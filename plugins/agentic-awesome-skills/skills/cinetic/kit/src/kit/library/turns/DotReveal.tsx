@@ -45,6 +45,7 @@ export const DotReveal: React.FC<
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const uid = useUid('dr');
+  if (!(pitch >= 2 && Math.ceil(W / pitch) * Math.ceil(H / pitch) <= 100000)) throw new RangeError('Invalid DotReveal geometry or excessive grid size');
   const SW = sp(sweep, speed);
   const GR = sp(grow, speed);
   const RS = sp(resolve, speed);

@@ -22,14 +22,14 @@ Ask the user for scope before fetching any pages:
 
 **Never use hydrated browser DOM as primary SEO evidence.** Comparing raw SSR HTML against rendered browser DOM is also how you uncover CSR-only links, missing body content, or broken hydration.
 
-1. Capture raw HTTP status codes, redirect hops, headers (`Location`, `Link`, `X-Robots-Tag`, `Retry-After`, `Vary`), and initial SSR HTML from **localhost** or a **user-confirmed staging host** using read-only `curl` commands (or the optional companion verification script from the pinned upstream repository):
+1. Capture raw HTTP status codes, redirect hops, headers (`Location`, `Link`, `X-Robots-Tag`, `Retry-After`, `Vary`), and initial SSR HTML from **localhost** or a **user-confirmed staging host** using read-only `curl` commands (or an approved network inspector):
    - Redirect hop count, `301`/`308` vs. temporary redirects (`302`/`303`/`307`), and whether redirects land directly on canonical
    - Final status (`404`/`410` checks for `noindex` and homepage metadata leakage; `503` check for `Retry-After`), latency, and `X-Robots-Tag` / `Link` headers
    - `<head>`-scoped `<title>` and `<link rel="canonical">` (ignoring inline SVG `<title>` in `<body>`), duplicate/conflicting canonicals, staging-origin leaks, exact `robots`/`googlebot` directive parsing (`noindex` & `none`, without false-flagging `max-image-preview:none`), `H1` count, and JSON-LD syntax + `"null"`/`"undefined"`/`"Invalid Date"` checks
 2. Follow strict fetch guardrails:
-   - Fetch from **localhost** or an **allowlisted staging host** using a team-provided staging bypass header (from environment variables) and request pacing (`>= 1.5–2s` between non-local requests).
-   - **Never run automated loops against production**, and **never spoof a `Googlebot`/`Bingbot` User-Agent against non-local hosts** (common WAFs verify reverse DNS and may return `403` or block the caller IP). If a single manual production spot-check is explicitly requested by the user, check one URL only with a normal browser UA and never send staging bypass headers to production.
-   - Store captured raw HTML/headers in a scratch directory outside the repo.
+   - Fetch from **localhost** or an **allowlisted staging host** with approved access and request pacing (at least two seconds between non-local requests). Inspect each redirect target before requesting it and stop on a change outside scope.
+   - Keep all sampling within the approved local or staging targets. Do not impersonate search crawlers.
+   - Keep redacted evidence in a private temporary directory outside the repo only when saving evidence is authorized.
 
 ## Stage 3 — Check Existing Work, Trace to Code & Assign 4-Layer Attribution
 
@@ -58,7 +58,7 @@ Do not deliver findings or open tickets until all four gates pass (when using su
 1. **Path, Line & Commit Gate:** Every cited file path and line number has been opened and verified via direct file read, and is pinned to the inspected commit (`path/to/file.ts:142 @ <short-sha>`). Unfound items are marked `unlocated`.
 2. **Attribution Gate:** Every finding is tagged `edge`, `be`, `fe`, or `data`. Group non-`fe` items into a dedicated **Cross-Team Handoffs** section so frontend teams do not inherit other layers' tickets.
 3. **Template vs. Coverage Gate:**
-   - *Template-level defect* (shared code affecting all pages of that type): 1–2 samples suffice to state template-wide scope.
+   - *Template-level defect* (shared code affecting all pages of that type): verify the shared path and its conditions in code before stating template-wide scope. Report sample counts separately.
    - *Data-coverage defect* (varies per entity): report explicitly as `"Observed in M of N sampled URLs"`—never extrapolate to 100%.
 4. **Fact vs. Inference & Blind-Spot Gate:**
    - Label each conclusion **`confirmed`** (verified in raw HTTP/HTML + code) or **`inferred`** (with concrete verification steps).

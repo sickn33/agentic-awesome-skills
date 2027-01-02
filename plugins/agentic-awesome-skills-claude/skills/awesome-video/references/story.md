@@ -57,5 +57,5 @@ Then check the column of seconds for variety, and the "leaves by" column for mor
 - Short sentences, each with one job. Read them aloud. Cut every word that the picture already says.
 - Do not narrate the screen text. Either the voice says it, or the screen does. Together they fight, except for one line that you want remembered.
 - Put the important word last in the sentence, and place the visual change on that word. `VOICE.at(id).words` gives times for each word. They are estimates, good to about a tenth or two of a second.
-- `text` is what captions show. Use `say` to respell what the voice gets wrong: `"text": "SQLite 3.51"`, `"say": "sequel light, three fifty-one"`. Every line with a figure needs one: `"$2.51"` is said as `"two dollars fifty"`, and `"1975"` as `"nineteen seventy-five"`. Words in `say` are what count towards the pace.
+- `text` is what captions show. Use `say` to respell what the voice gets wrong: `"text": "SQLite 3.51"`, `"say": "sequel light, three fifty-one"`. Every line with a figure needs one: `"$2.51"` is said as `"two dollars and fifty-one cents"`, and `"1975"` as `"nineteen seventy-five"`. Words in `say` are what count towards the pace.
 - Leave a `gap` of 0.6 to 1.2 s after the lines that matter.

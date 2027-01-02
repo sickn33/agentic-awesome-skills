@@ -7,7 +7,7 @@
    **Observed pattern -> reference IDs -> reason it fits this brief -> adaptation for this project.**
    Keep source observation, your interpretation and your proposal visibly separate.
 4. Choose a primary composition or system logic for each direction. When references conflict, explain the tradeoff and decide by the user's goals.
-5. In `auto` mode, recommend the best-supported direction and say why, including its main tradeoff.
+5. When asked to choose, recommend the best-supported direction and say why, including its main tradeoff.
 
 ## Design spec (`design-spec.md`)
 A compact specification for the chosen direction: semantic color roles, type roles, spacing scale, grid, containers, component rules, imagery rules, responsive behavior, motion intent.

@@ -40,7 +40,7 @@ Examples run in order and read `gtfs.zip` (any GTFS feed), `roads.gpkg` (walkabl
 | Own routes, stops, and headways | `con = c2g.create_gtfs({...}, headway_secs=...)`, see [Test a proposed line](#test-a-proposed-line) |
 | A folder of GBFS JSON files | `con = c2g.load_gbfs("gbfs/")` |
 
-All four return a DuckDB connection, so `con.execute("SELECT ...").df()` works on every table. `c2g.save_gtfs(con, "feed.zip")` writes a GTFS ZIP for other tools.
+All four return a DuckDB connection. Use a disposable in-memory copy for the examples that replace tables. Export GTFS connections only with `c2g.save_gtfs(con, "feed.zip")`. GBFS uses a different schema.
 
 For a city without a feed:
 
@@ -73,7 +73,7 @@ These are not timetable values. State how many lines use a source interval and h
 
 - The public server often refuses large or repeated requests (HTTP 429, 502, 504). Wait and try again, use only the modes needed, and work from the saved ZIP afterwards. Single lines with `relation_ids=[...]` often succeed when a whole region fails.
 - Read `report["assumptions"]` for excluded routes. One unnamed platform can remove a whole line. Supply the missing name with `data={"stops": ...}` using the `stop_id` from the message, and generate again.
-- OpenStreetMap also holds express and extra-fare services, such as high-speed trains. Leave them out when ordinary fares are meant, for example with `con.execute("DELETE FROM trips WHERE route_id IN (...)")`.
+- OpenStreetMap also holds express and extra-fare services, such as high-speed trains. For ordinary fares, use a filtered copy with matching trip and stop-time records. Preserve the source.
 - **Compare a few ride times with published ones.** One average speed per mode is too fast for closely spaced stops and too slow for expresses, which can enlarge a catchment by half. On the `rides` of the next section, a running speed plus a fixed loss per stop fits both, such as `rides.to_crs(crs).length / (70 / 3.6) + 60` seconds, adjusted until the known times agree.
 
 ## Turn a feed into a graph
@@ -154,6 +154,8 @@ def platform_graph(con, date, start, end, max_wait_sec=900):
         end_time=end,
     )
     window_sec = (pd.Timedelta(end) - pd.Timedelta(start)).total_seconds()
+    if window_sec <= 0:
+        raise ValueError("Use an increasing time window")
     rides = rides[rides["frequency"] >= 1].copy()  # a service that is ending cannot be boarded
     # A ride is counted only if it also arrives inside the window
     per_sec = rides["frequency"] / (window_sec - rides["travel_time_sec"]).clip(lower=60)
@@ -223,7 +225,7 @@ layers, relations = combine(platforms, rides)
 network = c2g.gdf_to_nx(layers, relations, directed=True, multigraph=True)
 ```
 
-- Changing line means leaving one platform, walking to the next, and waiting again, so transfers are paid for without extra code.
+- This illustrative model caps average waits at 900 seconds and omits the final walk from the snapped junction in the cost example. Check boarding restrictions, missing directions and platform ID collisions before using it. Changing line means leaving one platform, walking to the next, and waiting again, so transfers are paid for without extra code.
 - Streets must surround **every** stop that can be reached in the longest threshold, including stops far outside the origin district. Otherwise passengers arrive at stations with no streets and the catchment is understated. `bridge_nodes(k=1)` links a stop to a street at any distance, so `combine` leaves out links that are too long and names the stops. Look at each one: it may lie outside the street data or have a wrong position.
 - When streets are loaded only around stations, `remove_isolated_components` would delete all but one area. Keep every part that contains a stop instead.
 - To decide how much street data to load, route over the rides alone first, and surround each stop reached within the limit by the distance that can be walked in the time left.
@@ -428,7 +430,7 @@ stations["betweenness"] = pd.Series({station_of[n]: score for n, score in betwee
 
 # One possible overall score. Show both parts, and test other weights
 parts = stations[["departures_per_hour", "betweenness"]]
-stations["importance"] = (parts / parts.max()).mean(axis=1)
+stations["importance"] = (parts / parts.max().replace(0, 1)).mean(axis=1)
 print(stations.nlargest(10, "importance")[["stop_name", "departures_per_hour", "betweenness"]])
 print([len(part) for part in nx.weakly_connected_components(graph)], "stations per part")
 stations.to_file("station_importance.gpkg")

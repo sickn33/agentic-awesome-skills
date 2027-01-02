@@ -6,7 +6,6 @@ Quick validation script for generic skills - not the AAS schema or a semantic au
 """
 
 import sys
-import os
 import re
 import yaml
 from pathlib import Path
@@ -16,7 +15,13 @@ def safe_user_path(path_value, base_dir="."):
     if base_dir != ".":
         raise ValueError("Custom base directories are not supported for CLI paths")
     base_path = Path.cwd().resolve()
-    resolved_path = Path(path_value).expanduser().resolve()
+    supplied = Path(path_value).expanduser().absolute()
+    for part in (supplied, *supplied.parents):
+        if part == base_path:
+            break
+        if part.is_symlink() or getattr(part, "is_junction", lambda: False)():
+            raise ValueError(f"Refusing a linked path: {path_value}")
+    resolved_path = supplied.resolve()
     try:
         resolved_path.relative_to(base_path)
     except ValueError as exc:
@@ -29,7 +34,7 @@ def validate_skill(skill_path):
 
     # Check SKILL.md exists
     skill_md = skill_path / 'SKILL.md'
-    if not skill_md.is_file() or skill_md.is_symlink():
+    if not skill_md.is_file() or skill_md.is_symlink() or skill_md.stat().st_nlink != 1:
         return False, "SKILL.md not found"
 
     # Read and validate frontmatter
@@ -40,7 +45,7 @@ def validate_skill(skill_path):
         return False, "No YAML frontmatter found"
 
     # Extract frontmatter
-    match = re.match(r'^---\n(.*?)\n---', content, re.DOTALL)
+    match = re.match(r'^---\n(.*?)\n---(?:\n|$)', content, re.DOTALL)
     if not match:
         return False, "Invalid frontmatter format"
 
@@ -58,6 +63,8 @@ def validate_skill(skill_path):
     ALLOWED_PROPERTIES = {'name', 'description', 'license', 'allowed-tools', 'metadata'}
 
     # Check for unexpected properties (excluding nested keys under metadata)
+    if not all(isinstance(key, str) for key in frontmatter):
+        return False, "Frontmatter keys must be strings"
     unexpected_keys = set(frontmatter.keys()) - ALLOWED_PROPERTIES
     if unexpected_keys:
         return False, (

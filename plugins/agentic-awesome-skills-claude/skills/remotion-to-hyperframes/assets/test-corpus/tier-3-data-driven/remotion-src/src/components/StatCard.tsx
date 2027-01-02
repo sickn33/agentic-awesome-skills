@@ -1,3 +1,4 @@
+// AAS: pass the card-local frame through to the number.
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { AnimatedNumber } from "./AnimatedNumber";
 
@@ -40,7 +41,7 @@ export const StatCard: React.FC<Props> = ({ label, value, color, delayInFrames }
       }}
     >
       <div style={{ fontSize: 72, fontWeight: 800, color, lineHeight: 1 }}>
-        {local >= 0 ? <AnimatedNumber from={0} to={value} durationInFrames={45} /> : 0}
+        {local >= 0 ? <AnimatedNumber frame={local} from={0} to={value} durationInFrames={45} /> : 0}
       </div>
       <div
         style={{

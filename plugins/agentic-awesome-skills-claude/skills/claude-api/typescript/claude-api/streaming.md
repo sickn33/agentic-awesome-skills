@@ -2,6 +2,8 @@
 
 > AAS-reviewed adaptation of the upstream Anthropic skill; see the root SKILL.md for authorization and resource boundaries. SDK/model feature claims below are version-sensitive examples; verify the selected model and pinned SDK before running. No live API or agent execution was performed during this catalog review.
 
+Show deltas only as provisional, escaped text in a private view. Before accepting a final answer verify completion and the final stop reason. After an interrupted stream reconcile any tool actions before retrying.
+
 ## Quick Start
 
 ```typescript
@@ -50,7 +52,7 @@ for await (const event of stream) {
     case "content_block_delta":
       switch (event.delta.type) {
         case "thinking_delta":
-          process.stdout.write(event.delta.thinking);
+          // Keep thinking deltas out of output and logs.
           break;
         case "text_delta":
           process.stdout.write(event.delta.text);
@@ -84,6 +86,7 @@ const getWeather = betaZodTool({
 });
 
 const runner = client.beta.messages.toolRunner({
+  max_iterations: 5,
   model: "claude-opus-5-5",
   max_tokens: 4096,
   tools: [getWeather],
@@ -129,6 +132,7 @@ for await (const event of stream) {
 }
 
 const finalMessage = await stream.finalMessage();
+if (finalMessage.stop_reason !== "end_turn") throw new Error("Incomplete stream");
 console.log(`Tokens used: ${finalMessage.usage.output_tokens}`);
 ```
 
@@ -155,13 +159,13 @@ console.log(`Tokens used: ${finalMessage.usage.output_tokens}`);
 6. **Use `stream.on("text", ...)` for deltas** — The `text` event provides just the delta string, simpler than manually filtering `content_block_delta` events
 7. **For agentic loops with streaming** — See the [Streaming Manual Loop](./tool-use.md#streaming-manual-loop) section in tool-use.md for combining `stream()` + `finalMessage()` with a tool-use loop
 
-## Raw SSE Format
+## Abbreviated SSE Format
 
 If using raw HTTP (not SDKs), the stream returns Server-Sent Events:
 
 ```
 event: message_start
-data: {"type":"message_start","message":{"id":"msg_...","type":"message",...}}
+data: {"type":"message_start","message":{"id":"msg_...","type":"message","role":"assistant","content":[]}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}

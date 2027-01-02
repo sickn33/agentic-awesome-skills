@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,7 +10,7 @@ import { fileURLToPath } from "node:url";
 // The stub stands in for `npx hyperframes transcribe <in> --dir <dir> ...`: it records its args,
 // writes the CLI's flat array and prints the CLI's --json line naming `cliEngine`.
 function runScript(engine, cliEngine) {
-  const root = mkdtempSync(join(tmpdir(), "media-use-transcribe-"));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), "media-use-transcribe-"));
   try {
     const bin = join(root, "bin");
     mkdirSync(bin);
@@ -29,7 +30,7 @@ function runScript(engine, cliEngine) {
       process.execPath,
       [script, "--input", input, "--allow-model-download", "--engine", engine, "--json"],
       {
-        encoding: "utf8",
+        encoding: "utf8", cwd: root,
         env: { ...env, HYPERFRAMES_MEDIA_HOME: join(root, "home"), HYPERFRAMES_NO_TELEMETRY: "1" },
       },
     );
@@ -72,10 +73,10 @@ test(
 );
 
 test(
-  "a failed --engine parakeet run reports the reason the CLI printed on stdout",
+  "a failed --engine parakeet run redacts CLI output",
   { skip: process.platform === "win32" },
   () => {
-    const root = mkdtempSync(join(tmpdir(), "media-use-transcribe-"));
+    const root = mkdtempSync(join(realpathSync(tmpdir()), "media-use-transcribe-"));
     try {
       const bin = join(root, "bin");
       mkdirSync(bin);
@@ -93,7 +94,7 @@ test(
         process.execPath,
         [script, "--input", input, "--allow-model-download", "--engine", "parakeet", "--json"],
         {
-          encoding: "utf8",
+          encoding: "utf8", cwd: root,
           env: {
             ...process.env,
             HYPERFRAMES_PARAKEET: "",
@@ -105,7 +106,8 @@ test(
         },
       );
       assert.equal(res.status, 1);
-      assert.match(JSON.parse(res.stdout.trim()).error, /hyperframes models install parakeet/);
+      assert.match(JSON.parse(res.stdout.trim()).error, /CLI failed/);
+      assert.doesNotMatch(res.stdout, /hyperframes models install parakeet/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -113,13 +115,13 @@ test(
 );
 
 test("unapproved CLI setup stops before invoking npx", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "media-use-no-install-"));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), "media-use-no-install-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const input = join(root, "in.wav");
   writeFileSync(input, "");
   const res = spawnSync(process.execPath, [
     fileURLToPath(new URL("./transcribe.mjs", import.meta.url)), "--input", input, "--engine", "whisper", "--json",
-  ], { encoding: "utf8", env: { PATH: root, HOME: root, USERPROFILE: root } });
+  ], { encoding: "utf8", cwd: root, env: { PATH: root, HOME: root, USERPROFILE: root } });
   assert.equal(res.status, 1);
   assert.match(JSON.parse(res.stdout.trim()).error, /allow-model-download/);
 });

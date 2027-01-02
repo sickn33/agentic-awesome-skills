@@ -1,6 +1,6 @@
 // GitHubPullRequest (host, build): a pull request's Conversation page as GitHub draws it: checks finish one by one,
 // the merge button turns it purple.
-// Numbers: a 960 px page drawn at scale 2 (about 1300 px tall); the merge press dips the button 4 % over 3 f.
+// Numbers: a 960 px page drawn at scale 2 (height depends on content); the merge press dips the button 4 % over 3 f.
 // Caution: each body line fits the comment's width; the title fits beside the two buttons.
 // Catalogue: ../catalog/host.ts; props and recipe: references/library-hosts.md.
 import React from 'react';
@@ -131,8 +131,10 @@ export const GitHubPullRequest: React.FC<GitHubPRProps> = (p) => {
   const s = p.scale ?? 2;
   const checks = p.checks ?? [];
   const done = checks.map((_, i) => ago(frame, p.checksAt?.[i]));
+  if (p.checksAt && (p.checksAt.length !== checks.length || !p.checksAt.every(Number.isFinite)))
+    throw new Error('Provide exactly one completion time per simulated check');
   const allDone = done.every(Boolean);
-  const merged = p.mergeAt !== undefined && frame >= p.mergeAt;
+  const merged = allDone && p.mergeAt !== undefined && frame >= p.mergeAt;
   const pressAt = p.pressAt ?? (p.mergeAt !== undefined ? p.mergeAt - 3 : undefined);
   const press = pressAt === undefined ? 0 : clamp(at(frame, pressAt - 2, 2) - at(frame, pressAt + 1, 5));
   const counts = { conversation: 1, commits: p.commits ?? 1, checks: checks.length, files: 4, ...p.counts };
@@ -140,7 +142,7 @@ export const GitHubPullRequest: React.FC<GitHubPRProps> = (p) => {
   const base = p.base ?? 'main';
   const ref = (t: string) => <span style={{ fontFamily: HOST_MONO, fontSize: 12, background: GH.refBg, color: GH.link, padding: '2px 6px', borderRadius: 6 }}>{t}</span>;
   const sidebar = p.sidebar ?? [
-    { title: 'Reviewers', value: 'No reviews' },
+    { title: 'Reviewers', value: 'Demo reviewer · Approved' },
     { title: 'Assignees', value: p.author.login },
     { title: 'Labels', value: 'None yet' },
     { title: 'Development', value: 'Successfully merging this pull request may close these issues.' },
@@ -264,7 +266,6 @@ export const GitHubPullRequest: React.FC<GitHubPRProps> = (p) => {
             <GHAvatar p={p.author} size={20} />
             <span style={{ fontFamily: HOST_MONO, color: GH.fg, textDecoration: 'underline', textDecorationColor: GH.border }}>{p.commit.message}</span>
             <div style={{ flex: 1 }} />
-            <span style={{ border: `1px solid ${GH.open}`, color: GH.open, borderRadius: 20, padding: '0 7px', lineHeight: '18px' }}>Verified</span>
             <span style={{ fontFamily: HOST_MONO, marginLeft: 12 }}>{p.commit.sha}</span>
           </div>
         )}
@@ -275,7 +276,7 @@ export const GitHubPullRequest: React.FC<GitHubPRProps> = (p) => {
         <div style={{ position: 'absolute', left: L.boxX, top: L.mergeY, width: L.boxW, border: `1px solid ${merged ? GH.done : GH.border}`, borderRadius: 6, boxSizing: 'border-box', background: GH.canvas, overflow: 'hidden' }}>
           {merged ? (
             <>
-              <Section icon={<Disc color={GH.done} icon="GitMerge" />} title="Pull request successfully merged and closed" sub={`You're all set. The ${p.branch} branch can be safely deleted.`} h={64} last={false}>
+              <Section icon={<Disc color={GH.done} icon="GitMerge" />} title="Pull request successfully merged and closed" sub="Illustrative merge in a demo project" h={64} last={false}>
                 <div style={{ padding: '0 16px 16px 60px', fontSize: 14, color: GH.muted }}>
                   {checks.length} successful check{checks.length === 1 ? '' : 's'}
                 </div>
@@ -286,10 +287,10 @@ export const GitHubPullRequest: React.FC<GitHubPRProps> = (p) => {
             </>
           ) : (
             <>
-              <Section icon={<Disc color={GH.openBtn} icon="Check" />} title="Changes reviewed" sub="1 approving review by reviewers with write access" h={L.reviewH} />
+              <Section icon={<Disc color={GH.openBtn} icon="Check" />} title="Changes reviewed (demo)" sub="1 approving review by reviewers with write access" h={L.reviewH} />
               <Section
                 icon={allDone ? <Disc color={GH.openBtn} icon="Check" /> : <Disc color={GH.pending} icon="Dot" />}
-                title={allDone ? 'All checks have passed' : "Some checks haven't completed yet"}
+                title={!checks.length ? 'No checks configured' : allDone ? 'All checks have passed' : "Some checks haven't completed yet"}
                 sub={allDone ? `${checks.length} successful check${checks.length === 1 ? '' : 's'}` : `${done.filter((d) => !d).length} in progress, ${done.filter(Boolean).length} successful`}
                 h={L.checksH}
               >

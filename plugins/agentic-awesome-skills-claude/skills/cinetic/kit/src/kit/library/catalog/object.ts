@@ -83,7 +83,7 @@ export const OBJECT: LibraryEntry[] = [
     subject: ['mark', 'logo'],
     mood: ['technical'],
     frames: 14,
-    summary: 'a mark of square cells assembles by trial, partial sets blinking on and off, then holds as hairline guides run out along its cell edges',
+    summary: 'a mark of square cells assembles in a seeded order, then holds as hairline guides run out along its cell edges',
     use: 'the opening or closing mark of a technical product whose mark is drawn in cells',
     caution: 'a mark of cells only, on one flat ground; DotWord spells words; checked at half size only',
     reel: { film: 'library-objects', from: 336, to: 375 },

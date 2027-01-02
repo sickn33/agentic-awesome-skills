@@ -1,9 +1,9 @@
 // Real marks and real interface icons. Never draw a look-alike of a company's logo.
 //
 //   <Brand name="gmail" />   a company or product mark, by default its real full-colour file: public/logos/<slug>.svg,
-//                            fetched in its current official form by scripts/logos.mjs (the kit ships the marks films
-//                            show most; `node scripts/logos.mjs get <name...>` adds others) and listed in src/logos.ts.
-//                            A name with no file falls back to Simple Icons' one-colour glyph (CC0 data), right only
+//                            listed by scripts/logos.mjs for review (the kit ships the marks films
+//                            show most; see `node scripts/logos.mjs --help` to add others) and listed in src/logos.ts.
+//                            A name with no file falls back to Simple Icons' one-colour glyph (check its own terms), right only
 //                            for a mark that is one colour; `node scripts/logos.mjs verify` lists those.
 //   <Icon name="Search" />   an interface glyph from Lucide (ISC) for rows, buttons and chips.
 import React from 'react';
@@ -62,7 +62,7 @@ const isNeutral = (c: string) => {
 type Ground = 'light' | 'dark';
 
 /**
- * A company or product mark, real and unaltered. By default the full-colour file the kit ships or `logos.mjs get`
+ * A company or product mark. Verify the source, variants and rights before use. By default the full-colour file the kit ships or `logos.mjs get`
  * fetched (src/logos.ts lists them); a mark drawn in black (GitHub, Notion, X, Vercel, Apple, OpenAI) takes its
  * dark-ground file with on="dark". A name with no file falls back to Simple Icons' one-colour glyph: black or white
  * by ground for a neutral mark, else the brand's own hex (`logos.mjs verify` lists these: fetch the real file).
@@ -83,6 +83,7 @@ export const Brand: React.FC<{
   style?: React.CSSProperties;
 }> = ({ name, size = 64, color = 'brand', on, file, style }) => {
   const box: React.CSSProperties = { width: size, height: size, objectFit: 'contain', flexShrink: 0, ...style };
+  if (file && !/^logos\/[a-z0-9_-]+(?:\.[a-z]+)*\.svg$/i.test(file)) throw new Error('Expected a reviewed project logo under public/logos');
   if (file) return <Img src={staticFile(file)} style={box} />;
   const asked = color === 'brand' ? null : color;
   const askedL = asked ? (asked === 'white' ? 1 : asked === 'black' ? 0 : lightness(asked)) : null;
@@ -100,12 +101,12 @@ export const Brand: React.FC<{
   }
   const ic = bySlug.get(slugify(name));
   if (!ic) {
-    throw new Error(`No mark for "${name}": fetch the official file with node scripts/logos.mjs get ${name} (it lands in public/logos and src/logos.ts; <Brand name="${name}" /> then draws it).`);
+    throw new Error(`No mark for "${name}": review the source and see node scripts/logos.mjs --help (it lands in public/logos and src/logos.ts; <Brand name="${name}" /> then draws it).`);
   }
   // Simple Icons' glyph: a neutral mark black or white by ground, a coloured one in the brand's own hex (asked by
   // name or by default), never another colour
   const own = `#${ic.hex}`;
-  const keepsOwn = !isNeutral(own) && (!asked || asked.replace('#', '').toUpperCase() === ic.hex.toUpperCase());
+  const keepsOwn = !isNeutral(own);
   const fill = keepsOwn ? own : ground === 'dark' ? '#FFFFFF' : '#000000';
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0, ...style }} role="img" aria-label={ic.title}>
@@ -153,6 +154,7 @@ export const BrandTile: React.FC<{ name: string; size?: number; bg?: string; col
 
 /** An interface icon from Lucide by its component name: Search, Calendar, Check, Mail, ... (lucide.dev/icons). */
 export const Icon: React.FC<{ name: string; size?: number; color?: string; stroke?: number; style?: React.CSSProperties }> = ({ name, size = 28, color = 'currentColor', stroke = 2, style }) => {
+  if (!Object.hasOwn(lucide, name)) throw new Error('Unknown icon');
   const C = (lucide as unknown as Record<string, React.FC<{ size?: number; color?: string; strokeWidth?: number; style?: React.CSSProperties }>>)[name];
   if (!C) throw new Error(`No Lucide icon "${name}" (see lucide.dev/icons)`);
   return <C size={size} color={color} strokeWidth={stroke} style={style} />;
@@ -160,6 +162,7 @@ export const Icon: React.FC<{ name: string; size?: number; color?: string; strok
 
 /** A squircle (superellipse, |x|^n + |y|^n = 1) path in a box from 0 to `s`: the continuous corner of a real app icon. */
 export const squirclePath = (s: number, n = 5, steps = 160) => {
+  if (!Number.isInteger(steps) || steps < 4 || steps > 4096 || ![s, n].every((v) => Number.isFinite(v) && v > 0)) throw new Error('Invalid shape');
   const r = s / 2;
   const pts: string[] = [];
   for (let i = 0; i < steps; i++) {

@@ -67,7 +67,7 @@ class HomeViewModel @Inject constructor(
             _uiState.value = HomeUiState.Loading
             getItemsUseCase()
                 .onSuccess { _uiState.value = HomeUiState.Success(it) }
-                .onFailure { _uiState.value = HomeUiState.Error(it.message ?: "Unknown error") }
+                .onFailure { _uiState.value = HomeUiState.Error("Could not load items") }
         }
     }
 }
@@ -84,6 +84,15 @@ interface ItemRepository {
 }
 
 // Implementation in data layer
+private suspend fun <T> repositoryResult(block: suspend () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.failure(failure)
+    }
+
 class ItemRepositoryImpl @Inject constructor(
     private val remoteSource: ItemRemoteDataSource,
     private val localSource: ItemLocalDataSource,
@@ -93,12 +102,12 @@ class ItemRepositoryImpl @Inject constructor(
     override fun observeItems(): Flow<List<Item>> =
         localSource.observeAll().map { mapper.toDomain(it) }
 
-    override suspend fun refreshItems(): Result<Unit> = runCatching {
+    override suspend fun refreshItems(): Result<Unit> = repositoryResult {
         val dto = remoteSource.fetchItems()
-        localSource.insertAll(mapper.toEntity(dto))
+        localSource.upsertAll(mapper.toEntity(dto))
     }
 
-    override suspend fun getItemById(id: String): Result<Item> = runCatching {
+    override suspend fun getItemById(id: String): Result<Item> = repositoryResult {
         // Example implementation fetching from local cache
         val entity = localSource.getById(id) ?: throw Exception("Item not found")
         mapper.toDomain(entity)
@@ -118,7 +127,7 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     // One-shot event handling
-    LaunchedEffect(Unit) {
+    LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
                 is HomeUiEvent.NavigateTo -> onNavigate(event.route)
@@ -229,8 +238,9 @@ class HomeViewModelTest {
         viewModel = HomeViewModel(getItemsUseCase)
 
         viewModel.uiState.test {
-            skipItems(1) // Loading
-            assertThat(awaitItem()).isEqualTo(HomeUiState.Success(items))
+            val first = awaitItem()
+            val loaded = if (first is HomeUiState.Loading) awaitItem() else first
+            assertThat(loaded).isEqualTo(HomeUiState.Success(items))
         }
     }
 }

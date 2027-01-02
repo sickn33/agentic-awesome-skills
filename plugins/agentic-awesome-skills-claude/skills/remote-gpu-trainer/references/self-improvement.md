@@ -32,7 +32,7 @@ one-offs is exactly the catalog rot this bar exists to prevent.
 |---|---|---|
 | **User/personal/host-specific** — this account's quirk, the user's preference, the usual GPU plan, "on MY box X is true" | **the host's `memory/` system** (host-specific, personal, may be ephemeral) | a `reference` / `project` / `feedback` fact, one per file, deduped |
 | **A project-level fact or recurring error the user keeps hitting on THEIR project** — a config quirk, "always run X first", a path that must be Y, an env that must be activated | a **project instructions file in the user's repo** — `CLAUDE.md` / `AGENTS.md` / `.cursorrules` (persists cross-session AND cross-tool AND for collaborators, unlike host memory) | a short imperative rule; **propose, don't auto-write** (§3) |
-| **Generalizable platform gotcha** | `profiles/<platform>.md` §7 (platform-pinned) or `references/gotchas_universal.md` (cross-platform) | `symptom → root cause → fix` + a source URL |
+| **Generalizable platform gotcha** | `profiles/<platform>.md` §7 (platform-pinned) or `references/gotchas_universal.md` (cross-platform) | `symptom → root cause → fix` + a public source URL stripped of sensitive information |
 | **Generalizable training-debug gotcha** | `references/training/<topic>.md` | same form |
 | **A correction** (a fact here is now wrong/stale) | edit that file; re-stamp its `verified <month>` | note old → new + URL |
 
@@ -45,7 +45,7 @@ Because this skill is open-source, a generalizable addition/correction is also a
 than a missing entry. Instead:
 
 - Draft the entry (`symptom → root cause → fix`, with its source) and **show it to the user for approval.**
-- For an out-of-scope or larger change, spin it off (the host's task / PR mechanism) rather than bloating
+- With explicit approval for external contact and sanitized text, spin off a larger change (the host's task / PR mechanism) rather than bloating
   the current run.
 - Apply only after the user okays it; then re-run the skill's own checks — cross-refs resolve, **no secret
   value written**, structure + TOC intact.

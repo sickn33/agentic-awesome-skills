@@ -2,7 +2,7 @@
 name: "level-design"
 description: "Engine-neutral level design with Godot checks: player metrics from the real controller, key and ability gating with a soft-lock check, and pacing."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/level-design/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/level-design/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,7 +14,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/level-design/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/level-design). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/level-design/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/level-design). Match the project’s engine version. Test the smallest playable case before integrating.
 
 A level is a sequence of intended experiences delivered through space. The order that works:
 measure the character, block out with primitives, check reachability and pacing, get playtest
@@ -40,7 +40,8 @@ movement tuning (`platformer`, the engine movement skill), enemy behaviour in th
 2. **Block out the whole level** with untextured primitives at true scale: Godot `CSGBox3D` and
    friends with `use_collision` on, Unity ProBuilder (`com.unity.probuilder`), Unreal Modeling
    Mode, or a plain grey tileset in 2D. CSG is for prototyping only; bake it with
-   `bake_static_mesh()` and `bake_collision_shape()` before shipping.
+   `bake_static_mesh()` and `bake_collision_shape()` before shipping. Bake from
+   a `call_deferred()`: in the frame CSG is added or edited, the mesh is still `null` or stale.
 3. **Write the room graph** (rooms, exits, what each exit needs, what each room grants) and the
    beat list next to the level. Both are small data files the checks below read.
 4. **Lay the critical path, then the golden path** (the route most players will take), then
@@ -49,8 +50,7 @@ movement tuning (`platformer`, the engine movement skill), enemy behaviour in th
    mechanic appears first where failure is cheap, then under pressure.
 6. **Gate with intent** using keys, abilities and one-way drops. Guide with light, leading
    lines and landmarks rather than walls.
-7. **Run the checks** (see "Check it"), fix the blockout, and only then ask the user for a
-   playtest with specific questions.
+7. **Run the checks** (see "Check it"), play the route and fix the blockout.
 8. **Dress last**, and re-run the checks after any geometry change.
 
 ## Patterns
@@ -58,5 +58,3 @@ movement tuning (`platformer`, the engine movement skill), enemy behaviour in th
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Check it · Gotchas · References

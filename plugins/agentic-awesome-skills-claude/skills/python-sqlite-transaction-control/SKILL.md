@@ -27,6 +27,8 @@ Trace a unit of work from its first SQL statement through commit or rollback. Th
 
 Identify the CPython and linked SQLite versions, the connection factory, the `autocommit` mode, and all calls that can open, commit, or roll back a transaction. Use a disposable file-backed SQLite database for persistence tests. The `autocommit` connection parameter requires Python 3.12 or later.
 
+When upgrading to [Python 3.15](https://docs.python.org/3.15/library/sqlite3.html#sqlite3.connect), check wrappers that forward positional arguments to `sqlite3.connect()`. Only `database` can still be positional. For example, change `connect(path, 10.0)` to `connect(path, timeout=10.0)`. Preserve the existing transaction mode when converting arguments.
+
 ## 1. Trace what commits the work
 
 - Map each logical unit of work to an actual connection, including helper and retry paths. `with connection:` handles commit or rollback when applicable. Its entry does not itself begin a transaction, and its exit does not close the connection.

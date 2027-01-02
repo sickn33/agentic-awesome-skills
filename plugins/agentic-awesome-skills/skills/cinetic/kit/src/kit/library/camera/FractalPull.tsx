@@ -1,8 +1,8 @@
 // FractalPull (camera, build, exit): a small grid of cells (each with a strong row stepping through it) replicates
 // outward, first into a plus of grids, then a field of them, while the camera pulls back without stopping, until the frame
-// is a fine field of cells flickering row by row: one machine becoming many.
+// is a fine field of cells shaded row by row: one machine becoming many.
 // Numbers: units of 4 x 4 cells; neighbours appear by their distance from the centre (3 f for the plus, then faster); the pull
-// from 1x to 1/5 over 46 f on an in-out (log scale); each unit's strong row steps every 3 f with its own phase.
+// from 1x to 1/5 over 46 f on an in-out (log scale); each unit's strong row steps every 12 f with its own phase.
 // Caution: one colour on a light ground; end it on a cut or a type move once the field is fine, never hold the field.
 // Catalogue: ../catalog/camera.ts; props and recipe: references/library-camera.md.
 import React from 'react';
@@ -32,6 +32,8 @@ export const FractalPull: React.FC<{
   const pitch = u * 1.35;
   const nx = Math.ceil(W / pitch / 2) + 1;
   const ny = Math.ceil(H / pitch / 2) + 1;
+  if (!Number.isInteger(cells) || cells < 1 || !(u > 0 && u <= W * 10) ||
+      (2 * nx + 1) * (2 * ny + 1) * cells ** 2 > 50000) throw new RangeError('FractalPull grid out of range');
   const cell = u / (cells + (cells - 1) * 0.75);
   const gap = cell * 0.75;
   const rects: React.ReactNode[] = [];
@@ -43,7 +45,7 @@ export const FractalPull: React.FC<{
       const ox = W / 2 + i * pitch - u / 2;
       const oy = H / 2 + j * pitch - u / 2;
       const phase = Math.floor(rand(seed * 97 + i * 31 + j * 57) * (cells + 1));
-      const strong = (Math.floor(Math.max(0, frame - at) / 3) + phase) % (cells + 1);
+      const strong = (Math.floor(Math.max(0, frame - at) / 12) + phase) % (cells + 1);
       for (let r = 0; r < cells; r++) {
         const a = r === strong ? 1 : r === strong - 1 ? 0.45 : 0.18;
         for (let c = 0; c < cells; c++) {

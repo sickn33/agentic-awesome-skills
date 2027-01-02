@@ -130,6 +130,10 @@ Even with an infinite context, asking a single model to maintain consistent qual
 
 ## Practical Guidance
 
+### Isolate the first wrong decision
+
+Replay a redacted copy of the trace with recorded tool responses. Establish whether the decisive evidence was available at the time. Hold the task fixed and vary just one factor, such as a stale summary value or the position of a correction. Score the answer, cited evidence and resulting state separately. Test the repair against a case that genuinely needs the older record.
+
 ### The Four-Bucket Approach
 
 Four strategies address different aspects of context degradation:

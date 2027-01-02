@@ -9,7 +9,7 @@
  *
  *   node prefs.mjs record --hyperframes . --key destination --value x-feed [--workflow <w>]
  *     Record one confirmed brief answer into the project tier; the same value
- *     confirmed in two different projects promotes the key to the user tier.
+ *     confirmed in two projects can promote the key with MEDIA_USE_PERSONAL=1.
  *
  * Consumption rule (references/memory.md): a remembered value becomes the
  * recommended option with a receipt — it never skips a question.

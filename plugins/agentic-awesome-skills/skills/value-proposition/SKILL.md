@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: product
 ---
@@ -108,6 +108,7 @@ Creating or testing a value proposition: the 6-part form (Who, Why, What before,
 6. Compare against competitive alternatives.
 7. Create a concise value prop statement (1-2 sentences).
 8. Develop a positioning statement for marketing use.
+9. Once the owner accepts it, record it in the product's brief, where one exists, with the segment and the proposition each marked chosen or assumed. Until then it stays in the research or the proposal.
 
 ### Domain context
 
@@ -141,4 +142,4 @@ All six parts are filled from evidence, and the statement names the alternative 
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/product/skills/value-proposition).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/product/skills/value-proposition).

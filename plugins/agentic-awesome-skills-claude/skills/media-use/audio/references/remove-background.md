@@ -1,6 +1,6 @@
 # Background Removal
 
-Make a transparent overlay (typical: a talking head over an arbitrary scene). Uses `u2net_human_seg` (Apache-2.0).
+Make a transparent overlay (typical: a talking head over an arbitrary scene). Use consented footage, check model rights, approve any setup/downloads and use new output names. Treat both transparent layers as sensitive originals. Alpha leaves hidden RGB data.
 
 ```bash
 hyperframes remove-background subject.mp4 -o transparent.webm          # default: VP9 + alpha
@@ -49,7 +49,7 @@ Putting a headline behind a presenter cutout:
 ```html
 <video
   src="presenter.mp4"
-  id="bg"
+  id="bg" class="clip" data-media-start="0"
   data-start="0"
   data-duration="6"
   data-track-index="0"
@@ -57,11 +57,11 @@ Putting a headline behind a presenter cutout:
   playsinline
 ></video>
 
-<h1 id="headline" style="z-index:2; ...">MAKE IT IN HYPERFRAMES</h1>
+<h1 id="headline" style="position:absolute; z-index:2; inset:20% 5%">MAKE IT IN HYPERFRAMES</h1>
 
 <div class="cutout-wrap" style="position:absolute; inset:0; z-index:3; opacity:0">
   <video
-    src="presenter.webm"
+    id="presenter-layer" class="clip" data-media-start="0" src="presenter.webm"
     data-start="0"
     data-duration="6"
     data-track-index="1"
@@ -112,7 +112,7 @@ Ship just the two transparent layers and let arbitrary content live between them
 ```html
 <!-- z=1 plate: surroundings opaque, subject silhouette transparent -->
 <video
-  src="plate.webm"
+  id="plate-layer" class="clip" data-media-start="0" src="plate.webm"
   data-start="0"
   data-duration="6"
   data-track-index="0"
@@ -121,12 +121,12 @@ Ship just the two transparent layers and let arbitrary content live between them
 ></video>
 
 <!-- z=2 your content lives between the layers -->
-<h1 id="headline" style="z-index:2; ...">MAKE IT IN HYPERFRAMES</h1>
+<h1 id="headline" style="position:absolute; z-index:2; inset:20% 5%">MAKE IT IN HYPERFRAMES</h1>
 
 <!-- z=3 cutout floats the subject back on top -->
 <div class="cutout-wrap" style="position:absolute; inset:0; z-index:3">
   <video
-    src="subject.webm"
+    id="subject-layer" class="clip" data-media-start="0" src="subject.webm"
     data-start="0"
     data-duration="6"
     data-track-index="1"

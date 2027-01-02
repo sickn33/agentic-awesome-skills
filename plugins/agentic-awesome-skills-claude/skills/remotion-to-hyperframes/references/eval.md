@@ -10,36 +10,38 @@ they gate translation quality.
 
 | Tool                       | Input                       | Output                                                                        |
 | -------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
-| `scripts/lint_source.py`   | Remotion source dir or file | JSON findings + exit code (0 clean, 1 has blockers)                           |
+| `scripts/lint_source.py`   | Remotion source dir or file | `--json` findings (0 no blockers, 1 blockers, 2 incomplete scan)                           |
 | `npx hyperframes diff A B` | original MP4, HF MP4        | per-frame SSIM, worst cell per frame, cuts, `worst.jpg` sheet; exit 1 on fail |
 
 Run them in this order: **lint → render → diff → (if fail) read the sheet**.
 
 ## Per-fixture flow
 
+AAS replay requires a fresh, private disposable copy of the entire bundle per run.
+Never run projects from unreviewed sources. Remove access to secrets and personal
+profiles. Review each setup script, package, output path and remote GSAP asset.
+Use the telemetry opt-outs in `SKILL.md`. Obtain approval before downloads, network
+access or rendering, including browser downloads. For render tiers install the
+reviewed dependencies separately in the selected fixture's `remotion-src/`,
+with lifecycle scripts disabled. Record and inspect the resolved lockfile.
+Set `HF_CLI` to the absolute path of the approved local CLI JavaScript entry.
+Start in `assets/test-corpus/`. Choose one command per fresh copy.
+
 ```bash
-# 1. Lint the source — blockers mean stop
-python3 ../../scripts/lint_source.py ./remotion-src/src/
-
-# 2. Generate any binary assets (T2+T3 only)
-[ -f setup.sh ] && bash setup.sh
-
-# 3. Render Remotion baseline
-cd remotion-src && npm install && npm run render
-# -> remotion-src/out/baseline.mp4
-
-# 4. Render HF translation
-cd .. && node ../../../packages/cli/dist/cli.js render hf-src/ --output hf.mp4
-# -> hf.mp4
-
-# 5. SSIM diff, gated on the tier's mean threshold only
-mkdir -p diff && node ../../../packages/cli/dist/cli.js diff ./remotion-src/out/baseline.mp4 ./hf.mp4 \
-  --min-mean 0.95 --min-p05 0 --min-cell 0 --out ./diff --json > diff/summary.json
-# -> diff/summary.json, diff/worst.jpg, diff/ssim.log
+# Lint only, eight cases, no render toolchain
+bash run.sh tier-4-escape-hatch
+# Or render and compare the title card
+bash run.sh tier-1-title-card
+# Or run all four tiers
+bash run.sh
 ```
 
-Before rendering, `npx hyperframes diff <baseline.mp4> hf-src --at 0.5,2,4.1`
-scores the project at chosen times with no render.
+The runner generates the second tier’s assets, lints the selected projects,
+renders both versions and gates the comparison on each fixture’s mean threshold.
+The other CLI checks still apply. Read `run-report.json` and each render tier’s
+`diff/summary.json`. A skip, missing tier or nonzero exit means no complete pass.
+For a preliminary check use the approved CLI’s `diff <baseline.mp4> hf-src --at 0.5,2`.
+These times sample a project and cannot establish every-frame agreement.
 
 ## Reading `diff/summary.json`
 
@@ -91,7 +93,6 @@ re-rendered on different hardware will drift.
 
 ## CI integration
 
-The fixtures are not yet wired into CI (`packages/producer/tests/` runs
-inside Docker; the skill corpus needs the same). PR 7 of the stack adds
-the orchestrator that runs all four tiers and emits an aggregated pass
-report. For now, evaluate by hand per fixture.
+Only report tiers actually run on the named fixture versions. The bundled
+runner is separate from repository CI and cannot prove an audio mix by
+comparing images. Recheck counts, timing and audio independently.

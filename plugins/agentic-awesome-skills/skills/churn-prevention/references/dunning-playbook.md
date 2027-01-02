@@ -12,13 +12,13 @@ Payment failures are one source of churn. Measure their share and recovery by in
 
 ```
 Day -30 to -7: Pre-dunning (prevent failures)
-Day 0:         Payment fails → Smart retry #1 + Email #1
-Day 1-3:       Smart retry #2 + Email #2
-Day 3-5:       Smart retry #3
-Day 5-7:       Smart retry #4 + Email #3
-Day 7-10:      Final retry + Email #4 (final warning)
-Day 10-14:     Grace period ends → Account paused/cancelled
-Day 14+:       Win-back sequence begins
+Day 0:         Confirm failure and eligibility → Email #1
+Day 1-3:       Eligible retries #1–2 + Email #2
+Day 5:         Eligible retry #3
+Day 7:         Eligible retry #4 + Email #3
+Day 10:        Final eligible retry + Email #4 (final warning)
+Day 11:        Grace period ends → Apply agreed access policy
+Day 14+:       Optional win-back only for eligible recipients
 ```
 
 ---
@@ -46,7 +46,7 @@ Update your payment method now to avoid any interruption:
 
 [Update Payment Method →]
 
-This takes less than 30 seconds.
+Use your account settings to review your billing details.
 
 — [Product] Team
 ```
@@ -90,29 +90,31 @@ For annual plans or high-value subscriptions:
 
 ### Decline Type Classification
 
+Reconcile the current invoice and payment state first, especially after timeouts. Follow the [provider decline code and advice](https://docs.stripe.com/declines/codes) before applying any schedule. Never disclose suspected fraud or stolen-card details to the customer.
+
 | Code | Type | Meaning | Retry? |
 |------|------|---------|--------|
-| `insufficient_funds` | Soft | Temporarily low balance | Yes — retry in 2-3 days |
+| `insufficient_funds` | Soft | Temporarily low balance | Only if provider advice permits |
 | `card_declined` (generic) | Unknown | Inspect decline/advice code | Follow provider advice; do not assume retryable |
-| `processing_error` | Soft | Gateway/network issue | Yes — retry within 24h |
+| `processing_error` | Soft | Gateway/network issue | Confirm the original attempt failed and follow provider advice |
 | `expired_card` | Hard | Card is expired | No — request new card |
 | `stolen_card` | Hard | Card reported stolen | No — request new card |
-| `do_not_honor` | Soft/Hard | Bank refused (ambiguous) | Try once more, then ask for new card |
+| `do_not_honor` | Soft/Hard | Bank refused (ambiguous) | Ask the customer to contact the issuer. Do not retry blindly |
 | `authentication_required` | Auth | SCA/3DS needed | Send customer to authenticate |
 
 ### Retry Schedule by Provider
 
 **Stripe (Smart Retries — recommended):**
-- Enable "Smart Retries" in Stripe Dashboard → Billing → Settings
+- Review [Smart Retries](https://docs.stripe.com/billing/revenue-recovery/smart-retries) under Billing → Revenue recovery → Retries
 - Stripe's ML model picks optimal retry timing based on billions of transactions
-- Typically 4-8 retry attempts over 3-4 weeks
+- A scheduled retry after a hard decline can increase the attempt count without creating a charge. Check the actual payment result.
 - Compare recovered revenue and customer impact against your own fixed-schedule baseline
 
 **Manual retry schedule (if no smart retries):**
 
-| Retry | Timing | Best Day/Time |
+| Retry | Timing | Example consideration |
 |-------|--------|--------------|
-| 1 | Day 1 (24h after failure) | Morning, same day of week as original |
+| 1 | Day 1 (24h after failure) | After confirming the previous attempt failed |
 | 2 | Day 3 | Try a different time of day |
 | 3 | Day 5 | After typical payday (1st, 15th) |
 | 4 | Day 7 | Morning of the next business day |
@@ -127,6 +129,8 @@ For annual plans or high-value subscriptions:
 ---
 
 ## Dunning Email Sequence
+
+Use verified deadlines, consequences and remaining actions for the current invoice. Send payment notices only to the authorized billing contact. Replace placeholders with actual policy and remove every unsupported promise.
 
 ### Email 1: Payment Failed (Day 0)
 
@@ -144,8 +148,7 @@ This happens sometimes — usually a quick card update fixes it.
 
 [Update Payment Method →]
 
-Your access isn't affected yet. We'll retry automatically, but
-updating your card is the fastest fix.
+Review your payment status and any scheduled retries in billing settings.
 
 Need help? Just reply to this email.
 
@@ -166,9 +169,7 @@ $[amount] payment for [Product].
 
 [Update Payment Method →]
 
-Takes less than 30 seconds. Your [data/projects/team access]
-is safe, but we'll need a valid payment method to keep your
-account active.
+Your current access continues until [verified date].
 
 Questions? Reply here and we'll help.
 
@@ -180,7 +181,7 @@ Questions? Reply here and we'll help.
 **Tone:** Direct, clear consequences.
 
 ```
-Subject: Your [Product] account will be paused in 3 days
+Subject: Your [Product] account will be paused on [date]
 
 Hi [Name],
 
@@ -196,8 +197,7 @@ paused and you'll lose access to:
 
 [Update Payment Method Now →]
 
-Your data won't be deleted — you can reactivate anytime by
-updating your payment method.
+Your data is retained under [actual policy]. See [reactivation terms].
 
 — [Product] Team
 ```
@@ -217,12 +217,10 @@ due, and your account will be paused tomorrow ([date]).
 [Update Payment Method →]
 
 After pausing:
-• Your data is saved for [90 days]
-• You can reactivate anytime
-• Just update your card to restore access
+• Your data is saved for [verified retention period]
+• See [reactivation conditions and deadline]
 
-If you intended to cancel, no action needed — your account
-will be paused automatically.
+To cancel, use [direct cancellation link]. Pausing does not cancel your plan.
 
 — [Product] Team
 ```
@@ -235,10 +233,10 @@ will be paused automatically.
 
 | Setting | Recommendation |
 |---------|---------------|
-| Duration | 7-14 days after final retry |
+| Duration | 11 days from first confirmed failure in this example |
 | Access | Degraded (read-only) or full access |
 | Visibility | In-app banner: "Payment past due — update to continue" |
-| Retry | Continue background retries during grace |
+| Retry | Use one approved schedule. Stop after the final attempt or earlier on success, cancellation or ineligibility. |
 | Communication | Dunning emails continue |
 
 ### Access Degradation Options
@@ -278,9 +276,9 @@ Verify signatures over raw webhook bodies, reject wrong account/tenant, deduplic
 ### Stripe
 
 **Enable Smart Retries:**
-1. Dashboard → Settings → Billing → Subscriptions and emails
+1. Dashboard → Billing → Revenue recovery → Retries
 2. Enable "Smart Retries" under retry rules
-3. Set failed payment emails in Dashboard → Settings → Emails
+3. Review failed payment notices and prevent duplicates with app-generated emails
 
 **Custom retry rules (if not using Smart Retries):**
 ```
@@ -291,8 +289,8 @@ Final:   Mark subscription as unpaid after last retry
 ```
 
 **Webhook events to handle:**
-- `invoice.payment_failed` — trigger dunning
-- `invoice.paid` — cancel dunning, restore access
+- `invoice.payment_failed` — check the current invoice and eligibility for dunning
+- `invoice.paid` — stop reminders for that invoice. Restore access only after [matching the active subscription and entitlement](https://docs.stripe.com/billing/subscriptions/webhooks)
 - `customer.subscription.updated` — status changes
 - `customer.subscription.deleted` — final cancellation
 
@@ -343,7 +341,7 @@ Don't rely on email alone. Show payment failures in the app:
 ```
 
 **Rules:**
-- Show on every page load during dunning period
+- Show only to authorized billing users while the invoice is still due
 - Allow dismiss (but show again next session)
 - Direct link to payment update (fewest clicks possible)
 - Don't block the product — let them continue using it
@@ -380,7 +378,7 @@ Use unique invoices/payment obligations and a defined observation window; attemp
 | Time to recovery | Days from failure to successful payment | <5 days |
 | Pre-dunning prevention rate | Prevented failures / Expected failures | 20-30% |
 | Dunning email open rate | Opens / Sent per email | 60%+ |
-| Dunning email click rate | Clicks / Opens per email | 30%+ |
+| Dunning email click rate | Unique recipients clicking / Delivered messages per send | 30%+ |
 | Revenue recovered (monthly) | Sum of recovered payment amounts | Track trend |
 | Revenue lost to involuntary churn | Sum of outstanding unrecovered amounts for the cohort | Track trend |
 
@@ -388,7 +386,7 @@ Use unique invoices/payment obligations and a defined observation window; attemp
 
 **By company stage:**
 
-| Stage | Typical Involuntary Churn | Target After Optimization |
+| Stage | Hypothetical Involuntary Churn | Target After Optimization |
 |-------|--------------------------|--------------------------|
 | Early (< $1M ARR) | 3-5% of MRR/month | 1-2% |
 | Growth ($1-10M ARR) | 2-4% of MRR/month | 0.5-1.5% |

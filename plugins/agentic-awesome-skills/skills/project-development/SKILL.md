@@ -219,6 +219,10 @@ Build for change:
 
 ## Practical Guidance
 
+### Choose safe restart points
+
+For a small pilot, keep one accepted item, a near miss and an ambiguous input. Interrupt a batch after a partial write and verify that recovery checks the input revision and output completeness before reuse. Compare the deterministic baseline and model pipeline on accepted items, critical errors, total spend and tail latency. Set a limit on in-flight calls before scaling.
+
 ### Project Planning Template
 
 1. **Task Analysis**

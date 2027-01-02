@@ -59,7 +59,7 @@ reel range (`library --show` prints it) renders them all in one still, where eve
    the film's source imports and how often each is placed, a LOOK line when it imports none and one when a type or turn
    piece is placed more than twice.
 3. **Adapt, do not paste.** Every piece is deterministic by frame and takes its content, colours, sizes and timing as
-   props: give it this film's real content (names, data, the product's own surfaces), its palette and its type voice,
+   props: give it approved content or labelled fictional demo data, its palette and its type voice,
    and set its frames from the film's timeline `T`. Turns and UI pieces also take `speed`.
 4. **Vary what recurs.** One turn of a kind in a film; a move appears at most twice, and differently the second time
    ([devices](film-grammar.md#devices)).
@@ -157,7 +157,7 @@ The join classes are in [film-grammar.md](film-grammar.md#joins); every turn's `
 | a colour field | `PixelStair` (the next ground arrives as cells in the old picture's tints); `FrameCollapse` (the frame shrinks to a panel on the brand field); `BlockOut` (a block of the line's width covers the frame); `TiltLift` (the next ground floods up behind a rising card); `PixelIris` (a ring of pixels onto a brand scene) |
 | the motion | `VelocityCut` (the speed doubles each frame, the next brakes); `WhipGate` (a whip with a two-frame gate, one ground tone); `Shove` (the old scene shoved off in bands); `SlideOff` (a line slides off into a shot moving the same way); `TiltScroll` (a page rushes up into the cut) |
 | a held layer | `TileFlood` (the objects stay while the ground floods); `ExposureRamp` (the same world brightens under a moving camera); `FloorTilt` (the ground under a line tilts into a floor); `PullReveal` (the thing stays as the camera pulls back to its world) |
-| nothing: a hard cut on the music | `GlitchCut` (the picture breaks for a few frames, once); `Interleave` (old and new alternate on single frames, the old scene's own material); `StampHop` (box hops on the beats); `BackdropSwap` (the backdrop hard-cuts every five frames under a held phone) |
+| nothing: a hard cut on the music | `GlitchCut` (the picture breaks for a few frames, once); `Interleave` (one mosaic before a cut); `StampHop` (box hops on the beats); `BackdropSwap` (the backdrop changes every twelve frames under a held phone) |
 
 ### Showing the product at work
 
@@ -296,12 +296,12 @@ registry: every category's folder, catalogue file, reel and doc already exist an
 3. **its catalogue file**, `src/kit/library/catalog/<category>.ts`, one entry appended;
 4. **its reel's segment list**, `SEGMENTS` in `src/films/library/Reel<Name>.tsx`, one segment appended (with its demo
    beside it in the same file);
-5. **its doc**, `references/library-<category>.md`: its hand-written section; `node scripts/library-docs.mjs` writes the
+5. **its doc** in the original kit checkout, `references/library-<category>.md`: its hand-written section; `node scripts/library-docs.mjs --write` writes the
    tables in the same file.
 
 The checklist:
 
-- [ ] **Measured from a strip of the source.** `frames.mjs strip <source.mp4> --at <s> --dur 1.5 --fps 30` over the
+- [ ] **Measured from a strip of the source.** `frames.mjs strip <source.mp4> --at <s> --dur 1 --fps 30` over the
       move; write its numbers in frames (lengths, distances, curves, sizes) before writing code.
 - [ ] **Built** in its piece file, opening with the header, using the common prop names, its size from
       `useVideoConfig()`, seeded randomness; exported from its folder's `index.ts`. Helpers two of the category's pieces
@@ -314,10 +314,10 @@ The checklist:
 - [ ] **Its join image clean on every frame** when it crosses a cut (`frames.mjs joins --film <reel> --at <frame>`):
       nothing of the old scene left once the new one has landed, nothing a frame late; and its strip clean
       (`library --strip <Name>`).
-- [ ] **`node scripts/library-docs.mjs`** writes its section file's tables; add its hand-written section there (props,
+- [ ] **`node scripts/library-docs.mjs --write`** writes its section file's tables; add its hand-written section there (props,
       numbers, caution, one usage line in a `tsx` block); `library-docs.mjs --check` (the catalogue, the exports, the
       segments and the docs agree), `library-props.mjs --check` (every prop a usage line names exists) and
-      `npx tsc --noEmit` pass.
+      `npm run check` pass.
 
 A new subject, purpose or mood value is the one change outside these files: add it to the type in
 `src/kit/library/catalog/types.ts` (the check names it).

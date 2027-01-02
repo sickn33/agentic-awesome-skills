@@ -39,8 +39,7 @@ What to leave alone. This is the field that prevents scope creep — spend real 
 The project's ACTUAL commands, copied from its CLAUDE.md / AGENTS.md / Makefile / package.json.
 Do not invent these.
 
-    node test/relay-smoke.mjs
-    npx skills add . --list
+    <reviewed project gate commands, for the orchestrator to run separately>
 
 # Constraints
 Anything non-negotiable: dependency limits, style rules, files that must not be touched,
@@ -55,7 +54,7 @@ End your final message with:
 
 # You will not commit
 Do not run `git commit`, `git push`, or any command that writes to `.git`.
-The orchestrator reviews the diff and commits.
+The orchestrator reviews the diff and commits only when authorized.
 ```
 
 ## The rules that actually matter
@@ -89,7 +88,7 @@ enumerate it.
 
 ## For a read-only run
 
-A `--read-only` dispatch runs in ZCode's `plan` mode, which refuses edits. Briefs for these runs
+A `--read-only` dispatch runs in ZCode's `plan` mode. Enforce isolation at the host level. Briefs for these runs
 should ask for a deliverable **in the final message**, since no files will change:
 
 ```markdown

@@ -7,7 +7,8 @@
 // solid tiles in the brand colour, at most one icon.
 // Catalogue: ../catalog/ui.ts; props and recipe: references/library-ui.md.
 import React from 'react';
-import { Img, staticFile, useVideoConfig } from 'remotion';
+import { localMedia } from '../../media';
+import { Img, useVideoConfig } from 'remotion';
 import { Icon } from '../../icons';
 import { at, ease, mix } from '../../motion';
 import { type Look, useUiFrame, withPace } from './_shared';
@@ -91,7 +92,7 @@ const BentoFlyInner: React.FC<{
               justifyContent: 'center',
             }}
           >
-            {t.src && <Img src={staticFile(t.src)} style={{ position: 'absolute', left: -1, top: -1, width: 'calc(100% + 2px)', height: 'calc(100% + 2px)', objectFit: 'cover' }} />}
+            {t.src && <Img src={localMedia(t.src)} style={{ position: 'absolute', left: -1, top: -1, width: 'calc(100% + 2px)', height: 'calc(100% + 2px)', objectFit: 'cover' }} />}
             {t.icon && <Icon name={t.icon} size={side * 0.3} color={L.accentInk} stroke={1.8} />}
             {t.node}
           </div>

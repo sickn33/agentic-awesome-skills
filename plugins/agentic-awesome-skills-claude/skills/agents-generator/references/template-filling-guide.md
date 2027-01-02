@@ -42,7 +42,7 @@ Numbered steps with **real function names**: `detectPlatform()` not "validate in
 
 ### `{{ESSENTIAL_COMMANDS}}`
 
-Only commands whose **script key exists** in `package.json`. Use `{pm} run <key>` or `{pm} <key>` format matching the package manager. If a script is missing, omit that row — don't invent commands. Core rows: dev, build, lint, test, test:run, test:coverage, and quality tool (doctor/lint-staged) if present.
+Only commands whose **script key exists** in `package.json`. Use `{pm} run <key>` format matching the package manager. If a script is missing, omit that row — don't invent commands. Core rows: dev, build, lint, test, test:run, test:coverage, and quality tool (doctor/lint-staged) if present.
 
 ### `{{TEST_COUNT}}`
 

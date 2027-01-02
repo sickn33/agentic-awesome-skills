@@ -71,15 +71,15 @@ Candidate events to select by decision need, not a mandate to collect everything
 | content_created | User created content | content_type |
 | content_edited | User modified content | content_type |
 | content_deleted | User removed content | content_type |
-| search_performed | In-app search | query, results_count |
-| settings_changed | Settings modified | setting_name, new_value |
+| search_performed | In-app search | search_category, results_count |
+| settings_changed | Settings modified | setting_category |
 | invite_sent | User invited others | invite_type, count |
 
 ### Errors & Support
 
 | Event Name | Description | Properties |
 |------------|-------------|------------|
-| error_occurred | Error experienced | error_type, error_message, page |
+| error_occurred | Error experienced | error_type, error_code, page_category |
 | help_opened | Help accessed | help_type, page |
 | support_contacted | Support request made | contact_method, issue_type |
 | feedback_submitted | User feedback given | feedback_type, rating |
@@ -121,7 +121,7 @@ Candidate events to select by decision need, not a mandate to collect everything
 |------------|-------------|------------|
 | product_viewed | Product page viewed | product_id, product_name, category, price |
 | product_list_viewed | Category/list viewed | list_name, products[] |
-| product_searched | Search performed | query, results_count |
+| product_searched | Search performed | search_category, results_count |
 | product_filtered | Filters applied | filter_type, filter_value |
 | product_sorted | Sort applied | sort_by, sort_order |
 
@@ -189,22 +189,19 @@ Candidate events to select by decision need, not a mandate to collect everything
 
 ## Event Properties (Parameters)
 
-### Standard Properties to Include
+### Optional properties subject to approval
 
 **User Context:**
 ```
-user_id: "12345"
 user_type: "free" | "trial" | "paid"
-account_id: "acct_123"
 plan_type: "starter" | "pro" | "enterprise"
 ```
 
 **Session Context:**
 ```
-session_id: "sess_abc"
 session_number: 5
 page: "/pricing"
-referrer: "https://google.com"
+referrer_category: "search"
 ```
 
 **Campaign Context:**

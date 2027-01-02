@@ -1,4 +1,4 @@
-// VSCodeWindow (host, build): a VS Code window as it looks today, Dark Modern or Light Modern, the code written line
+// VSCodeWindow (host, build): an illustrative VS Code window, Dark Modern or Light Modern, the code written line
 // by line and highlighted.
 // Numbers: 960 x 540 VS Code px drawn at scale 2; 13 px UI, 14 px code; `perLine` frames a line when writing.
 // Caution: write the code the product would write, 15-25 lines; keep the lines that are read short.
@@ -15,14 +15,24 @@ const STORAGE = /^(const|let|var|function|type|interface|class|new|extends|async
 
 /** Colour one line of code the way VS Code's default themes colour TypeScript, JSX, JSON, CSS and Python. */
 export const vsTokens = (line: string, theme: VSTheme, depth0 = 0): { tokens: Array<{ t: string; c: string }>; depth: number } => {
+  if (line.length > 4096) throw new RangeError('Use short code lines in the editor demo');
   const T = theme.tok;
   const out: Array<{ t: string; c: string }> = [];
   let depth = depth0;
   const re = /(\/\/.*$|(?<=^\s*)#.*$|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`|<\/?[A-Za-z][\w.]*|\/?>|\b\d[\d_.]*\b|\b[A-Za-z_$][\w$]*\b|[{}()[\]]|\s+|.)/g;
   const parts = line.match(re) ?? [];
+  const following: string[] = [];
+  let token = '';
+  for (let i = parts.length - 1; i >= 0; i--) {
+    following[i] = token;
+    if (parts[i].trim()) token = parts[i];
+  }
+  let previous = '';
+  const jsx = /<[A-Za-z]/.test(line);
   parts.forEach((s, i) => {
-    const next = parts.slice(i + 1).find((x) => !/^\s+$/.test(x)) ?? '';
-    const prev = parts.slice(0, i).reverse().find((x) => !/^\s+$/.test(x)) ?? '';
+    const next = following[i];
+    const prev = previous;
+    if (s.trim()) previous = s;
     let c = T.text;
     if (/^(\/\/|#)/.test(s)) c = T.comment;
     // a JSON key is a property (the variable colour), its value a string
@@ -37,7 +47,7 @@ export const vsTokens = (line: string, theme: VSTheme, depth0 = 0): { tokens: Ar
     else if (CONTROL.test(s)) c = T.control;
     else if (STORAGE.test(s)) c = T.storage;
     else if (/^[A-Za-z_$]/.test(s)) {
-      if (next === '=' && /<[A-Za-z]/.test(line) && !/^(const|let|var)$/.test(prev)) c = T.attr;
+      if (next === '=' && jsx && !/^(const|let|var)$/.test(prev)) c = T.attr;
       else if (next === '(') c = T.fn;
       else if (/^[A-Z]/.test(s)) c = T.type;
       else c = T.variable;
@@ -103,7 +113,7 @@ export const vsCodeGeometry = (p: Pick<VSCodeProps, 'files' | 'scale' | 'codeSiz
 };
 
 /**
- * VSCodeWindow: a VS Code window as it looks today: the title bar with the menu, the command centre and the layout
+ * VSCodeWindow: an illustrative VS Code window: the title bar with the menu, the command centre and the layout
  * controls, the activity bar, the explorer, the tabs, the breadcrumb, the editor with line numbers, syntax colours and
  * coloured bracket pairs, the status bar. Dark Modern (VS Code's default) or Light Modern. `revealAt` writes the code
  * line by line; `highlights` grow selection bands; `children` sit over the editor (a VSCodeNotice).
@@ -122,6 +132,7 @@ export const VSCodeWindow: React.FC<VSCodeProps> = (p) => {
   const tabsH = 35;
   const crumbH = 22;
   const statusH = 22;
+  if (p.code.length > 1000 || (p.perLine !== undefined && (!Number.isInteger(p.perLine) || p.perLine < 1))) throw new RangeError('Invalid editor demo size or timing');
   const lang = (p.tabs.find((t) => t.active)?.name ?? '').split('.').pop() ?? '';
   const langName: Record<string, string> = { tsx: 'TypeScript JSX', ts: 'TypeScript', js: 'JavaScript', jsx: 'JavaScript JSX', json: 'JSON', css: 'CSS', py: 'Python', md: 'Markdown' };
   const shown = p.revealAt === undefined ? p.code.length : Math.max(0, Math.min(p.code.length, Math.floor((frame - p.revealAt) / (p.perLine ?? 1)) + 1));
@@ -132,7 +143,7 @@ export const VSCodeWindow: React.FC<VSCodeProps> = (p) => {
     depth = r.depth;
     return r.tokens;
   });
-  const status = { branch: 'main', problems: [0, 0] as [number, number], right: ['Ln 12, Col 8', 'Spaces: 2', 'UTF-8', 'LF', langName[lang] ?? 'Plain Text'], ...p.status };
+  const status = { branch: 'main', problems: [0, 0] as [number, number], right: [`Ln ${(p.lineStart ?? 1) + (p.activeLine ?? 0)}, Col 1`, 'Spaces: 2', 'UTF-8', 'LF', langName[lang] ?? 'Plain Text'], ...p.status };
   const ui: React.CSSProperties = { fontFamily: HOST_FONT, color: th.fg };
   return (
     <div style={{ width: W * s, height: H * s, ...p.style }}>

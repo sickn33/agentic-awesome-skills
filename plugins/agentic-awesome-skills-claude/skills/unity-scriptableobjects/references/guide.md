@@ -18,33 +18,40 @@ public static class WeaponAssets
         if (!AssetDatabase.IsValidFolder("Assets/Data"))
             AssetDatabase.CreateFolder("Assets", "Data");
 
+        const string path = "Assets/Data/Pistol.asset";
+        if (!AssetDatabase.IsValidFolder("Assets/Data") || System.IO.File.Exists(path) ||
+            System.IO.File.Exists(path + ".meta") || AssetDatabase.LoadMainAssetAtPath(path))
+        {
+            Debug.LogWarning("Cannot safely create the default asset. Check the folder and existing files.");
+            return;
+        }
         var pistol = ScriptableObject.CreateInstance<WeaponData>();
         pistol.displayName = "Pistol";
         pistol.damage = 10;
-        AssetDatabase.CreateAsset(pistol, "Assets/Data/Pistol.asset");   // writes .asset and .meta
-        AssetDatabase.SaveAssets();
+        AssetDatabase.CreateAsset(pistol, path);   // writes .asset and .meta
+        AssetDatabase.SaveAssetIfDirty(pistol);
     }
 }
 ```
 
 To change an existing asset from editor code, load it with
 `AssetDatabase.LoadAssetAtPath<WeaponData>(path)`, set the fields, call
-`EditorUtility.SetDirty(asset)` and then `AssetDatabase.SaveAssets()`; without `SetDirty` the
+`EditorUtility.SetDirty(asset)` and then `AssetDatabase.SaveAssetIfDirty(asset)`; without `SetDirty` the
 change is lost on the next reload.
 
 ## Verify
 
-- **No Editor needed:** an SO asset is YAML. Each `.asset` has a `MonoBehaviour:` document
+- **No Editor needed:** with text serialization, each `.asset` has a `MonoBehaviour:` document
   with `m_Script: {fileID: 11500000, guid: ..., type: 3}`, `m_Name`, and one line per
-  serialized field (`damage: 10`). Grep the values, and run `unity-csharp-scripting`'s
-  `check_unity_project.py` to confirm every `m_Script` GUID resolves to a script.
+  serialized field (`damage: 10`). Match each `m_Script` GUID to exactly one script metadata file and verify its class. Use the Inspector for binary assets.
 - **Unity CLI with a ready Editor:** read the loaded value back:
   `unity command script eval --code 'return AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Pistol.asset").damage;'`
 - **Tests:** an EditMode test can load the asset with `AssetDatabase.LoadAssetAtPath` and
   assert its values, or exercise an event channel with `ScriptableObject.CreateInstance`
   (setup in `unity-csharp-scripting`).
-- **Play-mode reset:** ask the user to enter and leave Play mode twice and report whether the
-  values shown on the asset in the Inspector changed.
+- **Play-mode reset.** On a test copy, record the serialized fields. Enter and leave
+  Play mode twice, exercise the feature each time and compare with the starting values.
+  Check for duplicate event delivery when domain reload is disabled.
 
 ## Gotchas
 
@@ -52,8 +59,9 @@ change is lost on the next reload.
   Editor (not across launches of a build). Keep mutable state in `[NonSerialized]` fields and
   reset it.
 - **The `OnEnable` reset stopped working.** With Reload Domain off (the default for new
-  projects from Unity 6.6), loaded SOs are not recreated on Play, so `OnEnable` does not
-  run. Also reset on `EditorApplication.playModeStateChanged` (pattern 2) or from a static
+  projects from Unity 6.6, and in 6.7 also for projects made with `-createProject` or from a
+  script), loaded SOs are not recreated on Play, so `OnEnable` does not run. Also reset on
+  `EditorApplication.playModeStateChanged` (pattern 2) or from a static
   `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method.
 - **Renaming a field wipes the data in every asset.** Add
   `[UnityEngine.Serialization.FormerlySerializedAs("oldName")]` when you rename.
@@ -71,19 +79,20 @@ change is lost on the next reload.
 
 ## References
 
-- Read [`references/event-channels.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-scriptableobjects/references/event-channels.md) when adding an event channel (a `GameEvent` SO with
+- Read `references/event-channels.md` when adding an event channel (a `GameEvent` SO with
   listeners, typed payloads) or a runtime set that replaces `FindObjectsByType` scans.
 
 ## Related skills
 
-- `unity-csharp-scripting`: the MonoBehaviours that use these assets, tests and the `.meta`
-  checker.
+- `unity-csharp-scripting`: the MonoBehaviours that use these assets and their tests.
 - `save-systems`: writing progress to disk.
 - `card-game`, `rpg`, `survival-crafting`: genres built on SO data.
 
 ## Version notes
 
-Last verified: 2026-11-11, against Unity 6000.3.28f1.
+Last verified: 2026-11-11, against Unity 6000.3.28f1. On 2026-12-16 the Play mode default
+was checked against the Unity 6.6 and 6.7 manuals and the 6000.7.0f1 release notes, and the
+APIs named here against the 6000.7.0f1 C# reference source. No Unity Editor was run.
 
 - Manual: "ScriptableObject" and "Enter Play mode with domain reload disabled"
   (https://docs.unity.com/en-us/engine/6000.3/manual), Scripting API `ScriptableObject`,

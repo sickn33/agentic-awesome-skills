@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,8 +12,9 @@ const refusing = `data:text/javascript,globalThis.fetch = async () => new Respon
   JSON.stringify({ error: { code: "voice_not_found", message: "Voice not found: vc_gone" } }),
 )}, { status: 404, headers: { "content-type": "application/json" } });`;
 
-test("a refused speech prints HeyGen's own message, so a caller can act on it", () => {
-  const dir = mkdtempSync(join(tmpdir(), "heygen-tts-"));
+test("a refused speech exposes its status without provider text or private voice ID", (t) => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "heygen-tts-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const run = spawnSync(
     process.execPath,
     ["--import", refusing, script, "Hello", "--voice", "vc_gone", "-o", join(dir, "out.mp3")],
@@ -29,10 +30,7 @@ test("a refused speech prints HeyGen's own message, so a caller can act on it", 
     },
   );
   assert.equal(run.status, 1);
-  assert.match(run.stderr, /✗ heygen-tts: Voice not found: vc_gone\n/);
-  assert.doesNotMatch(
-    run.stderr,
-    /HTTP 404|"error"/,
-    "HeyGen's message alone, not the raw response",
-  );
+  assert.match(run.stderr, /^HeyGen HTTP 404\r?\n$/);
+  assert.doesNotMatch(run.stdout + run.stderr, /Voice not found|vc_gone|voice_not_found|"error"/);
+  assert.equal(existsSync(join(dir, "out.mp3")), false);
 });

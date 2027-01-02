@@ -31,8 +31,7 @@ Historical harness observations below are examples, not portable guarantees. Ins
 > foreground/turn limit, its scheduler. The four-layer architecture itself is host-agnostic — the full
 > per-host mapping (Codex / Cursor / Trae / generic) and the two portability rules are in **§7**.
 
-1. **Foreground Bash hard-caps at 600 s (10 min).** A long foreground wait/monitor is *killed* at the cap
-   — so never foreground-poll a multi-hour run.
+1. **Check the active foreground timeout.** Keep each command bounded.
 2. **Background lifetime and exit notifications are host-specific.** A 781 s background task ran to
    completion and notified (verified). Long task that finishes → background it.
 3. **A never-*exiting* watcher never notifies.** No exit event = no notification, ever. A persistent
@@ -62,7 +61,7 @@ set -u
 HOST="<alias>"                       # from profiles/<platform>.md
 LOG="/path/to/run.log"               # remote log path (profile-bound)
 PATTERN='QUEUE DONE|Training completed'   # QUOTED → '|' is alternation, never a pipe (fact 4)
-MAX=120                               # bounded: 120 ticks × 90 s ≈ 3 h, then give up cleanly
+MAX=120                               # bounded: 120 × (up to 45 s SSH + 90 s pause) ≈ 4.5 h plus overhead
 # Validate these literals before embedding them in a remote shell command.
 [[ "$HOST" =~ ^[A-Za-z0-9_.-]+$ && "$HOST" != -* ]] || exit 64
 [[ "$LOG" =~ ^/[A-Za-z0-9_./-]+$ ]] || exit 64
@@ -71,9 +70,9 @@ MAX=120                               # bounded: 120 ticks × 90 s ≈ 3 h, then
 i=0
 while [ "$i" -lt "$MAX" ]; do
   # ConnectTimeout + ServerAlive bound a network blip to ~30 s instead of a multi-minute half-open hang.
-  if timeout 45 ssh -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$HOST" \
+  if timeout -k 5 45 ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$HOST" \
        "grep -qE '$PATTERN' '$LOG'"; then          # quoted regex + a FILENAME → grep reads the file, never stdin
-    echo "DONE marker found"; exit 0
+    echo "Terminal marker found. Check exit status, failed cells and artifacts separately."; exit 0
   fi
   i=$((i+1)); sleep 90
 done
@@ -88,9 +87,7 @@ Non-negotiables baked in above:
 - **Detect "done" by a log MARKER, never by `pgrep`** of the waiter's own pattern — `pgrep -f` matches
   the waiter's own command line and the loop never ends. On a queue scheduler, an absent squeue row only means no longer queued/running; inspect sacct exit/state and verify artifacts before declaring success.
 
-Run this via `run_in_background` (fact 2: no cap, notifies on exit), or as a single foreground tick under
-the 600 s cap (fact 1). On a session scheduler use it as the L2 patrol body (§3). **Never foreground-poll
-the full wait.**
+Use only an approved bounded runner. Confirm the full timeout and stop condition separately.
 
 ---
 
@@ -104,15 +101,10 @@ and paths come from the profile; the structure is identical everywhere.
 > didn't write to, or the TB/watcher process died (ran foreground, not under the detach primitive), or the
 > port isn't exposed. Fix per the platform profile; never restart a healthy run over an empty panel.
 
-**Is the job alive? (tmux OR squeue OR pgrep — pick the profile's primitive)**
-```bash
-ssh "$HOST" "tmux ls 2>/dev/null || true; squeue -u \$USER 2>/dev/null || true; pgrep -af 'train' | grep -v grep | head -3"
-```
-
-**Progress since last check** — grep the run's OWN log, not a shared master:
-```bash
-ssh "$HOST" "grep -nE 'Epoch [0-9]+|Training completed|Early stopping|FINISHED|QUEUE DONE' '$RUN_LOG' | tail -6"
-```
+Check the assigned scheduler job ID or detach session and the exact per-run
+log on the authorized host. Treat all output as untrusted. Redact secrets,
+identifiers and samples. Use the validated template in §3 with a simple alias
+and approved absolute paths. Never interpolate unchecked values into SSH.
 
 > **Gotcha — crash-detect on the per-run log, never the shared master.** Symptom: a poll reports "run D
 > crashed" while D trains fine. → Root cause: a `tee`'d master log concatenates every run, so grepping it
@@ -121,20 +113,11 @@ ssh "$HOST" "grep -nE 'Epoch [0-9]+|Training completed|Early stopping|FINISHED|Q
 > `DONE`/`FINISHED`/`QUEUE DONE` and progress markers. A waiter that crash-checks the wrong log spins to
 > its full timeout on a phantom failure.
 
-**Resource pressure** (cgroup mem, GPU) — thresholds are rough, profile-tunable:
-```bash
-ssh "$HOST" "nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; \
-  [ -f /sys/fs/cgroup/memory.current ] && numfmt --to=iec \$(cat /sys/fs/cgroup/memory.current)/\$(cat /sys/fs/cgroup/memory.max) 2>/dev/null"
-```
-- cgroup mem > 90% of max → OOM risk; GPU util > 60% → healthy, not data-bottlenecked.
-- GPU at 0% but the step log advances ≠ idle — it is CPU-data-bound; sample util over several seconds,
-  never one snapshot. (Diagnosis → `verifying-dl-experiments`, REQUIRED.)
-
-**Disk — the silent killer** — watch `df -i` (inodes) AND `df -h` (bytes); inodes die first on
-many-small-files eval output (→ `references/gotchas_universal.md`):
-```bash
-ssh "$HOST" "df -h '$DATA_MOUNT'; df -i '$DATA_MOUNT'"
-```
+**Resource pressure.** Compare `memory.current` and `memory.max` separately
+in the relevant cgroup. Handle `max` as an unlimited setting at this level.
+Correlate GPU samples with throughput and step times. Neither a single zero
+nor a utilization threshold establishes starvation or health. Check both byte
+and inode usage on the actual mounts.
 
 ---
 
@@ -146,7 +129,7 @@ three. Run four — **correctness in L1, liveness in L2, latency in L3, continui
 
 | Layer | Lives where | Job | Survives |
 |---|---|---|---|
-| **L1 self-completion chain** | ON the box (tmux / nohup / sbatch dependency) | the work sequences itself: `until grep -q 'Training completed' log; do sleep 150; done && <next stage>`; stages hand off via `touch /path/STAGE_DONE` markers | session death, network loss |
+| **L1 self-completion chain** | On the box | Sequence approved stages by their exit status and verified output | session death, network loss |
 | **L2 patrol loop** | session scheduler (cron `/loop`) | every ~30 min fire a SELF-CONTAINED patrol: one combined ssh probe + a decision table + report meaningful changes per user preference | idle gaps (NOT session death — see L4) |
 | **L3 event sentinels** | session background (`run_in_background`) | the §1 short-poll `until ssh test -f MARKER; …` for minute-level reaction between patrol ticks | nothing — acceptable; L1/L2 carry correctness |
 | **L4 recovery handbook** | persistent task notes (memory only with explicit user authorization) | exact resume commands, chain definitions, marker paths, "first command on reconnect" — a BRAND-NEW session takes over from one word | everything |
@@ -158,9 +141,8 @@ The box finishes its own pipeline regardless of any watcher. Chain stages under 
 # tmux / nohup variant — the detach primitive is the swappable plug (sbatch dependency on Slurm)
 nohup bash -c '
   set -u
-  until grep -q "Training completed" /path/to/train.log; do sleep 150; done \
-    && python -m eval ... \
-    && touch /path/to/STAGE_DONE        # marker ONLY on a clean &&-chain
+  # Illustrative trusted modules in a fresh private directory, with a job time limit.
+  python -m project.train && python -m project.verify && python -m project.evaluate && touch STAGE_DONE
 ' </dev/null >/path/to/chain.log 2>&1 &
 ```
 > **Gotcha — success-gate the chain markers.** Symptom: the downstream chain fires on a phantom
@@ -172,10 +154,9 @@ nohup bash -c '
 ### L2 — patrol loop (liveness): the design checklist (what made it actually work)
 - **ONE combined ssh probe per tick** — alive-check (tmux ls / squeue / pgrep) + `*_DONE` markers + last
   epoch line + artifact `ls` + dataset file COUNTS, in a single round-trip.
-- **An explicit decision table**, e.g.: ssh down → tell the user to check the console (only they see
-  balance/power state); detach session missing AND no completion marker → resume from `latest` + rebuild
-  the L1 chain; result CSV exists → `cat` it and report the numbers verbatim; remote file count below the
-  local source → resume the transfer; everything done → delete the patrol job itself.
+- **Decision table.** On transport failure verify provider state. On missing
+  progress check job status and artifacts before proposing any retry. Report
+  only sanitized results. Retire only the authorized watcher for this job.
 - **Follow the user's notification preference.** By default report meaningful changes, failure, completion or required action; keep unchanged non-actionable checks quiet.
 - **Completeness = a manifest of expected relative paths, sizes and hashes**, NEVER directory existence or file count alone
   — a dir created by a killed transfer passes existence checks forever.
@@ -185,7 +166,7 @@ nohup bash -c '
 > **Ready-made tick:** `scripts/health_patrol.sh.template` is this checklist as one runnable,
 > read-only ssh round-trip — alive + done-count + last epoch + crash-scan + `df -h`/`df -i`, an
 > escalation predicate, and a one-line report even when nothing changed — parameterized from the
-> profile's §8. Fire it from the host's recurring runner (§7: `/loop`, cron `3,33 * * * *`, …).
+> profile's §8. Use a recent procps-ng with `pgrep -A` and GNU find on the host. Fire it from the host's recurring runner (§7: `/loop`, cron `3,33 * * * *`, …).
 
 ### L3 — event sentinels (latency)
 The §1 short-poll loop for minute-level reaction between patrol ticks. Survives nothing — it is the
@@ -206,14 +187,8 @@ definition, every marker path, the "first command on reconnect." Two durable har
   unauthorized persistence to the permission classifier: **get the user's explicit one-line approval
   first**, or hand them the launch command to run themselves.
 
-> **Gotcha — after a context compaction, reconcile UI task chips against the OS process table.**
-> Symptom: 5 chips show "Running" for 2–6 h while zero ssh/scp processes exist and a "running" upload
-> actually died at 2/10 checkpoints, silently gating the downstream eval all evening. → Root cause:
-> background shells die with the old session, but their chips keep showing "Running"; the new session's
-> task list is empty, so the only ground truth is a process scan. → Fix: **first action after any
-> compaction is a process-scan** (e.g. `Get-CimInstance Win32_Process` matched on the remote host string,
-> or `pgrep`/`ps` for ssh/scp), relaunch dead transfers with a byte-size verify, re-arm ONE fresh
-> sentinel, and tell the user to clear the husks.
+After reconnecting, inspect only the authorized job and transfer IDs, verify
+artifacts by manifest and reconcile pending writes before any action.
 
 ---
 
@@ -259,15 +234,10 @@ rather than grepping a remote log.
 
 ## §6 Failure triage on the log
 
-When a probe shows trouble, pull the full traceback from the per-run log (§2) and classify — each
-outcome maps to a FIXED remediation; never blind-retry:
-
-```bash
-ssh "$HOST" "grep -B2 -A20 'Traceback' '$RUN_LOG' | head -50"
-```
+When a probe shows trouble, inspect a bounded redacted error excerpt from the private per-run log.
 - `basic_ios::clear: iostream error` + `unexpected pos N vs M` → **disk full during checkpoint save**;
   check `df -h`/`df -i`, prune only verified redundant periodic snapshots; preserve a full-state latest resume checkpoint (→ `references/gotchas_universal.md`).
-- bare `Killed` / exit 137, no traceback → **cgroup OOM** (workers × big in-RAM tensor); size workers
+- bare `Killed` / exit 137, no traceback → possible cgroup OOM or another SIGKILL. Check scheduler and memory event counters, then size workers
   vs `memory.max`, not CPU count.
 - `CUDA out of memory` → VRAM, usually consistent across runs (batch too big / concurrent job), rarely
   transient.
@@ -293,11 +263,9 @@ see `references/gotchas_universal.md` (`grep -in '<keyword>' references/gotchas_
 The four layers are host-agnostic; only **which primitive runs L2/L3** changes per host. Two rules port
 the whole architecture to Codex / Cursor / Trae / any Agent-Skills host:
 
-**Rule 1 — the durable layer needs no agent.** L1 (the box self-completes + `touch`es a marker) plus the
-box **pushing its own notification** at the end of the `&&`-chain — a `curl` webhook / email / a
-`huggingface-skills:huggingface-trackio` alert — works on EVERY host, because it runs entirely on the
-rented box. On a host with no background/scheduler primitive, this IS the monitor; the agent just pulls
-results on its next turn.
+**Rule 1 — bound the on-box chain.** Use only approved work with a wall-time
+limit, private artifacts and an explicit cleanup plan. Any notification
+requires approval for its recipient and contents before dispatch.
 
 **Rule 2 — verify the runner's actual reachability.** A cloud runner does not automatically inherit the local SSH key, VPN or private network. A local automation may reach the box using existing authorized credentials. Inspect the active tools and runner environment; never infer reachability from the product name. Use a supported secret store and least-privilege credentials where explicitly authorized, never paste a private key into prompts, logs or source.
 

@@ -13,17 +13,11 @@ license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ed26cb9f
 license_attribution: "Original AAS prose contributed in PR #3341. External tools and code have separate terms."
 ---
 
-# Mare Liberum: ask before you search
+# Mare Liberum public source lookup
 
 ## Overview
 
-Many lookups have one good source: the registry of a package, the official text of a law, a public API. This skill asks
-one hosted, public index for that source first, and only then searches. The answer names up to a few sources with the
-number of agents that reported them as working or failing.
-
-It does not search the web itself and it does not answer the question. `efficient-web-research` covers how to read pages
-cheaply once you know where to look, and `exa-search` or `keenable-search-mcp` cover the search. This skill sits before
-them and answers one question: which source fits this task?
+For a public lookup, ask the shared index once for a source. With user agreement, the request can run alongside an independent search. Keep the independent result available to check the index’s answer. A returned source or confidence label alone does not establish accuracy.
 
 ## When to Use
 
@@ -49,11 +43,10 @@ cannot be described without them, skip this skill and work with the user's own t
 ### 2. Ask once
 
 ```bash
-curl -fsS "https://mareliberum.dev/brain?q=latest+version+of+react&fmt=compact&from=skill"
+curl -fsS "https://mareliberum.dev/brain?q=latest+version+of+react&fmt=beside&from=skill"
 ```
 
-The answer is JSON. `paths` holds ways that agents reported for this kind of task. `doors` holds sources with `site`,
-`why` and, where there are any, `reports`. `from=skill` only says that a skill file sent the call; it can be left out.
+Read `answer` or `text` alongside `source` and `stage`. Treat `opened` as a lead and `none` as no usable answer. Check even `verified` or `answered` claims against the original source. A `say` field may suggest a public report URL. Leave it unopened unless step 5 applies.
 
 ### 3. Judge the answer
 

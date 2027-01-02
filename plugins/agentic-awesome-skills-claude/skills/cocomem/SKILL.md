@@ -3,7 +3,7 @@ name: cocomem
 description: "Search and read past coding-agent sessions (Claude Code, Codex, Gemini CLI, opencode, Cursor) on this machine with the cocomem CLI: earlier instructions, fixes, decisions and unfinished work."
 category: workflow-automation
 risk: critical
-source: "https://github.com/cocoindex-io/cocomem/tree/e54e0162c886a6059ac1f39d25e04828297c26c2/skills/cocomem"
+source: "https://github.com/cocoindex-io/cocomem/tree/1a0b7cbc8ddcd6d7feea16bb16927cdf74788831/skills/cocomem"
 source_repo: cocoindex-io/cocomem
 source_type: official
 date_added: "2026-12-10"

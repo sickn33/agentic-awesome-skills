@@ -6,7 +6,7 @@ Prompt-only analysis skill. Screens an index constituent universe for stocks mee
 
 1. **Identify universe**: ask user for market (A-share / HK / US) and an index as screening pool (e.g. CSI 300, HSI, S&P 500).
 2. Fetch constituent list from the chosen index.
-3. For each constituent (up to 50 per batch), fetch valuation and financial KPIs concurrently.
+3. For each constituent (at most 20 per batch, subject to provider and authorized cost limits), fetch valuation and financial KPIs concurrently.
 4. Apply value filters and score each stock.
 5. Present top candidates with supporting data.
 
@@ -31,7 +31,7 @@ Apply the following filters (user can adjust thresholds):
 
 | Criterion                | Default threshold         | Rationale                          |
 | ------------------------ | ------------------------- | ---------------------------------- |
-| PE (TTM)                 | < 20 (A/HK); < 25 (US)    | Below market average               |
+| PE (TTM)                 | < 20 (A/HK); < 25 (US)    | Illustrative cap               |
 | PB                       | < 2.0                     | Below book value or modest premium |
 | ROE                      | > 10%                     | Profitability quality gate         |
 | Dividend yield           | > 2% (optional)           | Shareholder return signal          |
@@ -55,7 +55,7 @@ Rank  Symbol      Name         PE    PB    ROE    Div.Yield  Score   Note
 (top 10 candidates)
 
 [Interpretation]
-- Top pick: <symbol> — <brief rationale>
+- Highest screen score and the metrics that drove it
 - Key risk: <e.g. sector concentration, cyclical exposure>
 
 ⚠️ 筛选结果仅供参考，不构成投资建议。/ 篩選結果僅供參考，不構成投資建議。/ Screening results are for reference only. Not investment advice.

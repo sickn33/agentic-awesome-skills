@@ -10,7 +10,7 @@ Guide for developing Shopify themes with Liquid templating.
 ```liquid
 {{ product.title | escape }}
 {{ product.price | money }}
-{{ customer.email }}
+{{ shop.name | escape }}
 ```
 
 **Tags (Logic):**
@@ -37,42 +37,44 @@ Guide for developing Shopify themes with Liquid templating.
 
 **Filters (Transform):**
 ```liquid
-{{ product.title | upcase }}
+{{ product.title | upcase | escape }}
 {{ product.price | money }}
-{{ product.description | strip_html | truncate: 100 }}
-{{ product.image | img_url: 'medium' }}
+{{ product.description | strip_html | truncate: 100 | escape }}
+{{ product.featured_image | image_url: width: 360 | escape }}
 {{ 'now' | date: '%B %d, %Y' }}
 ```
 
 ### Common Objects
 
+These are lookup examples. Keep private customer, cart and address fields out of public templates and caches.
+
 **Product:**
 ```liquid
 {{ product.id }}
 {{ product.title | escape }}
-{{ product.handle }}
-{{ product.description }}
+{{ product.handle | escape }}
+{{ product.description | strip_html | escape }}
 {{ product.price }}
 {{ product.compare_at_price }}
 {{ product.available }}
-{{ product.type }}
-{{ product.vendor }}
+{{ product.type | escape }}
+{{ product.vendor | escape }}
 {{ product.tags }}
 {{ product.images }}
 {{ product.variants }}
 {{ product.featured_image }}
-{{ product.url }}
+{{ product.url | escape }}
 ```
 
 **Collection:**
 ```liquid
-{{ collection.title }}
-{{ collection.handle }}
-{{ collection.description }}
+{{ collection.title | escape }}
+{{ collection.handle | escape }}
+{{ collection.description | strip_html | escape }}
 {{ collection.products }}
 {{ collection.products_count }}
 {{ collection.image }}
-{{ collection.url }}
+{{ collection.url | escape }}
 ```
 
 **Cart:**
@@ -80,26 +82,18 @@ Guide for developing Shopify themes with Liquid templating.
 {{ cart.item_count }}
 {{ cart.total_price }}
 {{ cart.items }}
-{{ cart.note }}
-{{ cart.attributes }}
+{{ cart.note | escape }}
+{% comment %} Avoid displaying arbitrary cart attributes. {% endcomment %}
 ```
 
 **Customer:**
-```liquid
-{{ customer.email }}
-{{ customer.first_name }}
-{{ customer.last_name }}
-{{ customer.orders_count }}
-{{ customer.total_spent }}
-{{ customer.addresses }}
-{{ customer.default_address }}
-```
+
+Use account-specific data only in an authorized private view. Never render raw addresses.
 
 **Shop:**
 ```liquid
-{{ shop.name }}
-{{ shop.email }}
-{{ shop.domain }}
+{{ shop.name | escape }}
+{{ shop.domain | escape }}
 {{ shop.currency }}
 {{ shop.money_format }}
 {{ shop.enabled_payment_types }}
@@ -126,7 +120,7 @@ Guide for developing Shopify themes with Liquid templating.
 - `where: 'property', 'value'`
 
 **URL:**
-- `img_url: 'size'` - Image URL
+- `image_url: width: 360` - Image URL
 - `url_for_type`, `url_for_vendor`
 - `link_to`, `link_to_type`
 
@@ -167,11 +161,11 @@ Base template wrapping all pages (`layout/theme.liquid`):
 
 ```liquid
 <!DOCTYPE html>
-<html lang="{{ request.locale.iso_code }}">
+<html lang="{{ request.locale.iso_code | escape }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ page_title }}</title>
+  <title>{{ page_title | escape }}</title>
 
   {{ content_for_header }}
 
@@ -217,7 +211,7 @@ Legacy format (`templates/product.liquid`):
 ```liquid
 <div class="product">
   <div class="product-images">
-    <img src="{{ product.featured_image | img_url: 'large' }}" alt="{{ product.title | escape }}">
+    <img src="{{ product.featured_image | image_url: width: 960 | escape }}" alt="{{ product.title | escape }}">
   </div>
 
   <div class="product-details">
@@ -227,7 +221,7 @@ Legacy format (`templates/product.liquid`):
     {% form 'product', product %}
       <select name="id">
         {% for variant in product.variants %}
-          <option value="{{ variant.id }}">{{ variant.title }} - {{ variant.price | money }}</option>
+          <option value="{{ variant.id }}">{{ variant.title | escape }} - {{ variant.price | money }}</option>
         {% endfor %}
       </select>
 
@@ -245,8 +239,8 @@ Reusable content blocks (`sections/product-grid.liquid`):
 <div class="product-grid">
   {% for product in section.settings.collection.products %}
     <div class="product-card">
-      <a href="{{ product.url }}">
-        <img src="{{ product.featured_image | img_url: 'medium' }}" alt="{{ product.title | escape }}">
+      <a href="{{ product.url | escape }}">
+        <img src="{{ product.featured_image | image_url: width: 360 | escape }}" alt="{{ product.title | escape }}">
         <h3>{{ product.title | escape }}</h3>
         <p>{{ product.price | money }}</p>
       </a>
@@ -288,9 +282,9 @@ Small reusable components (`snippets/product-card.liquid`):
 
 ```liquid
 <div class="product-card">
-  <a href="{{ product.url }}">
+  <a href="{{ product.url | escape }}">
     {% if product.featured_image %}
-      <img src="{{ product.featured_image | img_url: 'medium' }}" alt="{{ product.title | escape }}">
+      <img src="{{ product.featured_image | image_url: width: 360 | escape }}" alt="{{ product.title | escape }}">
     {% endif %}
     <h3>{{ product.title | escape }}</h3>
     <p class="price">{{ product.price | money }}</p>
@@ -329,6 +323,8 @@ shopify theme dev
 
 ### Pull Theme
 
+Each pull example is an alternative. Verify the store and use an empty destination to preserve local edits.
+
 ```bash
 # Pull live theme
 shopify theme pull --live
@@ -342,6 +338,8 @@ shopify theme pull --only=templates
 
 ### Push Theme
 
+Select one command after confirming the development store, theme ID and overwrite scope.
+
 ```bash
 # Push to development theme
 shopify theme push --development
@@ -350,7 +348,7 @@ shopify theme push --development
 shopify theme push --unpublished
 
 # Push specific files
-shopify theme push --only=sections,snippets
+shopify theme push --development --only "sections/*" --only "snippets/*"
 ```
 
 ### Theme Check
@@ -365,7 +363,7 @@ shopify theme check --auto-correct
 
 Escape plain text/attribute values such as titles, alt text, option names and
 values with `escape`; merchant description HTML needs an explicit trust policy.
-Use `image_url`/`image_tag` for current themes; `img_url` examples are legacy.
+Use `image_url` and `image_tag` for current themes.
 Cart Ajax URLs should use `window.Shopify.routes.root` for localized storefronts;
 check response.ok before claiming success. Never log customer/cart payloads.
 
@@ -401,19 +399,19 @@ without JavaScript mapping to an actual variant ID silently purchase the default
   {% if paginate.pages > 1 %}
     <div class="pagination">
       {% if paginate.previous %}
-        <a href="{{ paginate.previous.url }}">Previous</a>
+        <a href="{{ paginate.previous.url | escape }}">Previous</a>
       {% endif %}
 
       {% for part in paginate.parts %}
         {% if part.is_link %}
-          <a href="{{ part.url }}">{{ part.title }}</a>
+          <a href="{{ part.url | escape }}">{{ part.title | escape }}</a>
         {% else %}
-          <span class="current">{{ part.title }}</span>
+          <span class="current">{{ part.title | escape }}</span>
         {% endif %}
       {% endfor %}
 
       {% if paginate.next %}
-        <a href="{{ paginate.next.url }}">Next</a>
+        <a href="{{ paginate.next.url | escape }}">Next</a>
       {% endif %}
     </div>
   {% endif %}
@@ -422,34 +420,23 @@ without JavaScript mapping to an actual variant ID silently purchase the default
 
 ### Cart AJAX
 
+Call only the selected operation after the customer’s action. Treat an
+ambiguous write as pending and reload the cart before retrying.
+
 ```javascript
-// Add to cart
-fetch('/cart/add.js', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    id: variantId,
-    quantity: 1
-  })
-})
-.then(res => res.json())
-.then(item => console.log('Added:', item));
-
-// Get cart
-fetch('/cart.js')
-  .then(res => res.json())
-  .then(cart => console.log('Cart:', cart));
-
-// Update cart
-fetch('/cart/change.js', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    id: lineItemKey,
-    quantity: 2
-  })
-})
-.then(res => res.json());
+async function cartRequest(path, body) {
+  const response = await fetch(window.Shopify.routes.root + path, body ? {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  } : {});
+  if (!response.ok) throw new Error("Cart request failed");
+  return response.json();
+}
+const addVariant = variantId => cartRequest("cart/add.js", { id: variantId, quantity: 1 });
+const getCart = () => cartRequest("cart.js");
+const updateLine = (lineItemKey, quantity) =>
+  cartRequest("cart/change.js", { id: lineItemKey, quantity });
 ```
 
 ## Metafields in Themes
@@ -457,10 +444,10 @@ fetch('/cart/change.js', {
 Access custom data:
 
 ```liquid
-{{ product.metafields.custom.care_instructions }}
-{{ product.metafields.custom.material.value }}
+{{ product.metafields.custom.care_instructions.value | escape }}
+{{ product.metafields.custom.material.value | escape }}
 
-{% if product.metafields.custom.featured %}
+{% if product.metafields.custom.featured.value %}
   <span class="badge">Featured</span>
 {% endif %}
 ```

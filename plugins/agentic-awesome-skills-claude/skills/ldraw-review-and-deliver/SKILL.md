@@ -2,12 +2,12 @@
 name: "ldraw-review-and-deliver"
 description: "Reviews a built model visually and delivers it: review PLAN --outdir (BOM, previews, --views, --draft), opening and comparing images with the brief, the mandatory before/after silhouette boards for vehicles."
 risk: "critical"
-source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md"
+source: "https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md"
 source_repo: "anteloc/ldraw-nova"
 source_type: "community"
 date_added: "2026-12-13"
 license: "AGPL-3.0"
-license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/LICENSE"
+license_source: "https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/LICENSE"
 ---
 
 # Review and deliver
@@ -18,23 +18,14 @@ Reviews a built model visually and delivers it: review PLAN --outdir (BOM, previ
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/review-and-deliver). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 
-Look at a built model, inspect anything a warning names with `bin/ldraw-xray`, then finalize and hand over exactly the three mandatory deliverables: timing metrics, visual evidence and `ai-NAME.mpd` (named after the model) with the required metadata. Checks cannot tell whether a model looks right; the images can. Neither checks nor images prove clutch, strength or motion. Fixing diagnostics: [fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md).
+Use a new output path or a working copy. Confirm the exact target before replacing a file, recomputing a bundle or finalizing in place.
 
-## Review the plan
-
-```sh
-./ldraw-agent review output/TASK/model.plan.json --outdir output/TASK/review
-```
-
-- `review` rebuilds the plan, runs every check (source, geometry, declared structural and flex checks), writes the BOM, renders previews (home, top and front by default; choose others with `--views home front back left right top bottom`) and compares the renderer's BOM with the model's, against frozen bytes.
-- Rerunning on an unchanged plan reuses the bundle; a changed plan replaces it; `--force` recomputes anyway.
-- **Files you add to the bundle stop the review**: keep notes outside it.
-- `--draft` renders a failing model; `--no-render` runs checks only (skipped stages are not passing evidence); `--section NAME` reviews one module (excluding parent and sibling interactions).
+Look at the model, check it physically with MuJoCo, then finalize and hand over exactly three deliverables per model: timing metrics, visual evidence, and `ai-NAME.mpd` with the required metadata. Checks cannot tell whether a model looks right; the images can. Neither checks nor images prove clutch, strength or motion. Diagnostic fixes are in [fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md).
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
 
-Look at the model · Inspect with ldraw-xray · Deliver
+Review · Look at the model · Inspect with ldraw-xray

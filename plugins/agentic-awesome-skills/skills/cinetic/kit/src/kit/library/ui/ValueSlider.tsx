@@ -14,6 +14,7 @@ import { bez, type Look, useUiFrame } from './_shared';
  */
 export const ValueSlider: React.FC<{ L: Look; keys: Array<{ f: number; v: number }>; w?: number; size?: number; format?: (v: number) => string; pill?: boolean; style?: React.CSSProperties }> = ({ L, keys, w = 700, size = 34, format = (v) => `${Math.round(v * 100)}%`, pill = true, style }) => {
   const frame = useUiFrame();
+  if (!keys.length) return null;
   let v = keys[0].v;
   for (let i = 1; i < keys.length; i++) v = mix(at(frame, keys[i - 1].f, keys[i].f - keys[i - 1].f, bez(0.45, 0, 0.15, 1)), v, keys[i].v);
   const th = size * 1.3;

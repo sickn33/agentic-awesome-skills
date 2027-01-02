@@ -46,7 +46,7 @@ After the last task:
 - Run the full test/build once more.
 - Search repo-wide for the thing the queue changed.
 - Replay migrations from a clean state and check drift when applicable.
-- Push and open or update the PR only after the final tree is coherent.
+- Push and open or update the PR only with authorization after the final tree is coherent.
 
 ## When to stop and ask
 

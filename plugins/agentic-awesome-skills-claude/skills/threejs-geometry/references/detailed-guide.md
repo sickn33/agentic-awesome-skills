@@ -2,594 +2,192 @@
 
 > This file contains the detailed procedure and reference material extracted from `SKILL.md` for focused loading. The root skill defines activation, examples, safety constraints, and limitations.
 
-## Quick Start
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
 
-Use compatible pinned Three.js/addons versions and bound geometry detail, vertex/index count and memory before allocation. Examples require initialized scene/material/renderer and are separate snippets. Merged geometry must have compatible indexing/attribute layouts and transformed coordinates; material groups still require separate draw calls. Dispose owned geometry/material/texture resources after all shared users release them.
+## Quick Start
 
 ```javascript
 import * as THREE from "three";
 
-// Built-in geometry
-const box = new THREE.BoxGeometry(1, 1, 1);
-const sphere = new THREE.SphereGeometry(0.5, 32, 32);
-const plane = new THREE.PlaneGeometry(10, 10);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
 
-// Create mesh
-const material = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
-const mesh = new THREE.Mesh(box, material);
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 5);
+
+// A geometry is the shape; many meshes can share one geometry instance
+const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshNormalMaterial());
 scene.add(mesh);
+
+renderer.setAnimationLoop(animate);
+
+function animate() {
+  mesh.rotation.y += 0.01;
+  renderer.render(scene, camera);
+}
 ```
 
-
-## Built-in Geometries
-
-### Basic Shapes
+## Text Geometry
 
 ```javascript
-// Box - width, height, depth, widthSegments, heightSegments, depthSegments
-new THREE.BoxGeometry(1, 1, 1, 1, 1, 1);
+import { FontLoader } from "three/addons/loaders/FontLoader.js";
+import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 
-// Sphere - radius, widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength
-new THREE.SphereGeometry(1, 32, 32);
-new THREE.SphereGeometry(1, 32, 32, 0, Math.PI * 2, 0, Math.PI); // Full sphere
-new THREE.SphereGeometry(1, 32, 32, 0, Math.PI); // Hemisphere
-
-// Plane - width, height, widthSegments, heightSegments
-new THREE.PlaneGeometry(10, 10, 1, 1);
-
-// Circle - radius, segments, thetaStart, thetaLength
-new THREE.CircleGeometry(1, 32);
-new THREE.CircleGeometry(1, 32, 0, Math.PI); // Semicircle
-
-// Cylinder - radiusTop, radiusBottom, height, radialSegments, heightSegments, openEnded
-new THREE.CylinderGeometry(1, 1, 2, 32, 1, false);
-new THREE.CylinderGeometry(0, 1, 2, 32); // Cone
-new THREE.CylinderGeometry(1, 1, 2, 6); // Hexagonal prism
-
-// Cone - radius, height, radialSegments, heightSegments, openEnded
-new THREE.ConeGeometry(1, 2, 32, 1, false);
-
-// Torus - radius, tube, radialSegments, tubularSegments, arc
-new THREE.TorusGeometry(1, 0.4, 16, 100);
-
-// TorusKnot - radius, tube, tubularSegments, radialSegments, p, q
-new THREE.TorusKnotGeometry(1, 0.4, 100, 16, 2, 3);
-
-// Ring - innerRadius, outerRadius, thetaSegments, phiSegments
-new THREE.RingGeometry(0.5, 1, 32, 1);
-```
-
-### Advanced Shapes
-
-```javascript
-// Capsule - radius, length, capSegments, radialSegments
-new THREE.CapsuleGeometry(0.5, 1, 4, 8);
-
-// Dodecahedron - radius, detail
-new THREE.DodecahedronGeometry(1, 0);
-
-// Icosahedron - radius, detail (0 = 20 faces, higher = smoother)
-new THREE.IcosahedronGeometry(1, 0);
-
-// Octahedron - radius, detail
-new THREE.OctahedronGeometry(1, 0);
-
-// Tetrahedron - radius, detail
-new THREE.TetrahedronGeometry(1, 0);
-
-// Polyhedron - vertices, indices, radius, detail
-const vertices = [1, 1, 1, -1, -1, 1, -1, 1, -1, 1, -1, -1];
-const indices = [2, 1, 0, 0, 3, 2, 1, 3, 0, 2, 3, 1];
-new THREE.PolyhedronGeometry(vertices, indices, 1, 0);
-```
-
-### Path-Based Shapes
-
-```javascript
-// Lathe - points[], segments, phiStart, phiLength
-const points = [
-  new THREE.Vector2(0, 0),
-  new THREE.Vector2(0.5, 0),
-  new THREE.Vector2(0.5, 1),
-  new THREE.Vector2(0, 1),
-];
-new THREE.LatheGeometry(points, 32);
-
-// Extrude - shape, options
-const shape = new THREE.Shape();
-shape.moveTo(0, 0);
-shape.lineTo(1, 0);
-shape.lineTo(1, 1);
-shape.lineTo(0, 1);
-shape.lineTo(0, 0);
-
-const extrudeSettings = {
-  steps: 2,
-  depth: 1,
+// A .typeface.json font, from examples/fonts in the three.js repository
+const font = await new FontLoader().loadAsync("fonts/helvetiker_regular.typeface.json");
+const geometry = new TextGeometry("Hello", {
+  font: font,
+  size: 1, // text size in world units
+  depth: 0.2, // extrusion depth
+  curveSegments: 12,
   bevelEnabled: true,
-  bevelThickness: 0.1,
-  bevelSize: 0.1,
-  bevelSegments: 3,
-};
-new THREE.ExtrudeGeometry(shape, extrudeSettings);
-
-// Tube - path, tubularSegments, radius, radialSegments, closed
-const curve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-1, 0, 0),
-  new THREE.Vector3(0, 1, 0),
-  new THREE.Vector3(1, 0, 0),
-]);
-new THREE.TubeGeometry(curve, 64, 0.2, 8, false);
-```
-
-### Text Geometry
-
-```javascript
-import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
-import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
-
-const loader = new FontLoader();
-loader.load("fonts/helvetiker_regular.typeface.json", (font) => {
-  const geometry = new TextGeometry("Hello", {
-    font: font,
-    size: 1,
-    depth: 0.2, // Was 'height' in older versions
-    curveSegments: 12,
-    bevelEnabled: true,
-    bevelThickness: 0.03,
-    bevelSize: 0.02,
-    bevelSegments: 5,
-  });
-
-  // Center text
-  geometry.computeBoundingBox();
-  geometry.center();
-
-  const mesh = new THREE.Mesh(geometry, material);
-  scene.add(mesh);
+  bevelThickness: 0.03,
+  bevelSize: 0.02,
+  direction: "ltr", // 'ltr', 'rtl' (right to left) or 'tb' (top to bottom)
 });
+
+geometry.center(); // recentre the glyphs on the origin
+scene.add(new THREE.Mesh(geometry, new THREE.MeshNormalMaterial()));
 ```
-
-
-## BufferGeometry
-
-The base class for all geometries. Stores data as typed arrays for GPU efficiency.
-
-### Custom BufferGeometry
-
-```javascript
-const geometry = new THREE.BufferGeometry();
-
-// Vertices (3 floats per vertex: x, y, z)
-const vertices = new Float32Array([
-  -1,
-  -1,
-  0, // vertex 0
-  1,
-  -1,
-  0, // vertex 1
-  1,
-  1,
-  0, // vertex 2
-  -1,
-  1,
-  0, // vertex 3
-]);
-geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
-
-// Indices (for indexed geometry - reuse vertices)
-const indices = new Uint16Array([
-  0,
-  1,
-  2, // triangle 1
-  0,
-  2,
-  3, // triangle 2
-]);
-geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-
-// Normals (required for lighting)
-const normals = new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]);
-geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
-
-// UVs (for texturing)
-const uvs = new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
-geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-
-// Colors (per-vertex colors)
-const colors = new Float32Array([
-  1,
-  0,
-  0, // red
-  0,
-  1,
-  0, // green
-  0,
-  0,
-  1, // blue
-  1,
-  1,
-  0, // yellow
-]);
-geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-// Use with: material.vertexColors = true
-```
-
-### BufferAttribute Types
-
-```javascript
-// Common attribute types
-new THREE.BufferAttribute(array, itemSize);
-
-// Typed array options
-new Float32Array(count * itemSize); // Positions, normals, UVs
-new Uint16Array(count); // Indices (up to 65535 vertices)
-new Uint32Array(count); // Indices (larger meshes)
-new Uint8Array(count * itemSize); // Colors (0-255 range)
-
-// Item sizes
-// Position: 3 (x, y, z)
-// Normal: 3 (x, y, z)
-// UV: 2 (u, v)
-// Color: 3 (r, g, b) or 4 (r, g, b, a)
-// Index: 1
-```
-
-### Modifying BufferGeometry
-
-```javascript
-const positions = geometry.attributes.position;
-
-// Modify vertex
-positions.setXYZ(index, x, y, z);
-
-// Access vertex
-const x = positions.getX(index);
-const y = positions.getY(index);
-const z = positions.getZ(index);
-
-// Flag for GPU update
-positions.needsUpdate = true;
-
-// Recompute normals after position changes
-geometry.computeVertexNormals();
-
-// Recompute bounding box/sphere after changes
-geometry.computeBoundingBox();
-geometry.computeBoundingSphere();
-```
-
-### Interleaved Buffers (Advanced)
-
-```javascript
-// More efficient memory layout for large meshes
-const interleavedBuffer = new THREE.InterleavedBuffer(
-  new Float32Array([
-    // pos.x, pos.y, pos.z, uv.u, uv.v (repeated per vertex)
-    -1, -1, 0, 0, 0, 1, -1, 0, 1, 0, 1, 1, 0, 1, 1, -1, 1, 0, 0, 1,
-  ]),
-  5, // stride (floats per vertex)
-);
-
-geometry.setAttribute(
-  "position",
-  new THREE.InterleavedBufferAttribute(interleavedBuffer, 3, 0),
-); // size 3, offset 0
-geometry.setAttribute(
-  "uv",
-  new THREE.InterleavedBufferAttribute(interleavedBuffer, 2, 3),
-); // size 2, offset 3
-```
-
-
-## EdgesGeometry & WireframeGeometry
-
-```javascript
-// Edge lines (only hard edges)
-const edges = new THREE.EdgesGeometry(boxGeometry, 15); // 15 = threshold angle
-const edgeMesh = new THREE.LineSegments(
-  edges,
-  new THREE.LineBasicMaterial({ color: 0xffffff }),
-);
-
-// Wireframe (all triangles)
-const wireframe = new THREE.WireframeGeometry(boxGeometry);
-const wireMesh = new THREE.LineSegments(
-  wireframe,
-  new THREE.LineBasicMaterial({ color: 0xffffff }),
-);
-```
-
 
 ## Points
 
-```javascript
-// Create point cloud
-const geometry = new THREE.BufferGeometry();
-const positions = new Float32Array(1000 * 3);
-
-for (let i = 0; i < 1000; i++) {
-  positions[i * 3] = (Math.random() - 0.5) * 10;
-  positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
-  positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
-}
-
-geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-
-const material = new THREE.PointsMaterial({
-  size: 0.1,
-  sizeAttenuation: true, // Size decreases with distance
-  color: 0xffffff,
-});
-
-const points = new THREE.Points(geometry, material);
-scene.add(points);
-```
-
-
-## Lines
-
-```javascript
-// Line (connected points)
-const points = [
-  new THREE.Vector3(-1, 0, 0),
-  new THREE.Vector3(0, 1, 0),
-  new THREE.Vector3(1, 0, 0),
-];
-const geometry = new THREE.BufferGeometry().setFromPoints(points);
-const line = new THREE.Line(
-  geometry,
-  new THREE.LineBasicMaterial({ color: 0xff0000 }),
-);
-
-// LineLoop (closed loop)
-const loop = new THREE.LineLoop(geometry, material);
-
-// LineSegments (pairs of points)
-const segmentsGeometry = new THREE.BufferGeometry();
-segmentsGeometry.setAttribute(
-  "position",
-  new THREE.BufferAttribute(
-    new Float32Array([
-      -1,
-      0,
-      0,
-      0,
-      1,
-      0, // segment 1
-      0,
-      1,
-      0,
-      1,
-      0,
-      0, // segment 2
-    ]),
-    3,
-  ),
-);
-const segments = new THREE.LineSegments(segmentsGeometry, material);
-```
-
+WebGPURenderer draws points at one pixel on both of its backends, whatever the material size; see the WebGPU and TSL section for the instanced Sprite that restores sizes.
 
 ## InstancedMesh
 
-Efficiently render many copies of the same geometry.
-
 ```javascript
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
-const count = 1000;
-
-const instancedMesh = new THREE.InstancedMesh(geometry, material, count);
-
-// Set transforms for each instance
-const dummy = new THREE.Object3D();
+// mesh here is an InstancedMesh
 const matrix = new THREE.Matrix4();
-
-for (let i = 0; i < count; i++) {
-  dummy.position.set(
-    (Math.random() - 0.5) * 20,
-    (Math.random() - 0.5) * 20,
-    (Math.random() - 0.5) * 20,
-  );
-  dummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
-  dummy.scale.setScalar(0.5 + Math.random());
-  dummy.updateMatrix();
-
-  instancedMesh.setMatrixAt(i, dummy.matrix);
-}
-
-// Flag for GPU update
-instancedMesh.instanceMatrix.needsUpdate = true;
-instancedMesh.computeBoundingBox();
-instancedMesh.computeBoundingSphere(); // refresh after changed transforms for correct culling/raycasting
-
-// Optional: per-instance colors
-instancedMesh.instanceColor = new THREE.InstancedBufferAttribute(
-  new Float32Array(count * 3),
-  3,
-);
-for (let i = 0; i < count; i++) {
-  instancedMesh.setColorAt(
-    i,
-    new THREE.Color(Math.random(), Math.random(), Math.random()),
-  );
-}
-instancedMesh.instanceColor.needsUpdate = true;
-
-scene.add(instancedMesh);
+const index = 7;
+mesh.getMatrixAt(index, matrix);
+matrix.setPosition(0, 2, 0); // move just this instance
+mesh.setMatrixAt(index, matrix);
+mesh.instanceMatrix.needsUpdate = true; // flag after any batch of setMatrixAt calls
+mesh.computeBoundingSphere(); // instances moved: refresh the bounds used by frustum culling and raycasting
 ```
 
-### Update Instance at Runtime
+## BatchedMesh
+
+Many different geometries sharing one material, each instance with its own transform. WebGLRenderer draws them with one multi-draw call where WEBGL_multi_draw is available. The WebGPU backend merges consecutive instances of the same geometry into one instanced draw, so with several geometries add the instances grouped by geometry and set `batchedMesh.sortObjects = false`; distance sorting interleaves them and splits the draws.
 
 ```javascript
-// Update single instance
-const matrix = new THREE.Matrix4();
-instancedMesh.getMatrixAt(index, matrix);
-// Modify matrix...
-instancedMesh.setMatrixAt(index, matrix);
-instancedMesh.instanceMatrix.needsUpdate = true;
-instancedMesh.computeBoundingBox();
-instancedMesh.computeBoundingSphere(); // refresh after changed transforms for correct culling/raycasting
+const material = new THREE.MeshNormalMaterial();
+const maxInstanceCount = 1000;
+const maxVertexCount = 20000;
+const maxIndexCount = 20000;
+const batchedMesh = new THREE.BatchedMesh(maxInstanceCount, maxVertexCount, maxIndexCount, material);
+const boxGeometryId = batchedMesh.addGeometry(new THREE.BoxGeometry(1, 1, 1));
+const sphereGeometryId = batchedMesh.addGeometry(new THREE.SphereGeometry(0.5, 16, 16));
 
-// Raycasting with instanced mesh
-const intersects = raycaster.intersectObject(instancedMesh);
-if (intersects.length > 0) {
-  const instanceId = intersects[0].instanceId;
-}
-```
-
-
-## InstancedBufferGeometry (Advanced)
-
-For custom per-instance attributes beyond transform/color.
-
-```javascript
-const geometry = new THREE.InstancedBufferGeometry();
-geometry.copy(new THREE.BoxGeometry(1, 1, 1));
-
-// Add per-instance attribute
-const offsets = new Float32Array(count * 3);
-for (let i = 0; i < count; i++) {
-  offsets[i * 3] = Math.random() * 10;
-  offsets[i * 3 + 1] = Math.random() * 10;
-  offsets[i * 3 + 2] = Math.random() * 10;
-}
-geometry.setAttribute("offset", new THREE.InstancedBufferAttribute(offsets, 3));
-
-// Use in shader
-// attribute vec3 offset;
-// vec3 transformed = position + offset;
-```
-
-
-## Geometry Utilities
-
-```javascript
-import * as BufferGeometryUtils from "three/examples/jsm/utils/BufferGeometryUtils.js";
-
-// Merge geometries (must have same attributes)
-const merged = BufferGeometryUtils.mergeGeometries([geo1, geo2, geo3]);
-
-// Merge with groups (for multi-material)
-const merged = BufferGeometryUtils.mergeGeometries([geo1, geo2], true);
-
-// Compute tangents (required for normal maps)
-geometry.computeTangents(); // indexed position/normal/uv required; consider MikkTSpace utility for normal maps
-
-// Interleave attributes for better performance
-const interleaved = BufferGeometryUtils.interleaveAttributes([
-  geometry.attributes.position,
-  geometry.attributes.normal,
-  geometry.attributes.uv,
-]);
-```
-
-
-## Common Patterns
-
-### Center Geometry
-
-```javascript
-geometry.computeBoundingBox();
-geometry.center(); // Move vertices so center is at origin
-```
-
-### Scale to Fit
-
-```javascript
-geometry.computeBoundingBox();
-const size = new THREE.Vector3();
-geometry.boundingBox.getSize(size);
-const maxDim = Math.max(size.x, size.y, size.z);
-if (!Number.isFinite(maxDim) || maxDim <= 0) throw new Error("Empty or invalid bounds");
-geometry.scale(1 / maxDim, 1 / maxDim, 1 / maxDim);
-```
-
-### Clone and Transform
-
-```javascript
-const clone = geometry.clone();
-clone.rotateX(Math.PI / 2);
-clone.translate(0, 1, 0);
-clone.scale(2, 2, 2);
-```
-
-### Morph Targets
-
-```javascript
-// Base geometry
-const geometry = new THREE.BoxGeometry(1, 1, 1, 4, 4, 4);
-
-// Create morph target
-const morphPositions = geometry.attributes.position.array.slice();
-for (let i = 0; i < morphPositions.length; i += 3) {
-  morphPositions[i] *= 2; // Scale X
-  morphPositions[i + 1] *= 0.5; // Squash Y
-}
-
-geometry.morphAttributes.position = [
-  new THREE.BufferAttribute(new Float32Array(morphPositions), 3),
-];
-
-const mesh = new THREE.Mesh(geometry, material);
-mesh.morphTargetInfluences[0] = 0.5; // 50% blend
-```
-
-
-## Performance Tips
-
-1. **Use indexed geometry**: Reuse vertices with indices
-2. **Merge static meshes**: Reduce draw calls with `mergeGeometries`
-3. **Use InstancedMesh**: For many identical objects
-4. **Choose appropriate segment counts**: More segments = smoother but slower
-5. **Dispose unused geometry**: `geometry.dispose()`
-
-```javascript
-// Good segment counts for common uses
-new THREE.SphereGeometry(1, 32, 32); // Good quality
-new THREE.SphereGeometry(1, 64, 64); // High quality
-new THREE.SphereGeometry(1, 16, 16); // Performance mode
-
-// Dispose when done
-geometry.dispose();
-```
-
-
-## BatchedMesh (r183)
-
-`BatchedMesh` is a higher-level alternative to `InstancedMesh` that supports multiple geometries in a single draw call. Per-instance feature APIs are version-dependent; verify the installed release rather than assuming opacity/wireframe setters exist.
-
-```javascript
-const batchMaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
-const batchedMesh = new THREE.BatchedMesh(maxInstanceCount, maxVertexCount, maxIndexCount, batchMaterial);
-batchedMesh.sortObjects = true; // Enable depth sorting for transparency
-
-// Add different geometries
-const boxId = batchedMesh.addGeometry(new THREE.BoxGeometry(1, 1, 1));
-const sphereId = batchedMesh.addGeometry(new THREE.SphereGeometry(0.5, 16, 16));
-
-// Add instances of those geometries
-const instance1 = batchedMesh.addInstance(boxId);
-const instance2 = batchedMesh.addInstance(sphereId);
-
-// Set transforms
-const matrix = new THREE.Matrix4();
-matrix.setPosition(2, 0, 0);
-batchedMesh.setMatrixAt(instance1, matrix);
-
-// Per-instance opacity needs an explicitly supported API/material implementation.
-// Do not call a nonexistent setOpacityAt on releases without that method.
-
-// Per-instance visibility
-batchedMesh.setVisibleAt(instance2, false);
+// A geometry renders only through its instances; added geometries need matching attributes and index state
+const boxInstanceId = batchedMesh.addInstance(boxGeometryId);
+batchedMesh.setMatrixAt(boxInstanceId, new THREE.Matrix4().setPosition(-2, 0, 0));
+const sphereInstanceId = batchedMesh.addInstance(sphereGeometryId);
+batchedMesh.setMatrixAt(sphereInstanceId, new THREE.Matrix4().setPosition(2, 0, 0));
 
 scene.add(batchedMesh);
 ```
 
+## Geometry Utilities
+
+```javascript
+import * as BufferGeometryUtils from "three/addons/utils/BufferGeometryUtils.js";
+import * as MikkTSpace from "three/addons/libs/mikktspace.module.js";
+
+const geo1 = new THREE.BoxGeometry(1, 1, 1);
+const geo2 = new THREE.SphereGeometry(0.5, 16, 16);
+// Merge static geometries; inputs need the same attributes and must all be indexed or all non-indexed (else null).
+// useGroups = true adds one group per input, for a material array such as [boxMaterial, sphereMaterial].
+const merged = BufferGeometryUtils.mergeGeometries([geo1, geo2], true);
+
+// Weld duplicate vertices; also generates an index for a non-indexed geometry
+const welded = BufferGeometryUtils.mergeVertices(geo2);
+
+// Tangents for normal mapping - the core method needs an index plus position, normal and uv
+welded.computeTangents();
+
+// MikkTSpace tangents (the convention glTF normal maps use) come from the addon; this makes merged non-indexed in place
+BufferGeometryUtils.computeMikkTSpaceTangents(merged, MikkTSpace);
+```
+
+## Rotating Around a Pivot
+
+To rotate or scale an object around a point without touching vertex data, set a pivot instead of re-centering the geometry:
+
+```javascript
+// Rotation and scale normally use the object origin; pivot is a point in the object's own coordinates
+mesh.pivot = new THREE.Vector3(1, 0, 0); // default null
+mesh.rotation.y += 0.05; // now swings around the local point (1, 0, 0)
+```
+
+## WebGPU and TSL
+
+The geometry classes, InstancedMesh and BatchedMesh keep the API shown above under WebGPURenderer. What differs: Points draw at one pixel, the WebGPU backend has no multi-draw for BatchedMesh, LineLoop is skipped with an error, and per-instance shader data is a TSL node.
+
+```javascript
+import * as THREE from "three/webgpu";
+
+const renderer = new THREE.WebGPURenderer({ antialias: true });
+await renderer.init(); // before any other use of the renderer
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111); // the WebGPU canvas is transparent by default
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 5);
+renderer.setAnimationLoop(animate);
+
+function animate() {
+  renderer.render(scene, camera);
+}
+```
+
+WebGPURenderer draws points at one pixel whatever the material size. Larger points render as a single Sprite drawn once per position:
+
+```javascript
+import * as THREE from "three/webgpu";
+import { instancedBufferAttribute, shapeCircle } from "three/tsl";
+
+const count = 1000;
+const positions = new Float32Array(count * 3).map(() => (Math.random() - 0.5) * 10);
+const material = new THREE.PointsNodeMaterial({
+  positionNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(positions, 3)),
+  size: 0.5, // depth-scaled like PointsMaterial; CSS pixels with sizeAttenuation: false; sizeNode for a node
+  opacityNode: shapeCircle(), // round; without it the points are squares
+  alphaToCoverage: true, // smooth edges; needs antialias: true, without it use alphaTest: 0.5 instead, or empty corners hide the points behind
+});
+const points = new THREE.Sprite(material);
+points.count = count; // how many instances the sprite draws
+points.frustumCulled = false; // culling tests one 0.7-unit sphere at the sprite origin, not the positions
+scene.add(points);
+```
+
+## Common Mistakes
+
+- `BufferGeometryUtils.computeTangents(geometry)` → `geometry.computeTangents()`: BufferGeometryUtils exports no computeTangents; the core method needs an index plus position, normal and uv attributes.
+- `new THREE.BufferAttribute(new Uint8Array(rgbBytes), 3)` → `new THREE.BufferAttribute(new Uint8Array(rgbBytes), 3, true)`: unnormalized bytes reach the shader as 0.0 to 255.0 and the colors blow out.
+- `geometry.copy(new THREE.BoxGeometry(1, 1, 1));` → `geometry.copy(new THREE.BoxGeometry(1, 1, 1)); geometry.instanceCount = count;`: InstancedBufferGeometry.copy() overwrites instanceCount with the source's undefined, and WebGLRenderer then draws no instances.
+- `new THREE.LineLoop(geometry, material)` → `new THREE.Line(new THREE.BufferGeometry().setFromPoints([...linePoints, linePoints[0]]), material)`: WebGPURenderer does not support LineLoop; it logs an error and skips the object, so repeat the first point to close a Line.
+- `capsule.parameters.length` → `capsule.parameters.height`: the CapsuleGeometry parameter was renamed from `length` to `height` in r176, and a fifth parameter `heightSegments` was added; TorusGeometry later gained `thetaStart` and `thetaLength`.
+- `{ font: font, size: 1, height: 0.2 }` → `{ font: font, size: 1, depth: 0.2 }`: the TextGeometry extrusion option was renamed from `height` to `depth` in r163; an old height is ignored and the text extrudes the default 50 units.
+- `new THREE.ShaderMaterial({ vertexShader: offsetVertexShader })` → `material.positionNode = positionLocal.add(instancedBufferAttribute(offsetAttribute))`: WebGPURenderer has no node version of ShaderMaterial; it logs that the material is not compatible and falls back to a plain NodeMaterial, so per-instance data there is a TSL node.
+- `mesh.morphTargetInfluences[0] = 0.5` → `mesh.updateMorphTargets(); mesh.morphTargetInfluences[0] = 0.5;`: influences exist only for morph attributes the mesh saw at construction, so refresh them after adding targets to an existing mesh.
+- `BufferGeometryUtils.mergeBufferGeometries([geo1, geo2])` → `BufferGeometryUtils.mergeGeometries([geo1, geo2])`: the old name is not exported, so the call throws a TypeError.
+- `new THREE.LineBasicMaterial({ linewidth: 4 })` → `new Line2(new LineGeometry().setPositions(xyzArray), new LineMaterial({ linewidth: 4 }))`: WebGL and WebGPU draw line primitives one pixel wide whatever linewidth says; Line2, LineGeometry and LineMaterial from three/addons/lines/ draw thick lines on WebGLRenderer, and under WebGPURenderer the Line2 from three/addons/lines/webgpu/Line2.js takes a Line2NodeMaterial from three/webgpu.
 
 ## See Also
 
-- `threejs-fundamentals` - Scene setup and Object3D
-- `threejs-materials` - Material types for meshes
-- `threejs-shaders` - Custom vertex manipulation
+- `threejs-fundamentals` - scene setup, the render loop, Object3D transforms and disposal.
+- `threejs-materials` - material types and settings for the meshes built here.
+- `threejs-shaders` - ShaderMaterial vertex and fragment code for WebGLRenderer.
+- `threejs-animation` - animating morph target influences and transforms over time.
+- `threejs-labels`, `threejs-exporters` - lighter alternatives to 3D text, and saving geometry as STL, OBJ or PLY.
+- `threejs-loaders` - glTF and other formats that bring their own geometry.
+- `threejs-performance` - choosing between merging, instancing, batching and LOD by measured draw calls.

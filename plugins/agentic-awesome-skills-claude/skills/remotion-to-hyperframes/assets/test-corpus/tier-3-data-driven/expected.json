@@ -15,11 +15,11 @@
     "measured_p95_ssim": 0.978,
     "measured_at": "2026-09-18",
     "measured_against": "remotion@4.0 (PNG output, BT.709) vs hyperframes@0.7.71 (sub-composition fixtures)",
-    "notes": "The September 18 SSIM measurements describe the quartic power3.out translation. The count-up fixture uses power2.out to match the cubic 1-(1-t)^3 curve exactly; those historical scores do not measure the corrected curve. Check rounded counts at matching frame times in addition to SSIM."
+    "notes": "The September 18 SSIM measurements describe the quartic power3.out translation. The count-up fixture uses power2.out to match the cubic 1-(1-t)^3 curve exactly; those historical scores do not measure the corrected curve or the AAS adjustment to use each card’s local frame. Check rounded counts at matching frame times in addition to SSIM."
   },
   "remotion_apis_exercised": [
     "Composition with z.object schema and typed defaultProps",
-    "Sequence (3 nested with computed offsets)",
+    "Sequence (3 consecutive siblings with explicit offsets)",
     "AbsoluteFill",
     "useCurrentFrame, useVideoConfig",
     "interpolate (single-segment, multi-segment, with extrapolation)",
@@ -37,5 +37,5 @@
     "Per-instance stagger via delayInFrames prop translates to a GSAP timeline offset of (i * 0.4)s.",
     "Threshold 0.90 allows spring → back.out approximation (two different configs) and font/AA differences on body text. The cubic count-up curve matches exactly; evaluate rounded counts at matching frame times separately from SSIM."
   ],
-  "rationale": "Threshold 0.90 sits ~0.04 below measured p05 (0.938). The wider gap vs T1/T2 reflects T3's bigger approximation budget (2 spring instances + count-up timing + font fallback on multiple text sizes). Mean SSIM below 0.90 = structural mismatch (wrong durations, wrong stagger, missing prop wiring), not approximation drift."
+  "rationale": "Threshold 0.90 sits ~0.04 below measured p05 (0.938). The wider gap vs T1/T2 reflects T3's bigger approximation budget (2 spring instances + count-up timing + font fallback on multiple text sizes). Inspect timing, wiring and renderer drift if the mean falls below 0.90."
 }

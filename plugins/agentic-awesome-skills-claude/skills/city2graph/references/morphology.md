@@ -10,7 +10,7 @@ Read this to turn road lines into a street network, or to relate buildings, the 
 - [From Overture Maps](#from-overture-maps)
 - [One relation at a time](#one-relation-at-a-time)
 
-Examples run in order and read `roads.gpkg` (LineStrings with `street_id`, `name`, `oneway`, `speed_kph`, and `is_bridge`) and `buildings.gpkg` (footprint polygons).
+Examples run in order and read `roads.gpkg` (LineStrings with `street_id`, `name`, `oneway`, `speed_kph`, and non-null boolean `is_bridge` and `is_tunnel` fields) and `buildings.gpkg` (footprint polygons).
 
 ## Functions
 
@@ -51,7 +51,7 @@ Streets connect only where line **ends** share the same coordinates. If the conn
 import shapely
 
 # Split lines where they cross. Leave bridges and tunnels out, or they join the road below
-surface = roads[~roads["is_bridge"].astype(bool)]
+surface = roads[~(roads["is_bridge"] | roads["is_tunnel"])]
 pieces = gpd.GeoDataFrame(geometry=list(shapely.node(surface.union_all()).geoms), crs=surface.crs)
 middle = pieces.set_geometry(pieces.interpolate(0.5, normalized=True))
 source = middle.sjoin_nearest(surface.reset_index(names="row"))["row"]
@@ -68,7 +68,7 @@ split = pieces.join(surface.drop(columns="geometry"), on="row").drop(columns="ro
 
 **Do not use `directed=True` without `oneway_col`.** `directed=True` is the default, and on its own it turns every street into a one-way street in the direction it was drawn. Results look plausible, with longer distances and missing pairs.
 
-`oneway_col` accepts `"both"`, `"forward"`, and `"backward"`, and OpenStreetMap values such as `"yes"`, `"no"`, and `"-1"`. If one-way information is missing for driving, fill the column with `"both"` and say so.
+`oneway_col` accepts `"both"`, `"forward"`, and `"backward"`, and OpenStreetMap values such as `"yes"`, `"no"`, and `"-1"`. Keep unknown direction separate. Only assume two-way movement in an explicitly labelled scenario.
 
 ```python
 walk_nodes, walk_edges = main_nodes, main_edges
@@ -76,6 +76,8 @@ walk_edges["walk_sec"] = walk_edges.length / 1.25  # 4.5 km/h
 
 drive_nodes, drive_edges = c2g.segments_to_graph(roads, directed=True, oneway_col="oneway")
 speed = drive_edges["speed_kph"]
+if not speed.dropna().between(0, float("inf"), inclusive="neither").all():
+    raise ValueError("Check invalid speed limits")
 print(f"{speed.isna().mean():.0%} of streets have no speed and use 30 km/h")
 drive_edges["drive_sec"] = drive_edges.length / (speed.fillna(30) / 3.6)
 drive_nodes, drive_edges = c2g.remove_isolated_components(
@@ -109,7 +111,7 @@ buildings = buildings[buildings.geom_type.isin(["Polygon", "MultiPolygon"])]
 roads = gpd.read_file("roads.gpkg").to_crs(crs).explode(ignore_index=True)
 
 # Lines without a boundary stay in the street network, but divide no block and are not faced
-no_frontage = roads["is_bridge"].astype(bool)  # also tunnels, crossings, and mapped pavements
+no_frontage = roads["is_bridge"] | roads["is_tunnel"]  # check crossings and mapped pavements too
 roads["boundary"] = gpd.GeoSeries(roads.geometry.where(~no_frontage, None), crs=crs)
 
 nodes, edges = c2g.morphological_graph(
@@ -136,10 +138,10 @@ faced = faced.merge(cells[["cell_m2", "built_m2"]], left_on="place_id", right_in
 faced["street"] = faced["movement_id"].map(streets["name"])
 faced = faced[faced["built_m2"] > 0].drop_duplicates(["place_id", "street"])
 by_street = faced.groupby("street").agg(
-    buildings=("place_id", "size"), built_m2=("built_m2", "sum"), cell_m2=("cell_m2", "sum")
+    built_cells=("place_id", "size"), built_m2=("built_m2", "sum"), cell_m2=("cell_m2", "sum")
 )
 by_street["coverage"] = by_street["built_m2"] / by_street["cell_m2"]
-print(by_street.sort_values("buildings", ascending=False).head(10))
+print(by_street.sort_values("built_cells", ascending=False).head(10))
 
 # One GIS layer per node and link type
 cells.reset_index().to_file("urban_form.gpkg", layer="cells")

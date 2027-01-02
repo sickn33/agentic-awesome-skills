@@ -3,14 +3,14 @@ name: delegate-setup
 description: Configure approved delegation lanes across installed implementer CLIs,
   including optional model and effort choices, then write global or project config
   only after explicit user approval.
-risk: safe
+risk: critical
 category: agent-orchestration
 source: https://github.com/amElnagdy/delegate-skills
 source_repo: amElnagdy/delegate-skills
 source_type: community
 date_added: '2026-08-26'
 license: MIT
-license_source: https://github.com/amElnagdy/delegate-skills/blob/master/LICENSE
+license_source: https://github.com/amElnagdy/delegate-skills/blob/04fca1c2e97d9faf40edc6d3f59f9864c7e2db85/LICENSE
 compatibility: Requires Node 18+. No implementer CLIs are required — the skill discovers
   what is available.
 metadata:
@@ -59,7 +59,7 @@ Example lane: **feature** → implementer `opencode`, model `opencode/grok`, var
 
 ### 1. Verify runtime availability, then discover
 
-This is a docs-only tree: scripts/discover.mjs, config.mjs and lane.mjs are absent. Do not run the example commands against nonexistent paths or fabricate discovery/trust results. If a separately installed runtime exists, inspect its verified revision, license and behavior before using it. Otherwise produce the proposed table/JSON only, clearly marked unvalidated, and stop before config writes that depend on the missing validator/approval-hash mechanism.
+This is a docs-only tree: scripts/discover.mjs, config.mjs and lane.mjs are absent. Do not run the example commands against nonexistent paths or fabricate discovery/trust results. If a separately installed runtime exists, inspect its verified revision, license and behavior before using it. Require authorization for discovery probes, network use and any session metadata access. Keep the current sandbox and permission boundaries. Otherwise produce the proposed table/JSON only, clearly marked unvalidated, and stop before config writes that depend on the missing validator/approval-hash mechanism.
 
 
 ```bash
@@ -107,7 +107,7 @@ anything — one question, three options, not a wizard:
 **That menu is also the consent surface** — the option chosen sets how much of the map is yours to
 decide:
 
-- **Quick defaults** — the user hired your opinion. A full map is legitimate, dials included; label
+- **Quick defaults** — the user hired your opinion. Propose only settings within the confirmed budget and permissions. Label
   every lane `my opinion`, say plainly that the map is your opinion, and keep it cheap to revise.
 - **Interview / usage scan** — evidence modes, so **every** dial is gated (rule 7): set one only from
   the user’s answer, or where the schema requires it (opencode lanes require `model`). Omitting is
@@ -128,7 +128,7 @@ quality gate, so optimize total cost, not implementer prestige:
   rework economical — lanes push token burn away from the subscriptions the user is protecting.
   Low usage alone does not establish burnable: discovery cannot see plans, limits, or per-run
   cost, and a rarely-used CLI may be metered or deliberately avoided. Burnable comes from the
-  user's quota answer — or, in quick defaults, from your labeled opinion.
+  user's quota answer, never from an inferred subscription or an opinion. Keep unconfirmed costs out of the default proposal.
 - Avoid binding a lane to a CLI the user is protecting or orchestrates from, by default; bind it
   only when the user asks for it or no acceptable alternative exists. Lanes are
   **orchestrator-blind**: the same lane fires from every seat the user drives from, and from that

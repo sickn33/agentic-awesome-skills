@@ -39,7 +39,7 @@ test("the narrated default is well below the voice (≈ 0 dBFS)", () => {
 });
 
 test(
-  "generating music again clears the engine's old track, so waiting cannot mistake it for the new one",
+  "regeneration chooses a fresh path and keeps the existing track",
   { skip: process.platform === "win32" && "the fake python is a shell script" },
   (t) => {
     const dir = mkdtempSync(join(tmpdir(), "hf-bgm-"));
@@ -68,8 +68,8 @@ test(
       anomalies: [],
     });
 
-    assert.equal(gen.path, "assets/bgm/track.wav");
-    assert.equal(existsSync(join(dir, "assets/bgm/track.wav")), false);
+    assert.equal(gen.path, "assets/bgm/track-2.wav");
+    assert.equal(readFileSync(join(dir, "assets/bgm/track.wav"), "utf8"), "last run's track");
   },
 );
 

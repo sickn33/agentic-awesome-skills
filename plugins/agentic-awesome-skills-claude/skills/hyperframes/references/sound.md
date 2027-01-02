@@ -1,5 +1,7 @@
 # Sound
 
+> Adapted by AAS from the HyperFrames documentation. See the skill for provenance and permissions.
+
 Sound is half of how a film feels, and the viewer notices a silent one before any frame. Every judge of frames misses it, so plan it on purpose.
 
 ## 1. The default
@@ -17,7 +19,7 @@ Sound is half of how a film feels, and the viewer notices a silent one before an
 
 ## 3. Music
 
-The person's own track first, as given. Else search the catalog (`/media-use`, `bgm`) with the film's feel and tempo, not its subject ("tense minimal pulse building to a bright drop, 120 bpm"), and read a few results before keeping one. Enter at the track's strongest bar, not a quiet intro; end on a bar line with a short fade under the end card.
+Use the person’s cleared track first. Otherwise, when authorized for the exact provider and cost, search the catalog (`/media-use`, `bgm`) with the film's feel and tempo, not its subject ("tense minimal pulse building to a bright drop, 120 bpm"), and read a few results before keeping one. Enter at the track's strongest bar, not a quiet intro; end on a bar line with a short fade under the end card.
 
 With no music source (no `heygen` sign-in and no local model), deliver silent and say so in one line with how to add one. Do not spend the run building an audio chain or writing music in code: nobody can hear whether it is good.
 
@@ -33,7 +35,7 @@ Few and exact: every effect has a cause on screen, and too many read as a templa
 | pop               | a badge, chip or number landing                |
 | riser into impact | the payoff or the mark, once in the film       |
 
-- Place a clip so its peak lands one frame after its picture (light arrives before sound; a sound early feels wrong sooner than one late): `hyperframes audio <file> --json` reports where it hits, and most files peak after their start.
+- Place a clip so its peak lands on the visible action or up to a frame later, then verify synchronization: `hyperframes audio <file> --json` reports where it hits, and most files peak after their start.
 - Each hit sits 3-6 dB over the bed; a bed with most of its energy under 150 Hz plays as nothing on a phone speaker.
 - Rotate two or three takes of a repeated sound; the same whoosh on every cut is the most common tell.
 - Over strong music, a typing-heavy film can drop the clicks and keys. No synthesised tones, chimes or dings.

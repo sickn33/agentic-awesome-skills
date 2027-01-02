@@ -1,5 +1,11 @@
 # Real footage: cutting and grading
 
+## Edit recorded speech
+
+Start from an authorized local copy. The external kit's optional `talk.py` transcribes speech and proposes cuts in `talk.cut.json`. Review the tool, dependencies and model first. Get permission for downloads and processing. If those are unavailable, work from a supplied transcript with timecodes.
+
+Check names, accents, overlapping voices, false starts and deliberate repetition against the original. Show the proposed omissions in context and get approval before applying cuts. Preserve meaning and keep the original take. Cut picture and sound together, cover jump cuts with a relevant detail and time graphics to the retained words. Check captions against the edited sound and keep text clear of faces.
+
 ## Bring a clip in
 
 ```bash

@@ -27,7 +27,7 @@ First choose the review mode:
 
 Reversibility lowers mode, not the review requirement.
 
-If a previous review already returned continue with a valid context pack,
+If scope and evidence remain current and a continue review has a valid context pack,
 skip mode selection and reuse that context pack; no new review is created.
 
 Then produce:
@@ -42,14 +42,14 @@ Then produce:
 Required intake includes product organization, issuer, stakeholder effects,
 and accountable owner. If any are missing, list them before handoff.
 
-If the request is vague, first fill `templates/product-brief.md`.
+If the request is vague, first fill a copy of `templates/product-brief.md`.
 
 If the mode is UX3 Council, run `prompts/ux3-council.md`.
 
-If the verdict becomes Continue, create `templates/context-pack.md`.
+If the verdict becomes Continue, create a separate copy of `templates/context-pack.md`.
 continue plus a valid context pack records a proposed implementation boundary; actual execution also requires the user's authorization.
 
-If the verdict becomes Verify, run only the returned `proof_step`.
+If the verdict becomes Verify, propose only the returned `proof_step`.
 verify recommends only the exact proof_step within existing user authorization and never general coding.
 
 Every completed review must return

@@ -16,13 +16,13 @@ import { IMG } from './scenes';
 
 /** The corner label every segment here draws: the piece's number and name. */
 export const Label: React.FC<{ n: number; name: string; dark?: boolean }> = ({ n, name, dark }) => (
-  <div style={{ position: 'absolute', left: 56, bottom: 34, fontFamily: fonts.inter, fontSize: 26, fontWeight: 500, color: dark ? 'rgba(255,255,255,0.55)' : 'rgba(17,19,24,0.45)', zIndex: 500 }}>
+  <div style={{ position: 'absolute', left: 56, bottom: 34, fontFamily: fonts.inter, fontSize: 26, fontWeight: 500, color: dark ? '#FFFFFF' : '#111318', background: dark ? '#111318' : '#FFFFFF', padding: '6px 12px', borderRadius: 10, zIndex: 500 }}>
     <span style={{ fontVariantNumeric: 'tabular-nums', marginRight: 12, opacity: 0.7 }}>{n}</span>
     {name}
   </div>
 );
 
-const img = (k: keyof typeof IMG) => `img/${IMG[k]}`;
+const img = (k: keyof typeof IMG) => `reels/${IMG[k]}`;
 
 /** One preset's segment: its designed frame over its ground, its name in the corner. */
 const demo = (d: Design, statement: string, opts: { ground?: React.ReactNode; picture?: keyof typeof IMG; align?: 'left' | 'center'; dark?: boolean; plate?: string } = {}) => {

@@ -1,5 +1,7 @@
 # Cards over talking-head footage
 
+> Adapted by AAS from the HyperFrames documentation. See the skill for provenance and permissions.
+
 Designed cards, lower thirds and split layouts over a person speaking. Placement numbers are for 1920×1080 and 1080×1920; scale others.
 
 ## Where the video sits
@@ -16,8 +18,8 @@ Picture-in-picture, 28 px from the edges (bottom-right: y = H − h − 28):
 | --------- | ------ | ----------------- |
 | Landscape | 16:9   | 1432, 28, 460×258 |
 | Landscape | 9:16   | 1644, 28, 248×440 |
-| Portrait  | 16:9   | 690, 28, 360×203  |
-| Portrait  | 9:16   | 738, 28, 312×555  |
+| Portrait  | 16:9   | 692, 28, 360×203  |
+| Portrait  | 9:16   | 740, 28, 312×555  |
 
 - Card zones: a lower third is the bottom 30%; a side panel the right 42% (landscape) or bottom 40% (portrait). Glass card slots: 48, 460, 660×540 landscape; 24, 1280, 1032×564 portrait.
 - Portrait type is landscape × 1.3 (titles × 1.35, stats × 1.4); padding drops from 40–64 px to 24–36 px.
@@ -34,6 +36,6 @@ Picture-in-picture, 28 px from the edges (bottom-right: y = H − h − 28):
 - Lower-third, overlay and picture-in-picture scenes need a transparent root, or they hide the speaker.
 - Glass over bright footage goes white on white: put a dark scrim behind it (about `rgba(0,0,0,.55)` fading out from the top, `.72` at the bottom) and a dark glass base such as `rgba(15,16,22,.78)` with `backdrop-filter: blur(22px)`.
 - More than 3 timed elements on one track warns `timeline_track_too_dense`: give each chapter its own sub-composition.
-- Footage with keyframes more than about 1 s apart freezes on seek: re-encode with `-g <fps>`.
+- If slow seeking is traced to long keyframe intervals, test a separate copy with a one-second GOP and compare the result.
 
 Text behind the speaker (a caption between the footage and a cutout of the person): `captions.md`.

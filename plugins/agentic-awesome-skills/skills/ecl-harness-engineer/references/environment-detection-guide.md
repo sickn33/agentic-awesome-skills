@@ -83,7 +83,7 @@ harness/
       },
       "test_alternatives": {
         "sqlite_in_memory": "DB_DRIVER=sqlite3 DB_URL=:memory:",
-        "docker": "HARNESS_POSTGRES_PASSWORD=$(openssl rand -hex 24); docker run -d --name test-pg -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=\"$HARNESS_POSTGRES_PASSWORD\" postgres:16"
+        "docker": "Use a reviewed, uniquely owned loopback service with POSTGRES_PASSWORD_FILE mounted privately."
       }
     }
   ],
@@ -96,7 +96,7 @@ harness/
       "required": false,
       "connection": {
         "url_env": "REDIS_URL",
-        "default_url": "redis://:${HARNESS_REDIS_PASSWORD}@localhost:6379"
+        "default_url": "${REDIS_URL}"
       },
       "setup": {
         "docker_image": "redis:7",
@@ -124,8 +124,7 @@ harness/
       "name": "JWT_SECRET",
       "purpose": "Signs JWT tokens for authentication",
       "required": true,
-      "test_value_ok": true,
-      "test_value": "test-jwt-secret-not-for-production"
+      "test_value_ok": false
     },
     {
       "name": "STRIPE_SECRET_KEY",
@@ -178,7 +177,7 @@ harness/
       "PORT": "8081",
       "DB_DRIVER": "sqlite3",
       "DB_URL": ":memory:",
-      "JWT_SECRET": "test-jwt-secret-not-for-production"
+      "JWT_SECRET": "${JWT_SECRET}"
     },
     "setup_commands": ["go mod download", "go generate ./..."],
     "teardown_commands": []
@@ -219,19 +218,8 @@ A generated script must validate its arguments and working root, reject symlink/
 
 If project already has `docker-compose.yml`:
 - **Do not generate duplicate scripts** that replicate docker-compose functionality
-- Instead, generate thin wrapper scripts that call `docker-compose up -d` etc.
-- Reference the docker-compose service names in environment.json
-
-```bash
-# setup-env.sh when docker-compose.yml exists
-#!/bin/bash
-set -e
-docker-compose up -d postgres redis
-echo "Waiting for services..."
-sleep 5
-docker-compose exec postgres pg_isready
-echo "Services ready."
-```
+- Refer to the approved service names in environment.json. Confirm isolation, ownership, authentication, and loopback port bindings for every service.
+- Use only a reviewed Compose configuration with a fresh project name and bounded health checks for every dependency. Fail on timeout, an unready service or an unexpected exit. A fixed delay followed by a single database probe cannot establish readiness.
 
 ---
 
@@ -247,7 +235,7 @@ Scan dependency files to detect what the project uses:
 | `go.mod`: `github.com/go-redis/redis` | Redis | Cache service |
 | `package.json`: `pg`, `mysql2`, `mongoose` | DB drivers | Database dependencies |
 | `package.json`: `@aws-sdk/*` | AWS services | Cloud service credentials |
-| `requirements.txt`: `psycopg2`, `sqlalchemy` | PostgreSQL | Database |
+| `requirements.txt`: `psycopg2` | PostgreSQL candidate | Verify actual use. SQLAlchemy alone does not establish a vendor. |
 | `requirements.txt`: `boto3` | AWS | Cloud credentials |
 
 **Go detection patterns:**
@@ -340,7 +328,11 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     environment:
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+secrets:
+  db_password:
+    file: "${PRIVATE_PASSWORD_FILE:?Supply the approved private file path}"
 ```
 
 Extract:
@@ -362,7 +354,8 @@ Reject records with a literal `value` for a secret. Record only the variable nam
   "secrets": [
     {
       "name": "API_KEY",
-      "purpose": "Read the approved service at runtime"
+      "purpose": "Read the approved service at runtime",
+      "required": true
     }
   ]
 }
@@ -370,15 +363,12 @@ Reject records with a literal `value` for a secret. Record only the variable nam
 
 ### 5.2 Test Values
 
-Only allow `test_value` for secrets that are:
-- Self-contained (JWT signing key with no external dependency)
-- Clearly marked as test-only
+Inject fresh random test secrets through the isolated environment only. Keep values out of the contract, logs and process arguments.
 
 ```json
 {
   "name": "JWT_SECRET",
-  "test_value_ok": true,
-  "test_value": "test-jwt-secret-not-for-production"
+  "test_value_ok": false
 }
 ```
 
@@ -426,7 +416,7 @@ When harness-executor generates `verify.json`, it automatically derives `prerequ
 
 ```python
 def derive_prerequisites(env_config):
-    prereqs = {"database_checks": [], "service_checks": [], "env_checks": []}
+    prereqs = {"database_checks": [], "service_checks": [], "env_checks": [], "port_checks": []}
 
     for db in env_config.get("databases", []):
         if db["required"]:
@@ -452,6 +442,11 @@ def derive_prerequisites(env_config):
                 "required": True
             })
 
+    for port in env_config.get("ports", []):
+        value = port.get("test_port", port["default"])
+        if type(value) is not int or not 1 <= value <= 65535:
+            raise ValueError("Invalid test port")
+        prereqs["port_checks"].append({"name": port["name"], "port": value})
     return prereqs
 ```
 
@@ -497,7 +492,7 @@ def derive_prerequisites(env_config):
 Given a Go web API with PostgreSQL and Redis:
 
 **Detected from code:**
-- `go.mod`: `github.com/jackc/pgx/v5`, `github.com/go-redis/redis/v9`
+- `go.mod`: `github.com/jackc/pgx/v5`, `github.com/redis/go-redis/v9`
 - Env vars: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `PORT`
 - Routes: `/api/v1/register`, `/api/v1/login`, `/api/v1/users/:id`, `/health`
 - Auth middleware on `/api/v1/users/:id`
@@ -540,8 +535,7 @@ Given a Go web API with PostgreSQL and Redis:
     "name": "JWT_SECRET",
     "purpose": "JWT token signing",
     "required": true,
-    "test_value_ok": true,
-    "test_value": "test-secret-do-not-use-in-production"
+    "test_value_ok": false
   }],
   "ports": [{
     "name": "http_server",
@@ -576,7 +570,7 @@ Given a Go web API with PostgreSQL and Redis:
       "ENV": "test",
       "PORT": "8081",
       "DATABASE_URL": "${DATABASE_URL}",
-      "JWT_SECRET": "test-secret-do-not-use-in-production"
+      "JWT_SECRET": "${JWT_SECRET}"
     }
   },
   "scripts": {

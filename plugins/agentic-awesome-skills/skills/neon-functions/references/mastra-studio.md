@@ -40,6 +40,7 @@ import { Observability, MastraPlatformExporter } from "@mastra/observability";
 import { pricingAgent } from "./agents/pricing";
 
 const platformReady = Boolean(
+  process.env.ENABLE_REDACTED_TRACES === "true" && hasApprovedTraceFilters() &&
   process.env.MASTRA_PLATFORM_ACCESS_TOKEN && process.env.MASTRA_PROJECT_ID,
 );
 
@@ -72,7 +73,7 @@ const result = await agent.generate(prompt, {
 const data = result.object; // validated against myZodSchema
 ```
 
-For resilience, register a second agent on a different model (e.g. `neon/claude-haiku-4-5`) and fall back to it if the primary attempt throws — the same provider-fallback pattern works because both are reachable on the MLflow dialect.
+Only retry transient, idempotent work within the approved budget. Switching model providers requires prior authorization for the data, cost and new destination.
 
 ## 4. Create the Mastra project + token with the CLI
 
@@ -104,16 +105,17 @@ Neon-injected vars (`DATABASE_URL`, `OPENAI_*`, AI Gateway) are automatic. Decla
 
 ```typescript
 // neon.ts
-functions: {
+const configFragment = { functions: {
   myapp: {
     name: "my app",
     source: "src/index.ts",
     env: {
+      ENABLE_REDACTED_TRACES: process.env.ENABLE_REDACTED_TRACES ?? "false",
       MASTRA_PROJECT_ID: process.env.MASTRA_PROJECT_ID ?? "",
       MASTRA_PLATFORM_ACCESS_TOKEN: process.env.MASTRA_PLATFORM_ACCESS_TOKEN ?? "",
     },
   },
-}
+} };
 ```
 
 Load the values from a git-ignored file at deploy time:
@@ -124,7 +126,7 @@ neon deploy --env .env.deploy
 
 ## 6. Verify
 
-Send a request that exercises the agent, then open the Mastra Studio project's **Observability / Traces** view — you'll see the agent run (model calls, latency, token usage) under the `serviceName` you configured. Only `SPAN_ENDED` events are exported, buffered and flushed periodically, so a trace appears a few seconds after the agent run completes.
+Implement `hasApprovedTraceFilters` to verify approved redaction before any export. With approval, send a synthetic request that exercises the agent, then open the Mastra Studio project's **Observability / Traces** view — you'll see the agent run (model calls, latency, token usage) under the `serviceName` you configured. Only `SPAN_ENDED` events are exported, buffered and flushed periodically, so a trace appears a few seconds after the agent run completes.
 
 ## Further reading
 

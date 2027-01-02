@@ -1,6 +1,6 @@
 # longbridge-options-strategy
 
-Prompt-only analysis skill. Recommends and explains common options strategies based on the user's market view (bullish/bearish/neutral) and current IV environment (rich/cheap).
+Prompt-only analysis skill. Explains how common options structures behave under hypothetical price and volatility scenarios. Review the [unlimited upside loss on a short strangle](https://www.optionseducation.org/strategies/all-strategies/short-strangle) and assignment and margin risks.
 
 ## CLI
 
@@ -38,33 +38,33 @@ longbridge option volume <SYMBOL> --format json
 
 ## Workflow
 
-1. **Clarify** user's market view (direction + conviction) and time horizon.
+1. **Specify** a hypothetical price scenario and time horizon.
 2. **Fetch** underlying spot (`longbridge quote`), option chain expiries, near-term strikes, and call/put volume.
-3. **Assess IV** from ATM IV in chain vs rough HV proxy (see `longbridge-options-volatility`).
-4. **Select 1–2 strategies** from the matrix; explain structure, legs, and cost.
-5. **Show example legs** using live strikes from the chain (ATM and nearby).
-6. **Output** structured recommendation (template below).
+3. **Compare IV** from a matched ATM quote with historical volatility (see [volatility](options-volatility.md)).
+4. **Compare the requested structures** from the matrix and explain legs, costs and potential losses.
+5. **Show example legs** using clearly labeled synthetic quotes.
+6. **Output** educational comparison (template below).
 
 ## Output template
 
 ```
-{Symbol} options strategy recommendation — Source: Longbridge Securities
+{Symbol} options comparison — Source: {source and timestamp or synthetic}
 
 [Market context]
 - Spot: ${S}  |  Nearest expiry: {date}  |  ATM IV: ~X%
 - IV environment: {rich / fair / cheap}  |  P/C volume ratio: {X}
 
-[Recommended strategy: {Name}]
+[Illustrative structure: {Name}]
 Structure:
   Leg 1: {Buy/Sell} {N} {OCC} @ ${prem}
   Leg 2: ...
 
 Key metrics (estimated):
-  Max profit: ${X}
-  Max loss:   ${X}
+  Max profit: {amount / unbounded / unknown}
+  Max loss:   {amount / unbounded / unknown}
   Breakeven:  ${X}
 
-Why this fits: {2-sentence rationale linking market view + IV}
+Scenario risks: {losses, assignment, margin and model limitations}
 
 [Alternative: {Name}]
 {Brief description and trade-offs}

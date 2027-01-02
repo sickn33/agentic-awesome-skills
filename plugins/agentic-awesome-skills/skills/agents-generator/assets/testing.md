@@ -6,7 +6,7 @@
 
 | Command           | Purpose |
 | ----------------- | ------- |
-| {{TEST_COMMANDS}} |
+{{TEST_COMMANDS}}
 
 ## Test Files
 
@@ -41,21 +41,9 @@ After changes to {{TESTED_AREA}}:
 - **TEST_RUNNER_INFO**: "Vitest X.Y.Z" or "Jest X.Y.Z". If both exist, document which is used for what.
 - **TEST_COMMANDS**: Extract from package.json scripts. Include watch mode, single-run, coverage.
 - **TEST_FILE_STRUCTURE**: Directory tree with found test files.
-- **TEST_COUNT**: "Total: N tests" counting all test cases. If uncountable, report "N test files".
-- **SPECIFIC_TEST_COMMANDS**: Generate commands to run specific test files. Format:
-  ```
-  # Run all tests
-  {{PM}} {{TEST_RUN_SCRIPT}}
-
-  # Run a specific test file
-  {{PM}} {{TEST_RUNNER}} {{TEST_FILE_PATH}}
-
-  # Run tests matching a pattern
-  {{PM}} {{TEST_RUNNER}} -t "test name pattern"
-  ```
-  - For vitest: `bun run test path/to/file.test.ts` or `bun vitest run -t "pattern"`
-  - For jest: `npm test -- path/to/file.spec.ts` or `npx jest -t "pattern"`
-  - For playwright: `npx playwright test path/to/file.spec.ts`
+- **TEST_COUNT**: Report the number of test files. Label static declarations separately and use only a verified run for executed totals.
+- **SPECIFIC_TEST_COMMANDS**: Generate commands for specific test files.
+  Use the verified project test script and the package manager’s argument forwarding syntax. For example, `npm run test -- path/to/file.spec.ts` when that script accepts a file. Omit unsupported filters and never download a test runner.
   - Read the actual test runner config to determine the correct invocation pattern.
   - List 2-3 real test file paths as examples.
 - **TEST_PATTERNS**:

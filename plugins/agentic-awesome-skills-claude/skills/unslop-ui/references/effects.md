@@ -18,6 +18,12 @@ Keep the cell between 6 and 10px, use the mono from the type choice, and color t
 
 ```js
 function glyphs(canvas, image, { cell = 8, chars = ". :1740$%", font = "Geist Mono", fps = 8 } = {}) {
+  const symbols = Array.from(chars);
+  if (!Number.isInteger(cell) || cell < 6 || cell > 10 || !symbols.length ||
+      symbols.length > 256 || !Number.isFinite(fps) || fps < 1 || fps > 12 ||
+      canvas.width < cell || canvas.height < cell || canvas.width * canvas.height > 8_000_000) {
+    throw new RangeError("Invalid grid, atlas or rate");
+  }
   const ctx = canvas.getContext("2d");
   const columns = Math.floor(canvas.width / cell);
   const rows = Math.floor(canvas.height / cell);
@@ -30,14 +36,14 @@ function glyphs(canvas, image, { cell = 8, chars = ". :1740$%", font = "Geist Mo
   const pixels = sampler.getImageData(0, 0, columns, rows).data;
 
   const atlas = document.createElement("canvas");
-  atlas.width = cell * chars.length;
+  atlas.width = cell * symbols.length;
   atlas.height = cell;
   const pen = atlas.getContext("2d");
   pen.font = `500 ${cell + 1}px ${font}`;
   pen.textAlign = "center";
   pen.textBaseline = "middle";
   pen.fillStyle = "#fff";
-  [...chars].forEach((char, index) => pen.fillText(char, index * cell + cell / 2, cell / 2));
+  symbols.forEach((char, index) => pen.fillText(char, index * cell + cell / 2, cell / 2));
 
   const cells = [];
   for (let y = 0; y < rows; y++) {
@@ -58,7 +64,7 @@ function glyphs(canvas, image, { cell = 8, chars = ". :1740$%", font = "Geist Mo
     for (const c of cells) {
       if (c.light < 0.06) continue;
       const jitter = Math.sin(c.seed * 999 + step) > 0.92 ? 1 : 0;
-      const pick = Math.min(chars.length - 1, Math.floor(c.light * chars.length) + jitter);
+      const pick = Math.min(symbols.length - 1, Math.floor(c.light * symbols.length) + jitter);
       tint.globalCompositeOperation = "copy";
       tint.drawImage(atlas, pick * cell, 0, cell, cell, 0, 0, cell, cell);
       tint.globalCompositeOperation = "source-in";
@@ -71,20 +77,26 @@ function glyphs(canvas, image, { cell = 8, chars = ". :1740$%", font = "Geist Mo
   let frame = 0;
   let last = 0;
   let step = 0;
-  let visible = true;
-  new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(canvas);
+  let visible = false;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+  observer.observe(canvas);
+  draw(0);
   const loop = (now) => {
     frame = requestAnimationFrame(loop);
-    if (!visible || now - last < 1000 / fps) return;
+    if (!visible || reduced.matches || now - last < 1000 / fps) return;
     last = now;
     draw(step++);
   };
   frame = requestAnimationFrame(loop);
-  return () => cancelAnimationFrame(frame);
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+  };
 }
 ```
 
-For a large canvas, bake the tinted glyphs for each cell once into an offscreen canvas and only redraw the cells that change on a step.
+Use only an authorized decoded image with readable pixels. Call the returned cleanup function on pause or unmount. Give meaningful images a text equivalent. For a large canvas, bake the tinted glyphs for each cell once into an offscreen canvas and only redraw the cells that change on a step.
 
 ## Halftone dots
 

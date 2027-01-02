@@ -136,6 +136,75 @@
           "objection_to",
           "counter_evidence",
           "position_change"
+        ],
+        "allOf": [
+          {
+            "not": {
+              "properties": {
+                "reviewer": {
+                  "const": "user_flow"
+                },
+                "objection_to": {
+                  "const": "user_flow"
+                }
+              },
+              "required": [
+                "reviewer",
+                "objection_to"
+              ]
+            }
+          },
+          {
+            "not": {
+              "properties": {
+                "reviewer": {
+                  "const": "evidence_flow"
+                },
+                "objection_to": {
+                  "const": "evidence_flow"
+                }
+              },
+              "required": [
+                "reviewer",
+                "objection_to"
+              ]
+            }
+          },
+          {
+            "not": {
+              "properties": {
+                "reviewer": {
+                  "const": "business_flow"
+                },
+                "objection_to": {
+                  "const": "business_flow"
+                }
+              },
+              "required": [
+                "reviewer",
+                "objection_to"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "objection_to": {
+                  "const": "none"
+                }
+              },
+              "required": [
+                "objection_to"
+              ]
+            },
+            "then": {
+              "properties": {
+                "position_change": {
+                  "const": "unchanged"
+                }
+              }
+            }
+          }
         ]
       },
       "else": {

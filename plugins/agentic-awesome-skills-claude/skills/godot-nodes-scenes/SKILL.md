@@ -2,19 +2,19 @@
 name: "godot-nodes-scenes"
 description: "Godot 4.7 scene-tree structure: reusable .tscn scenes, instantiate(), autoloads and a checker for broken res:// paths and uids."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-nodes-scenes/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-nodes-scenes/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Godot Nodes & Scenes (4.x)
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-nodes-scenes/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-nodes-scenes). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-nodes-scenes/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-nodes-scenes). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Compose games from small scenes, instance them at runtime, and reach nodes without
 crashing on freed or missing ones. Targets **Godot 4.7** (see Version notes).
@@ -30,6 +30,8 @@ crashing on freed or missing ones. Targets **Godot 4.7** (see Version notes).
 decoupling → `godot-signals-groups`; physics bodies/collisions → `godot-physics`.
 
 ## Core workflow
+
+The Python tools below live in the pinned upstream repository. Review them before use. If they are unavailable, report the checks left open.
 
 1. **Read the project first.** `project.godot` holds the main scene
    (`application/run/main_scene`) and the `[autoload]` list; `.tscn` files are text, so
@@ -54,7 +56,7 @@ decoupling → `godot-signals-groups`; physics bodies/collisions → `godot-phys
 6. **Free with `queue_free()`** and guard later access with `is_instance_valid()`.
 7. **Check before you finish.**
    - After creating, moving or renaming scenes, resources or scripts, run
-     `python3 scripts/check_godot_project.py <project-dir> --json` (path relative to this
+     `python3 scripts/check_godot_project.py <project-dir> --json` (path relative to the upstream
      skill folder; Python 3.10+, no Godot needed). Fix every `ERROR` (missing or wrong-case
      `res://` paths, undeclared `ExtResource`/`SubResource` ids, bad `parent=` paths,
      missing main scene or autoload) and re-run until it exits 0. Warnings such as a stale
@@ -66,11 +68,12 @@ decoupling → `godot-signals-groups`; physics bodies/collisions → `godot-phys
      ```bash
      godot --headless --path . --import          # fresh checkout: builds .godot/ first
      godot --headless --path . --fixed-fps 60 --quit-after 300 --scene res://main.tscn > run.log 2>&1
-     grep -nE "^ *(SCRIPT ERROR|ERROR):" run.log # no output = pass
+     grep -nE "^ *(SCRIPT ERROR|ERROR):" run.log # inspect errors separately
      ```
 
-     Godot exits 0 even after script errors, so the log is the signal. With no binary,
-     ask the user to run those lines and paste `run.log`. For lasting tests, use
+     Godot may exit successfully after script errors. Require both a clean log and a
+     known readiness marker from the intended scene. If only static checks ran, name
+     the scene whose startup remains unverified. For lasting tests, use
      `godot-gdscript-headless-testing`.
 
 ## Continue the workflow

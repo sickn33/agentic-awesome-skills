@@ -21,7 +21,8 @@ export const headColour = (f: number, i: number, text: string, times: number[], 
   }
   // by word: the word stays in the accent until it is finished, then cools
   let end = i;
-  while (end + 1 < text.length && text[end + 1] !== ' ') end++;
+  const letters = Array.from(text);
+  while (end + 1 < letters.length && letters[end + 1] !== ' ') end++;
   const doneAt = times[end] ?? born;
   return mixColor(o.accent, o.ink, clamp((f - doneAt - o.hold) / Math.max(1, o.settle)));
 };
@@ -59,9 +60,9 @@ export const TypeHead: React.FC<{
   const { width, height, fps } = useVideoConfig();
   const style = { fontFamily: font, fontWeight: weight, fontSize: size, letterSpacing: '-0.015em', lineHeight: 1.2 } as const;
   const L = useTextLayout(text, style);
-  if (!L.ready || frame < at - 8 || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!L.ready || !text || frame < at - 8 || (leaveAt !== undefined && frame >= leaveAt)) return null;
   const chars = Array.from(text);
-  const T = typingTimes(text.slice(typed), at, fps, cps, seed).map((t) => t);
+  const T = typingTimes(chars.slice(typed).join(''), at, fps, cps, seed).map((t) => t);
   const times = [...chars.slice(0, typed).map(() => at - 100), ...T];
   const n = times.filter((t) => frame >= t).length;
   const lastC = L.chars[Math.max(0, n - 1)];

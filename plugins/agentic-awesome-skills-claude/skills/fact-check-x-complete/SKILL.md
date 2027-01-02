@@ -3,7 +3,7 @@ name: fact-check-x-complete
 description: "Compare claims from one or more AI answers, verify their citations against public primary sources, and produce an evidence-linked fact-check report without installing a bundled browser runtime."
 category: research
 risk: critical
-source: https://github.com/ASI2030/Fact-Check-X/tree/4dd7eef0452a4c31e4b3b3b0d643c9daeea7fdbe
+source: https://github.com/ASI2030/Fact-Check-X/tree/fe008d78c3874839579377a89e6ad66ee46ce13a
 source_repo: ASI2030/Fact-Check-X
 source_type: official
 date_added: "2026-07-31"
@@ -11,7 +11,7 @@ author: ASI2030
 tags: [fact-checking, research, evidence, source-verification]
 tools: [claude, codex, cursor, gemini]
 license: Apache-2.0
-license_source: https://github.com/ASI2030/Fact-Check-X/blob/4dd7eef0452a4c31e4b3b3b0d643c9daeea7fdbe/LICENSE
+license_source: https://github.com/ASI2030/Fact-Check-X/blob/fe008d78c3874839579377a89e6ad66ee46ce13a/LICENSE
 ---
 
 # Fact-Check-X Complete
@@ -181,6 +181,8 @@ and approves a transparent scoring rule.
 
 ## Report Format
 
+Keep each platform’s initial response and any follow-up investigation as separate evidence records. Cross-reference both to the same claim ID. When a later answer revises a date or figure, preserve the original wording, the correction and the primary source that resolves it. Put unresolved conflicts in the limitations section and exclude them from the confirmed summary.
+
 Return a report in the user's language with:
 
 1. **Question and scope**
@@ -208,11 +210,11 @@ credentials, private local paths, browser state, or unrelated personal data.
 ## Provenance
 
 The reviewed upstream snapshot is commit
-`4dd7eef0452a4c31e4b3b3b0d643c9daeea7fdbe`.
+`fe008d78c3874839579377a89e6ad66ee46ce13a`.
 
 ```text
 LICENSE sha256: d70c40151275244db12a495028ebafd32918134427afb54f4178d0126e812cb6
-upstream SKILL.md sha256: 83e182d8bba2e2d09af72819e0c7a42771802cd54e9fe1d9f31ff9ec794aa0a5
+upstream SKILL.md sha256: 517d5d065c8d6bdde08b8cbcc75a28709780843b4b527601027b391dae006538
 ```
 
 These hashes identify the source reviewed for this adaptation. They do not

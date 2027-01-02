@@ -14,7 +14,7 @@ These schemas define machine-checkable Product Design Harness outputs.
 | `evidence-response.schema.json` | Response contract for external evidence retrieval. |
 | `evidence.schema.json` | Evidence receipt with provenance and freshness. |
 | `human-decision.schema.json` | Human-owned decision record. |
-| `verdict-override.schema.json` | Authorizes execution despite a verdict; never edits the review. |
+| `verdict-override.schema.json` | Records a separate owner decision without granting execution rights or editing the review. |
 | `ontology.schema.json` | Machine-readable UX3 ontology. |
 | `product-brief.schema.json` | Machine-readable intake. |
 | `red-team-review.schema.json` | Structured counter-case required when every independent Council lane continues. |

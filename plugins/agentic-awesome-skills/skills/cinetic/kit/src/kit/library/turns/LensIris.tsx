@@ -66,7 +66,7 @@ export const LensIris: React.FC<
       </AbsoluteFill>
     );
   }
-  const Rl = 1.8 * H;
+  const Rl = Math.max(1.8 * H, Math.hypot(W / 2 + 6, H / 2));
   const dEnd = Math.sqrt(Rl * Rl - (H / 2) * (H / 2)) - W / 2 - 6;
   const hwEnd = Rl - Math.max(0, dEnd);
   // 0 on the first open frame (the measured slit), 1 on the last

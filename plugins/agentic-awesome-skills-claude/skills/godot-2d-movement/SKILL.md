@@ -1,8 +1,8 @@
 ---
 name: "godot-2d-movement"
-description: "Godot 4.7 CharacterBody2D movement in GDScript: platformer run and jump, top-down 8-direction motion, slopes and one-way platforms, with a headless landing test."
+description: "Godot 4.8 CharacterBody2D movement in GDScript: platformer run and jump, top-down 8-direction motion, slopes and one-way platforms, with landing checks."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-2d-movement/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-2d-movement/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,14 +14,14 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## When to Use
 
-Godot 4.7 CharacterBody2D movement in GDScript: platformer run and jump, top-down 8-direction motion, slopes and one-way platforms, with a headless landing test. Use when a 2D controller will not move, falls through the floor or is_on_floor() is always false. Not for coyote time and jump feel (`platformer`), RigidBody2D, raycasts or 3D (`godot-physics`) or tile levels (`godot-tilemap`).
+Godot 4.8 CharacterBody2D movement in GDScript: platformer run and jump, top-down 8-direction motion, slopes and one-way platforms, with landing checks. Use when a 2D controller will not move, falls through the floor or is_on_floor() is always false. Not for coyote time and jump feel (`platformer`), RigidBody2D, raycasts or 3D (`godot-physics`) or tile levels (`godot-tilemap`).
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-2d-movement/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-2d-movement). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-2d-movement/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-2d-movement). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Write `CharacterBody2D` controllers that land, run, jump and slide the way the engine expects,
-then prove it with a headless test. Targets **Godot 4.7**; check `config/features` in
+then prove it with a headless test. Targets **Godot 4.8**; check `config/features` in
 `project.godot` and keep an older project on its own version.
 
 ## Workflow
@@ -38,21 +38,12 @@ then prove it with a headless test. Targets **Godot 4.7**; check `config/feature
    `get_slide_collision(i)`. They describe the last `move_and_slide()`, not the current frame.
 5. **Hand off feel.** Coyote time, jump buffering, variable jump height and apex tuning belong
    to `platformer`; this skill supplies the Godot hooks they read (`is_on_floor()`, `velocity`).
-6. **Verify before you finish** (paths are relative to this skill's folder):
-   - If `godot-nodes-scenes` is installed, run `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
-     after adding or moving scenes and scripts; fix every `ERROR`.
-   - Copy [`assets/test_character_controller.gd`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-2d-movement/assets/test_character_controller.gd) to `res://tests/`, set the action names at
-     the top to the project's, and run
-     `godot --headless --path <project> --script res://tests/test_character_controller.gd -- res://player.tscn`.
-     Exit 0 means the body landed, jumped and ran (or, floating, moved on both axes without
-     drifting); each `FAIL` line names the behaviour that broke. On a fresh checkout run
-     `godot --headless --path <project> --import` first. To keep it in CI, use
-     `godot-gdscript-headless-testing`.
-   - If the user wants feel signed off, ask them to play and report jump height and how fast
-     the character stops; the test only proves the mechanics.
+6. **Verify in a trusted local project** with the existing test scene or a disposable copy.
+   - Confirm each action has a real input binding. Use a flat static floor and spawn the player above it.
+   - Record the first grounded tick, press jump once and check for negative vertical velocity, loss of floor contact and a second landing within the test timeout. Hold right, release and check that motion stops within the configured braking interval.
+   - In floating mode check each axis separately, diagonal speed and release without drift. Skip floor checks.
+   - Use a reviewed project test harness for headless checks if available. Otherwise play the scene locally. Report untested behavior and leave subjective feel to playtesting.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Patterns · Gotchas · References

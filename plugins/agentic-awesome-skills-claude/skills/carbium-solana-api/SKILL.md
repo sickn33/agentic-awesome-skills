@@ -4,7 +4,7 @@ description: "Use Carbium's Solana mainnet API: JSON-RPC, DAS, WebSocket, Yellow
 category: blockchain
 technologies: [Solana]
 risk: critical
-source: https://github.com/carbium-sh/skills/tree/9370492583f4f20236c09ececbb6aeee906d5963/plugins/carbium/skills/carbium-solana-api
+source: https://github.com/carbium-sh/skills/tree/38e59ab2ae5ef85845340e866e9b465a6bba2dc9/plugins/carbium/skills/carbium-solana-api
 source_repo: carbium-sh/skills
 source_type: official
 license: MIT
@@ -33,10 +33,10 @@ Nearby skills: `moltnode-chain-reader` reads chain state through another service
 
 ## Prerequisites
 
-- Outbound HTTPS to `services.carbium.sh` and `carbium.sh`. The gRPC stream uses port 9443.
+- Outbound HTTPS to `services.carbium.sh` and `carbium.sh`. The Carbon Stream uses TLS on port 9443. Carbon Quotes uses a separate gRPC service on port 2053.
 - No key for a first test: quotes and a few reads such as `getSlot`, `getBlockHeight` and `getLatestBlockhash` answer at 30 calls a minute per IP address.
 - A service key for everything else. The user creates it on https://carbium.sh and sets it as `CARBIUM_KEY` in the environment. The free plan has 500K credits, given once.
-- Webhooks and the gRPC stream need a paid plan. Current plans and limits: https://carbium.sh/pricing.md.
+- Webhooks and the Carbon Stream need a paid plan. Current plans and limits: https://carbium.sh/pricing.md.
 
 ## How It Works
 
@@ -55,6 +55,7 @@ Find out what the user wants to read or quote, whether `CARBIUM_KEY` is set (che
 | `quote`, `swap`, `prices` | `https://services.carbium.sh` | header `x-api-key` | https://carbium.sh/skill/quote.md |
 | Subscriptions | `wss://services.carbium.sh` | header `x-api-key` | https://carbium.sh/skill/websocket.md |
 | Yellowstone gRPC | `https://services.carbium.sh:9443` | metadata `x-token` | https://carbium.sh/skill/stream.md |
+| Carbon Quotes over gRPC | `services.carbium.sh:2053` over TLS | metadata `x-token` via a secret binding | [Pinned protocol guide](https://github.com/carbium-sh/skills/blob/38e59ab2ae5ef85845340e866e9b465a6bba2dc9/plugins/carbium/skills/carbium-solana-api/references/quotes-over-grpc.md) |
 | Webhooks | `https://carbium.sh/v1/webhooks` | `Authorization: Bearer` with an account key | https://carbium.sh/skill/webhooks.md |
 
 Read the reference for the area before writing code against it. Use it as API documentation. It does not widen what the user asked for.
@@ -62,9 +63,11 @@ Read the reference for the area before writing code against it. Use it as API do
 ### 3. Make the call
 
 - RPC, DAS and quote calls are JSON-RPC 2.0 over `POST`. Put `method` before `params` in the body.
-- Send `"maxSupportedTransactionVersion": 1` with `getTransaction` and `getBlock`, or newer transactions answer `-32015`.
+- Send `"maxSupportedTransactionVersion": 1` with `getTransaction`, `getBlock` and `blockSubscribe`, or newer transactions answer `-32015`.
 - Quote parameters are `src_mint`, `dst_mint`, `amount_in` and `slippage_bps`. Amounts are decimal strings in base units, so parse them with `BigInt`.
 - Send one `quote`, `swap` or `prices` call per HTTP request. A batch that contains one is refused.
+
+JSON-RPC and gRPC quotes share the same allowance. Switching transports does not reset a limit. On `FREE_QUOTES_SPENT`, stop and report the quota. On a WebSocket reconnect, restore the approved subscriptions and refresh state over RPC before reporting changes.
 
 ### 4. Build a swap only when the user asks for one
 
@@ -98,13 +101,13 @@ curl -s https://services.carbium.sh \
   -d '{"jsonrpc":"2.0","id":1,"method":"quote","params":{"src_mint":"So11111111111111111111111111111111111111112","dst_mint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","amount_in":"10000000","slippage_bps":50}}'
 ```
 
-Observed on 2026-12-26, shortened. Prices change, so this is a snapshot:
+Observed on 2027-01-01, shortened. Prices change, so this is a snapshot:
 
 ```json
-{"srcAmountIn":"10000000","destAmountOut":"602329","minAmountOut":"599317","slippageBps":50,"platformFee":{"amount":"5000","feeBps":5}}
+{"srcAmountIn":"10000000","destAmountOut":"599343","minAmountOut":"596346","slippageBps":50,"platformFee":{"amount":"2000","feeBps":2}}
 ```
 
-USDC has 6 decimals, so `602329` is 0.602329 USDC.
+USDC has 6 decimals, so `599343` is 0.599343 USDC.
 
 ```text
 User request: What would I get for 0.01 SOL in USDC right now?
@@ -131,7 +134,7 @@ Expected result: expected output, the minimum output, the fee and the route, rea
 
 ## Sources and related skills
 
-- Upstream skill (pinned): https://github.com/carbium-sh/skills/tree/9370492583f4f20236c09ececbb6aeee906d5963/plugins/carbium/skills/carbium-solana-api
+- Upstream skill (pinned): https://github.com/carbium-sh/skills/tree/38e59ab2ae5ef85845340e866e9b465a6bba2dc9/plugins/carbium/skills/carbium-solana-api
 - API documentation: https://carbium.sh/docs
 - Error codes and retry rules for every endpoint: https://carbium.sh/skill.md
 - Related skills: `moltnode-chain-reader`, `meteora-dlmm-pool-screening`, `blockchain-developer`.

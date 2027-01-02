@@ -1,11 +1,12 @@
 {
+  "_notice": "AAS updated module resolution for modern TypeScript.",
   "compilerOptions": {
     "target": "ES2018",
     "module": "ESNext",
     "jsx": "react-jsx",
     "strict": true,
     "esModuleInterop": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,

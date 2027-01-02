@@ -122,6 +122,8 @@ Start a new agent session if the host discovers skills only at startup.
 
 ## How It Works
 
+Before reusing a show profile, check each saved voice against the authorized voice list and the selected single-speaker or dialogue model. If a voice is unavailable, get approval for a replacement before quoting the episode.
+
 1. Read the installed package's `SKILL.md` and its references; they define the
    routes, payload shapes, and review loop.
 2. Use free, non-billable discovery first (`beatra.models.list`, task list) to
@@ -246,7 +248,11 @@ Beatra Console under Agents.
   [terms](https://beatra.ai/en/terms).
 - **Credentials.** `authorize.py` runs an OAuth device flow, opens the browser
   on the approval page, and stores one bearer token in
-  `~/.beatra/credentials.json` (directory `0700`, file `0600`). The token never
+  `~/.beatra/credentials.json`. The directory and file modes below apply to
+  POSIX systems (`0700` for the directory and `0600` for the file). On
+  Windows the client relies on inherited profile permissions. Before sign-in,
+  check the directory permissions without opening the token file. Stop if
+  other users can read the state or access cannot be verified. The token never
   goes into argv, environment variables, or output. It carries full Beatra
   scope, including `wallet:spend`, has a sliding 15-day idle lifetime, and is
   shared by every Beatra skill on the device. While the user has not yet

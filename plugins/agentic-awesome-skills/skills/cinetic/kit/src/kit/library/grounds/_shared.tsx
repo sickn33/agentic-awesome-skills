@@ -16,7 +16,7 @@ export const FrameCanvas: React.FC<{ width: number; height: number; draw: (g: Ca
     const c = ref.current;
     if (!c) return;
     const g = c.getContext('2d');
-    if (!g) return;
+    if (!g) throw new Error('FrameCanvas needs a 2D context');
     g.clearRect(0, 0, width, height);
     draw(g, width, height);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -29,6 +29,8 @@ export type GridLine = { kind: 'h' | 'v'; pos: number; index: number };
 
 /** The lines of a grid with a crossing at (cx, cy) shifted by (ox, oy), covering a w x h frame. */
 export const gridLines = (w: number, h: number, cell: number, ox = 0, oy = 0, cx = w / 2, cy = h / 2): GridLine[] => {
+  if (!(cell > 0) || !Number.isFinite(cell) || (w / cell + 2) * (h / cell + 2) > 50000)
+    throw new RangeError('Grid cell size out of range');
   const out: GridLine[] = [];
   const x0 = cx + (((ox % cell) + cell) % cell);
   const y0 = cy + (((oy % cell) + cell) % cell);

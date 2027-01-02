@@ -1,8 +1,5 @@
-// Interleave (turn, join): old and new alternate on single frames (or the old picture alternates with a coarse version
-// of itself while the new one builds in the clean frames) for about seven frames, then the new scene holds.
-// Numbers: 7 f by default: alt, to, alt, to, alt, to, alt; the default alt frame is the old scene as an 18 px mosaic;
-// every frame is whole (no blend, no fade, no white or inverted frame).
-// Caution: once a film, on a hit in the music; the alt frame must be the old scene's own material, never a flash.
+// Interleave (turn, join): hold the old scene as a mosaic for three frames, then show the new scene for four.
+// Avoid alternating whole scenes. Use a straight cut for reduced motion.
 // Catalogue: ../catalog/turn.ts; props and recipe: references/library-turns.md.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
@@ -11,13 +8,7 @@ import { type Scenes, sp } from './_shared';
 
 export type InterleaveState = 'from' | 'to' | 'alt';
 
-/**
- * Interleave: single-frame alternation. Each frame of `pattern` shows one whole state: `from` (the old scene), `to` (the
- * next scene, which builds itself over these frames) or `alt` (a texture of the old scene: by default its own mosaic at
- * `cell` px; pass `alt` for a lattice, a line drawing or a dot version of it). After the pattern the next scene holds.
- * With `speed` below 1 each state holds more than a frame. Measured: 7 f, lattice and clean frames alternating, the new
- * cards arriving in the clean frames; a second form alternates the old dot field and the new scene for 5 f.
- */
+/** Each pattern entry lasts one frame at speed 1. Keep the texture close to the source luminance. */
 export const Interleave: React.FC<
   Scenes & {
     pattern?: InterleaveState[];
@@ -26,7 +17,7 @@ export const Interleave: React.FC<
     /** Mosaic cell of the default texture frame, px at a 1080 frame. */
     cell?: number;
   }
-> = ({ from, to, at: start, speed = 1, pattern = ['alt', 'to', 'alt', 'to', 'alt', 'to', 'alt'], alt, cell = 18 }) => {
+> = ({ from, to, at: start, speed = 1, pattern = ['alt', 'alt', 'alt', 'to', 'to', 'to', 'to'], alt, cell = 18 }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const uid = useUid('il');

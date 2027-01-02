@@ -135,6 +135,8 @@ than dropping references or lowering quality silently.
 
 ### 2. Build the request and quote it
 
+For image edits, confirm whether the user wants a fixed crop or the reference image’s proportions. Verify support for automatic sizing on the selected model and provider. An omitted ratio may produce a square. If a remote reference has estimated dimensions, check the actual dimensions after an authorized import and renew the quote before submitting if the cost or crop changes.
+
 ```bash
 rm -f "$workdir/quote.json"
 yir_need "$workdir/contract.json" '.model.operations | type == "array" and length > 0' "a valid contract (run step 1)" &&

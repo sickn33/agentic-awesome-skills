@@ -15,8 +15,7 @@ Three-scene composition. Each scene exercises a different Remotion idiom:
 
 A silent 6-second WAV plays throughout at `volume={0.5}`. Tests `<Audio>` translation.
 
-If a translation passes T2, the skill correctly handles `<Sequence>` boundaries,
-`<Audio>` / `<Img>` / `staticFile`, and the Remotion `spring → GSAP ease` heuristic.
+AAS clarification: inspect scene boundaries, shapes and file resolution separately. Silence cannot verify the volume multiplier.
 
 ## Translation walk-through
 
@@ -28,29 +27,20 @@ If a translation passes T2, the skill correctly handles `<Sequence>` boundaries,
 | `<Img src={staticFile("square.png")} />`                            | `<img src="../assets/square.png">` inside `compositions/scene-2.html` (with setup.sh copying into both trees)       |
 | `interpolate(frame, [0, 15], [0, 1])` at 30 fps                     | `gsap.to(target, { opacity: 1, duration: 0.5, ease: "none" })`                                                      |
 
-The scene crossfading is a HyperFrames idiom, not a Remotion one: at scene boundaries
-each scene sub-composition sets its own `gsap.set(scene, { opacity: 0 })` at its local end so the scene disappears at the
-right time. Remotion does this implicitly by virtue of `<Sequence>`'s durationInFrames.
+The first two scene timelines set opacity to zero at their local end for a hard cut. Remotion does this implicitly by virtue of `<Sequence>`'s durationInFrames.
 
 ## How to render and evaluate
 
+AAS replay instructions: use a fresh, private disposable copy of the complete skill.
+Review the local tools, scripts, network access and assets first. Follow the
+prerequisites in `references/eval.md`, including the `HF_CLI` setting and
+preinstalled Remotion dependencies. From `assets/test-corpus/` run:
+
 ```bash
-# 1. Generate the binary assets (PNG + WAV) via ffmpeg
-bash setup.sh
-
-# 2. Render Remotion baseline
-cd remotion-src && npm install && npm run render
-
-# 3. Render HyperFrames translation
-cd ../hf-src && npx hyperframes render --output ../hf.mp4
-
-# 4. Compare
-npx hyperframes diff ../remotion-src/out/baseline.mp4 ../hf.mp4 --out ../diff
+bash run.sh tier-2-multi-scene
 ```
 
 ## Why threshold 0.95?
 
 Same threshold as T1 (`expected.json` codifies it for the orchestrator). Spring → `back.out(1.4)`
-came in cleaner than predicted during calibration — the validated mean is 0.985 against the
-0.95 gate. If the translation breaks anything else (spring overshoot wrong, stagger off,
-asset path drift), mean SSIM will fall well below 0.95 — that's the failure signal.
+came in cleaner than predicted during calibration — the recorded mean is 0.986 against the 0.95 gate. Small timing errors can still pass.

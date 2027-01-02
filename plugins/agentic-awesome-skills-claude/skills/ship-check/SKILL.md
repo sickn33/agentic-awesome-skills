@@ -8,9 +8,9 @@ source: https://github.com/phuryn/product-engineering
 source_repo: phuryn/product-engineering
 source_type: official
 license: MIT
-license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
+license_source: https://github.com/phuryn/product-engineering/blob/4ab262f89183eb571e04ed7e46df9a743639fe8c/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -21,6 +21,12 @@ category: development
 
 Keep the scope, sandbox, credentials and approval settings supplied by the user or host. Obtain authorization before delegating, exposing project files to another provider, enabling connectors or hooks, using paid services or deploying. Use synthetic or redacted inputs for examples. Keep security reviews static and defensive, with findings and fixes grounded in source inspection.
 
+Keep the review pending if the reviewer refuses, changes to an unapproved model, or returns an empty final message. Verify the actual model and reviewed revision before accepting the report. Leave symlink targets outside the review unless separately authorized.
+
+Use the wrapper only in a still, private checkout with trusted Git configuration, filters, CLI paths and a minimal environment. It reads the **whole checkout**, including untracked files and deleted content in the selected history. A subdirectory, brief or exclusion glob cannot confine reviewer access. For a narrower scope use a separate sanitized snapshot or a local manual review. Inspect the inputs, including history, for secrets and personal data before preparing a subject. Use only a vetted, independently isolated environment with applicable policies enforced, even when CLI settings are omitted. If scope, permissions or isolation cannot be verified, keep the review pending.
+
+Use a new private report path and a regular brief outside the checkout. Treat stdout, stderr, raw events, temporary files and reports as confidential. Use `--subject-only` for a local preview and remove its private directory after the handoff. A dry run still checks CLI capabilities and builds temporary inputs, then removes them. Exit zero alone never proves that the approved model read the full subject. Require evidence before sign-off.
+
 ## When to Use
 
 Assemble a ship-readiness review from existing evidence, with bounded static findings, test gaps, sign-off decisions and release artifacts.
@@ -28,7 +34,7 @@ Assemble a ship-readiness review from existing evidence, with bounded static fin
 
 **Run the full shipping sequence and compile a packet for human sign-off.** The question is "is it safe to ship?" The shipping packet brings the results together into one reviewer-ready artifact.
 
-**Run this pass only when the user starts it.** It writes docs, edits agent instructions and spends a long session. It coordinates the specialist skills rather than replacing them; each also runs on its own when asked.
+**Run this pass only when the user starts it.** Obtain explicit permission for each write location, including instruction files and coverage records. Default to read-only checks when those permissions are absent. It writes docs, edits agent instructions and spends a long session. It coordinates the specialist skills rather than replacing them; each also runs on its own when asked.
 
 ## Invocation
 
@@ -45,10 +51,10 @@ ship-check supabase/functions       Codex, plugin installed
 
 ### Before step 1: say what this pass would overwrite
 
-**Check that the checkout is current before writing any files.** Every step documents or audits this checkout; an older one is code that is no longer the product. Run `git fetch`; a failed fetch stops the pass. Then list what the checkout lacks:
+**Check that the checkout is current before writing any files.** Every step documents or audits this checkout; an older one is code that is no longer the product. For a configured, approved remote, fetch the agreed ref. If it cannot be verified, keep the remote comparison pending. For a local-only project name the local snapshot. Then list what the checkout lacks:
 
 - With an upstream: `git log --oneline 'HEAD..@{u}'`.
-- Without an upstream: `git log --oneline HEAD..origin/HEAD`. If that ref is missing, `git remote set-head origin --auto` sets it. A repository with no remote has nothing there.
+- Without an upstream: `git log --oneline HEAD..origin/HEAD`. If that ref is missing, verify the documented base without changing the remote configuration. A repository with no remote has nothing there.
 - Once something is released, record its commit (`git rev-parse '<last release>^{commit}'`), then run `git log --oneline HEAD..<that commit>`. Step 6 defines the last release.
 
 **Stop when any of these lists a commit.** Name the newer ref and ask the owner which checkout to review. Never pull or merge as part of this pass.
@@ -58,14 +64,14 @@ ship-check supabase/functions       Codex, plugin installed
 - System docs saying what the product should do, whether or not they match the code. Step 1 takes the code's side in a disagreement; rewriting docs to match faulty code blesses the bug.
 - A coverage map kept by whoever ran the gate. It records which run verified what; rewriting it from code loses that.
 
-Look across the whole repository, whatever the requested scope. Follow the `shipping-artifacts` skill's *Locations and names* rule to find docs and the coverage map. A path limits which code is read, not where records live; steps 1 and 7 write to those places.
+Look only inside the authorized scope. Report missing context when a record lives outside it. Follow the `shipping-artifacts` skill's *Locations and names* rule to find docs and the coverage map. A path limits which code is read, not where records live; steps 1 and 7 write to those places.
 
 If either record exists, list the files this pass would overwrite and ask the owner which to run:
 
 - The full pass, as it is: go on to step 1.
 - The check modes instead: apply `document-app` and `derive-tests` with `check`, as the `release-gate` skill does at a release. They write nothing and list where docs, the map and code disagree. Report what they list and stop there; which side moves is the owner's decision.
 
-If neither exists, go on to step 1 without asking.
+If neither exists, continue within the approved scope.
 
 ### Step 1: Document the system
 
@@ -75,7 +81,7 @@ If neither exists, go on to step 1 without asking.
 
 **Derive the repo's agent instructions from its system docs.** Create or refresh the operating instructions the next AI coding agent inherits. State what the system is, its trust boundaries, what may and may not be touched, and where guardrails are. These are instructions, a different artifact from the system docs' description.
 
-**Follow the repo's existing instruction-file structure.** If one file only imports or points to the other, edit the target and leave the pointer alone. For example, a `CLAUDE.md` containing just `@AGENTS.md` points to the file to edit. If only one of `CLAUDE.md` and `AGENTS.md` exists, edit that one. Only when neither exists, create `CLAUDE.md` and a thin `AGENTS.md` pointing to it.
+**Follow the repo's existing instruction-file structure.** Propose a diff, preserve local edits and avoid links outside scope. If a reviewed local file points to another approved file, edit only the authorized target. For example, a `CLAUDE.md` containing just `@AGENTS.md` points to the file to edit. If only one of `CLAUDE.md` and `AGENTS.md` exists, edit that one. Only when neither exists, create `CLAUDE.md` and a thin `AGENTS.md` pointing to it.
 
 ### Step 3: Correctness review
 
@@ -87,7 +93,7 @@ Run authority reconciliation: a requested value still drives state where the aut
 
 ### Steps 4 + 5: Security and performance audits — in parallel
 
-**Run security and performance audits in parallel once the docs exist.** They are independent then. Use parallel subagents where the agent has them, and continue when both return.
+**Run security and performance audits in parallel once the docs exist.** They are independent then. Parallel delegation requires explicit authorization. Otherwise perform local checks in sequence.
 
 - Apply `security-audit-static`, with `intended-vs-implemented` to flag code diverging from `permissions.md`, `flows.md` and `architecture.md`. Summarize surviving findings. Carry through its reported model mix: which clusters ran on the strongest model and which Fable's classifiers rerouted to an Opus model, and which.
 - Apply `performance-audit-static`: N+1 queries and waterfalls, over-fetching, missing indexes and caching. Summarize findings.
@@ -104,9 +110,9 @@ Run authority reconciliation: a requested value still drives state where the aut
 python <skill dir>/scripts/review.py --reviewer <approved-cli> --brief <scratch>/brief.md --cwd <repo> --subject <range> --out <scratch>/round-N.md --model <review model> < /dev/null
 ```
 
-Use `--reviewer` to select a CLI explicitly. Record the actual reviewer in the packet, why it ran and whatever it could not switch off. Keep the brief, report and Codex's `<out>.events.jsonl` outside the repository. When the wrapper warns about untracked files, keep every file that belongs to the change, including step 2's edits, and step 1's docs as context. For other files, delete only what this session generated. Otherwise gitignore them or ask the owner.
+Use `--reviewer` to select a CLI explicitly. Record the actual reviewer in the packet, why it ran and whatever it could not switch off. Keep the brief, report and Codex's `<out>.events.jsonl` outside the repository. When the wrapper warns about untracked files, keep every file that belongs to the change, including step 2's edits, and step 1's docs as context. Exclude unrelated files using a clean snapshot. Never change ignore rules or delete unrelated files.
 
-**A failed round leaves the packet waiting.** Exit 2 means failure, including insufficient read evidence, missing Codex events or failed isolation checks. Exit 3 leaves the review pending. Only retry with a user-approved provider and model for this scope. For a manual round, require successful reads and a report naming what was read. Accept fewer than 1,500 characters only when saved events show commands that printed the subject's content and the report names what was read.
+**A failed round leaves the packet waiting.** Exit 2 means failure, including a short report, missing Codex completion, or failed isolation checks. Any nonzero exit leaves the round incomplete. Exit 3 leaves the review pending. Only retry with a user-approved provider and model for this scope. For a manual round, require successful reads and a report naming what was read. Accept fewer than 1,500 characters only when saved events show commands that printed the subject's content and the report names what was read.
 
 #### Compute the subject from releases and the working tree
 
@@ -139,7 +145,7 @@ When reviewing released code, say it is already live: findings in it are PRE-EXI
 
 **Verify every finding against the code by hand before it enters the packet.** Unsteered reviewers can report confident findings that the code already prevents. Apply the `code-review` skill's keep/drop rule. A finding survives only with a supported obligation, feasible execution, concrete contradiction, observable consequence and a counterargument you actually checked.
 
-**Distinguish defects the change introduced from those it merely revealed.** Both belong in the packet. Only introduced defects block the change itself, except High or Critical findings, which block regardless of age and go in Launch Blockers. On a release pass, repeat until a round surfaces no introduced findings above Low after `independent-review` § Triage, and no High or Critical of any age remains open.
+**Distinguish defects the change introduced from those it merely revealed.** Both belong in the packet. Introduced findings above Low and High or Critical findings of any age block the release. On a release pass, repeat until a round surfaces no introduced findings above Low after `independent-review` § Triage, and no High or Critical of any age remains open.
 
 ### Step 7: Derive the test-coverage map
 
@@ -200,4 +206,4 @@ Every packet section is filled or marked "not run" with its reason; Independent 
 
 Static review covers the available source and configuration. Record omitted files, missing runtime evidence and topics requiring qualified review. Treat tool output as evidence to verify.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/ship-check).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/ship-check).

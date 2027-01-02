@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { localPath } from "./local-path.mjs";
 
 // The one owner of where the person's media library lives. This repo's test runs set
 // HYPERFRAMES_MEDIA_HOME_REQUIRED, so a test that forgot HYPERFRAMES_MEDIA_HOME fails instead
@@ -16,5 +16,5 @@ export function mediaHome() {
 }
 
 export function globalMediaDir() {
-  return join(mediaHome(), ".media");
+  return localPath(mediaHome(), ".media", { dir: true });
 }

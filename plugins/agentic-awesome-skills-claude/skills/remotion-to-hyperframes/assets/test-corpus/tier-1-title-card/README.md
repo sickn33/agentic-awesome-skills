@@ -25,16 +25,13 @@ The Remotion→HF time conversion is `time = frame / fps`. So
 
 ## How to render and evaluate
 
+AAS replay instructions: use a fresh, private disposable copy of the complete skill.
+Review the local tools, scripts, network access and assets first. Follow the
+prerequisites in `references/eval.md`, including the `HF_CLI` setting and
+preinstalled Remotion dependencies. From `assets/test-corpus/` run:
+
 ```bash
-# Render Remotion baseline
-cd remotion-src && npm install && npm run render
-# Renders to remotion-src/out/baseline.mp4
-
-# Render HyperFrames translation
-cd ../hf-src && npx hyperframes render --output ../hf.mp4
-
-# Compare with the HF CLI
-npx hyperframes diff ../remotion-src/out/baseline.mp4 ../hf.mp4 --out ../diff
+bash run.sh tier-1-title-card
 ```
 
 `expected.json` documents the SSIM threshold (0.95) for this fixture; the

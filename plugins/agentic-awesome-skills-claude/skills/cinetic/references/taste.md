@@ -12,6 +12,8 @@ The other failure is the opposite of clutter: a film that is clean, calm and pla
 frames, reads as cheap. Craft, depth, designed motion and detail inside the one thing on screen matter more than
 restraint; clean composition stays, and richness never means more information at once.
 
+Accessibility takes precedence over the rubric. For reduced motion, judge clarity, continuity and readable still states. Skip drift, zoom, flashes and rapid swaps. Use labelled fictional data in demos.
+
 ## Never
 
 Hard rules from review; each is a tell on sight. The file named after each owns the detail.
@@ -30,7 +32,7 @@ Hard rules from review; each is a tell on sight. The file named after each owns 
   card swapped in place ([story](film-grammar.md#story)).
 - No faint gradient grounds (a pale gradient field, a dark ground with a soft bloom): a ground is a flat clean colour,
   a real picture or a bold designed scene ([palette rules](worlds.md#palette-rules-all-worlds)).
-- No eyebrow lines; no handwriting font by default; serif rarely ([type.md](type.md#10-serif-only-with-a-reason)).
+- No eyebrow lines; use sans throughout ([type.md](type.md#10-sans-throughout)).
 - Nothing too fast to follow: a viewer can say what happened in every beat; no move repeated more than twice
   ([rhythm](film-grammar.md#4-rhythm), [devices](film-grammar.md#devices)).
 - Colour only with meaning; the ground, colour mode or accent change only when the story changes place or state, the
@@ -86,9 +88,7 @@ Hard rules from review; each is a tell on sight. The file named after each owns 
     added because a film "needs visuals"; a white card or plate laid on a photograph.
 
 ### Type
-13. **Medium everything.** Every line the same mid size whatever its word count, and no contrast of scale (no giant
-    word; in a film led by UI or photographs, no macro or full-frame picture either). Or the opposite: a six-word line
-    blown up to 200 px.
+13. **Scale from the product.** Compare an action in macro with its full result. A repeated title treatment, a long left-edge line or a large stacked slogan is a reason to revise the shot.
 14. **Template type.** Eyebrows and kickers over a heading, uppercase mono labels, letter-spaced small caps, ALL CAPS or
     Title Case statements, weights of 800-900, a serif or script accent word by habit, a trend display face used as a
     default, two faces in one line, a mono statement; gradient fills on headlines, decorative glows, outlines, drop
@@ -175,7 +175,7 @@ Use one only when the brief truly asks for it.
    line and the focal component sit 8 % or more from the edges ([one thing](film-grammar.md#one-thing-at-a-time)).
 3. **One world, held strictly.** One ground system (a flat clean colour, a real picture, or a bold designed scene),
    one palette (one accent, used for meaning, on a tenth of the frame or less), one sans voice
-   for statements and UI (or the brand's serif voice for statements), mono only for code and data, one material family
+   for statements and UI, mono only for code and data, one material family
    under one light direction. Thirty images look like one shoot (`worlds.md`).
 4. **The product is real.** UI premium, detailed and specific, designed like a shipped product (`motion/cards-ui.md`),
    plausible named data with irregular numbers, real full-colour logos, state changes that carry the story.
@@ -190,9 +190,7 @@ Use one only when the brief truly asks for it.
    camera never step.
 8. **Always in motion.** A result or a line is held until it is read, and while held it moves (a drift, a push, a
    breath); no hold with nothing to read; every exit is the next entrance. The ending is the only rest.
-9. **Type with a decision.** Resting lines sized by their word count, centred or set beside or over their picture;
-   one spectacle word giant. Arrivals varied, none used more than twice. At most one emphasised word or phrase a statement, in the accent; never by a second
-   face, a heavier weight or a bounce (`type.md`).
+9. **Type with a decision.** A necessary line fits in one centered row with breathing room. Verify a regular or medium product-matched sans. Preserve the native type size relationships of the controls (`type.md`).
 10. **Effects with a job.** The world's effect budget respected (`motion/effects.md`); glow and glass at most once a
     shot, on the accent, glows in their own hue and sized to their source; blur only on fast frames and on shapes.
 11. **Designed sound.** A quiet opener, music entering on the first word, few, dry, quiet effects with transients on
@@ -214,10 +212,10 @@ change of colour with no reason.
 | a plain or empty frame | design the world: the product's detailed surface, a lit object, depth in layers, a designed move; never a stock photograph or a card added to fill it |
 | a dense screen, too much at once | one component, large, built in steps; a number or claim in its own shot |
 | a move that jerks, stops dead or pops | rebuild it on exponential curves with a long tail ([Smooth motion](motion/entrances.md#smooth-motion)); re-measure with `frames.mjs motion` |
-| generic UI | start from the library's UI ([library-ui.md](library-ui.md)); real names, states, small icons, even padding, its app context |
+| generic UI | start from the library's UI ([library-ui.md](library-ui.md)); specific fictional names, states, small icons, even padding, its app context |
 | no focal subject | pick the one thing to read; set the rest behind it by scale, focus or depth, or give it its own beat |
 | text behind or around a statement | delete it; the line sits on a flat ground, a calm area of a picture, or beside its object |
-| a line cut by the frame edge | bring it 8 % inside the frame, or make it one giant word alone, or one component leaving on one side |
+| a line cut by the frame edge | move it back into the safe area, shorten it, or let the visible result carry the meaning |
 | a beat looks like a slide | find what the previous beat can hand it (object, word, direction, shape); rebuild the join |
 | a crossfade between two scenes | a join that carries the subject, or a hard cut on a music event (`film-grammar.md` joins) |
 | identical feature cards | turn them into chapters: hub and dive, or one artefact through every verb |
@@ -243,7 +241,7 @@ Make two sheets before any final render: an **overview** (`node scripts/frames.m
 film) and a **beat sheet** (`node scripts/frames.mjs sheet --frames ...`: one still per beat at its most important frame,
 plus the first and last frame of every join). Judge motion from strips of a preview (`frames.mjs strip`). Score each
 point 0 or 1. **17-20: go to the polish loop. 13-16: fix the failing points, re-sheet. 12 or less: restructure before
-touching motion.** Run `node scripts/frames.mjs check` on the preview first: it measures pace, holds, empty frames and
+touching motion.** Run `node scripts/frames.mjs check out/main-preview.mp4 --preview` on the preview first: it measures pace, holds, empty frames and
 crowding; its `air` and coverage figures are information, not targets (a rich frame is not a crowded one). Look points come first because a film can pass every
 film point and still look generated.
 
@@ -262,12 +260,12 @@ contrast of scale; what is the story in one sentence. If an answer is missing, t
 |---|---|---|
 | 1 | **One focal subject** | in 80 % or more of the frames one element is clearly the subject (the brightest, most contrasted thing) and everything else supports it |
 | 2 | **One thing, designed** | one subject and one thing to read a shot, in a designed world (ground, light, the product's surface, depth); interface one component, text 30 px or more; no stock picture, no picture that fails the bar, no card that is not real interface; a resting statement and the focal component sit 8 % or more from every edge |
-| 3 | **Clean crops** | on the full-size stills and join images, not the sheet: the frame cuts only a lone giant word, or one component on one side in close-up; no resting line or key word is cut; never two sides at once |
+| 3 | **Clean crops** | check the full-size stills and joins. Keep every essential label intact at rest and through contact. Use the close-up on a product detail |
 | 4 | **Readable or absent** | no blurred, ghosted or faded text behind or around statements; no walls of unreadable rows or code; dense UI shown at a readable crop while an action happens in it |
 | 5 | **Clean grounds** | a flat clean colour, a real picture or a bold designed scene; no faint gradient, no soft bloom as a ground, no grain on flat grounds, no vignette corners, no dimmed UI as a ground, no banding |
 | 6 | **Light and material** | one light direction; soft layered shadows and contact shadows; depth of field on shapes only; 3D soft-lit and rounded; glow and glass at most once a shot, on the accent; motion blur on fast moves |
 | 7 | **Colour** | one accent, used only with meaning, on a tenth of the frame or less; no object that suddenly turns the accent; no two-colour statements, no coloured punctuation; for an invented brand no purple, no green, no default gradient, and not the warm-cream + hot-accent or neon-on-black default |
-| 8 | **UI craft** | designed like a shipped product: its app context, density inside the focal component, real names and data, states, small icons, even padding, nothing cut inside its container, a crafted pointer; flat or 12° or less, one radius family, UI text 30 px or more on screen |
+| 8 | **UI craft** | designed like a shipped product: its app context, density inside the focal component, approved or fictional names and data, states, small icons, even padding, nothing cut inside its container, a crafted pointer; flat or 12° or less, one radius family, UI text 30 px or more on screen |
 | 9 | **Marks** | the product mark has an idea and finish (a drawn glyph, a crafted tile, a custom wordmark); partner logos real; the lockup is not the glyph + wordmark + small line template |
 | 10 | **Type** | statements sized by word count, no word under 64 px, 7:1 against what is behind it, sentence case, centred or deliberately placed; no kicker over a heading, a figure or UI; needed labels a third of their line and 40 px or more |
 | 11 | **A story, one world** | `BEATS.md` opens with the five-line story and the concept line; the one-sentence test passes ("until", "then", "so"); the payoff is visible and an opening image returns changed; every thumbnail could only belong to this film |
@@ -278,7 +276,7 @@ contrast of scale; what is the story in one sentence. If an answer is missing, t
 | 16 | **Pace** | every hold read and moving; mean beat 1.4-2.2 s; one thing first, then more, then many; a viewer can say what happened in every beat |
 | 17 | **Composition variety** | no two adjacent beats share a composition; at least 4 compositions; the ground changes only with the story |
 | 18 | **The camera goes to the event** | a held framing carries a large change about every 0.7 s; when something happens elsewhere the camera is on it or travelling; it moves on the machine's turn and holds while the person acts |
-| 19 | **The output and the spectacle** | where the concept requires it, the product's result is seen once in macro or as giant type (key words 120 px or more); the spectacle (15 s or more) lasts 1.5 s or more and reads |
+| 19 | **The output and the spectacle** | let a real product result fill the frame. Check that the clearest moment has time to register and still makes sense on mute |
 | 20 | **An ending that suits the format** | the ending its format allows (formats.md); the claim fully readable for its reading time; in a launch or feature film the lockup is born from an object on screen, at most 2.5 s, claim and lockup at most a fifth of the film (3.5 s under 18 s) |
 
 `frames.mjs check` passing is necessary, not sufficient. It measures pixels, so it cannot see what a viewer sees at
@@ -352,7 +350,7 @@ The effort checklist: add at least eight of these ten, deliberately, and tick th
    travelling along an edge), never a frozen card.
 2. **Local reactions:** the target reacts on the contact frame (a 2-4 px dip, a highlight, a ripple, letters near the
    pointer change).
-3. **Specific content:** real names, prices, counts and places that belong to this story (no "Project A", no rounded
+3. **Specific content:** story-specific names, prices, counts and places that belong to this story (no "Project A", no rounded
    numbers); the real, current, full-colour marks of other products.
 4. **A texture family:** one material across the film (grain on photographs, halftone, dither, a lens, tracking marks,
    paper) used as join material at least twice.

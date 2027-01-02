@@ -37,7 +37,7 @@ Update it after every landed task.
 ## Close coherently
 
 After the last task, run the full gates once more, search repository-wide for the changed concept,
-round-trip migrations when applicable, and only then push or open a pull request.
+round-trip migrations when applicable, and only push or open a pull request with explicit authorization.
 
 Stop and ask if a task cannot fit its brief, review invalidates the plan, or gates reveal a problem in
 already-landed work. Report the landed hashes and open question before waiting.

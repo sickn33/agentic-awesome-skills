@@ -1,18 +1,18 @@
 {
  "updated": "2026-11-22",
- "about": "Curated shortlist of scriptable, commercially usable music for 20-60 s premium tech launch films. Every file_url answered HTTP 200 on 2026-11-22. Mood words, energy and good_for are inferred from catalogue tags, genre and metadata, NOT from listening: audition before locking. bpm_measured and first_beat_s are measured from each file (a comb of the onsets over the whole track); tracks with a tempo_note have no steady grid. good_from_s is the second the track is established. sfx.mjs music measures the fetched file again and sfx.mjs fit places it. All tracks are human-made library music; no AI.",
+ "about": "Historical selection notes. Mood and energy come from metadata, not listening. BPM and timing are estimates for the original files. Audition the approved local copy and use analyze and fit. Verify each licence, artist, source, edits and credit for your exact medium. Use only a lawful original. Never redistribute stock files or commit them.",
  "licences": {
   "mixkit-music-free": {
    "name": "Mixkit Stock Music Free License",
    "url": "https://mixkit.co/license/#musicFree",
    "attribution": "not required",
-   "note": "Mixkit states commercial use in web videos, social media and online ads is allowed with no attribution. Per secondary sources it excludes games, CD/DVD and TV/radio broadcast. The licence text loads in a JS modal on https://mixkit.co/license/ so it could not be fetched by script: read it once by hand before shipping. Content ID behaviour is not stated."
+   "note": "Adults only. Use an approved original in a permitted finished project such as web video. Check the current terms at https://mixkit.co/license/modal/musicFree/ and https://mixkit.co/terms/. Exclusions include video games, TV, radio, CD/DVD, music-only use, remixes and rights registration. Use a local file obtained through the permitted interface."
   },
   "cc-by-4.0": {
    "name": "Creative Commons Attribution 4.0",
    "url": "https://creativecommons.org/licenses/by/4.0/",
    "attribution": "required",
-   "note": "Commercial use allowed. Credit line must appear in the video description/credits (field credit per track)."
+   "note": "Keep the exact required credit, title, source link, author and licence in the published work or its credits, and identify edits. Verify current terms at https://incompetech.com/music/royalty-free/licenses/."
   }
  },
  "tracks": [

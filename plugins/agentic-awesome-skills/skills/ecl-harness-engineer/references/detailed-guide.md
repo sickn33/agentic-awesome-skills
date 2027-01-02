@@ -28,6 +28,8 @@ linters, CI, and archive history can inspect.
 ---
 
 
+For audits, stay read-only and report recommendations. Skip creation, updates and execution of repository code. Use the later phases only for separately authorized changes.
+
 ## Phase 1: Quick Detection + Intent Confirmation
 
 **Goal**: In under 5 minutes, understand project state and user intent.
@@ -112,7 +114,7 @@ Before planning changes, classify requested scope:
 | **Advanced harness** | No | Core harness plus explicitly requested eval, trace, state, checkpoints, memory, or metrics |
 | **Documentation only** | No | AGENTS.md and docs without linters, scripts, or CI |
 
-When a user-confirmation tool is available, confirm scope. In Codex, use `request_user_input`.
+Reuse established scope. Resolve only material gaps using an available confirmation tool when permitted.
 On other platforms, use the equivalent user-choice tool. If no such tool is available, use the
 detected context and record assumptions.
 
@@ -295,7 +297,7 @@ When subagents are running, wait for their final reports. While waiting, you can
 - Review any existing documentation
 - Prepare templates for Phase 4
 
-### 2.5 For Empty Projects
+### 2.6 For Empty Projects
 
 Skip Phase 2 analysis agents. Instead:
 - Use templates from `references/greenfield-templates.md`
@@ -356,9 +358,9 @@ Create a delta list:
 - [x] .github/workflows/ci.yml — properly configured
 ```
 
-### 3.3 Confirm with User (if confirmation tool is available)
+### 3.3 Confirm scope changes
 
-For significant changes:
+Use this example only when the proposed changes require fresh authorization.
 
 ```json
 {
@@ -414,7 +416,7 @@ PS5-safe construction.
 
 ### 4.2 For Empty Projects: Also Create Business Code Plan
 
-For empty projects, add one more agent:
+For an authorized bootstrap plan, work inline unless delegation is separately permitted. The following illustrates the task.
 
 ```
 Agent("create-exec-plan", prompt="""
@@ -450,43 +452,18 @@ Agents will notify when done. Collect any issues they encountered.
 ### 5.1 Run Verification
 
 ```bash
-# 0. Compare against the baseline snapshot
-# Re-run the same existing lint/typecheck/test/build commands captured in Phase 1.
-
-# 1. Harness checks pass
-# Select the existing harness command for this repository; run it once and preserve its exit status.
+# Replace the placeholders with reviewed commands and paths for this project.
+set -euo pipefail
 {verified_existing_harness_command}
-
-# 2. Architecture linters pass
-make lint-arch || npm run lint:arch
-
-# 3. Business build/test gates run
-# Select the actual build command; compilation is not a substitute for tests or lint.
+{verified_existing_architecture_command}
 {verified_existing_build_command}
-
-# 4. AGENTS.md size check
-wc -l AGENTS.md  # Should be 80-120 lines
-
-# 4b. AGENTS.md content gate
-# Confirm it explains project identity, core workflow/domain model, source entrypoints,
-# task-based verification, active-change-before-STATUS loading, and contains no
-# ECL Harness Engineer internal boundary language.
-
-# 5. All expected files exist
-test -f AGENTS.md && echo "✓ AGENTS.md"
-test -f docs/ARCHITECTURE.md && echo "✓ ARCHITECTURE.md"
-test -f docs/ECL.md && echo "✓ ECL.md"
-test -f docs/STATUS.md && echo "✓ STATUS.md"
-test -f scripts/lint-deps* && echo "✓ lint-deps"
-test -f scripts/harness-change.* && echo "✓ harness-change"
-test -f scripts/lint-ecl.* && echo "✓ lint-ecl"
-test -f scripts/harness-evolve.* && echo "✓ harness-evolve"
-test -d harness/ && echo "✓ harness/"
-test -d harness/changes && echo "✓ harness/changes"
-test -f harness/evolution/state.json && echo "✓ evolution state"
-
-# 6. Design docs exist (not just index)
-find docs/design-docs -name "*.md" ! -name "index.md" | wc -l
+{verified_existing_test_command}
+# Include all applicable baseline gates. Never substitute another command on failure.
+for file in AGENTS.md docs/ARCHITECTURE.md docs/ECL.md docs/STATUS.md harness/evolution/state.json; do
+    test -f "$file" || { echo "Missing $file" >&2; exit 1; }
+done
+# Check exact script paths for the selected profile, plus the active, parking and archive directories.
+# Review AGENTS.md against the content gate below. Count actual design docs separately.
 ```
 
 Classify every verification result:
@@ -553,11 +530,9 @@ does not start pending evolution. Pending evolution starts only when Codex creat
 on the pending evidence. Once started, finish with a proposal, one `harness/evolution/results.tsv`
 row, and `harness-evolve mark-complete`; otherwise park or close blocked, not completed.
 
-Apply only the smallest evidence-backed delta that passes review. No independent scorer =
-no auto-apply: user approval to handle pending implies permission to request an independent
-auditor/subagent when the environment supports it. If the environment still requires explicit
-authorization, ask once. If scoring is unavailable, declined, or still unauthorized after asking,
-record `noop` with `eval_mode=dry_run`, keep the proposal, run `mark-complete`, and stop.
+Apply only reviewed changes within scope. Approval of pending work grants no
+delegation rights. Without an authorized independent reviewer, retain a proposal
+only and record `noop` with `eval_mode=dry_run`. Follow the completion protocol.
 Machinery repair
 (`harness-evolve`, pending templates, lint) does not complete pending evolution by itself; after
 repair, still evaluate candidate archives or leave the work parked/blocked.
@@ -606,19 +581,15 @@ Detailed proposal format, scoring weights, status values, and complexity budget 
 - {List commands that passed before and failed after, or "None observed."}
 
 ### Next Steps
-{For empty projects: "Run harness-executor to implement business code from docs/exec-plans/active/bootstrap-code.md"}
+{For empty projects: "The proposed bootstrap plan is at docs/exec-plans/active/bootstrap-code.md"}
 {For existing projects: "The harness is ready. AI agents can now use AGENTS.md as their entry point."}
 ```
 
-### 5.5 Automatic Handoff (for Empty Projects)
+### 5.5 Optional handoff
 
-If this was an empty project with a bootstrap exec-plan, invoke harness-executor:
-
-```
-Skill(skill="harness-executor")
-```
-
-With context: "Implement the bootstrap exec-plan at docs/exec-plans/active/bootstrap-code.md"
+For an empty project, return the bootstrap plan. Implementation or delegation
+requires matching authorization and a reviewed, available executor. No executor
+is bundled here.
 
 ---
 
@@ -678,7 +649,7 @@ score and pass validation.
 
 | File | When to Read | Contents |
 |------|-------------|----------|
-| `references/greenfield-templates.md` | Empty projects (Phase 2.5) | Complete Go/TS/Python scaffolding |
+| `references/greenfield-templates.md` | Empty projects (Phase 2.6) | Go/TS/Python starter templates |
 | `references/documentation-templates.md` | Phase 4 doc creation | Doc templates with numbered sections |
 | `references/linter-templates.md` | Phase 4 linter creation | Linter code templates per language |
 | `references/ecl-harness.md` | ECL-aware harness creation | docs/ECL.md, docs/STATUS.md, change lifecycle, INDEX.json, PowerShell script templates |

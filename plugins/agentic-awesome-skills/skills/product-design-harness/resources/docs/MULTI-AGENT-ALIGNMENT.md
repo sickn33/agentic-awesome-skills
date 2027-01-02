@@ -54,6 +54,8 @@ The runtime must preserve the original review and context pack while executing a
 
 ## 5. Verification Scope
 
+These test paths refer to the upstream repository. The tests are absent from this distribution. Validate the installed helpers separately.
+
 The telemetry, authentication, and media-sync cases in `tests/test_multi_agent_alignment.py` are illustrative local fixtures. They do not establish production deployments, privacy outcomes, collision rates, or latency measurements.
 
 `tests/test_gate_boundaries.py` exercises the actual repository and installable helper: routine classification cannot bypass review, unsupported evidence tiers fail closed, raw task metadata cannot grant execution permissions, invalid or expanded context packs are rejected, and valid canonical boundaries retain their exact scope and controls. Bundle tests also require every distributed runtime script to match its canonical source.

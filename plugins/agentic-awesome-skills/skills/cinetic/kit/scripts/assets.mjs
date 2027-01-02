@@ -1,60 +1,10 @@
 #!/usr/bin/env node
 /**
- * assets.mjs: real photographs, footage, textures and art for a film, under licences that need no credit.
- *
- * A film made only of drawn shapes on a flat ground looks like a demo. Open collections hold the subject's
- * world (its places, materials, weather, tools, history) in photographs and footage that anyone may use,
- * and several of them ask for no credit at all. This finds them, lets you look before you choose, downloads
- * the chosen ones into the film, keeps a private licence record, and grades a set into one look.
- *
- *   node scripts/assets.mjs search "<query>" [--kind photo|video|texture|art] [--source all|<list>]
- *        [--orientation landscape|portrait|square] [--min-width 1600] [--colour blue|teal|mono|#2f6f8f]
- *        [--people | --no-people] [--clean] [--fit 4:5] [--no-vet]
- *        [--limit 8] [--allow-credit] [--out out/assets/<name>.json] [--json] [--no-check]
- *   node scripts/assets.mjs sheet <results.json | image files | folders> [--pick 1,4,7] [--scan 6] [--cols 4] [--cell 400] [--out x.png]
- *   node scripts/assets.mjs get <ref|#n>[,<ref|#n>...] --to <film>/public/assets [--from results.json] [--name stem]
- *        [--width 2400] [--res 1080] [--trim start,seconds] [--max-mb 150] [--allow-credit] [--record path]
- *   node scripts/assets.mjs grade <files...> [--look natural] [--strength 1] [--accent #hex] [--split-hue deg|#hex] [--focus x,y]
- *        [--aspect 16:9|none] [--width 2400] [--grain 0.3] [--out dir] [--trim start,seconds] [--speed 1] [--scrub] [--dry-run] [--no-check]
- *   node scripts/assets.mjs check <graded files...> [--accent #hex]
- *   node scripts/assets.mjs probe <files...> [--json]
- *   node scripts/assets.mjs looks | licences [--to <film>/public/assets]
- *   node scripts/assets.mjs recipe [<input in your words>] [--run] [--kind video|photo] [--limit 6] [--out file] [--json] [--verify]
- *
- * Recipes. The first picture beat of a launch film shows the product's core transformation literally (input ->
- * output), with a real person where the input is human: a voice memo app opens on someone speaking into a phone, not
- * on a waveform alone. scripts/footage-recipes.json holds 40 such inputs (speaking into a phone, typing on a laptop,
- * a meeting, paying at a counter, a parcel at the door, a doctor's visit ...), each with its framing, the screen that
- * takes the product's UI as a plate built in code, its searches (footage first, then photos) and, for most, the clips
- * and photos already looked at on a contact sheet (an input without them runs its searches at once).
- * `recipe "voice memo app"` finds the closest input, prints it and saves its picks as a results file (sheet and get #n
- * work at once; get reads each licence again at its source); --run searches every line again and adds the fresh hits
- * after the picks; --verify reads every pick again.
- *
- * Sources without keys: Burst (Shopify's free stock photos: people, products, lifestyle, places; its licence
- * needs no credit, read on each photo's page), ISO Republic (CC0 photos, read on each photo's page), Coverr (free
- * stock video of people, places and work; Coverr+ and AI-generated clips are refused), Mixkit stock video (its free
- * licence; items under its restricted licence are refused), Openverse (cc0 and public-domain marks only: StockSnap,
- * the WordPress photo directory, rawpixel, Flickr, museums), Wikimedia Commons (public domain and CC0 only, stills
- * and video), NASA's image and video library (public domain), the Art Institute of Chicago and The Metropolitan
- * Museum of Art open access (CC0). With a key in the environment: PEXELS_API_KEY (photos and video),
- * UNSPLASH_ACCESS_KEY (photos), PIXABAY_API_KEY (photos and video). Keys are read from the environment only and
- * never printed or written anywhere. Checked and dropped (2026-10-28): StockSnap's own API and Kaboompics answer a
- * script with a bot check, and Pexels, Pixabay and Unsplash pages without a key do too; Openverse still indexes
- * StockSnap. Nothing here solves or works round a login, key or bot check.
- *
- * Vet. After the size check, search reads each candidate's thumbnail (the sheet reuses them): people (the record's
- * own words, and frontal faces where the Python's OpenCV has a face model), readable text or a watermark (like.py's
- * text reader) and detail (soft or noisy thumbnails sink). --people keeps pictures with people, --no-people drops
- * them, --clean drops pictures with text, signs, logos or a watermark, --fit 4:5 keeps pictures that still hold
- * --min-width px after a crop to that shape. --no-vet skips the thumbnail reads (words only).
- *
- * Licences. The default takes only licences that need no credit: cc0, public domain, the Pexels, Unsplash and
- * Pixabay licences and Mixkit's free video licence, so a film never has to show credits. --allow-credit adds
- * CC BY (any version) and then writes the credit line into the record. Share-alike, non-commercial,
- * no-derivatives, Mixkit's restricted licence and unknown licences are always refused. `get` writes
- * <film>/assets/licences.json (source, licence, author, page, the licence as read): a private record kept
- * outside public/, never shown on screen.
+ * assets.mjs: select and grade approved project media. Use --help for the commands.
+ * Local recipes are historical suggestions. Review the current item, permission to edit, delivery channels,
+ * people, trademarks and credits before acquiring any file. Keep source records private.
+ * Remote commands require --allow-network and an explicit --source. Use generic, non-confidential queries.
+ * Search filters use metadata only. Inspect the actual media for faces, text, watermarks and rights.
  *
  * Grade. `natural` is the default and the film's look: every picture keeps its own colour and range; black
  * level and contrast move a quarter of the way toward the set's (never stretched past x1.3) and only the
@@ -63,20 +13,19 @@
  * and `deep` are device looks for one shot (a whole film in one wash reads as a filter). --strength is how far
  * toward the look (0 = the picture as it is, 1 = the look); --chroma scales the colour after it.
  * After grading, the set is measured (`check` runs the same on any set): the share of neutral pixels (OKLCH
- * C < .03) must be at least 30 %, and no picture may show a banned colour region (orange/amber, beige/cream,
- * purple/violet, neon: the film's banned-hue test) on 0.5 % of a frame, or grade exits 3 with what to change
+ * C < .03) must be at least 30 %, and no picture may show a banned colour region (purple/violet or neon: the film's banned-hue test) on 0.5 % of a frame, or grade exits 3 with what to change
  * (natural tones, skin of every shade, hair, wood, sand, never count: they are the world's colour, not designed);
  * frames more than half saturated, the pictures' own share of the accent's hue, a set under the film's
- * saturated floor (4.5 %), pictures that do not match the set and readable text or logos in the pictures
- * are reported as notes.
+ * saturated floor (4.5 %), pictures that do not match the set are reported as notes.
  *
- * Needs Node 18+ (built-in fetch); ffmpeg and ffprobe for sheet, grade, probe and --trim.
+ * Needs Node 22+ (built-in fetch); ffmpeg and ffprobe for sheet, grade, probe and --trim.
  * Exit codes: 0 done, 1 nothing usable / a step failed, 2 bad arguments, 3 the graded set is a colour wash.
  */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
+import { local, input as localInput, fresh as createPath, source as readSource, exclusive } from './scope.mjs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseFragment } from 'parse5';
@@ -84,7 +33,6 @@ import { parseFragment } from 'parse5';
 export const UA = 'cinetic-assets/1.2 (film imagery search; +https://github.com/Leonxlnx/cinetic)';
 const AIC_HEADERS = { 'AIC-User-Agent': UA };
 const CHECKED = '2026-10-24';
-const CHECKED_NEW = '2026-10-28'; // Burst, Coverr and ISO Republic: licence pages read on this day
 
 // ------------------------------------------------------------------------------------------------ licences
 /**
@@ -96,25 +44,14 @@ export const LICENCES = {
     seen: { quote: 'You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission.', url: 'https://creativecommons.org/publicdomain/zero/1.0/' } },
   pd: { name: 'public domain', url: 'https://creativecommons.org/publicdomain/mark/1.0/', credit: false,
     seen: { quote: 'This work has been identified as being free of known restrictions under copyright law.', url: 'https://creativecommons.org/publicdomain/mark/1.0/' } },
-  pexels: { name: 'Pexels License', url: 'https://www.pexels.com/license/', credit: false,
+  pexels: { name: 'Pexels License', url: 'https://www.pexels.com/license/', credit: true,
     limits: 'identifiable people never in a bad light; no unaltered resale; no endorsement or trademark use',
     seen: { quote: 'All photos and videos on Pexels are free to use. Attribution is not required.', url: 'https://www.pexels.com/license/' } },
-  unsplash: { name: 'Unsplash License', url: 'https://unsplash.com/license', credit: false,
-    limits: 'no unaltered resale; never compile the photos into a similar or competing service',
-    seen: { quote: 'free, including for commercial purposes, without permission from or attributing the photographer or Unsplash', url: 'https://unsplash.com/license' } },
   pixabay: { name: 'Pixabay Content License', url: 'https://pixabay.com/service/license-summary/', credit: false,
     limits: 'no standalone resale; recognisable people, logos and brands need their own clearance',
     seen: { quote: 'Use Content without having to attribute the author (although giving credit is always appreciated by our community!)', url: 'https://pixabay.com/service/license-summary/' } },
-  burst: { name: 'Burst Some Rights Reserved', url: 'https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved', credit: false,
-    limits: 'never sell the photo as a file; never compile the photos into a similar or competing service; recognisable people and brands need their own clearance',
-    seen: { quote: 'You are free to adapt and use this Licensed Photo for free for commercial and noncommercial purposes ... You do not need to provide attribution to the photographer, Shopify or Burst', url: 'https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved', date: CHECKED_NEW } },
-  coverr: { name: 'Coverr License (free clips)', url: 'https://coverr.co/license', credit: false,
-    limits: 'free clips only; never compile the clips into a similar service; never use them to train AI; people, brands and landmarks in a clip need their own clearance',
-    seen: { quote: "You may use Coverr.co's videos and music for both commercial and non-commercial purposes at no cost ... You are not required to add an attribution credit to the original creator or to Coverr.co", url: 'https://coverr.co/license', date: CHECKED_NEW } },
-  'coverr-plus': { name: 'Coverr+ (subscription)', credit: false, refuse: 'a Coverr+ clip: subscribers only' },
-  'mixkit-video': { name: 'Mixkit Stock Video Free License', url: 'https://mixkit.co/license/#videoFree', credit: false,
-    limits: 'no standalone redistribution of the clip; the limits in Mixkit\'s user terms apply',
-    seen: { quote: 'Items under the Mixkit Stock Video Free License can be used in your commercial and non-commercial projects, for free ... Attribution is not required', url: 'https://mixkit.co/license/modal/videoFree/' } },
+  nasa: { name: 'NASA media guidelines', url: 'https://www.nasa.gov/nasa-brand-center/images-and-media/', credit: true,
+    limits: 'Verify authorship, endorsement restrictions, commercial and personnel limitations before use' },
   by: { name: 'CC BY', url: 'https://creativecommons.org/licenses/by/4.0/', credit: true },
   'by-sa': { name: 'CC BY-SA', credit: true, refuse: 'share-alike: a graded or combined film would have to carry the same licence' },
   'by-nc': { name: 'CC BY-NC', credit: true, refuse: 'non-commercial only: a launch or product film is commercial' },
@@ -124,30 +61,22 @@ export const LICENCES = {
   'mixkit-restricted': { name: 'Mixkit Stock Video Restricted License', credit: false, refuse: 'personal projects only: never advertising, a company\'s posts or a film' },
   unknown: { name: 'unknown licence', credit: true, refuse: 'no licence a film can rely on' },
 };
-/** A source whose own page states the public-domain terms (read once; kept in the record instead of the generic mark). */
-export const SOURCE_SEEN = {
-  isorepublic: { licence: 'cc0', quote: 'All photo and video downloads on ISORepublic.com are free for both personal and commercial use and come with a CC0 license.', url: 'https://isorepublic.com/license/', date: CHECKED_NEW },
-  nasa: { licence: 'pd', quote: 'NASA content - images, audio, video, and media files ... generally are not subject to copyright in the United States.', url: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
-    limits: 'no NASA insignia or logos, nothing that implies NASA endorses the product, identifiable people need their own clearance' },
-};
-/** The licences a film may use without showing a credit (the default). */
-export const NO_CREDIT = ['cc0', 'pd', 'pexels', 'unsplash', 'pixabay', 'mixkit-video', 'burst', 'coverr'];
+// Metadata is a shortlist filter. Distribution always requires a separate rights check.
+export const NO_CREDIT = ['cc0', 'pd', 'pixabay'];
 
-/** May this licence go into the film? { ok, why } with --allow-credit adding CC BY. */
 export function licenceAllowed(id, { allowCredit = false } = {}) {
-  const L = LICENCES[id] || LICENCES.unknown;
+  const L = Object.hasOwn(LICENCES, id) ? LICENCES[id] : LICENCES.unknown;
   if (L.refuse) return { ok: false, why: L.refuse };
-  if (!L.credit) return { ok: true, why: '' };
-  if (id === 'by' && allowCredit) return { ok: true, why: 'credit required: the record carries the credit line' };
-  return { ok: false, why: 'needs a credit on screen (pass --allow-credit to take CC BY and keep the credit line)' };
+  if (L.credit && !allowCredit) return { ok: false, why: 'review credits first and pass --allow-credit' };
+  return { ok: true, why: 'metadata only, review the original terms and credit' };
 }
 
 /** A Creative Commons code (cc0, pdm, by, by-sa-4.0, cc-by-nc ...) to a licence id. */
 export function ccLicence(code) {
   const s = String(code || '').toLowerCase().trim().replace(/^cc[-_ ]?/, '').replace(/[ _]/g, '-');
   if (!s) return 'unknown';
-  if (/^(0|zero)\b/.test(s) || s === 'cc0') return 'cc0';
-  if (/^(pdm|pd|public-?domain)\b/.test(s)) return 'pd';
+  if (/^(?:0|zero)(?:-1\.0)?$/.test(s) || s === 'cc0') return 'cc0';
+  if (/^(pdm|pd|public-?domain)(?:-1\.0)?$/.test(s)) return 'pd';
   const m = s.match(/^by(-nc)?(-sa|-nd)?(?:-[\d.]+)?$/);
   if (m) return `by${m[1] || ''}${m[2] || ''}`;
   return 'unknown';
@@ -171,20 +100,20 @@ export function commonsLicence(meta = {}) {
     const cc = l.match(/^cc-(by(?:-nc)?(?:-sa|-nd)?)(?:-|$)/) || s.match(/^cc (by(?:-nc)?(?:-sa|-nd)?)\b/);
     if (cc) id = cc[1];
   }
+  if (meta.Restrictions || /(?:\bby[- ](?:nc|nd|sa)\b)/.test(l + ' ' + s)) id = 'unknown';
   return { id, notes };
 }
 
-/** NASA records: public domain unless the record names a third party's copyright. */
+/** A search result is never a determination of commercial clearance. */
 export function nasaLicence(d = {}) {
   const text = [d.description, d.photographer, d.secondary_creator, d.title, d.description_508].filter(Boolean).join(' ');
   if (/©|\(c\)\s*\d{4}|copyright|all rights reserved/i.test(text)) return { id: 'unknown', notes: ['the record names a copyright holder other than NASA: refused'] };
-  const notes = ['public domain (US government work). In a promotional film: no NASA logos or insignia, no NASA people, nothing that implies endorsement'];
+  const notes = ['Check third-party rights, acknowledge NASA, avoid endorsement, and exclude NASA personnel and marks from promotions'];
   if (/astronaut|crew member|portrait|\bcrew\b/i.test([d.title, ...(d.keywords || [])].join(' '))) notes.push('shows people: identifiable people need their own clearance in a commercial film');
-  return { id: 'pd', notes };
+  return { id: 'nasa', notes };
 }
 
 // ------------------------------------------------------------------------------------------------ helpers
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const short = (s, n) => { const t = String(s ?? ''); return t.length > n ? `${t.slice(0, n - 1).replace(/[\s,;:.-]+$/, '')}…` : t; };
 const noQuery = (u) => (u ? String(u).split('?')[0] : u);
 export function text(v) {
@@ -198,7 +127,7 @@ export function text(v) {
       for (let i = node.childNodes.length - 1; i >= 0; i--) pending.push(node.childNodes[i]);
     }
   }
-  return parts.join(' ').replace(/[​-‍﻿]/g, '').replace(/\s+/g, ' ').trim();
+  return parts.join(' ').replace(/[\x00-\x1f\x7f]/g, ' ').replace(/[​-‍﻿]/g, '').replace(/\s+/g, ' ').trim();
 }
 export function slug(s, words = 7) {
   return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
@@ -225,36 +154,50 @@ export function onSubject(words, about) {
   return wordHits(words, about) >= (words.length >= 3 ? words.length - 1 : words.length);
 }
 
-/** Never let a key reach a message: strip key-like query parameters and Authorization values. */
-export const redact = (s) => String(s).replace(/([?&](key|client_id|api_key|access_key)=)[^&\s]+/gi, '$1<hidden>').replace(/(Client-ID\s+)\S+/g, '$1<hidden>');
-
-async function http(url, { ms = 25000, headers = {}, json = true } = {}) {
-  for (let attempt = 1; ; attempt++) {
-    let r;
-    try { r = await fetch(url, { headers: { 'User-Agent': UA, Accept: json ? 'application/json' : 'text/html,*/*', ...headers }, signal: AbortSignal.timeout(ms), redirect: 'follow' }); }
-    catch (e) {
-      const timedOut = e.name === 'TimeoutError' || e.name === 'AbortError';
-      if (!timedOut && attempt < 2) { await sleep(800); continue; }
-      throw new Error(timedOut ? `no answer within ${Math.round(ms / 1000)} s` : `could not connect (${e.cause?.code || 'network error'})`);
-    }
-    if ([502, 503, 504].includes(r.status) && attempt < 2) { await sleep(1200); continue; }
-    if (r.status === 429) {
-      const asked = Number(r.headers.get('retry-after')) || 0; // seconds; an HTTP date reads as 0
-      // A long Retry-After (Burst asks ~9 min after a run of reads) fails at once with the wait it names, instead of
-      // sleeping into the 60 s search cap and reading as "no complete answer".
-      if (asked > 30) { r.body?.cancel().catch(() => {}); throw new Error(`rate limited (HTTP 429): the site asks for ${Math.ceil(asked / 60)} min; search another --source meanwhile`); }
-      const wait = asked || 8 * attempt;
-      if (attempt < 3) { r.body?.cancel().catch(() => {}); await sleep(wait * 1000); continue; }
-      throw new Error('rate limited (HTTP 429): wait a minute or search another --source');
-    }
-    if (r.status === 401 || r.status === 403) throw new Error(`refused (HTTP ${r.status})${headers.Authorization ? ': check the key in the environment' : ''}`);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    if (!json) return r.text();
-    try { return await r.json(); } catch { throw new Error('the answer was not JSON'); }
+// A request only reaches hosts belonging to sources named by the operator. Redirects fail closed.
+const permission = new AsyncLocalStorage();
+const hosts = {
+  openverse: ['api.openverse.org', 'upload.wikimedia.org', 'live.staticflickr.com', 'images.metmuseum.org'],
+  commons: ['commons.wikimedia.org', 'upload.wikimedia.org'],
+  nasa: ['images-api.nasa.gov', 'images-assets.nasa.gov'],
+  met: ['collectionapi.metmuseum.org', 'images.metmuseum.org'],
+  aic: ['api.artic.edu', 'www.artic.edu'],
+  pexels: ['api.pexels.com', 'images.pexels.com', 'videos.pexels.com'],
+  pixabay: ['pixabay.com', 'cdn.pixabay.com'],
+};
+const allow = (args) => {
+  if (args['allow-network'] !== true || !args.source) throw new Usage('Remote media requires --allow-network and --source <approved provider>');
+  const sources = [...new Set(String(args.source).toLowerCase().split(',').map((s) => s.trim()))];
+  if (!sources.length || sources.length > 4 || sources.some((s) => !Object.hasOwn(hosts, s))) throw new Usage('Name up to four supported API sources. Check stock sites manually');
+  return sources;
+};
+const network = async (value, options = {}) => {
+  const state = permission.getStore();
+  if (!state?.sources?.length || ++state.requests > 160) throw new Error('Remote request not approved or request limit reached');
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash ||
+      !state.sources.some((s) => hosts[s].includes(url.hostname))) throw new Error('Remote address outside selected providers');
+  if (options.headers?.Authorization && url.hostname !== 'api.pexels.com') throw new Error('Authorization blocked');
+  if (url.searchParams.has('key') && (url.hostname !== 'pixabay.com' || !url.pathname.startsWith('/api/'))) throw new Error('API key blocked');
+  return fetch(url, { ...options, redirect: 'error' });
+};
+const readBytes = async (r, cap) => {
+  const parts = [];
+  let size = 0;
+  for await (const chunk of r.body) {
+    size += chunk.length;
+    if (size > cap) throw new Error('Response exceeds size limit');
+    parts.push(chunk);
   }
+  return Buffer.concat(parts);
+};
+export const redact = (s) => String(s).replace(/https?:\/\/\S+|(?:authorization|client-id|bearer)[\s:]+\S+/gi, '[redacted]').replace(/[\x00-\x1f\x7f]/g, ' ');
+async function getJson(url, { ms = 25000, headers = {} } = {}) {
+  const r = await network(url, { headers: { 'User-Agent': UA, Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(ms) });
+  if (!r.ok) { await r.body?.cancel(); throw new Error(`HTTP ${r.status}`); }
+  const bytes = await readBytes(r, 8 << 20);
+  try { return JSON.parse(bytes.toString('utf8')); } catch { throw new Error('Invalid API response'); }
 }
-const getJson = (url, o = {}) => http(url, { ...o, json: true });
-const getText = (url, o = {}) => http(url, { ...o, json: false });
 
 // ------------------------------------------------------------------------------------------------ files
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' };
@@ -304,7 +247,7 @@ const imageHeaders = (url) => ({ 'User-Agent': UA, Accept: 'image/avif,image/web
 async function probeUrl(url, ms = 15000) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
   try {
-    const r = await fetch(url, { headers: { ...imageHeaders(url), Range: 'bytes=0-262143' }, signal: ac.signal, redirect: 'follow' });
+    const r = await network(url, { headers: { ...imageHeaders(url), Range: 'bytes=0-262143' }, signal: ac.signal });
     if (!r.ok) { r.body?.cancel().catch(() => {}); return { ok: false, why: `HTTP ${r.status}` }; }
     const reader = r.body.getReader(); const chunks = []; let n = 0;
     while (n < 262144) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); n += value.length; }
@@ -325,17 +268,12 @@ export function item(source, id, fields = {}) {
     thumb: null, image: null, width: null, height: null, bytes: null, duration: null, fps: null, licence: 'unknown', licenceVersion: null, notes: [], tags: [], ...fields };
 }
 export const SOURCES = {
-  burst: { name: 'Burst', kinds: ['photo', 'texture'], keyless: true },
-  isorepublic: { name: 'ISO Republic', kinds: ['photo', 'texture'], keyless: true },
-  coverr: { name: 'Coverr', kinds: ['video'], keyless: true },
   openverse: { name: 'Openverse', kinds: ['photo', 'texture', 'art'], keyless: true },
   commons: { name: 'Wikimedia Commons', kinds: ['photo', 'texture', 'video'], keyless: true },
   nasa: { name: 'NASA Image and Video Library', kinds: ['photo', 'texture', 'video'], keyless: true },
   aic: { name: 'Art Institute of Chicago', kinds: ['art'], keyless: true },
   met: { name: 'The Metropolitan Museum of Art', kinds: ['art'], keyless: true },
-  mixkit: { name: 'Mixkit', kinds: ['video'], keyless: true },
   pexels: { name: 'Pexels', kinds: ['photo', 'texture', 'video'], env: 'PEXELS_API_KEY' },
-  unsplash: { name: 'Unsplash', kinds: ['photo', 'texture'], env: 'UNSPLASH_ACCESS_KEY' },
   pixabay: { name: 'Pixabay', kinds: ['photo', 'texture', 'video'], env: 'PIXABAY_API_KEY' },
 };
 const OPENVERSE_PROVIDERS = { flickr: 'Flickr', wikimedia: 'Wikimedia Commons', stocksnap: 'StockSnap', wordpress: 'WordPress Photo Directory', rawpixel: 'rawpixel',
@@ -366,7 +304,7 @@ export function parseOpenverse(j, o = {}) {
 }
 async function searchOpenverse(q, o) {
   const items = parseOpenverse(await getJson(openverseUrl(q, o), { ms: 40000 }), o);
-  await commonsSizes(items.filter((it) => /upload\.wikimedia\.org/.test(it.image || '')), o.width);
+  if (o.sources.includes('commons')) await commonsSizes(items.filter((it) => /upload\.wikimedia\.org/.test(it.image || '')), o.width);
   return items;
 }
 // Openverse points at Wikimedia originals (often huge or TIFF): use a web-sized rendition instead.
@@ -400,7 +338,7 @@ export function commonsRefParam(id) {
   const v = decodeURIComponent(String(id)).trim();
   if (/^\d+$/.test(v)) return { pageids: v };
   const t = v.replace(/^(file|image):/i, '').replace(/_/g, ' ').trim();
-  if (!t) throw new Usage('a Commons ref is commons:<page id> or commons:File:<name>');
+  if (!t || t.includes('|')) throw new Usage('a Commons ref is commons:<page id> or commons:File:<name>');
   return { titles: `File:${t}` };
 }
 /** Commons serves fixed thumbnail steps; 500 px is one of them (the sheet's preview size). */
@@ -420,7 +358,8 @@ export function parseCommons(j, o = {}) {
     const video = /^video\//.test(ii.mime || '') || o.kind === 'video';
     const it = item('commons', pg.pageid, {
       kind: video ? 'video' : o.kind || 'photo', title: m('ObjectName').replace(/\s*\b(?:title|label) QS:.*$/s, '').replace(/^"|"$/g, '') || String(pg.title || '').replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, ''),
-      author: short(m('Artist'), 80), page: ii.descriptionurl || null, width: ii.width || null, height: ii.height || null, bytes: ii.size || null,
+      licenceVersion: m('LicenseUrl').match(/\/licenses\/by\/(\d\.\d)\//)?.[1] || null,
+      licenceUrl: m('LicenseUrl'), author: m('Artist'), page: ii.descriptionurl || null, width: ii.width || null, height: ii.height || null, bytes: ii.size || null,
       duration: Number(ii.duration) || null, licence: lic.id, notes: lic.notes,
     });
     if (video) {
@@ -500,7 +439,7 @@ export function aicUrl(q, o) {
 export function parseAic(j, o = {}) {
   const iiif = j?.config?.iiif_url || 'https://www.artic.edu/iiif/2';
   return (j?.data || []).map((d) => {
-    if (!d?.image_id || d.is_public_domain === false) return null;
+    if (!d?.image_id || d.is_public_domain !== true) return null;
     const W = d.thumbnail?.width || null; const H = d.thumbnail?.height || null;
     const cap = W ? Math.min(W, 3000) : 3000; const w = Math.min(o.width || 2400, cap);
     return item('aic', d.id, { kind: 'art', title: text(d.title) || 'Untitled', author: text(d.artist_title) || text(String(d.artist_display || '').split('\n')[0]),
@@ -522,7 +461,7 @@ export const aicWidths = (asked, original = null) => {
  * The largest width AIC serves for an item, asked without following its redirect; sets the item's image, width and
  * height to it and returns the width (null when no answer came: the item is left as it was). `f` is fetch.
  */
-export async function aicServe(it, asked, f = fetch) {
+export async function aicServe(it, asked, f = network) {
   const base = String(it.image || '').replace(/\/full\/[^/]+\/0\/default\.jpg$/, '');
   const [W, H] = it.full || [null, null];
   for (const w of aicWidths(asked, W)) {
@@ -541,7 +480,7 @@ export async function aicServe(it, asked, f = fetch) {
 export const metSearchUrl = (q, o) => `https://collectionapi.metmuseum.org/public/collection/v1.1/search?${new URLSearchParams({ q, hasImages: 'true', limit: String(Math.min(40, o.limit * 4 + 8)), offset: '0' })}`;
 export const metObjectUrl = (id) => `https://collectionapi.metmuseum.org/public/collection/v1/objects/${encodeURIComponent(id)}`;
 export function parseMetObject(x, o = {}) {
-  if (!x || !x.isPublicDomain || !x.primaryImage) return null;
+  if (!x || x.isPublicDomain !== true || !x.primaryImage) return null;
   const words = queryWords(o.query || '');
   const about = [x.title, x.objectName, x.medium, x.classification, x.culture, x.period, x.artistDisplayName, x.department, ...(x.tags || []).map((t) => t.term)].filter(Boolean).join(' ');
   if (o.query && !onSubject(words, about)) return null;
@@ -556,21 +495,7 @@ async function searchMet(q, o) {
   return objs.map((x) => parseMetObject(x, { ...o, query: q })).filter(Boolean);
 }
 
-// ---------- Mixkit (stock video, scraped from its public pages: it has no API)
-export const mixkitUrl = (q, page = 1) => `https://mixkit.co/free-stock-video/discover/${slug(q, 6)}/${page > 1 ? `?page=${page}` : ''}`;
-/** Mixkit's grid page to items (id, title, preview); the licence is read from each item's own page. */
-export function parseMixkitList(html) {
-  const out = []; const seen = new Set();
-  const re = /data-item-grid--video-player-item-id-value="(\d+)"[\s\S]*?<img src="([^"]+)"[^>]*alt="([^"]*)"[\s\S]*?<video src="([^"]+)"[\s\S]*?<a href="(\/free-stock-video\/[^"]+)"/g;
-  let m;
-  while ((m = re.exec(html))) {
-    const [, id, thumb, alt, preview, href] = m;
-    if (seen.has(id)) continue; seen.add(id);
-    out.push(item('mixkit', id, { kind: 'video', title: text(alt).replace(/\.$/, ''), page: `https://mixkit.co${href}`, thumb: thumb.replace('-thumb-360-0', '-thumb-720-0'),
-      preview, image: preview.replace(/-360\.mp4$/, '-720.mp4'), licence: 'unknown', notes: ['licence not read yet'] }));
-  }
-  return out;
-}
+// Offline parser for previously saved metadata. It grants no download or use rights.
 /**
  * A Mixkit item page: its licence (free or restricted) with the page's own licence line, its length and its
  * renditions. The files are named as the page names its 720p file (the contentUrl): newer clips live under
@@ -607,178 +532,6 @@ export function parseMixkitItem(html, id, { known = null, page = null } = {}) {
     url: page, date: new Date().toISOString().slice(0, 10) };
   return { licence, seen, duration: dur.length ? Number(dur[1]) * 60 + Number(dur[2]) : null, renditions, title: text((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '') };
 }
-/** A phrase Mixkit's search holds no page for finds nothing: its words one at a time (at most three), ranked by how
- * many of the words a clip's title carries. */
-export async function mixkitWords(q, fetchList) {
-  const words = queryWords(q); const seen = new Set(); const out = []; let err = null;
-  for (const [k, w] of words.slice(0, 3).entries()) {
-    if (k) await sleep(400); // gentle on a site without an API
-    try { for (const it of await fetchList(w)) if (!seen.has(it.ref)) { seen.add(it.ref); out.push(it); } } catch (e) { err = e; }
-  }
-  if (!out.length && err) throw err;
-  return out.map((it, k) => [wordHits(words, it.title), k, it]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).map((x) => x[2]);
-}
-async function searchMixkit(q, o) {
-  const list = async (w) => parseMixkitList(await getText(mixkitUrl(w)));
-  let items = await list(q);
-  if (!items.length && queryWords(q).length > 1) items = await mixkitWords(q, list);
-  items = items.slice(0, o.limit + 4);
-  await mapLimit(items, 2, async (it, k) => {
-    await sleep(300 * (k % 2)); // gentle on a site without an API
-    const html = await getText(it.page, { ms: 20000 }).catch(() => null);
-    if (!html) return;
-    const r = parseMixkitItem(html, it.ref.split(':')[1], { known: it.preview, page: it.page });
-    const pick = pickRendition(r.renditions, o.res || 1080);
-    Object.assign(it, { licence: r.licence, seen: r.seen, duration: r.duration, renditions: r.renditions, image: pick?.url || null, width: pick?.w || null, height: pick?.h || null,
-      notes: pick ? [] : ['the page names no file of this clip'] });
-  });
-  return items;
-}
-
-// ---------- Burst (Shopify's free stock photos, read from its public pages: no API, no key)
-export const burstUrl = (q) => `https://burst.shopify.com/photos/search?${new URLSearchParams({ q })}`;
-/** A Burst CDN address at a width (the site's own download link serves the same file at its full size). */
-export const burstImage = (slug, width) => `https://burst.shopifycdn.com/photos/${slug}.jpg?width=${Math.round(width)}&format=pjpg&exif=0&iptc=0`;
-const attr = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}="([^"]*)"`)); return m ? text(m[1]) : ''; };
-/** Burst's search grid to items (slug, title, preview); the licence is read from each photo's own page. */
-export function parseBurstList(html, o = {}) {
-  const out = []; const seen = new Set();
-  for (const tag of String(html).match(/<img\b[^>]*data-photo-id="[^"]*"[^>]*>/g) || []) {
-    const src = attr(tag, 'src') || attr(tag, 'data-src');
-    const slug = (src.match(/burst\.shopifycdn\.com\/photos\/([a-z0-9-]+)\.jpe?g/i) || [])[1];
-    if (!slug || seen.has(slug)) continue; seen.add(slug);
-    const alt = attr(tag, 'alt');
-    out.push(item('burst', slug, { kind: o.kind || 'photo', title: attr(tag, 'data-photo-title') || alt || slug.replace(/-/g, ' '), page: `https://burst.shopify.com/photos/${slug}`,
-      thumb: burstImage(slug, 500), image: burstImage(slug, o.width || 2400), licence: 'unknown', notes: ['licence not read yet'], tags: alt ? [alt] : [], burstId: attr(tag, 'data-photo-id') || null }));
-  }
-  return out;
-}
-/** A Burst photo page: its licence (the link the page names), photographer and title. */
-export function parseBurstItem(html) {
-  const h = String(html);
-  const lic = (h.match(/rel="[^"]*license[^"]*"\s+href="[^"]*\/licenses\/([a-z0-9-]+)"/i) || h.match(/href="[^"]*\/licenses\/([a-z0-9-]+)"/i) || [])[1] || '';
-  let licence = 'unknown';
-  if (lic === 'shopify-some-rights-reserved') licence = 'burst';
-  else if (/cc0|creative-commons-zero|public-domain/.test(lic)) licence = 'cc0';
-  const author = text((h.match(/Photo by\s*(?:<[^>]+>\s*)*<a[^>]*>([^<]+)<\/a>/i) || h.match(/href="\/stock-photos\/@[^"]+">([^<]+)<\/a>/) || [])[1] || '');
-  const title = text((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/\s+Photo$/i, '');
-  return { licence, licenceSlug: lic || null, author, title };
-}
-async function searchBurst(q, o) {
-  const items = parseBurstList(await getText(burstUrl(q), { ms: 30000 }), o).slice(0, o.limit + 2);
-  await mapLimit(items, 1, async (it, k) => {
-    if (k) await sleep(400); // one page at a time: the site answers a quick run of reads with HTTP 429
-    const html = await getText(it.page, { ms: 20000 }).catch(() => null);
-    if (!html) { it.notes = ['the photo page did not load, so its licence was not read: search again in a minute']; return; }
-    const r = parseBurstItem(html);
-    Object.assign(it, { licence: r.licence, author: r.author || it.author, title: r.title || it.title, notes: r.licence === 'unknown' ? [`licence "${r.licenceSlug || 'none named'}" is not one the tool knows`] : [] });
-  });
-  return items;
-}
-
-// ---------- ISO Republic (CC0 photos, read from its public pages: no API, no key)
-export const isoUrl = (q) => `https://isorepublic.com/?${new URLSearchParams({ s: q })}`;
-/** A WordPress rendition address (name-WxH.jpg) to the original upload's. */
-export const isoOriginal = (u) => String(u).replace(/-\d+x\d+(\.(?:jpe?g|png|webp))$/i, '$1');
-/** ISO Republic's search grid to photo items (page, title, thumbnail); videos are left out. */
-export function parseIsoList(html, o = {}) {
-  const out = []; const seen = new Set();
-  const re = /<a href="(https:\/\/isorepublic\.com\/photo\/([a-z0-9-]+)\/)"[^>]*class="photo-grid-item"[\s\S]*?<\/a>/g;
-  let m;
-  while ((m = re.exec(String(html)))) {
-    const [block, page, slug] = m;
-    if (seen.has(slug)) continue; seen.add(slug);
-    const thumb = (block.match(/data-src="([^"]+)"/) || block.match(/<img src="(https:[^"]+)"/) || [])[1] || null;
-    const tw = Number((block.match(/data-eio-rwidth="(\d+)"/) || block.match(/\swidth="(\d+)"/) || [])[1]) || null;
-    const th = Number((block.match(/data-eio-rheight="(\d+)"/) || block.match(/\sheight="(\d+)"/) || [])[1]) || null;
-    const title = text((block.match(/itemprop="name">([^<]*)</) || [])[1] || (block.match(/title="([^"]*)"/) || [])[1] || slug.replace(/-/g, ' '));
-    out.push(item('isorepublic', slug, { kind: o.kind || 'photo', title, page, thumb, image: thumb ? isoOriginal(thumb) : null, aspect: tw && th ? tw / th : null, licence: 'unknown', notes: ['licence not read yet'] }));
-  }
-  return out;
-}
-/** An ISO Republic photo page: the licence statement, the download link and the renditions (largest within `width`). */
-export function parseIsoItem(html, width = 2400) {
-  const h = String(html);
-  const cc0 = /isorepublic\.com\/license\/[^>]*>\s*CC0/i.test(h) || /CC0 Creative Commons/i.test(h);
-  const download = (h.match(/<a href="(https:\/\/isorepublic\.com\/wp-content\/uploads\/[^"]+)"[^>]*btn-download/) || [])[1] || null;
-  const rends = [...new Set(h.match(/https:\/\/isorepublic\.com\/wp-content\/uploads\/[^"' )]+?-\d+x\d+\.jpe?g/g) || [])]
-    .filter((u) => !download || isoOriginal(u) === download)
-    .map((u) => { const [, w, hh] = u.match(/-(\d+)x(\d+)\.jpe?g$/); return { url: u, w: Number(w), h: Number(hh) }; });
-  const fit = rends.filter((r) => Math.max(r.w, r.h) <= width).sort((a, b) => b.w - a.w)[0] || null;
-  const title = text((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/\s+(free\s+)?(stock\s+)?(photo|image|picture)$/i, '');
-  return { licence: cc0 ? 'cc0' : 'unknown', download, rendition: fit, renditions: rends, title };
-}
-/**
- * The file to take from a parsed ISO Republic page: the largest rendition whose long side is within the width, when
- * that side is at least 1600 px (or the width); else the original upload (often 4000-6000 px and 5-10 MB).
- */
-export const isoPick = (r, width = 2400) => {
-  const pick = r.rendition && Math.max(r.rendition.w, r.rendition.h) >= Math.min(1600, width) ? r.rendition : null;
-  return { image: pick?.url || r.download || null, width: pick?.w ?? null, height: pick?.h ?? null };
-};
-async function searchIso(q, o) {
-  const items = parseIsoList(await getText(isoUrl(q), { ms: 30000 }), o).slice(0, o.limit + 4);
-  await mapLimit(items, 2, async (it, k) => {
-    await sleep(250 * (k % 2));
-    const html = await getText(it.page, { ms: 20000 }).catch(() => null);
-    if (!html) return;
-    const r = parseIsoItem(html, o.width);
-    const p = isoPick(r, o.width);
-    Object.assign(it, { licence: r.licence, title: r.title || it.title, image: p.image || it.image, width: p.width, height: p.height, original: r.download, notes: r.licence === 'cc0' ? [] : ['the page does not state CC0'] });
-  });
-  return items;
-}
-
-// ---------- Coverr (free stock video; its pages carry the clip records as JSON: no API key used)
-export const coverrUrl = (q) => `https://coverr.co/s?${new URLSearchParams({ q })}`;
-/**
- * The clip records in a Coverr page's embedded state (objects with a baseFilename and urls). search: only the
- * search's own hits (the state also carries the site's promoted and AI-app clips), else every record (a clip page).
- */
-export function coverrRecords(html, { search = false } = {}) {
-  const m = String(html).match(/<script id="ng-state" type="application\/json">([\s\S]*?)<\/script>/);
-  if (!m) return [];
-  let j; try { j = JSON.parse(m[1]); } catch { return []; }
-  if (search) j = j?.search_coverr_videos?.hits || Object.values(j || {}).filter((v) => /\/videos(\?|$)/.test(String(v?.u || '')));
-  const out = []; const seen = new Set();
-  const walk = (v, depth = 0) => {
-    if (!v || typeof v !== 'object' || depth > 14) return;
-    if (Array.isArray(v)) { for (const x of v) walk(x, depth + 1); return; }
-    if (typeof v.baseFilename === 'string' && v.urls && typeof v.id === 'string') { if (!seen.has(v.id)) { seen.add(v.id); out.push(v); } return; }
-    for (const k of Object.keys(v)) walk(v[k], depth + 1);
-  };
-  walk(j);
-  return out;
-}
-/** A Coverr clip record to an item: free clips only (Coverr+ is refused), AI-generated clips flagged (search drops them). */
-export function parseCoverrRecord(r, o = {}) {
-  const [aw, ah] = String(r.aspectRatio || '16:9').split(':').map(Number);
-  const ratio = aw > 0 && ah > 0 ? aw / ah : 16 / 9;
-  const variants = (r.defaultVariant?.renditions || []).filter((x) => x?.url && /\.mp4/.test(x.url));
-  let renditions = variants.filter((x) => !x.isPlus && x.type !== 'original').map((x) => ({ url: noQuery(x.url), type: 'video/mp4', w: Number(x.width) || null, h: Number(x.height) || null, bytes: Number(x.size) || null }));
-  if (!renditions.length && r.urls?.mp4) {
-    const tall = Boolean(r.isVertical) || ratio < 1;
-    const one = (url, side) => ({ url: noQuery(url), type: 'video/mp4', w: tall ? side : Math.round(side * ratio), h: tall ? Math.round(side / ratio) : side });
-    renditions = [one(r.urls.mp4, 1080), ...(r.urls.mp4Preview ? [one(r.urls.mp4Preview, 360)] : [])];
-  }
-  const pick = pickRendition(renditions, o.res || 1080);
-  if (!pick) return null;
-  const ai = Boolean(r.isAiGenerated);
-  return item('coverr', r.id, {
-    kind: 'video', title: text(r.title) || String(r.baseFilename).replace(/^coverr-/, '').replace(/-\d+$/, '').replace(/-/g, ' '), page: r.slug ? `https://coverr.co/videos/${r.slug}` : null,
-    thumb: r.thumbnail || r.poster || null, preview: r.urls?.mp4Preview ? noQuery(r.urls.mp4Preview) : null, image: pick.url, renditions, width: pick.w, height: pick.h, bytes: pick.bytes || null,
-    duration: Number(r.duration) || null, fps: Number(r.fps) || null, licence: r.isPremium ? 'coverr-plus' : 'coverr', ai, tags: (r.searchKeywords || r.tags || []).slice(0, 12).map(String),
-    description: text(r.description), notes: ai ? ['AI-generated, not real footage: refused'] : [],
-  });
-}
-async function searchCoverr(q, o) {
-  // Coverr's search is loose (a "pottery wheel" search returns steering wheels and yoga): keep hits whose own words
-  // carry the query, the closest first
-  const words = queryWords(q);
-  return coverrRecords(await getText(coverrUrl(q), { ms: 45000 }), { search: true }).map((r) => parseCoverrRecord(r, o)).filter(Boolean)
-    .map((it) => ({ it, n: wordHits(words, [it.title, it.description, ...it.tags].join(' ')) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.it);
-}
-
 // ---------- keyed sources (only with their key in the environment)
 export const pexelsUrl = (q, o) => (o.kind === 'video'
   ? `https://api.pexels.com/videos/search?${new URLSearchParams({ query: q, per_page: String(Math.min(40, o.limit * 2)), ...(o.orientation ? { orientation: o.orientation } : {}), size: 'large' })}`
@@ -801,16 +554,6 @@ export function parsePexels(j, o = {}) {
 }
 async function searchPexels(q, o) { return parsePexels(await getJson(pexelsUrl(q, o), { headers: { Authorization: key('pexels') } }), o); }
 
-const UNSPLASH_COLOURS = ['black_and_white', 'black', 'white', 'yellow', 'orange', 'red', 'purple', 'magenta', 'green', 'teal', 'blue'];
-export const unsplashUrl = (q, o) => `https://api.unsplash.com/search/photos?${new URLSearchParams({ query: q, per_page: String(Math.min(30, o.limit * 2)), content_filter: 'high',
-  ...(o.orientation ? { orientation: o.orientation === 'square' ? 'squarish' : o.orientation } : {}), ...(o.colour && UNSPLASH_COLOURS.includes(o.colour.unsplash) ? { color: o.colour.unsplash } : {}) })}`;
-export function parseUnsplash(j, o = {}) {
-  return (j?.results || []).map((p) => item('unsplash', p.id, { kind: o.kind || 'photo', title: p.alt_description || p.description || `unsplash ${p.id}`, author: p.user?.name || '',
-    authorUrl: p.user?.links?.html || null, page: p.links?.html || null, thumb: p.urls?.small || p.urls?.thumb, image: p.urls?.raw ? `${p.urls.raw}&w=${o.width || 2400}&q=85&fm=jpg&fit=max` : p.urls?.full,
-    width: p.width, height: p.height, licence: 'unsplash', colour: p.color || null, downloadLocation: p.links?.download_location || null }));
-}
-async function searchUnsplash(q, o) { return parseUnsplash(await getJson(unsplashUrl(q, o), { headers: { Authorization: `Client-ID ${key('unsplash')}`, 'Accept-Version': 'v1' } }), o); }
-
 export const pixabayUrl = (q, o, k = '') => (o.kind === 'video'
   ? `https://pixabay.com/api/videos/?${new URLSearchParams({ key: k, q, per_page: String(Math.min(50, Math.max(3, o.limit * 2))), safesearch: 'true' })}`
   : `https://pixabay.com/api/?${new URLSearchParams({ key: k, q, image_type: 'photo', per_page: String(Math.min(50, Math.max(3, o.limit * 2))), safesearch: 'true', min_width: String(o.minWidth || 0),
@@ -829,7 +572,7 @@ export function parsePixabay(j, o = {}) {
 }
 async function searchPixabay(q, o) { return parsePixabay(await getJson(pixabayUrl(q, o, key('pixabay'))), o); }
 
-const RUNNERS = { burst: searchBurst, isorepublic: searchIso, coverr: searchCoverr, openverse: searchOpenverse, commons: searchCommons, nasa: searchNasa, aic: searchAic, met: searchMet, mixkit: searchMixkit, pexels: searchPexels, unsplash: searchUnsplash, pixabay: searchPixabay };
+const RUNNERS = { openverse: searchOpenverse, commons: searchCommons, nasa: searchNasa, aic: searchAic, met: searchMet, pexels: searchPexels, pixabay: searchPixabay };
 
 // ------------------------------------------------------------------------------------------------ colour
 const HUES = { red: 25, yellow: 100, green: 145, teal: 190, cyan: 200, blue: 250, pink: 355 };
@@ -839,7 +582,7 @@ export function colourOf(v) {
   const s = String(v).toLowerCase().trim();
   if (['mono', 'bw', 'black_and_white', 'grey', 'gray', 'greyscale', 'grayscale'].includes(s)) return { name: 'mono', mono: true, native: 'gray', unsplash: 'black_and_white', pixabay: 'grayscale' };
   if (/^#?[0-9a-f]{6}$/.test(s)) { const hex = s.startsWith('#') ? s : `#${s}`; const [, C, h] = hexToOklch(hex); return { name: hex, hue: h, chroma: C, native: hex.slice(1), unsplash: nearestNamed(h), pixabay: nearestPixabay(h) }; }
-  if (HUES[s] !== undefined) return { name: s, hue: HUES[s], native: s, unsplash: s === 'cyan' ? 'teal' : s, pixabay: s === 'teal' || s === 'cyan' ? 'turquoise' : s };
+  if (Object.hasOwn(HUES, s)) return { name: s, hue: HUES[s], native: s, unsplash: s === 'cyan' ? 'teal' : s, pixabay: s === 'teal' || s === 'cyan' ? 'turquoise' : s };
   throw new Error(`--colour ${v}: use mono, red, yellow, green, teal, cyan, blue, pink or a #hex`);
 }
 const nearestNamed = (h) => Object.entries({ red: 25, yellow: 100, green: 145, teal: 190, blue: 250 }).sort((a, b) => hueDist(a[1], h) - hueDist(b[1], h))[0][0];
@@ -885,8 +628,8 @@ export const rgbHex = (rgb) => `#${rgb.map((v) => Math.round(v * 255).toString(1
 // ------------------------------------------------------------------------------------------------ search
 export function parseArgs(argv) {
   const VALUED = new Set(['kind', 'source', 'orientation', 'min-width', 'colour', 'color', 'limit', 'out', 'pick', 'cols', 'cell', 'to', 'from', 'name', 'width', 'res', 'trim', 'max-mb',
-    'record', 'look', 'accent', 'split-hue', 'focus', 'aspect', 'grain', 'speed', 'fps', 'suffix', 'strength', 'chroma', 'scan', 'fit']);
-  const FLAGS = new Set(['allow-credit', 'json', 'no-check', 'dry-run', 'help', 'force', 'keep', 'scrub', 'brand-supplied', 'arc', 'no-text', 'people', 'no-people', 'clean', 'no-vet', 'run', 'verify']);
+    'record', 'look', 'accent', 'split-hue', 'focus', 'aspect', 'grain', 'speed', 'suffix', 'strength', 'chroma', 'scan', 'fit']);
+  const FLAGS = new Set(['allow-network', 'allow-credit', 'json', 'no-check', 'dry-run', 'help', 'scrub', 'brand-supplied', 'arc', 'no-text', 'people', 'no-people', 'clean', 'run', 'verify']);
   const args = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -894,11 +637,12 @@ export function parseArgs(argv) {
     if (!a.startsWith('--')) { args._.push(a); continue; }
     const eq = a.indexOf('=');
     const k = a.slice(2, eq === -1 ? undefined : eq);
+    if (Object.hasOwn(args, k === 'color' ? 'colour' : k)) throw new Usage('Repeated argument');
     if (VALUED.has(k)) {
       const v = eq === -1 ? argv[++i] : a.slice(eq + 1);
       if (v === undefined || v === '' || (eq === -1 && v.startsWith('--'))) throw new Usage(`--${k} needs a value`);
       args[k === 'color' ? 'colour' : k] = v;
-    } else if (FLAGS.has(k)) args[k] = true;
+    } else if (FLAGS.has(k) && eq === -1) args[k] = true;
     else throw new Usage(`unknown option --${k}`);
   }
   return args;
@@ -921,10 +665,10 @@ export function searchOptions(args, env = process.env) {
   if (!['photo', 'video', 'texture', 'art'].includes(kind)) throw new Usage('--kind is photo, video, texture or art');
   const orientation = args.orientation ? ({ landscape: 'landscape', wide: 'landscape', portrait: 'portrait', tall: 'portrait', square: 'square' }[String(args.orientation).toLowerCase()]) : null;
   if (args.orientation && !orientation) throw new Usage('--orientation is landscape, portrait or square');
-  const usable = Object.keys(SOURCES).filter((s) => SOURCES[s].kinds.includes(kind) && (!SOURCES[s].env || Boolean(env[SOURCES[s].env])));
+  const usable = allow(args);
   let sources = usable; const skipped = [];
   if (args.source && args.source !== 'all') {
-    const named = String(args.source).toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
+    const named = usable;
     for (const s of named) if (!SOURCES[s]) throw new Usage(`unknown source ${s}: ${Object.keys(SOURCES).join(', ')}`);
     sources = named.filter((s) => SOURCES[s].kinds.includes(kind));
     for (const s of named) if (!sources.includes(s)) skipped.push(`${SOURCES[s].name} has no ${kind} search (it serves ${SOURCES[s].kinds.join(', ')})`);
@@ -937,17 +681,17 @@ export function searchOptions(args, env = process.env) {
 }
 /**
  * The vet's options from the arguments: people (true keep only pictures with people, false drop them, null either),
- * clean (drop text, signs, logos, watermarks), fit (a w/h a crop must keep at --min-width px), vet (read thumbnails).
+ * clean (filter metadata for likely text), fit (a w/h a crop must keep at --min-width px). Inspect visually.
  */
 export function vetOptions(args) {
   if (args.people && args['no-people']) throw new Usage('--people and --no-people: choose one');
   let fit = null;
   if (args.fit !== undefined) {
     const [a, b] = String(args.fit).split(/[:/x]/).map(Number);
-    if (!(a > 0 && b > 0)) throw new Usage('--fit is w:h (4:5, 16:9, 1:1): the shape the picture is cropped to');
+    if (!(Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0)) throw new Usage('--fit is w:h (4:5, 16:9, 1:1): the shape the picture is cropped to');
     fit = a / b;
   }
-  return { people: args.people ? true : args['no-people'] ? false : null, clean: Boolean(args.clean), fit, vet: !args['no-vet'] };
+  return { people: args.people ? true : args['no-people'] ? false : null, clean: Boolean(args.clean), fit };
 }
 /** Words in a record that say people are in the picture (its title, description and tags). */
 export const PEOPLE_WORDS = /\b(person|people|persons|man|men|woman|women|girl|girls|boy|boys|child|children|kid|kids|baby|portrait|selfie|face|faces|model|couple|family|friends|team|crowd|businessman|businesswoman|student|students|worker|workers|chef|barista|athlete|dancer|doctor|nurse|teacher|hands?|smiling|smile|lady|guy|teen|teenager|mother|father)\b/i;
@@ -1005,14 +749,13 @@ export function emptyHint(o, report) {
 }
 /**
  * One search, gathered: every source of `o` asked at once, each answer filtered (licence, size, shape), the stills'
- * files checked, the thumbnails vetted into <out>.thumbs and, with a colour, ranked by it. Returns { q, groups, report,
+ * files checked, and, with a colour, thumbnails ranked by it. Returns { q, groups, report,
  * vetNote }: one list per source, in the source's order, and what was dropped and why.
  */
 async function gatherSearch(query, o, out) {
   const q = searchQuery(query, o.kind);
-  const cap = (ms, msg) => new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms).unref());
   const results = await Promise.all(o.sources.map(async (s) => {
-    try { return { s, items: await Promise.race([RUNNERS[s](q, o), cap(60000, 'no complete answer within 60 s')]) }; }
+    try { return { s, items: await RUNNERS[s](q, o) }; }
     catch (e) { return { s, items: [], error: redact(e.message) }; }
   }));
   const groups = []; const report = {};
@@ -1022,24 +765,27 @@ async function gatherSearch(query, o, out) {
     groups.push(keep.slice(0, o.limit + 3));
   }
   if (o.check) {
-    await Promise.race([mapLimit(groups.flat().filter((it) => it.kind !== 'video' && (!it.width || ['nasa', 'openverse', 'aic'].includes(it.source))), 6, async (it) => {
-      if (it.source === 'aic') { await aicServe(it, o.width); return; } // the width AIC really serves (it redirects others to 843 px)
+    await mapLimit(groups.flat().filter((it) => it.kind !== 'video' && (!it.width || ['nasa', 'openverse', 'aic'].includes(it.source))), 6, async (it) => {
+      if (it.source === 'aic') { it.checked = await aicServe(it, o.width) ? 'ok' : 'no available rendition'; return; } // the width AIC really serves (it redirects others to 843 px)
       const p = await probeUrl(it.image, 12000); it.checked = p.ok ? 'ok' : p.why;
       if (p.ok && p.w) { it.width = p.w; it.height = p.h; }
       if (p.ok && p.bytes) it.bytes = p.bytes;
-    }), sleep(40000)]);
+    });
     for (const g of groups) for (let i = g.length - 1; i >= 0; i--) {
       const it = g[i];
       if (it.checked && it.checked !== 'ok') { report[it.source].skipped.dead = (report[it.source].skipped.dead || 0) + 1; g.splice(i, 1); }
       else if (it.width && it.width < o.minWidth) { report[it.source].skipped.small++; g.splice(i, 1); }
     }
   }
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  const vetNote = await vetGroups(groups, report, o, `${out.replace(/\.json$/i, '')}.thumbs`);
+  const vetNote = await vetGroups(groups, report, o);
   if (o.colour && ffmpegOk()) {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cinetic-assets-'));
-    await mapLimit(groups.flat().filter((it) => it.thumb), 6, async (it) => { const f = await fetchThumb(it, tmp); if (f) it.colourScore = Number(colourScore(pixelGrid(f, 24), o.colour).toFixed(3)); });
-    fs.rmSync(tmp, { recursive: true, force: true });
+    const tmp = fs.mkdtempSync(path.join(path.dirname(out), '_cinetic_'));
+    try {
+      await mapLimit(groups.flat().filter((it) => it.thumb), 4, async (it) => {
+        const f = await fetchThumb(it, tmp);
+        if (f) it.colourScore = Number(colourScore(pixelGrid(f, 24), o.colour).toFixed(3));
+      });
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
     for (const g of groups) g.sort((a, b) => (b.colourScore ?? 0) - (a.colourScore ?? 0));
   }
   return { q, groups, report, vetNote };
@@ -1061,25 +807,30 @@ function printItems(items) {
     const extra = it.kind === 'video' ? ` ${it.duration ? `${Math.round(it.duration)}s` : ''}` : '';
     const flags = [it.people && (it.faces ? `${it.faces} face${it.faces > 1 ? 's' : ''}` : 'people'), it.textLines && 'text?', it.soft && 'soft'].filter(Boolean).join(', ');
     console.log(`#${String(it.n).padEnd(3)} ${it.ref.padEnd(Math.min(48, Math.max(...items.map((x) => x.ref.length))))} ${px.padEnd(10)}${extra.padEnd(5)} ${(it.licence).padEnd(13)} ${short(it.title, 60)}${it.colourScore !== undefined ? `  [colour ${it.colourScore}]` : ''}${flags ? `  [${flags}]` : ''}`);
-    if (it.author && ['pexels', 'unsplash', 'pixabay', 'burst'].includes(it.source)) console.log(`     by ${short(it.author, 50)} on ${SOURCES[it.source].name}`);
+    if (it.author && ['pexels', 'pixabay'].includes(it.source)) console.log(`     by ${short(it.author, 50)} on ${SOURCES[it.source].name}`);
     if (it.shows) console.log(`     shows: ${it.shows}`);
     for (const n of it.notes || []) if (!shared.includes(n)) console.log(`     note: ${n}`);
   }
   for (const n of shared) console.log(`note (${noteCount[n]} items): ${n}`);
 }
+const privateJson = (p) => {
+  const file = local(p);
+  if (!/\.json$/i.test(file) || path.relative(process.cwd(), file).split(path.sep).some((k) => ['public','src','scripts','node_modules','.git'].includes(k.toLowerCase()))) throw new Usage('Store this JSON in a private project folder');
+  return file;
+};
+const resultFile = (file) => createPath(privateJson(file));
 async function cmdSearch(args) {
   const query = args._.join(' ').trim();
-  if (!query) throw new Usage('search needs a query, e.g. search "basalt cliff"');
+  if (!query || query.length > 240) throw new Usage('search needs a query, e.g. search "basalt cliff"');
   const o = searchOptions(args);
   for (const n of o.skipped) console.error(`note: ${n}; skipped, searching ${o.sources.map((s) => SOURCES[s].name).join(', ')}`);
-  const out = path.resolve(args.out || path.join('out', 'assets', `${slug(query, 5) || 'search'}-${o.kind}.json`));
+  const out = resultFile(args.out || path.join('out', 'assets', `${slug(query, 5) || 'search'}-${o.kind}.json`));
   const { q, groups, report, vetNote } = await gatherSearch(query, o, out);
   const items = interleave(groups, o.limit);
-  const doc = { query, searched: q, kind: o.kind, created: new Date().toISOString(), options: { sources: o.sources, orientation: o.orientation, minWidth: o.minWidth, limit: o.limit, allowCredit: o.allowCredit, colour: o.colour?.name || null, people: o.people, clean: o.clean, fit: o.fit, vet: o.vet }, report, items };
-  fs.writeFileSync(out, JSON.stringify(doc, null, 1));
-  try { fs.writeFileSync(path.join(path.dirname(out), '.last'), out); } catch { /* optional */ }
+  const doc = { query, searched: q, kind: o.kind, created: new Date().toISOString(), options: { sources: o.sources, orientation: o.orientation, minWidth: o.minWidth, limit: o.limit, allowCredit: o.allowCredit, colour: o.colour?.name || null, people: o.people, clean: o.clean, fit: o.fit, vet: 'metadata only' }, report, items };
+  fs.writeFileSync(out, JSON.stringify(doc, null, 1), exclusive);
   if (args.json) { console.log(JSON.stringify(doc, null, 1)); return items.length ? 0 : 1; }
-  console.log(`ASSETS · ${o.kind} · "${q}" · ${o.allowCredit ? 'no-credit licences + CC BY' : 'licences that need no credit'} · at least ${o.minWidth}px${o.orientation ? ` · ${o.orientation}` : ''}${o.fit ? ` · fits ${args.fit}` : ''}${o.colour ? ` · colour ${o.colour.name}` : ''}${o.people === true ? ' · people' : o.people === false ? ' · no people' : ''}${o.clean ? ' · clean' : ''}`);
+  console.log(`ASSETS · ${o.kind} · "${q}" · verify rights before use · at least ${o.minWidth}px${o.orientation ? ` · ${o.orientation}` : ''}${o.fit ? ` · fits ${args.fit}` : ''}${o.colour ? ` · colour ${o.colour.name}` : ''}${o.people === true ? ' · people' : o.people === false ? ' · no people' : ''}${o.clean ? ' · clean' : ''}`);
   if (vetNote) console.log(`  (${vetNote})`);
   printReport(o, report, items);
   const keyed = Object.keys(SOURCES).filter((s) => SOURCES[s].env && SOURCES[s].kinds.includes(o.kind) && !hasKey(s));
@@ -1089,54 +840,11 @@ async function cmdSearch(args) {
   console.log('');
   console.log(`Saved ${path.relative(process.cwd(), out) || out}`);
   if (!items.length) { console.log(emptyHint(o, report)); return 1; }
-  console.log(`Next. Look before you choose:  node scripts/assets.mjs sheet ${path.relative(process.cwd(), out) || out}`);
-  console.log(`Then: node scripts/assets.mjs get ${items.slice(0, 2).map((it) => `#${it.n}`).join(',')} --to public/assets   (the numbers you chose; the private licence record goes to assets/licences.json)`);
+  console.log('Inspect the results and original terms. Use sheet or get with --allow-network and the same --source. Quote #n and specify --from for get.');
   return 0;
 }
 
 // ------------------------------------------------------------------------------------------------ vet
-/** The project's Python as a command list (py.mjs --which: PYTHON, then python3, python, py -3), or null. */
-export function pythonCmd() {
-  const pyjs = path.join(path.dirname(fileURLToPath(import.meta.url)), 'py.mjs');
-  if (!fs.existsSync(pyjs)) return null;
-  const py = spawnSync(process.execPath, [pyjs, '--which'], { encoding: 'utf8' });
-  const which = (py.stdout || '').trim();
-  if (py.status !== 0 || !which) return null;
-  return fs.existsSync(which) ? [which] : which.split(/\s+/).filter(Boolean); // a path with spaces, or "py -3"
-}
-/** The thumbnail reader: per file { faces, face, lines, lap } (frontal faces where OpenCV has a face model, like.py's text lines, Laplacian variance at 480 px). */
-const VET_PY = [
-  'import sys, json, os, importlib.util',
-  'import cv2',
-  "spec = importlib.util.spec_from_file_location('like_mod', sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); m.need()",
-  "casc = None",
-  "d = getattr(getattr(cv2, 'data', None), 'haarcascades', '') or ''",
-  "p = os.path.join(d, 'haarcascade_frontalface_default.xml')",
-  "if d and os.path.exists(p): casc = cv2.CascadeClassifier(p)",
-  'out = []',
-  'for f in sys.argv[2:]:',
-  '    im = cv2.imread(f)',
-  '    if im is None:',
-  '        out.append(None); continue',
-  '    h, w = im.shape[:2]; s = 480.0 / max(1, w)',
-  '    im = cv2.resize(im, (480, max(2, int(round(h * s)))), interpolation=cv2.INTER_AREA)',
-  '    g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)',
-  '    faces = None; face = 0.0',
-  '    if casc is not None:',
-  '        r = casc.detectMultiScale(g, 1.1, 5, minSize=(22, 22))',
-  '        faces = int(len(r)); face = float(max([a[2] * a[3] for a in r] or [0])) / float(g.shape[0] * g.shape[1])',
-  "    out.append({'faces': faces, 'face': round(face, 4), 'lines': m.text_regions(g), 'lap': round(float(cv2.Laplacian(g, cv2.CV_64F).var()), 1)})",
-  'print(json.dumps(out))',
-].join('\n');
-/** Read thumbnails with the Python reader: [{ faces, face, lines, lap } | null] in order, or null when it cannot run. */
-export function vetFiles(files) {
-  const like = path.join(path.dirname(fileURLToPath(import.meta.url)), 'like.py');
-  const cmd = pythonCmd();
-  if (!cmd || !fs.existsSync(like) || !files.length) return null;
-  const r = spawnSync(cmd[0], [...cmd.slice(1), '-c', VET_PY, like, ...files], { encoding: 'utf8', maxBuffer: 16 << 20 });
-  if (r.status !== 0) return null;
-  try { return JSON.parse(r.stdout.trim().split('\n').pop()); } catch { return null; }
-}
 /** Under this Laplacian variance (480 px thumbnail) a picture reads soft: shown last and marked on the sheet. */
 export const VET = { soft: 45 };
 /**
@@ -1149,28 +857,12 @@ export function vetItem(it, read) {
 }
 /** Keep an item under the vet options? (people true/false/null, clean). Pure. */
 export const vetKeeps = (v, o) => !((o.people === true && !v.people) || (o.people === false && v.people) || (o.clean && v.textLines > 0));
-/**
- * The vet stage of a search: thumbnails into `cache` (the sheet reuses them), the Python reader when it can run,
- * the people / clean filters, soft pictures last in each source. Returns a note for the summary line, or ''.
- */
-async function vetGroups(groups, report, o, cache) {
-  const want = o.vet || o.people !== null || o.clean;
-  if (!want) return '';
-  const all = groups.flat();
-  let reads = null; let note = '';
-  if (o.vet && all.length) {
-    fs.mkdirSync(cache, { recursive: true });
-    const files = await mapLimit(all, 6, (it) => fetchThumb(it, cache));
-    const have = files.map((f, i) => (f ? i : -1)).filter((i) => i >= 0);
-    const res = vetFiles(have.map((i) => files[i]));
-    if (res) { reads = new Array(all.length).fill(null); have.forEach((i, k) => { reads[i] = res[k]; }); }
-    else note = 'thumbnails not read: the project\'s Python needs numpy and opencv-python (pip install -r scripts/requirements.txt, then node scripts/py.mjs --check); people and text are judged from the records\' words';
-    if (res && !res.some((r) => r && r.faces !== null)) note = 'faces: this OpenCV has no face model, so people are judged from the records\' words; look at the sheet';
-  }
-  const at = new Map(all.map((it, i) => [it, reads?.[i] ?? null]));
+// Metadata-only screening. No implicit installation or execution of Python helpers.
+async function vetGroups(groups, report, o) {
+  const note = 'Metadata only. Check actual people, labels, watermarks, sharpness and rights visually.';
   for (const g of groups) {
     for (let i = g.length - 1; i >= 0; i--) {
-      const it = g[i]; const v = vetItem(it, at.get(it));
+      const it = g[i]; const v = vetItem(it, null);
       Object.assign(it, v);
       if (!vetKeeps(v, o)) {
         const sk = report[it.source].skipped;
@@ -1198,15 +890,37 @@ export function sheetLayout(n, { cols = 4, cellW = 400, aspect = 16 / 9, gutter 
 }
 const FONTS = ['C:/Windows/Fonts/arial.ttf', 'C:/Windows/Fonts/segoeui.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf', '/Library/Fonts/Arial.ttf', '/System/Library/Fonts/Helvetica.ttc',
   '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/dejavu/DejaVuSans.ttf', '/usr/share/fonts/TTF/DejaVuSans.ttf'];
-const labelFont = () => FONTS.find((f) => { try { return fs.statSync(f).isFile(); } catch { return false; } }) || null;
+const labelFont = () => /\bdrawtext\b/.test(spawnSync('ffmpeg', ['-hide_banner', '-filters'], {encoding: 'utf8', timeout: 5000}).stdout || '') && FONTS.find((f) => { try { return path.isAbsolute(f) && fs.statSync(f).isFile(); } catch { return false; } }) || null;
 // The selected font comes exclusively from FONTS. Drive letters need filter-level escaping.
 const ffEsc = (font) => font.split(':').join('\\:');
 const labelText = (s, max = 52) => String(s).replace(/[^A-Za-z0-9 #.x/+-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 let FF = null;
-export function ffmpegOk() { if (FF === null) FF = spawnSync('ffmpeg', ['-hide_banner', '-version'], { encoding: 'utf8' }).status === 0; return FF; }
+export function ffmpegOk() { if (FF === null) FF = spawnSync('ffmpeg', ['-hide_banner', '-version'], { encoding: 'utf8', timeout: 5000 }).status === 0; return FF; }
+// Keep FFmpeg away from playlists, network protocols and filename patterns.
+function mediaInput(file) {
+  const full = localInput(file);
+  const bytes = Buffer.alloc(32);
+  const fd = fs.openSync(full, 'r');
+  try { fs.readSync(fd, bytes); } finally { fs.closeSync(fd); }
+  const kind = sniff(bytes);
+  if (!kind) throw new Error('Unsupported or unreadable local media');
+  const demux = {mp4: 'mov', mov: 'mov', webm: 'matroska', avif: 'mov', jpg: 'jpeg_pipe', png: 'png_pipe', gif: 'gif', webp: 'webp_pipe'};
+  return ['-protocol_whitelist', 'file', '-f', demux[kind.ext], '-i', full];
+}
+const renderArgs = (argv) => {
+  const out = ['-nostdin', '-xerror', '-n'];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '-i') out.push(...mediaInput(argv[++i]));
+    else out.push(argv[i]);
+  }
+  return out;
+};
 function ff(argv, what) {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...argv], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (r.status !== 0) throw new Error(`${what}: ffmpeg failed (${short((r.stderr || '').trim().split('\n').pop(), 200)})`);
+  const file = argv.at(-1);
+  if (!/\.(?:jpg|jpeg|png|mp4)$/i.test(file) || /[%*?[\]]/.test(file)) throw new Usage('Choose a plain JPG, PNG or MP4 output');
+  argv[argv.length - 1] = createPath(file);
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...renderArgs(argv)], { timeout: 180000, killSignal: 'SIGKILL', encoding: 'utf8' });
+  if (r.error || r.status !== 0 || !fs.statSync(localInput(file)).size) throw new Error(`${what}: FFmpeg failed or wrote an empty file`);
   return r;
 }
 /** N times spread across a clip of `dur` seconds (0.3 s margins; one frame = the middle, at most 1 s in). Pure. */
@@ -1218,68 +932,68 @@ export const scanTimes = (dur, n) => {
 };
 /** Mean colours of a w x w grid of an image (via ffmpeg), as a flat RGB byte array. */
 export function pixelGrid(file, w = 24) {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file, '-vf', `scale=${w}:${w}:flags=area`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 20 });
-  return r.status === 0 ? r.stdout : Buffer.alloc(0);
+  return frameGrid(file, null, w, w);
 }
 async function fetchThumb(it, dir) {
   const url = it.thumb || it.image; if (!url) return null;
-  const file = path.join(dir, `${slug(it.ref.replace(':', '-'), 12) || 'x'}.img`);
-  if (fs.existsSync(file)) return file;
+  const digest = crypto.createHash('sha256').update(String(url)).digest('hex');
+  const file = local(path.join(dir, `${digest}.img`));
+  if (fs.existsSync(file)) return localInput(file, dir, 8 << 20);
   try {
-    const r = await fetch(url, { headers: imageHeaders(url), signal: AbortSignal.timeout(30000) });
+    const r = await network(url, { headers: imageHeaders(url), signal: AbortSignal.timeout(30000) });
     if (!r.ok) return null;
-    const b = Buffer.from(await r.arrayBuffer());
+    const b = await readBytes(r, 8 << 20);
     if (!sniff(b) || sniff(b).media !== 'image') return null;
-    fs.writeFileSync(file, b); return file;
+    fs.writeFileSync(file, b, exclusive); return file;
   } catch { return null; }
 }
 function listLocal(paths) {
   const out = [];
   for (const p of paths) {
-    const st = fs.existsSync(p) ? fs.statSync(p) : null;
+    const st = fs.existsSync(local(p)) ? fs.statSync(p) : null;
     if (!st) throw new Usage(`no such file or folder: ${p}`);
-    if (st.isDirectory()) for (const f of fs.readdirSync(p).sort()) { if (/\.(jpe?g|png|webp|avif|mp4|webm|mov)$/i.test(f)) out.push(path.join(p, f)); }
-    else out.push(p);
+    if (st.isDirectory()) for (const f of fs.readdirSync(p).sort()) { if (/\.(jpe?g|png|webp|avif|mp4|webm|mov)$/i.test(f)) out.push(localInput(path.join(p, f))); }
+    else out.push(localInput(p));
+    if (out.length > 64) throw new Usage('Use at most 64 local media files');
   }
   return out;
 }
 async function cmdSheet(args) {
+  if (args._.length === 1 && /\.json$/i.test(args._[0])) allow(args);
+  const parent = local('out');
+  fs.mkdirSync(parent, { recursive: true, mode: 0o700 });
+  const dir = fs.mkdtempSync(path.join(parent, '_sheet_'));
+  try { return await makeSheet(args, dir); }
+  finally { fs.rmSync(dir, {recursive: true, force: true}); }
+}
+async function makeSheet(args, dir) {
   if (!ffmpegOk()) throw new Error('sheet needs ffmpeg on the PATH');
   if (!args._.length) throw new Usage('sheet needs a results file from search, or image/video files or folders');
   const fromResults = args._.length === 1 && /\.json$/i.test(args._[0]);
   let cells = []; let out;
   const cellW = Math.round(num(args, 'cell', 400, 120, 960));
   if (fromResults) {
-    const doc = JSON.parse(fs.readFileSync(args._[0], 'utf8'));
+    const doc = JSON.parse(readSource(privateJson(args._[0])));
     let items = doc.items || [];
     if (args.pick) { const want = new Set(String(args.pick).split(',').map((s) => Number(s.replace('#', '')))); items = items.filter((it) => want.has(it.n)); }
     if (!items.length) throw new Usage('nothing to show (an empty search, or --pick matched none)');
-    const cache = `${args._[0].replace(/\.json$/i, '')}.thumbs`; fs.mkdirSync(cache, { recursive: true });
-    const files = await mapLimit(items, 6, (it) => fetchThumb(it, cache));
-    const scan = Math.round(num(args, 'scan', 1, 1, 8));
+    if (!Array.isArray(items) || items.length > 64 || items.some((it) => !allow(args).includes(it.source))) throw new Usage('Select at most 64 thumbnails from the approved sources');
+    if (args.scan) throw new Usage('Use --scan with an approved local video, not with a results file');
+    const files = await mapLimit(items, 4, (it) => fetchThumb(it, dir));
     const label = (it) => `#${it.n} ${it.source} ${it.width ? `${it.width}x${it.height}` : ''} ${it.kind === 'video' ? `video ${it.duration ? `${Math.round(it.duration)}s` : ''}` : ''} ${it.licence}${it.people ? ' P' : ''}${it.textLines ? ' T' : ''}${it.soft ? ' soft' : ''}${it.title ? ` ${it.title}` : ''}`; // the title last: the cell clips it
-    // --scan N on a video search: N frames read straight from each clip's preview stream (nothing is downloaded whole)
-    const scanned = scan > 1 ? await mapLimit(items, 2, async (it, k) => {
-      const url = it.kind === 'video' ? it.preview || it.image : null;
-      if (!url) return null;
-      return scanTimes(it.duration || 10, scan).map((t, j) => {
-        const f = path.join(cache, `${slug(it.ref.replace(':', '-'), 12)}-s${j}.jpg`);
-        if (!fs.existsSync(f)) { try { ff(['-ss', t.toFixed(2), '-i', url, '-frames:v', '1', '-vf', 'scale=480:-2', f], 'scan'); } catch { return { file: k === 0 && j === 0 ? files[k] : null, label: '' }; } }
-        return { file: f, label: j === 0 ? label(it) : `#${it.n} ${t.toFixed(1)}s` };
-      });
-    }) : [];
-    cells = items.flatMap((it, k) => scanned[k] || [{ file: files[k], label: label(it) }]);
+    cells = items.map((it, k) => ({ file: files[k], label: label(it) }));
     out = args.out || `${args._[0].replace(/\.json$/i, '')}.sheet.png`;
   } else {
     const files = listLocal(args._);
     if (!files.length) throw new Usage('no images or videos in those paths');
     // a clip shows one frame, or --scan N frames spread across it (choose the seconds before trimming)
     const scan = Math.round(num(args, 'scan', 1, 1, 12));
+    if (files.length * scan > 64) throw new Usage('Use a smaller selection or scan count');
     cells = files.flatMap((f, k) => {
       if (!/\.(mp4|webm|mov)$/i.test(f)) return [{ file: f, label: `${k + 1} ${path.basename(f)}` }];
       const dur = probeFile(f)?.duration || 2;
       return scanTimes(dur, scan).map((t, j) => {
-        const tmp = path.join(os.tmpdir(), `cinetic-sheet-${process.pid}-${k}-${j}.png`);
+        const tmp = path.join(dir, `frame-${k}-${j}.png`);
         try { ff(['-ss', t.toFixed(2), '-i', f, '-frames:v', '1', '-vf', 'scale=640:-2', tmp], 'frame'); } catch { return { file: null, label: '' }; }
         return { file: tmp, label: `${k + 1} ${path.basename(f).slice(0, 28)} ${t.toFixed(1)}s` };
       });
@@ -1287,6 +1001,9 @@ async function cmdSheet(args) {
     out = args.out || path.join(path.dirname(files[0]), 'sheet.png');
   }
   const L = sheetLayout(cells.length, { cols: Math.round(num(args, 'cols', 4, 1, 8)), cellW });
+  if (cells.some((c) => !c.file)) throw new Error('One or more media previews are unavailable. Inspect the sources manually');
+  if (L.W * L.H > 32000000 || L.H > 16384) throw new Error('Reduce sheet dimensions');
+  if (!/\.png$/i.test(out)) throw new Usage('Choose a .png output');
   const font = labelFont();
   const inputs = []; const chains = [`color=c=0x15171a:s=${L.W}x${L.H}:d=1[bg]`]; let last = 'bg'; let k = 0;
   cells.forEach((c, i) => {
@@ -1300,7 +1017,6 @@ async function cmdSheet(args) {
     const draws = cells.map((c, i) => `drawtext=fontfile='${ffEsc(font)}':text='${labelText(c.label, Math.floor(L.cellW / 8.6))}':x=${L.cells[i].x + 2}:y=${L.cells[i].labelY}:fontsize=16:fontcolor=0xd8dade`).join(',');
     chains.push(`[${last}]${draws}[out]`); last = 'out';
   }
-  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); // --out sheets/x.png into a folder not made yet
   ff([...inputs, '-filter_complex', chains.join(';'), '-map', `[${last}]`, '-frames:v', '1', out], 'sheet');
   console.log(`Sheet ${out} · ${cells.length} cells (${cells.filter((c) => !c.file).length} missing) · ${L.cols} x ${L.rows}${font ? '' : ' · no label font found: cells run left to right, top to bottom'}`);
   console.log('Look at it. Choose for light, depth and one idea, not for the subject alone; refuse stock gestures. Labels: P people, T text or a logo, soft.');
@@ -1310,11 +1026,8 @@ async function cmdSheet(args) {
 // ------------------------------------------------------------------------------------------------ get
 /** Where the private licence record of a download folder lives: <film>/assets/licences.json, outside public/. */
 export function recordPath(to, override) {
-  if (override) return path.resolve(override);
-  const abs = path.resolve(to); const parts = abs.split(path.sep);
-  const i = parts.lastIndexOf('public');
-  if (i > 0) return path.join(parts.slice(0, i).join(path.sep) || path.sep, 'assets', 'licences.json');
-  return path.join(abs, 'licences.json');
+  if (override) return privateJson(override);
+  return privateJson('assets/licences.json');
 }
 /** A file's path inside the nearest public/ folder (what staticFile() takes), or null. */
 export function publicPath(file) {
@@ -1322,35 +1035,53 @@ export function publicPath(file) {
   return i >= 0 ? parts.slice(i + 1).join('/') : null;
 }
 export function readRecord(file) {
-  try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(j.items) ? j : { items: [] }; } catch { return { items: [] }; }
+  const p = privateJson(file);
+  if (!fs.existsSync(p)) return { items: [] };
+  const doc = JSON.parse(readSource(p));
+  if (!Array.isArray(doc.items) || !String(doc.about).startsWith('Private licence record of this film')) throw new Error('Preserve unrelated or invalid JSON and choose a new --record path');
+  return doc;
 }
 /** One record entry (the shape scripts/audio/track.py keeps for music, for imagery). */
 export function recordEntry(it, f) {
   const L = LICENCES[it.licence] || LICENCES.unknown;
-  // the licence line the item's own page gave when it was read (Mixkit), else the licence page's own words
-  const seen = it.seen?.quote ? it.seen : SOURCE_SEEN[it.source]?.licence === it.licence ? SOURCE_SEEN[it.source] : L.seen;
-  const credit = L.credit ? `${it.kind === 'video' ? 'Footage' : 'Photo'}: "${short(it.title, 80)}"${it.author ? ` by ${short(it.author, 60)}` : ''}, ${L.name}${it.licenceVersion ? ` ${it.licenceVersion}` : ''}, via ${it.provider}` : null;
+  const seen = L.seen;
+  let licenceUrl = L.url || null;
+  if (it.licence === 'by') {
+    const version = it.licenceVersion;
+    if (!/^(1\.0|2\.0|2\.5|3\.0|4\.0)$/.test(version) || !it.author || !it.page) throw new Error('Missing CC BY version, author or source');
+    licenceUrl = `https://creativecommons.org/licenses/by/${version}/`;
+    if (it.licenceUrl && it.licenceUrl.replace(/^http:/, 'https:') !== licenceUrl) throw new Error('Review the exact licence manually');
+  }
+  const credit = L.credit ? `${it.title} by ${it.author || it.provider}, ${it.page}, ${L.name} ${licenceUrl}. ${f.modifications || 'Record final edits before publication.'}` : null;
   return {
     file: f.file, sha256: f.sha256, bytes: f.bytes, kind: it.kind, width: f.width ?? it.width ?? null, height: f.height ?? it.height ?? null,
     ...(it.kind === 'video' ? { duration: f.duration ?? it.duration ?? null, fps: f.fps ?? it.fps ?? null } : {}),
-    title: it.title, author: it.author || null, source: SOURCES[it.source]?.name || it.source, provider: it.provider, ref: it.ref, page: it.page, file_url: it.image,
-    licence: L.name, licence_id: it.licence, licence_url: L.url || null, credit_required: Boolean(L.credit), credit,
+    title: it.title, author: it.author || null, source: SOURCES[it.source]?.name || it.source, provider: it.provider, ref: it.ref, page: it.page, file_url: noQuery(it.image),
+    licence: L.name, licence_id: it.licence, licence_url: licenceUrl, credit_required: Boolean(L.credit), credit,
     licence_seen: seen ? { quote: seen.quote, url: seen.url, date: seen.date || CHECKED } : null,
-    limits: (it.source === 'nasa' ? SOURCE_SEEN.nasa.limits : L.limits) || null, notes: it.notes || [], checked: new Date().toISOString().slice(0, 10),
+    limits: L.limits || null, notes: it.notes || [], checked: new Date().toISOString().slice(0, 10),
     modifications: f.modifications || null, shown_on_screen: false,
   };
 }
 export function writeRecord(file, entry) {
   const doc = readRecord(file);
-  doc.about = 'Private licence record of this film\'s imagery (scripts/assets.mjs). Never shown on screen. Licences marked credit_required false need no credit.';
-  doc.items = [...doc.items.filter((x) => x.file !== entry.file), entry];
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(doc, null, 1));
+  doc.about = 'Private licence record of this film. Metadata only. Check every source, modification, credit and permission before publication.';
+  if (doc.items.some((x) => x.file === entry.file)) throw new Error('Existing rights record. Select a different filename');
+  doc.items.push(entry);
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  const tmp = fs.mkdtempSync(path.join(path.dirname(file), '_record_'));
+  try {
+    const data = JSON.stringify(doc, null, 1);
+    if (Buffer.byteLength(data) > 2 ** 21) throw new Error('Choose a new private record');
+    const next = path.join(tmp, 'next.json');
+    fs.writeFileSync(next, data, exclusive);
+    fs.renameSync(next, privateJson(file));
+  } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
   return doc;
 }
 /** Split a ref list on the commas that start a new ref (#n, n, or <source>:), so a file title may hold commas. */
 export const splitRefs = (s) => String(s).split(/,(?=\s*(?:#?\d+\s*(?:,|$)|[a-z]+:))/).map((x) => x.trim()).filter(Boolean);
-/** Resolve "#n" refs against a results file (or the last search), else keep "<source>:<id>". */
+/** Resolve "#n" refs against the explicit --from results file, else keep "<source>:<id>". */
 export function resolveRefs(list, doc) {
   return list.map((r) => {
     const m = String(r).match(/^#?(\d+)$/);
@@ -1360,28 +1091,16 @@ export function resolveRefs(list, doc) {
     return { ref: it.ref, hint: it };
   });
 }
-/**
- * The item a saved search found for a ref (the results files in `dir`, newest first), or null: a ref given as
- * search printed it, after another search, still finds its page (Mixkit has no lookup by id).
- */
-export function findSaved(ref, dir = path.join('out', 'assets')) {
-  let files;
-  try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => path.join(dir, f)); } catch { return null; }
-  const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
-  for (const f of files.sort((a, b) => mtime(b) - mtime(a))) {
-    try { const it = JSON.parse(fs.readFileSync(f, 'utf8'))?.items?.find?.((x) => x?.ref === ref); if (it) return it; } catch { /* not a results file */ }
-  }
-  return null;
-}
 /** Fresh metadata and licence for one ref, read from its source (never trusted from a results file). */
 async function lookup(ref, o, hint) {
   const m = String(ref).match(/^([a-z]+):(.+)$/);
-  if (!m || !SOURCES[m[1]]) throw new Error(`a ref looks like <source>:<id> (${Object.keys(SOURCES).join(', ')}), as search prints it`);
+  if (!m || !Object.hasOwn(SOURCES, m[1]) || !permission.getStore()?.sources.includes(m[1])) throw new Error(`a ref looks like <source>:<id> (${Object.keys(SOURCES).join(', ')}), as search prints it`);
   const [, src, id] = m;
+  if (id.length > 512 || /[\x00-\x1f\x7f]/.test(id) || (['met','aic','pexels','pixabay'].includes(src) && !/^\d+$/.test(id))) throw new Usage('Invalid media reference');
   if (SOURCES[src].env && !hasKey(src)) throw new Error(`${SOURCES[src].name} needs ${SOURCES[src].env} in the environment`);
   let kind = hint?.kind || o.kind || 'photo';
   if (!SOURCES[src].kinds.includes(kind)) kind = SOURCES[src].kinds[0]; // the last search was another kind: a stills site serves stills
-  if (src === 'openverse') { const it = parseOpenverse({ results: [await getJson(`https://api.openverse.org/v1/images/${encodeURIComponent(id)}/`, { ms: 40000 })] }, { kind })[0]; await commonsSizes(it && /upload\.wikimedia/.test(it.image) ? [it] : [], o.width); return it; }
+  if (src === 'openverse') { const it = parseOpenverse({ results: [await getJson(`https://api.openverse.org/v1/images/${encodeURIComponent(id)}/`, { ms: 40000 })] }, { kind })[0]; if (permission.getStore().sources.includes('commons')) await commonsSizes(it && /upload\.wikimedia/.test(it.image) ? [it] : [], o.width); return it; }
   if (src === 'commons') {
     const j = await getJson(commonsApi({ ...commonsRefParam(id), prop: 'imageinfo|videoinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: String(o.width), iiextmetadatafilter: COMMONS_META, iiextmetadatalanguage: 'en', viprop: 'derivatives' }));
     const pg = j?.query?.pages?.[0]; const video = /^video\//.test(pg?.imageinfo?.[0]?.mime || '');
@@ -1404,41 +1123,11 @@ async function lookup(ref, o, hint) {
     return it;
   }
   if (src === 'met') return parseMetObject(await getJson(metObjectUrl(id)), {});
-  if (src === 'burst') {
-    const sl = decodeURIComponent(id);
-    if (!/^[a-z0-9-]+$/i.test(sl)) throw new Error('a Burst ref is burst:<photo slug>, as search prints it');
-    const page = hint?.page || `https://burst.shopify.com/photos/${sl}`;
-    const r = parseBurstItem(await getText(page));
-    return item('burst', sl, { kind, title: r.title || hint?.title || sl.replace(/-/g, ' '), author: r.author, page, thumb: burstImage(sl, 500), image: burstImage(sl, o.width), licence: r.licence,
-      notes: r.licence === 'unknown' ? [`licence "${r.licenceSlug || 'none named'}" is not one the tool knows`] : [] });
-  }
-  if (src === 'isorepublic') {
-    const sl = decodeURIComponent(id);
-    if (!/^[a-z0-9-]+$/i.test(sl)) throw new Error('an ISO Republic ref is isorepublic:<photo slug>, as search prints it');
-    const page = hint?.page || `https://isorepublic.com/photo/${sl}/`;
-    const r = parseIsoItem(await getText(page), o.width); const p = isoPick(r, o.width);
-    return item('isorepublic', sl, { kind, title: r.title || hint?.title || sl.replace(/-/g, ' '), page, image: p.image, width: p.width, height: p.height, licence: r.licence });
-  }
-  if (src === 'coverr') {
-    // a Coverr page address needs the clip's name, which only a search records; the record is read again there
-    if (!hint?.page) throw new Error(`no saved search holds ${ref}: pass --from <the results.json that found it> (Coverr pages need their name, and the licence is read there)`);
-    const rec = coverrRecords(await getText(hint.page, { ms: 45000 })).find((x) => x.id === id);
-    return rec ? parseCoverrRecord(rec, { res: o.res }) : null;
-  }
-  if (src === 'mixkit') {
-    // a Mixkit page address needs the clip's name, which only a search records (an id alone lands on a search page)
-    if (!hint?.page) throw new Error(`no saved search holds ${ref}: pass --from <the results.json that found it> (Mixkit pages need their name, and the licence is read there)`);
-    const { page } = hint;
-    const html = await getText(page);
-    const r = parseMixkitItem(html, id, { known: hint.preview || hint.image, page }); const pick = pickRendition(r.renditions, o.res);
-    return item('mixkit', id, { kind: 'video', title: r.title || hint?.title || `mixkit ${id}`, page, image: pick?.url || null, width: pick?.w || null, height: pick?.h || null, duration: r.duration, licence: r.licence, seen: r.seen });
-  }
   if (src === 'pexels') {
     const video = kind === 'video';
     const j = await getJson(video ? `https://api.pexels.com/videos/videos/${id}` : `https://api.pexels.com/v1/photos/${id}`, { headers: { Authorization: key('pexels') } });
     return parsePexels(video ? { videos: [j] } : { photos: [j] }, { kind, width: o.width, res: o.res })[0];
   }
-  if (src === 'unsplash') { const j = await getJson(`https://api.unsplash.com/photos/${encodeURIComponent(id)}`, { headers: { Authorization: `Client-ID ${key('unsplash')}`, 'Accept-Version': 'v1' } }); return parseUnsplash({ results: [j] }, { kind, width: o.width })[0]; }
   if (src === 'pixabay') {
     const video = kind === 'video';
     const j = await getJson(`https://pixabay.com/api/${video ? 'videos/' : ''}?${new URLSearchParams({ key: key('pixabay'), id })}`);
@@ -1447,99 +1136,112 @@ async function lookup(ref, o, hint) {
   return null;
 }
 async function download(url, file, capBytes) {
-  const r = await fetch(url, { headers: imageHeaders(url), signal: AbortSignal.timeout(900000), redirect: 'follow' });
+  const r = await network(url, { headers: imageHeaders(url), signal: AbortSignal.timeout(900000) });
   if (!r.ok) throw new Error(`the file did not load (HTTP ${r.status})`);
-  const out = fs.createWriteStream(file); const hash = crypto.createHash('sha256'); let n = 0; const head = [];
+  const hash = crypto.createHash('sha256');
+  const fd = fs.openSync(createPath(file), 'wx', 0o600);
+  let n = 0;
+  const head = [];
   try {
-    const reader = r.body.getReader();
-    for (;;) {
-      const { done, value } = await reader.read(); if (done) break;
-      n += value.length;
-      if (n > capBytes) { reader.cancel().catch(() => {}); throw new Error(`over the ${Math.round(capBytes / 1048576)} MB cap: pass a larger --max-mb, a smaller --res, or choose a shorter clip`); }
-      if (n <= 262144 + value.length) head.push(value);
-      hash.update(value);
-      if (!out.write(value)) await new Promise((res) => out.once('drain', res));
+    for await (const chunk of r.body) {
+      if (n + chunk.length > capBytes) throw new Error('File exceeds the download limit');
+      if (n < 262144) head.push(chunk.subarray(0, 262144 - n));
+      n += chunk.length;
+      hash.update(chunk);
+      fs.writeFileSync(fd, chunk);
     }
-    await new Promise((res, rej) => out.end((e) => (e ? rej(e) : res())));
-  } catch (e) { out.destroy(); try { fs.unlinkSync(file); } catch { /* gone */ } throw e; }
+  } finally { fs.closeSync(fd); }
   return { bytes: n, sha256: hash.digest('hex'), head: Buffer.concat(head) };
 }
 export function probeFile(file) {
-  const r = spawnSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file], { encoding: 'utf8', maxBuffer: 8 << 20 });
-  if (r.status !== 0) return null;
+  const r = spawnSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', ...mediaInput(file)], { encoding: 'utf8', maxBuffer: 8 << 20, timeout: 30000 });
+  if (r.error || r.status !== 0 || r.stderr) throw new Error('Failed to probe local media');
   const j = JSON.parse(r.stdout); const v = (j.streams || []).find((s) => s.codec_type === 'video');
-  if (!v) return null;
+  if (!v || !(v.width > 0 && v.height > 0) || v.width * v.height > 48000000 || Math.max(v.width / v.height, v.height / v.width) > 8) throw new Error('Missing or unsupported video dimensions');
   const rate = (s) => { const [a, b] = String(s || '0/1').split('/').map(Number); return b ? a / b : 0; };
-  const isStill = /^(mjpeg|png|webp|gif|av1|bmp|tiff)$/.test(v.codec_name) && (!j.format?.duration || Number(j.format.duration) < 0.05 || /image2|png_pipe|jpeg_pipe|webp_pipe/.test(j.format?.format_name || ''));
+  const isStill = /\.(?:png|webp|jpe?g|gif|avif)$/i.test(file) || /^(mjpeg|png|webp|gif|av1|bmp|tiff)$/.test(v.codec_name) && (!j.format?.duration || Number(j.format.duration) < 0.05 || /image2|png_pipe|jpeg_pipe|webp_pipe/.test(j.format?.format_name || ''));
   return { width: v.width, height: v.height, codec: v.codec_name, pix_fmt: v.pix_fmt, still: isStill, duration: isStill ? null : Number(j.format?.duration || v.duration) || null,
     fps: isStill ? null : Number(rate(v.avg_frame_rate || v.r_frame_rate).toFixed(3)) || null, frames: Number(v.nb_frames) || null, bitrate: Number(j.format?.bit_rate) || null, bytes: Number(j.format?.size) || null,
     colour: [v.color_primaries, v.color_transfer, v.color_space].filter(Boolean).join('/') || null, audio: (j.streams || []).some((s) => s.codec_type === 'audio') };
 }
 /** The source line of a downloaded file for the kit (fx/Pictures PhotoCard, ArcRiver, FootageWindow; fx/Photo, fx/Footage). Pure. */
 export const srcLine = (pub, f, media = 'image') => (media === 'video'
-  ? `{ src: staticFile('${pub}'), w: ${f.width}, h: ${f.height}${f.fps ? `, fps: ${f.fps}` : ''}${f.duration ? `, dur: ${Number(f.duration.toFixed(2))}` : ''} }`
-  : `{ src: staticFile('${pub}'), w: ${f.width}, h: ${f.height} }   // add focus: [x, y] (0..1) on the subject`);
+  ? `{ src: staticFile(${JSON.stringify(pub)}), w: ${f.width}, h: ${f.height}${f.fps ? `, fps: ${f.fps}` : ''}${f.duration ? `, dur: ${Number(f.duration.toFixed(2))}` : ''} }`
+  : `{ src: staticFile(${JSON.stringify(pub)}), w: ${f.width}, h: ${f.height} }   // add focus: [x, y] (0..1) on the subject`);
 /** A saved image narrower than the record promised (within the asked width) by more than 10 %: what to say, or null. Pure. */
 export function shortfall(saved, promised, asked) {
   const want = promised ? Math.min(promised, asked || promised) : null;
   if (!saved || !want || saved >= want * 0.9) return null;
   return `saved ${saved} px wide, but the record promised ${want} px: the server sent a smaller rendition (use it small or behind a defocus, or choose another)`;
 }
-const parseTrim = (s) => { if (!s) return null; const [a, b] = String(s).split(',').map(Number); if (!(a >= 0) || !(b > 0)) throw new Usage('--trim is start,seconds (e.g. 3.5,6)'); return { start: a, dur: b }; };
-async function cmdGet(args) {
+const parseTrim = (s) => { if (!s) return null; const [a, b] = String(s).split(',').map(Number); if (!(a >= 0 && a <= 3600 && b > 0 && b <= 240) || String(s).split(',').length !== 2) throw new Usage('--trim is start,seconds (e.g. 3.5,6)'); return { start: a, dur: b }; };
+async function cmdGet(args, saved = []) {
   const list = splitRefs(args._.join(','));
-  if (!list.length) throw new Usage('get needs one or more refs (openverse:<id>, mixkit:<id> ...) or #n from the last search');
+  if (!list.length) throw new Usage('get needs a supported API ref or a quoted #n with --from');
   if (!args.to) throw new Usage('get needs --to <film>/public/assets (where the files go)');
-  let doc = null;
-  const from = args.from || (() => { try { return fs.readFileSync(path.join('out', 'assets', '.last'), 'utf8').trim(); } catch { return null; } })();
-  if (from && fs.existsSync(from)) doc = JSON.parse(fs.readFileSync(from, 'utf8'));
-  const o = { kind: doc?.kind, width: Math.round(num(args, 'width', 2400, 400, 4000)), res: Math.round(num(args, 'res', 1080, 240, 2160)), allowCredit: Boolean(args['allow-credit']) };
-  const cap = num(args, 'max-mb', 150, 1, 2000) * 1048576; const trim = parseTrim(args.trim);
-  const to = path.resolve(args.to); const rec = recordPath(to, args.record);
-  fs.mkdirSync(to, { recursive: true });
+  allow(args);
+  if (list.length > 12) throw new Usage('Select at most 12 files');
+  const doc = args.from ? JSON.parse(readSource(privateJson(args.from))) : null;
+  const o = { kind: args.kind || doc?.kind, width: Math.round(num(args, 'width', 2400, 400, 4000)), res: Math.round(num(args, 'res', 1080, 240, 2160)), allowCredit: Boolean(args['allow-credit']) };
+  const cap = num(args, 'max-mb', 150, 1, 256) * 1048576; const trim = parseTrim(args.trim);
+  const to = local(args.to); const rec = recordPath(to, args.record);
+  readRecord(rec);
+  fs.mkdirSync(to, { recursive: true, mode: 0o700 });
   let failed = 0; let written = 0;
+  fs.mkdirSync(local('out'), { recursive: true, mode: 0o700 });
   for (const { ref, hint: known } of resolveRefs(list, doc)) {
+    const work = fs.mkdtempSync(path.join(local('out'), '_asset_'));
     try {
-      const hint = known || findSaved(ref) || recipeHint(ref);
+      const hint = known;
       const it = await lookup(ref, o, hint);
       if (!it || !it.image) throw new Error('no usable file on the record (removed, or no rendition)');
       const lic = licenceAllowed(it.licence, o);
       if (!lic.ok) throw new Error(`refused: ${LICENCES[it.licence]?.name || it.licence}: ${lic.why}`);
       if (it.ai) throw new Error('refused: an AI-generated clip, not real footage');
-      if (it.source === 'unsplash' && it.downloadLocation) await getJson(it.downloadLocation, { headers: { Authorization: `Client-ID ${key('unsplash')}` } }).catch(() => null); // the API's download event
+      recordEntry(it, {}); // validate required credits before download
       const stem = slug(args.name && list.length === 1 ? args.name : it.title, 6) || slug(ref.replace(':', '-'), 6);
-      const part = path.join(to, `.${stem}.part`);
+      const part = path.join(work, 'download.part');
       const d = await download(it.image, part, cap);
       const kind = sniff(d.head);
       if (!kind) { fs.unlinkSync(part); throw new Error('the file is not an image or a video'); }
       if ((it.kind === 'video') !== (kind.media === 'video')) { fs.unlinkSync(part); throw new Error(`expected ${it.kind === 'video' ? 'a video' : 'an image'}, got ${kind.ext}`); }
-      let file = path.join(to, `${stem}.${kind.ext}`);
-      for (let k = 2; fs.existsSync(file) && readRecord(rec).items.find((x) => x.file === path.relative(path.dirname(rec), file).split(path.sep).join('/'))?.ref !== ref; k++) file = path.join(to, `${stem}-${k}.${kind.ext}`);
+      let file = path.join(work, `media.${kind.ext}`);
       fs.renameSync(part, file);
       const f = { bytes: d.bytes, sha256: d.sha256, ...(kind.media === 'image' ? (({ w, h }) => ({ width: w, height: h }))(dims(d.head)) : {}) };
-      if (kind.media === 'video' && ffmpegOk()) {
-        const p = probeFile(file); if (p) Object.assign(f, { width: p.width, height: p.height, duration: p.duration, fps: p.fps });
+      const media = probeFile(file);
+      Object.assign(f, { width: media.width, height: media.height, duration: media.duration, fps: media.fps });
+      if (trim && kind.media !== 'video') throw new Usage('--trim needs video');
+      if (kind.media === 'video') {
         if (trim) {
           const cut = file.replace(/\.[^.]+$/, `.cut.mp4`);
           ff(['-ss', String(trim.start), '-i', file, '-t', String(trim.dur), '-an', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p',
             '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', cut], 'trim');
           fs.unlinkSync(file); file = file.replace(/\.[^.]+$/, '.mp4'); fs.renameSync(cut, file);
-          const b = fs.readFileSync(file); const p2 = probeFile(file);
+          const b = fs.readFileSync(localInput(file, work, cap)); const p2 = probeFile(file);
+          if (!p2.duration || Math.abs(p2.duration - trim.dur) > 0.1) throw new Error('Incomplete trim');
           Object.assign(f, { bytes: b.length, sha256: crypto.createHash('sha256').update(b).digest('hex'), duration: p2?.duration ?? trim.dur, fps: p2?.fps ?? f.fps, modifications: `trimmed to ${trim.dur} s from ${trim.start} s, audio removed` });
         }
       }
-      f.file = path.relative(path.dirname(rec), file).split(path.sep).join('/');
-      writeRecord(rec, recordEntry(it, f)); written++;
+      const dest = createPath(path.join(to, `${stem}${path.extname(file)}`));
+      f.file = path.relative(path.dirname(rec), dest).split(path.sep).join('/');
+      const entry = recordEntry(it, f);
+      fs.copyFileSync(file, dest, fs.constants.COPYFILE_EXCL);
+      try { writeRecord(rec, entry); }
+      catch (e) { fs.unlinkSync(dest); throw e; }
+      file = dest;
+      saved.push(dest);
+      written++;
       const small = kind.media === 'image' && f.width && f.width < 1920;
       const short = kind.media === 'image' ? shortfall(f.width, it.width, o.width) : null;
       if (short) console.error(`WARNING  ${ref}: ${short}`);
-      console.log(`Saved ${path.relative(process.cwd(), file)} · ${f.width ? `${f.width}x${f.height}` : ''}${f.duration ? ` · ${f.duration.toFixed(1)} s @ ${f.fps} fps` : ''} · ${size(f.bytes)} · ${LICENCES[it.licence].name}${LICENCES[it.licence].credit ? ' (credit line in the record)' : ', no credit needed'}`);
-      console.log(`  use      ${publicPath(file) ? `staticFile('${publicPath(file)}')` : path.relative(process.cwd(), file)}`);
+      console.log(`Saved ${path.relative(process.cwd(), file)} · ${f.width ? `${f.width}x${f.height}` : ''}${f.duration ? ` · ${f.duration.toFixed(1)} s @ ${f.fps} fps` : ''} · ${size(f.bytes)} · ${LICENCES[it.licence].name}${LICENCES[it.licence].credit ? ' (credit line in the record)' : ', verify the original terms'}`);
+      console.log(`  use      ${publicPath(file) ? `staticFile(${JSON.stringify(publicPath(file))})` : path.relative(process.cwd(), file)}`);
       if (publicPath(file) && f.width) console.log(`  src      ${srcLine(publicPath(file), f, kind.media)}`);
       if (small) console.log('  note     under 1920 px wide: use it small, as a texture, or behind a defocus; never full frame sharp');
       if (kind.media === 'video' && !trim && f.duration > 12) console.log('  note     a long clip: keep only the seconds you use (--trim start,seconds) to keep the project lean');
       for (const n of it.notes || []) console.log(`  note     ${n}`);
-    } catch (e) { failed++; console.error(`Could not get ${ref}: ${redact(e.message)}`); }
+    } catch (e) { failed++; console.error(`Could not get the selected item: ${redact(e.message)}`); }
+    finally { fs.rmSync(work, {recursive: true, force: true}); }
   }
   if (written) console.log(`Licence record: ${path.relative(process.cwd(), rec)} (private; nothing here is shown on screen)`);
   return failed ? 1 : 0;
@@ -1571,19 +1273,12 @@ export const LOOKS = {
 /** The picture check's thresholds (OKLCH chroma): neutral below, saturated at or above (the look audit's line). */
 export const PICTURE = { neutralC: 0.03, saturatedC: 0.06, accentDeg: 20, minNeutral: 0.3, maxSatFrames: 0.35, maxAccent: 0.1, banned: 0.005, minSaturated: 0.045, lumaGap: 0.25, chromaX: 2.5 };
 /**
- * The banned OKLCH regions, the same numbers as look-audit.py's banned_mask, lint-film.mjs and palette.py:
- * neon, beige/cream, orange/amber, purple/violet. Counted on pixels of C >= .03 (as look-audit samples). Pure.
+ * The kit tests neon and purple/violet on pixels of C >= .03. Warm grounds are allowed.
  */
 export function bannedRegion(L, C, h) {
   if (C < 0.03) return false;
   const yellow = h >= 96 && h < 118;
   const neon = (yellow ? L >= 0.91 && C >= 0.15 : (L >= 0.85 && C >= 0.15) || (L >= 0.8 && C >= 0.18)) || C >= 0.27;
-  const beige = h >= 31 && h < 118 && L >= 0.7 && C >= 0.007 && C < 0.1;
-  const orange = h >= 31 && h < 96 && C >= 0.05;
-  const purple = h >= 270 && h < 340 && C >= 0.02;
-  // cinetic 2: warm grounds and accents (cream, amber, coral, food) are allowed; only neon and purple are banned
-  void beige;
-  void orange;
   return neon || purple;
 }
 const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
@@ -1593,9 +1288,7 @@ const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360
  * sunlit yellow-green foliage (hue 85-100, C <= .13, L <= .8); pale cool cloth, a lavender or lilac-grey shirt (hue
  * 265-310, C <= .05); and the deep blue-violet of navy cloth, denim, night shadow and a dusk sky (hue 265-310,
  * C <= .12, L <= .6). In a picture they are the world's colour, not designed colour, so the picture check never
- * counts them as a banned region (look-audit leaves the pictures the layout audit logs out the same way); a
- * saturated orange or amber object (C > .13), a cream-yellow field (hue >= 85, C > .075, L > .8), a lit violet or
- * purple and neon still count. Pure.
+ * counts them as a banned region. Check the original photograph for colour accuracy.
  */
 export function naturalTone(L, C, h) {
   return (h >= 20 && h <= 85 && C >= 0.015 && C <= 0.13 && L >= 0.18 && L <= 0.95)
@@ -1628,7 +1321,7 @@ export function colourShares(buf, accent = null) {
 /**
  * The verdict on a graded set from per-frame shares ([{ neutral, saturated, accent }], every still once, every
  * clip three times): mean neutral share against the floor, the share of frames more than half saturated and
- * the mean accent share against their ceilings. Only the neutral floor fails. Pure.
+ * the mean accent share against their ceilings. The neutral floor and disallowed colour regions fail. Pure.
  */
 export function pictureVerdict(frames, o = {}) {
   const P = { ...PICTURE, ...o };
@@ -1639,7 +1332,7 @@ export function pictureVerdict(frames, o = {}) {
   const bannedOk = P.allowBanned || !bannedFrames.length;
   const notes = [];
   if (neutral < P.minNeutral) notes.push(`neutral ${Math.round(neutral * 100)} % is under the ${Math.round(P.minNeutral * 100)} % floor: the set reads as one colour wash and the accent will not read on live data; grade matte (colour at 55 %) or silver, or --chroma 0.7; keep tint, duotone and deep for one shot`);
-  if (bannedFrames.length) notes.push(`${bannedFrames.length} frame(s) show a banned colour region (orange/amber, beige/cream, purple/violet or neon) on ${Math.round(Math.max(...bannedFrames.map((f) => f.banned)) * 1000) / 10} % of the frame at most (the film's banned-hue test fails at ${P.banned * 100} %)${bannedFrames[0].file ? `: ${[...new Set(bannedFrames.map((f) => f.file))].slice(0, 4).join(', ')}` : ''}: crop it out, grade night or silver, or pick another picture${P.allowBanned ? ' (passed: --brand-supplied)' : '; the brand\'s own colour? --brand-supplied, and declare it in the tokens'}`);
+  if (bannedFrames.length) notes.push(`${bannedFrames.length} frame(s) show a banned colour region (purple/violet or neon) on ${Math.round(Math.max(...bannedFrames.map((f) => f.banned)) * 1000) / 10} % of the frame at most (the film's banned-hue test fails at ${P.banned * 100} %)${bannedFrames[0].file ? `: ${[...new Set(bannedFrames.map((f) => f.file))].slice(0, 4).join(', ')}` : ''}: crop it out, grade night or silver, or pick another picture${P.allowBanned ? ' (passed: --brand-supplied)' : '; the brand\'s own colour? --brand-supplied, and declare it in the tokens'}`);
   if (satFrames > P.maxSatFrames) notes.push(`${Math.round(satFrames * 100)} % of frames are more than half saturated (ceiling ${Math.round(P.maxSatFrames * 100)} %): --chroma 0.8, matte, or pictures with grey, white or dark in them`);
   if (frames.length && saturated < P.minSaturated) notes.push(`saturated pixels ${Math.round(saturated * 1000) / 10} % of the set, under the film's saturated floor (${P.minSaturated * 100} %): the pictures read grey; grade natural (it keeps their colour), raise --chroma, or let the accent and a support hue carry larger masses`);
   if (accent > P.maxAccent) notes.push(`the pictures themselves carry the accent's hue on ${Math.round(accent * 100)} % of their pixels (ceiling ${Math.round(P.maxAccent * 100)} %): the accent will not stand out on them; --chroma 0.8, matte, or move the accent's hue away from the pictures'`);
@@ -1674,7 +1367,7 @@ export function setOutliers(rows, o = {}) {
 
 /**
  * Readable text or a logo in the pictures (someone else's brand on a bus, a shop sign): text-like lines that
- * stay put. like.py's text reader finds the lines in each frame; a clip's line counts when it sits in the
+ * stay put. Given caller-supplied detections for each frame; a clip's line counts when it sits in the
  * same place (box overlap >= 0.5) in at least two of its frames, a still's when two or more lines share a
  * baseline band or one line is at least 4 x as wide as tall. regions = [[x, y, w, h], ...] per frame. Pure.
  */
@@ -1763,7 +1456,7 @@ export function hueOf(v) {
  */
 export function gradeFilter(lookName, { accent = '#2f7d8c', splitHue = null, stats = null, crop = null, width = 2400, grain, video = false, speed = 1, colour = 1, strength = 1, hueSat = true } = {}) {
   const L = LOOKS[lookName];
-  if (!L) throw new Usage(`unknown look ${lookName}: ${Object.keys(LOOKS).join(', ')}`);
+  if (!Object.hasOwn(LOOKS, lookName)) throw new Usage(`unknown look ${lookName}: ${Object.keys(LOOKS).join(', ')}`);
   const hue = hexToOklch(accent)[2];
   const f = [];
   if (crop) f.push(`crop=${crop.w}:${crop.h}:${crop.x}:${crop.y}`);
@@ -1826,9 +1519,9 @@ export function gradeFilter(lookName, { accent = '#2f7d8c', splitHue = null, sta
 export const videoEncode = ({ scrub = false } = {}) => ['-c:v', 'libx264', '-crf', scrub ? '18' : '17', '-preset', 'medium', ...(scrub ? ['-g', '1', '-bf', '0'] : [])];
 /** Luma percentiles and saturation of a file (ffmpeg signalstats on a small copy): { lo, hi, avg, sat } in 0..1. */
 export function measure(file) {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'info', '-i', file, '-vf', 'scale=320:-2,signalstats,metadata=mode=print', '-frames:v', '1', '-f', 'null', '-'], { encoding: 'utf8' });
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'info', '-nostdin', '-xerror', ...mediaInput(file), '-vf', 'scale=320:-2,format=yuv444p,signalstats,metadata=mode=print', '-frames:v', '1', '-f', 'null', '-'], { timeout: 30000, encoding: 'utf8' });
   const g = (k) => Number((`${r.stderr}${r.stdout}`.match(new RegExp(`lavfi\\.signalstats\\.${k}=([\\d.]+)`)) || [])[1]);
-  if (!Number.isFinite(g('YLOW'))) return null;
+  if (r.error || r.status !== 0 || ['YLOW','YHIGH','YAVG','SATAVG'].some((k) => !Number.isFinite(g(k)))) throw new Error('Cannot measure source colours');
   const grid = frameGrid(file);
   const ys = [];
   for (let i = 0; i + 2 < grid.length; i += 3) ys.push((0.2126 * grid[i] + 0.7152 * grid[i + 1] + 0.0722 * grid[i + 2]) / 255);
@@ -1837,13 +1530,16 @@ export function measure(file) {
 }
 let HUESAT = null;
 /** ffmpeg has the huesaturation filter (5.1+): night drains warm colours with it, else with a plain desaturation. */
-export function hasHueSat() { if (HUESAT === null) HUESAT = /\bhuesaturation\b/.test(spawnSync('ffmpeg', ['-hide_banner', '-filters'], { encoding: 'utf8' }).stdout || ''); return HUESAT; }
+export function hasHueSat() { if (HUESAT === null) HUESAT = /\bhuesaturation\b/.test(spawnSync('ffmpeg', ['-hide_banner', '-filters'], { encoding: 'utf8', timeout: 5000 }).stdout || ''); return HUESAT; }
+function checkFocus(value, x, y) {
+  if ((value && !/^[\d.]+,[\d.]+$/.test(value)) || ![x, y].every((v) => Number.isFinite(v) && v >= 0 && v <= 1)) throw new Usage('--focus needs x,y in 0..1');
+}
 async function cmdGrade(args) {
   if (!ffmpegOk()) throw new Error('grade needs ffmpeg and ffprobe on the PATH');
   const files = listLocal(args._).filter((f) => !/\.(json|txt|md)$/i.test(f));
   if (!files.length) throw new Usage('grade needs image or video files (or folders)');
   const look = args.look || 'natural';
-  if (!LOOKS[look]) throw new Usage(`unknown look ${look}: ${Object.keys(LOOKS).join(', ')} (node scripts/assets.mjs looks)`);
+  if (!Object.hasOwn(LOOKS, look)) throw new Usage(`unknown look ${look}: ${Object.keys(LOOKS).join(', ')} (node scripts/assets.mjs looks)`);
   const accent = args.accent || '#2f7d8c';
   if (!/^#[0-9a-f]{6}$/i.test(accent)) throw new Usage('--accent is a #rrggbb colour (the film\'s accent from brand/tokens.ts)');
   const width = Math.round(num(args, 'width', 2400, 320, 3840)); const grain = args.grain !== undefined ? num(args, 'grain', 0.3, 0, 1) : undefined;
@@ -1855,10 +1551,12 @@ async function cmdGrade(args) {
   const splitHue = args['split-hue'] !== undefined ? hueOf(args['split-hue']) : null;
   if (LOOKS[look].device) console.log(`${look} is a device look: grade the one shot that uses it this way and the rest of the film natural (or matte, silver).`);
   const graded = [];
-  const outDir = path.resolve(args.out || path.join(path.dirname(files[0]), 'graded'));
-  fs.mkdirSync(outDir, { recursive: true });
+  const outDir = local(args.out || path.join(path.dirname(files[0]), 'graded'));
+  if (args.suffix && !/^[a-zA-Z0-9_-]{1,60}$/.test(args.suffix)) throw new Usage('Choose a simple suffix');
+  if (aspect !== null && !(aspect >= 0.125 && aspect <= 8)) throw new Usage('Aspect outside 1:8 to 8:1');
+  checkFocus(args.focus, fx, fy);
   for (const file of files) {
-    const p = probeFile(file); if (!p) { console.error(`skip ${file}: not an image or video ffprobe can read`); continue; }
+    const p = probeFile(file);
     const video = !p.still;
     const stats = measure(file);
     const crop = aspect ? focusCrop(p.width, p.height, aspect, fx, fy) : null;
@@ -1869,7 +1567,7 @@ async function cmdGrade(args) {
       ? [...(trim ? ['-ss', String(trim.start)] : []), '-i', file, ...(trim ? ['-t', String(trim.dur / speed)] : []), '-an', '-filter_complex', `[0:v]${vf}[v]`, '-map', '[v]', ...videoEncode({ scrub: Boolean(args.scrub) }),
         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', out]
       : ['-i', file, '-filter_complex', `[0:v]${vf}[v]`, '-map', '[v]', '-frames:v', '1', '-q:v', '2', out];
-    if (args['dry-run']) { console.log(`ffmpeg ${argv.map((a) => (/[\s;'[\]]/.test(a) ? `"${a}"` : a)).join(' ')}`); continue; }
+    if (args['dry-run']) { console.log(JSON.stringify(['ffmpeg', ...renderArgs(argv)])); continue; }
     ff(argv, `grade ${path.basename(file)}`);
     graded.push({ file: out, video });
     console.log(`Graded ${path.relative(process.cwd(), out)} · ${look}${crop ? ` · crop ${crop.w}x${crop.h} at ${crop.x},${crop.y}` : ''} · source luma ${stats ? `${stats.lo.toFixed(2)}-${stats.hi.toFixed(2)}` : '?'}`);
@@ -1881,44 +1579,15 @@ async function cmdGrade(args) {
 }
 /** Pixels of one frame (a still, or a clip at t seconds) as a small rgb24 grid at 16:9. */
 export function frameGrid(file, t = null, w = 96, h = 54) {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...(t !== null ? ['-ss', String(t)] : []), '-i', file, '-vf', `scale=${w}:${h}:flags=area`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 20 });
-  return r.status === 0 ? r.stdout : Buffer.alloc(0);
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostdin', '-xerror', '-loglevel', 'error', ...(t !== null ? ['-ss', String(t)] : []), ...mediaInput(file), '-vf', `scale=${w}:${h}:flags=area`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 20, timeout: 30000 });
+  if (r.error || r.status !== 0 || r.stdout.length !== 3*w*h) throw new Error('Missing or incomplete frame');
+  return r.stdout;
 }
-/**
- * like.py's text reader over frames of the set (480 px wide): [{ file, t, regions }] or null when the project's
- * Python cannot run it (it needs numpy and opencv-python). The frames go to a private temp folder, removed after.
- */
-export function readText(graded) {
-  const like = path.join(path.dirname(fileURLToPath(import.meta.url)), 'like.py');
-  if (!fs.existsSync(like)) return null;
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cinetic-text-'));
-  try {
-    const jobs = [];
-    graded.forEach((g, i) => {
-      const times = g.video ? scanTimes(probeFile(g.file)?.duration || 1, 3) : [null];
-      times.forEach((t, j) => {
-        const png = path.join(tmp, `f${i}_${j}.png`);
-        const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...(t !== null ? ['-ss', String(t)] : []), '-i', g.file, '-vf', 'scale=480:-2', '-frames:v', '1', png]);
-        if (r.status === 0) jobs.push({ file: g.file, i, t, png });
-      });
-    });
-    const code = `import sys, json, importlib.util\nimport cv2\nspec = importlib.util.spec_from_file_location('like_mod', sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); m.need()\nprint(json.dumps([m.text_regions(cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2GRAY)) for p in sys.argv[2:]]))`;
-    const py = spawnSync(process.execPath, [path.join(path.dirname(like), 'py.mjs'), '--which'], { encoding: 'utf8' });
-    const which = (py.stdout || '').trim();
-    const cmd = fs.existsSync(which) ? [which] : which.split(/\s+/).filter(Boolean); // a path with spaces, or "py -3"
-    if (py.status !== 0 || !cmd.length || !jobs.length) return null;
-    const r = spawnSync(cmd[0], [...cmd.slice(1), '-c', code, like, ...jobs.map((j) => j.png)], { encoding: 'utf8', maxBuffer: 16 << 20 });
-    if (r.status !== 0) return null;
-    const regions = JSON.parse(r.stdout.trim().split('\n').pop());
-    return jobs.map((j, k) => ({ file: j.file, t: j.t, regions: regions[k] || [] }));
-  } catch { return null; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
-}
-
 /**
  * Measures a set (every still once, every clip at three times) and prints the verdict: 3 when the set is a
  * colour wash or shows a banned colour region (o.allowBanned: the banned colour is the brand's own). Notes: the
  * saturated floor, frames over half saturated, the accent's hue in the pictures, pictures that do not match the
- * set, and readable text or logos (o.text false skips the text reader).
+ * set. Text and logo clearance requires review by eye.
  */
 export function pictureCheck(graded, accent = null, o = {}) {
   const frames = []; const perFile = [];
@@ -1935,18 +1604,7 @@ export function pictureCheck(graded, accent = null, o = {}) {
   }
   const v = pictureVerdict(frames, { allowBanned: Boolean(o.allowBanned) });
   for (const x of setOutliers(perFile, { arc: Boolean(o.arc) })) v.notes.push(`${x.file} does not read as the same shoot${o.arc ? ' as the pictures of its light' : ''}: ${x.why}; regrade it on its own (--strength, --chroma) or replace it${o.arc ? '' : ' (a set that tells a day, morning to night, on purpose: --arc)'}`);
-  if (o.text !== false) {
-    const read = readText(graded);
-    if (!read) v.notes.push('text and logos: not read (the project\'s Python needs numpy and opencv-python for like.py\'s reader); look at the sheet for signs, adverts and labels');
-    else {
-      const byFile = new Map();
-      for (const r of read) { if (!byFile.has(r.file)) byFile.set(r.file, []); byFile.get(r.file).push(r); }
-      for (const [file, rs] of byFile) {
-        const steady = steadyText(rs.map((r) => r.regions));
-        if (steady.length) v.notes.push(`${path.basename(file)} may show readable text or a logo (${steady.length} steady text-like line(s), e.g. ${steady[0].join(',')} at 480 px): someone else's brand never appears in a film; crop, defocus or replace it (the reader can mistake stripes for text: look)`);
-      }
-    }
-  }
+  if (o.text !== false) v.notes.push('Review the sheets for readable text, watermarks and logos manually.');
   const pc = (x) => Math.round(x * 100);
   console.log(`Set: neutral ${pc(v.neutral)} % (floor ${pc(PICTURE.minNeutral)} %), saturated ${(v.saturated * 100).toFixed(1)} % (film floor ${PICTURE.minSaturated * 100} %), frames over half saturated ${pc(v.satFrames)} % (ceiling ${pc(PICTURE.maxSatFrames)} %)${accent ? `, accent ${pc(v.accent)} % (ceiling ${pc(PICTURE.maxAccent)} %)` : ''}, banned-colour frames ${v.banned}: ${v.ok ? (v.notes.length ? 'passes, with notes' : 'passes') : 'FAILS'}`);
   for (const n of v.notes) console.log(`  - ${n}`);
@@ -1960,12 +1618,12 @@ export function pictureCheck(graded, accent = null, o = {}) {
  * shows it (a person speaking into a phone, hands typing on a laptop, a parcel set down at a door), how to frame it,
  * which screen takes the product's UI as a plate built in code, the searches that find it (footage first) and the
  * clips and photos already looked at and kept for it. `recipe <input>` finds the closest input in your words and
- * saves its picks as a results file, so `sheet` and `get #n` work at once; --run searches every line again.
+ * saves historical page references. Check each manually. --run uses a selected API source only.
  */
 export const RECIPES_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'footage-recipes.json');
 export function loadRecipes(file = RECIPES_FILE) {
   let j;
-  try { j = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error(`could not read the recipes (${path.basename(file)}): ${e.message}`); }
+  try { j = JSON.parse(readSource(file, path.dirname(RECIPES_FILE))); } catch (e) { throw new Error(`could not read the recipes (${path.basename(file)}): ${e.message}`); }
   if (!Array.isArray(j?.inputs)) throw new Error(`${path.basename(file)} has no inputs list`);
   return j;
 }
@@ -2010,42 +1668,14 @@ export function matchRecipes(input, inputs) {
     return { recipe: r, score, k };
   }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.k - b.k).map(({ recipe, score }) => ({ recipe, score }));
 }
-/** A recipe's pick as a results item (the shape search saves; get reads the licence again at its source). Pure. */
+/** An offline suggestion in the search result format. Clear manually. Pure. */
 export function pickItem(p, r = null) {
   const src = String(p.ref).split(':')[0];
   return item(src, String(p.ref).slice(src.length + 1), {
     kind: p.kind || 'photo', title: p.title || '', author: p.author || '', page: p.page || null, thumb: p.thumb || null, image: p.image || null,
     preview: p.preview || null, width: p.w || null, height: p.h || null, duration: p.dur || null, licence: p.licence || 'unknown', shows: p.shows || '',
-    screen: p.screen || null, recipe: r?.id || null, verified: true,
+    screen: p.screen || null, recipe: r?.id || null, verified: false,
   });
-}
-/** The pick any recipe holds for a ref, as a hint for get (a Coverr or Mixkit page needs the clip's name), or null. */
-export function recipeHint(ref, doc = null) {
-  let d = doc;
-  if (!d) { try { d = loadRecipes(); } catch { return null; } }
-  for (const r of d.inputs) for (const p of r.picks || []) if (p.ref === ref) return pickItem(p, r);
-  return null;
-}
-/** Read each pick again at its source: it still loads, its licence still needs no credit. Exit 1 when one does not. */
-async function verifyRecipes(list) {
-  const o = { width: 2400, res: 1080, allowCredit: false };
-  let bad = 0; let n = 0; let unread = 0;
-  for (const r of list) {
-    for (const p of r.picks || []) {
-      n++;
-      const hint = pickItem(p, r); let it = null; let why = ''; let limited = false;
-      try { it = await lookup(p.ref, { ...o, kind: hint.kind }, hint); } catch (e) { why = redact(e.message); limited = /HTTP 429/.test(why); }
-      if (!why && (!it || !it.image)) why = 'no usable file on the record (removed, or no rendition)';
-      const lic = it ? licenceAllowed(it.licence, o) : { ok: true };
-      if (!why && !lic.ok) why = `${LICENCES[it.licence]?.name || it.licence}: ${lic.why}`;
-      if (!why && it.ai) why = 'AI-generated, not real footage';
-      if (limited) unread++; else if (why) bad++; // a rate limit says nothing about the pick: read it again later
-      console.log(`${limited ? 'WAIT' : why ? 'FAIL' : 'ok  '}  ${String(r.id).padEnd(18)} ${p.ref.padEnd(36)} ${(it?.licence || '').padEnd(13)} ${why || short(it.title || p.title, 50)}`);
-      await sleep(250); // gentle on the sites without an API
-    }
-  }
-  console.log(`\n${n - bad - unread} of ${n} picks load with a licence that needs no credit${bad ? `; ${bad} failed: search the recipe again (--run) and replace them` : ''}${unread ? `; ${unread} not read (the site rate-limited the run): --verify again later` : ''}`);
-  return bad || unread ? 1 : 0;
 }
 async function cmdRecipe(args) {
   const doc = loadRecipes();
@@ -2055,33 +1685,36 @@ async function cmdRecipe(args) {
     console.log(`RECIPES · ${doc.inputs.length} inputs a launch film shows (scripts/footage-recipes.json, picks checked ${doc.checked || '?'})`);
     for (const r of doc.inputs) {
       const v = (r.picks || []).filter((p) => p.kind === 'video').length; const ph = (r.picks || []).length - v;
-      console.log(`  ${String(r.id).padEnd(18)} ${short(r.label, 44).padEnd(45)} ${v + ph ? `${v} clip${v === 1 ? '' : 's'}, ${ph} photo${ph === 1 ? '' : 's'}` : 'searches only (recipe runs them)'}`);
+      console.log(`  ${String(r.id).padEnd(18)} ${short(r.label, 44).padEnd(45)} ${v + ph ? `${v} clip${v === 1 ? '' : 's'}, ${ph} photo${ph === 1 ? '' : 's'}` : 'query suggestions only'}`);
     }
     console.log('\nnode scripts/assets.mjs recipe "<the input your product takes, in your words>"   e.g. recipe "voice memo app", recipe "receipt scanner"');
     return 0;
   }
-  if (input === 'all' && args.verify) return verifyRecipes(doc.inputs);
+  if (args.verify) throw new Usage('Verify each historical item on its source page manually');
   const ranked = matchRecipes(input, doc.inputs);
   if (!ranked.length) {
     console.error(`No recipe matches "${input}". The inputs: ${doc.inputs.map((r) => r.id).join(', ')}.`);
-    console.error('Name the person, the action and the device yourself: search "woman speaking into phone" --kind video --source coverr,mixkit');
+    console.error('Name the person, the action and the device yourself: choose a cleared local clip');
     return 1;
   }
   const r = ranked[0].recipe;
-  if (args.json) { console.log(JSON.stringify(r, null, 1)); return 0; }
-  if (args.verify) return verifyRecipes([r]);
+  if (args.json) { if (args.run) throw new Usage('Omit --json for --run'); console.log(JSON.stringify({ ...r, verified: false, restrictions: doc.licences }, null, 1)); return 0; }
+
   const kind = args.kind ? String(args.kind).toLowerCase() : null;
   if (kind && !['video', 'photo'].includes(kind)) throw new Usage('recipe --kind is video or photo');
-  const out = path.resolve(args.out || path.join('out', 'assets', `recipe-${r.id}.json`));
-  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const out = resultFile(args.out || path.join('out', 'assets', `recipe-${r.id}.json`));
   const picks = (r.picks || []).filter((p) => !kind || p.kind === kind).map((p) => pickItem(p, r));
   const lines = (r.queries || []).filter((l) => !kind || (l.kind || 'video') === kind);
   const found = []; const ran = [];
-  const run = Boolean(args.run) || !picks.length; // an input with no picks yet runs its searches at once
+  const run = Boolean(args.run);
   if (run) {
+    allow(args);
+    const queries = new Set();
     for (const l of lines) {
-      const qa = { _: [], kind: l.kind || 'video', source: l.source || 'all', limit: String(args.limit || 6), ...(l.people ? { people: true } : {}),
-        ...(l.orientation ? { orientation: l.orientation } : {}), ...(args['no-vet'] ? { 'no-vet': true } : {}), ...(args['min-width'] ? { 'min-width': args['min-width'] } : {}) };
+      if (queries.has(l.q) || !allow(args).some((s) => SOURCES[s].kinds.includes(l.kind || 'video'))) continue;
+      queries.add(l.q);
+      const qa = { ...args, _: [], kind: l.kind || 'video', source: args.source, limit: String(args.limit || 6), ...(l.people ? { people: true } : {}),
+        ...(l.orientation ? { orientation: l.orientation } : {}), ...(args['min-width'] ? { 'min-width': args['min-width'] } : {}) };
       const o = searchOptions(qa);
       const g = await gatherSearch(l.q, o, out);
       const got = interleave(g.groups, o.limit).map(({ n, ...it }) => it);
@@ -2092,10 +1725,9 @@ async function cmdRecipe(args) {
   }
   const seen = new Set(picks.map((it) => it.ref));
   const fresh = interleave(found, 99).map(({ n, ...it }) => it).filter((it) => !seen.has(it.ref) && seen.add(it.ref));
-  const items = [...picks, ...fresh].map((it, k) => ({ n: k + 1, ...it }));
+  const items = (run ? fresh : picks).map((it, k) => ({ n: k + 1, ...it }));
   const res = { query: `recipe ${r.id}`, recipe: r.id, kind: kind || 'mixed', created: new Date().toISOString(), options: { run, limit: Number(args.limit || 6) }, items };
-  fs.writeFileSync(out, JSON.stringify(res, null, 1));
-  try { fs.writeFileSync(path.join(path.dirname(out), '.last'), out); } catch { /* optional */ }
+  fs.writeFileSync(out, JSON.stringify(res, null, 1), exclusive);
   console.log(`RECIPE · ${r.id} · ${r.label}`);
   if (r.apps?.length) console.log(`  for      ${r.apps.join(', ')}`);
   console.log(`  shows    ${r.action}`);
@@ -2104,21 +1736,13 @@ async function cmdRecipe(args) {
   const close = ranked.slice(1, 4).filter((x) => x.score >= ranked[0].score - 1 && ranked[0].score < 99).map((x) => x.recipe.id);
   if (close.length) console.log(`  (also close: ${close.join(', ')}: recipe <id>)`);
   console.log('');
-  if (run && !picks.length && lines.length) console.log('No picks looked at yet for this input: its searches ran now.');
+  if (run && !ran.length) console.log('No approved source supports this kind.');
   if (ran.length) { console.log('Searched again:'); for (const x of ran) console.log(x); console.log(''); }
-  if (picks.length) console.log(`#1-#${picks.length}: the picks, looked at on a contact sheet${doc.checked ? ` on ${doc.checked}` : ''} (licences that need no credit; get reads each one again at its source)`);
-  if (fresh.length) console.log(`#${picks.length + 1}-#${items.length}: fresh hits from the searches, not looked at yet`);
+  console.log(run ? 'API results. Review original items before use.' : 'Historical suggestions only. Check terms, permission and credit on each source page.');
   printItems(items);
-  console.log('');
-  if (!run && lines.length) {
-    console.log('The searches (footage first; --run runs them all into this results file):');
-    for (const l of lines) console.log(`  node scripts/assets.mjs search "${l.q}" --kind ${l.kind || 'video'}${l.source ? ` --source ${l.source}` : ''}${l.people ? ' --people' : ''}${l.orientation ? ` --orientation ${l.orientation}` : ''}`);
-    console.log('');
-  }
+  if (!run) for (const l of lines) console.log(`  ${l.kind || 'video'} search idea: ${l.q}`);
   console.log(`Saved ${rel(out)}`);
-  if (!items.length) { console.log('Nothing to show: search in other words (the person, the action, the device), or try again in a minute.'); return 1; }
-  console.log(`Next. Look before you choose:  node scripts/assets.mjs sheet ${rel(out)} --cell 240${items.some((it) => it.kind === 'video') ? '   (then a clip you like through its length: --pick <n> --scan 4)' : ''}`);
-  console.log(`Then: node scripts/assets.mjs get ${items.slice(0, 2).map((it) => `#${it.n}`).join(',')} --to public/assets [--trim start,seconds]   (the screen plate and the cut: references/imagery.md, "Show the core action")`);
+  if (run && !items.length) return 1;
   return 0;
 }
 
@@ -2152,9 +1776,9 @@ function cmdLicences(args) {
   const rec = recordPath(args.to || path.join('public', 'assets'), args.record);
   const doc = readRecord(rec);
   if (!doc.items.length) { console.log(`No imagery recorded in ${rec} yet.`); return 1; }
-  for (const x of doc.items) console.log(`${x.file}: ${x.licence}${x.credit_required ? ` · CREDIT: ${x.credit}` : ' · no credit needed'} · ${x.source} · ${x.page}`);
+  for (const x of doc.items) console.log(`${x.file}: ${x.licence}${x.credit_required ? ` · CREDIT: ${x.credit}` : ' · verify original terms'} · ${x.source} · ${x.page}`);
   const credits = doc.items.filter((x) => x.credit_required);
-  console.log(credits.length ? `\n${credits.length} item(s) need a credit (taken with --allow-credit).` : '\nNothing here needs a credit: the film shows none.');
+  console.log(credits.length ? `\n${credits.length} item(s) need a credit (taken with --allow-credit).` : '\nNo automatic credits. Verify all source and publication requirements.');
   return 0;
 }
 
@@ -2185,7 +1809,7 @@ export const PLATES = {
 /** The soft copy's blur: px at 1080p (scaled to the plate's width). */
 export const PLATE_SOFT = 40;
 /** A plate's name as the CLI takes it: clouds, night-city or nightCity. */
-export const plateName = (s) => { const k = String(s || '').replace(/-([a-z])/g, (_, c) => c.toUpperCase()); return PLATES[k] ? k : null; };
+export const plateName = (s) => { const k = String(s || '').replace(/-([a-z])/g, (_, c) => c.toUpperCase()); return Object.hasOwn(PLATES, k) ? k : null; };
 
 /** The ffmpeg filter of a plate's grade: the look's filter, then the warm drain and the colour scale before the last format. Pure. */
 /** The split hue a plate takes from the film's accent: the accent's own when it is a blue or teal (OKLCH 195-266, the
@@ -2215,104 +1839,83 @@ export function plateFilter(name, { stats = null, crop = null, width = 2400, acc
   return `${vf.endsWith(tail) ? vf.slice(0, -tail.length) : vf}${extra.length ? `,${extra.join(',')}` : ''}${tail}`;
 }
 
-/**
- * The source `plate <name> --pick` just fetched into `dir`: get names it from `--name <name>-source` as a slug (lower
- * case: nightCity -> nightcity-source.jpg) and keeps an earlier pick of another picture beside it (sky-source-2.jpg), so
- * the newest file of that stem is the pick to grade, never the first one found.
- */
-export function plateSource(dir, name) {
-  const stem = slug(`${name}-source`, 6);
-  const re = new RegExp(`^${stem}(?:-\\d+)?\\.(?:jpe?g|png|webp|avif|gif|mp4|webm|mov)$`, 'i');
-  const found = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => re.test(f)).map((f) => path.join(dir, f)) : [];
-  return found.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0] ?? null;
-}
-
 async function cmdPlate(args) {
   const name = plateName(args._[0]);
   if (!name) throw new Usage(`plate needs a preset: ${Object.keys(PLATES).join(', ')}`);
   const P = PLATES[name];
   const kind = args.kind === 'video' ? 'video' : P.kind;
-  const to = path.resolve(args.to || path.join('public', 'plates'));
+  const to = local(args.to || path.join('public', 'plates'));
   const saved = path.join('out', 'assets', `plate-${name}${kind === 'video' ? '-video' : ''}.json`);
-  const self = fileURLToPath(import.meta.url);
-  const run = (argv) => spawnSync(process.execPath, [self, ...argv], { stdio: 'inherit' }).status ?? 1;
-  let file = args.from && !/\.json$/i.test(args.from) ? path.resolve(args.from) : null;
+  let file = args.from && !/\.json$/i.test(args.from) ? localInput(args.from) : null;
+  if (file && args.pick) throw new Usage('Use a local file or a results pick');
   if (!file && !args.pick) {
+    allow(args);
     const query = args._[1] || P.queries[0];
-    console.log(`plate ${name}: ${P.what}\n  searching "${query}" (${kind}); other searches: ${P.queries.filter((q) => q !== query).map((q) => `"${q}"`).join(', ')}`);
-    const code = run(['search', query, '--kind', kind, '--orientation', 'landscape', '--min-width', '1900', '--no-people', '--clean', '--limit', args.limit || '8', '--out', saved]);
-    if (code !== 0) return code;
-    run(['sheet', saved, '--cols', '4', '--cell', '360', '--out', saved.replace(/\.json$/, '.png')]);
-    console.log(`\nLook at the sheet, choose for light and depth (a calm area where type and glass will sit), then:\n  node scripts/assets.mjs plate ${name} --pick <n> --to ${path.relative(process.cwd(), to) || '.'}`);
-    return 0;
+    const code = await cmdSearch({ ...args, _: [query], kind, orientation: 'landscape', 'min-width': '1900', 'no-people': true, clean: true, out: saved });
+    if (code) return code;
+    return cmdSheet({ ...args, _: [saved], cols: '4', cell: '360', out: saved.replace(/\.json$/, '.png') });
   }
   if (!file) {
-    const from = args.from || saved;
-    if (!fs.existsSync(from)) throw new Usage(`no saved search ${from}: run plate ${name} first`);
-    fs.mkdirSync(to, { recursive: true });
-    const code = run(['get', `#${String(args.pick).replace(/^#/, '')}`, '--from', from, '--to', to, '--name', `${name}-source`, ...(kind === 'video' ? ['--res', '1080'] : ['--width', '3200'])]);
-    if (code !== 0) return code;
-    file = plateSource(to, name);
-    if (!file) throw new Error(`get wrote no ${slug(`${name}-source`, 6)} file in ${to}`);
+    allow(args);
+    if (!/^#?[1-9]\d*$/.test(args.pick)) throw new Usage('Select one plate');
+    const chosen = [];
+    const code = await cmdGet({ ...args, _: [args.pick], from: args.from || saved, to, name: `${name}-source`, kind }, chosen);
+    if (code || chosen.length !== 1) return 1;
+    file = chosen[0];
   }
   if (!ffmpegOk()) throw new Error('plate needs ffmpeg and ffprobe on the PATH');
   const p = probeFile(file);
   if (!p) throw new Error(`${file}: not an image or clip ffprobe can read`);
   const video = !p.still;
   const [fx, fy] = args.focus ? String(args.focus).split(',').map(Number) : P.focus;
+  checkFocus(args.focus, fx, fy);
   const crop = focusCrop(p.width, p.height, 16 / 9, fx, fy);
   const width = Math.min(Math.round(num(args, 'width', video ? 1920 : 2400, 640, 3840)), crop.w) & ~1;
   const accent = args.accent && /^#[0-9a-f]{6}$/i.test(args.accent) ? args.accent : '#2f7d8c';
   const vf = plateFilter(name, { stats: measure(file), crop, width, accent, filmAccent: args.accent ? accent : null, strength: num(args, 'strength', 1, 0, 1.5), hueSat: hasHueSat(), video });
   fs.mkdirSync(to, { recursive: true });
   const out = path.join(to, `${name}.${video ? 'mp4' : 'jpg'}`);
-  if (video) ff(['-i', file, '-an', '-filter_complex', `[0:v]${vf}[v]`, '-map', '[v]', ...videoEncode({}), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-y', out], `plate ${name}`);
-  else ff(['-i', file, '-filter_complex', `[0:v]${vf}[v]`, '-map', '[v]', '-frames:v', '1', '-q:v', '2', '-y', out], `plate ${name}`);
+  if (video) ff(['-i', file, '-an', '-filter_complex', `[0:v]${vf}[v]`, '-map', '[v]', ...videoEncode({}), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', out], `plate ${name}`);
+  else ff(['-i', file, '-filter_complex', `[0:v]${vf}[v]`, '-map', '[v]', '-frames:v', '1', '-q:v', '2', out], `plate ${name}`);
   const inPublic = publicPath(out) !== null;
   const pub = publicPath(out) ?? `plates/${path.basename(out)}`;
   console.log(`Plate ${path.relative(process.cwd(), out)} · ${PLATES[name].grade.look}, warm light drained · crop ${crop.w}x${crop.h} at ${crop.x},${crop.y}`);
   if (!video) {
     const soft = path.join(to, `${name}-soft.jpg`);
     const sigma = (PLATE_SOFT * width) / 1920 / 2;
-    ff(['-i', out, '-vf', `gblur=sigma=${f3(sigma)}:steps=3`, '-frames:v', '1', '-q:v', '3', '-y', soft], `plate ${name} soft`);
+    ff(['-i', out, '-vf', `gblur=sigma=${f3(sigma)}:steps=3`, '-frames:v', '1', '-q:v', '3', soft], `plate ${name} soft`);
     console.log(`      ${path.relative(process.cwd(), soft)} · blurred ${PLATE_SOFT} px at 1080p (frosted glass and the far depth)`);
     if (!inPublic) console.log(`  copy ${path.basename(out)} and ${path.basename(soft)} into public/plates (they are outside public/), then:`);
-    console.log(`  use  <World kind="${name}" src={staticFile('${pub}')} soft={staticFile('${publicPath(soft) ?? `plates/${path.basename(soft)}`}')}>`);
+    console.log(JSON.stringify({ plate: pub, soft: publicPath(soft) || path.basename(soft) }));
   } else {
     const soft = path.join(to, `${name}-soft.mp4`);
     const sigma = PLATE_SOFT / 2 / 2; // at 960 px wide: the same blur as the photo's soft copy at 1080p
-    ff(['-i', out, '-an', '-vf', `scale=960:-2,gblur=sigma=${f3(sigma)}:steps=3,format=yuv420p`, ...videoEncode({}), '-movflags', '+faststart', '-y', soft], `plate ${name} soft`);
+    ff(['-i', out, '-an', '-vf', `scale=960:-2,gblur=sigma=${f3(sigma)}:steps=3,format=yuv420p`, ...videoEncode({}), '-movflags', '+faststart', soft], `plate ${name} soft`);
     console.log(`      ${path.relative(process.cwd(), soft)} · 960 px, blurred ${PLATE_SOFT} px at 1080p (frosted glass over a clip)`);
     if (!inPublic) console.log(`  copy ${path.basename(out)} and ${path.basename(soft)} into public/plates (they are outside public/), then:`);
-    console.log(`  use  <World kind="${name}" src={staticFile('${pub}')} soft={staticFile('${publicPath(soft) ?? `plates/${path.basename(soft)}`}')}>`);
+    console.log(JSON.stringify({ plate: pub, soft: publicPath(soft) || path.basename(soft) }));
   }
   if (args['no-check']) return 0;
   return pictureCheck([{ file: out, video }], args.accent ? accent : null, {});
 }
 
-export const USAGE = `assets.mjs: photographs, footage, textures and art a film may use without credits.
+export const USAGE = `assets.mjs: select and grade local media. Check the licence for every actual use.
+  Network commands require --allow-network --source <provider[,provider]> with generic public queries.
+  API providers: ${Object.keys(SOURCES).join(', ')}. Use --allow-credit for CC BY, NASA and Pexels.
+  Review the original terms, and include required credits with the film. Websites without a supported API
+  are manual suggestions. Never infer permission from a match.
 
-  search "<query>" [--kind photo|video|texture|art] [--source all|${Object.keys(SOURCES).join(',')}]
-         [--orientation landscape|portrait|square] [--min-width 1600] [--colour mono|blue|teal|#hex]
-         [--people | --no-people] [--clean] [--fit 4:5] [--no-vet]
-         [--limit 8] [--allow-credit] [--out out/assets/<name>.json] [--json] [--no-check]
-         (the vet reads every thumbnail: people, text or a watermark, soft pictures; --people keeps pictures with
-         people, --no-people drops them, --clean drops text, signs and logos, --fit keeps pictures that hold
-         --min-width px after a crop to that shape; the sheet marks P people, T text, soft)
-  sheet  <results.json> [--pick 1,4,7] | <files or folders> [--scan 6] [--cols 4] [--cell 400] [--out sheet.png]
-  get    <ref|#n>[,...] --to <film>/public/assets [--from results.json] [--name stem] [--width 2400]
-         [--res 1080] [--trim start,seconds] [--max-mb 150] [--allow-credit] [--record path]
-  recipe [<the product's input in your words>] [--run] [--kind video|photo] [--limit 6] [--out file] [--json] [--verify]
-         (the core action shown literally: 40 inputs, from speaking into a phone to a parcel at the door, each with
-         its framing, the screen that takes the UI plate and its searches; 34 also hold clips and photos already
-         looked at (the rest run their searches at once); saves them as a results file for sheet and get #n;
-         --run searches every line again; --verify reads each pick again at its source; no input lists them all;
-         recipe all --verify checks every pick)
-  plate  <${Object.keys(PLATES).join('|')}> ["<query>"] [--kind photo|video] [--to public/plates] [--pick n | --from <file>]
-         [--accent #hex: a blue or teal accent tints the split] [--focus x,y] [--width 2400] [--strength 0..1.5] [--limit 8]
-         (the picture a world stands on: searches the preset and saves a sheet; --pick n or --from <photo or clip>
-         writes <name>.jpg graded for the world, warm light drained, 16:9 on the focus, and <name>-soft.jpg blurred
-         ${PLATE_SOFT} px at 1080p for frosted glass and the far depth)
+  search "<query>" [--kind photo|video|texture|art] [--min-width 1600] [--limit 8] [--out out/assets/search.json]
+         [--colour mono|blue|teal|#hex] [--people | --no-people] [--clean] [--fit 4:5] [--json]
+         People and label filters use words in metadata. Inspect the files yourself.
+  sheet  <API results.json> [--pick 1,4,7] | <local files or folders> [--scan 6] [--cols 4] [--cell 400] [--out sheet.png]
+  get    <ref|'#n'>[,...] --to public/assets [--from results.json] [--name stem] [--width 2400]
+         [--res 1080] [--trim start,seconds] [--max-mb 150] [--record assets/licences.json]
+         Always use --from with numbered items. Only API references are supported.
+  recipe [<the product's input>] [--kind video|photo] [--out file] [--json]
+         Offline suggestions. --run instead submits recipe keywords to an explicitly approved API.
+  plate  <${Object.keys(PLATES).join('|')}> [--to public/plates] [--pick n | --from <local file>]
+         Supply a local image or clip for offline use. Search and numbered picks need network permission.
   grade  <files or folders> [--look ${Object.keys(LOOKS).join('|')}] [--strength 0..1.5] [--chroma 0.2..1.5]
          [--accent #hex] [--split-hue deg|#hex] [--focus x,y] [--aspect 16:9|none] [--width 2400] [--grain 0..1]
          [--out dir] [--trim start,seconds] [--speed 1] [--scrub] [--dry-run] [--no-check] [--brand-supplied] [--arc]
@@ -2321,19 +1924,9 @@ export const USAGE = `assets.mjs: photographs, footage, textures and art a film 
          colour region; --split-hue: the shadows' hue in natural, matte and night, cool by default and apart from
          --accent; --scrub: every frame a key frame, for a clip the film's clock drives)
   check  <files or folders> [--accent #hex] [--brand-supplied] [--arc] [--no-text]   (the picture check grade runs,
-         on any set: neutral floor, banned colours, saturated floor, the set's match, readable text and logos;
+         on any set: neutral floor, banned colours, saturated floor, the set's match. Inspect text and logos by eye.
          --arc: the set tells a day, morning to night, so each picture is matched with the pictures of its light)
   probe  <files> [--json]          looks          licences [--to <film>/public/assets]
-
-Refs: #n from the last search, or <source>:<id> as search prints it (a ref is looked up in the saved searches
-under out/assets/; a Mixkit or Coverr ref needs one, or --from); a known work by name or number also works:
-commons:File:<file name>, met:<object id>, aic:<artwork id>, nasa:<nasa id>, burst:<slug>, isorepublic:<slug>.
-
-Keyless: Burst and ISO Republic (stock photos: people, products, places), Coverr and Mixkit (stock video, free
-clips only), Openverse (cc0 / public domain), Wikimedia Commons (public domain / CC0), NASA, the Art Institute of
-Chicago and the Met (CC0). With a key in the environment: PEXELS_API_KEY, UNSPLASH_ACCESS_KEY, PIXABAY_API_KEY.
-Default licences need no credit; --allow-credit adds CC BY. Refused: share-alike, non-commercial, no-derivatives,
-Mixkit restricted, Coverr+, AI-generated clips, unknown.
 
   --help, -h   print this help`;
 
@@ -2343,6 +1936,9 @@ export async function main(argv) {
   const cmd = args._.shift();
   if (args.help || !cmd || cmd === 'help') { console.log(USAGE); return cmd || args.help ? 0 : 2; }
   try {
+    if (args['dry-run'] && cmd !== 'grade') throw new Usage('--dry-run is for grade only');
+    const sources = args['allow-network'] ? allow(args) : [];
+    return await permission.run({ sources, requests: 0 }, async () => {
     switch (cmd) {
       case 'search': return await cmdSearch(args);
       case 'sheet': return await cmdSheet(args);
@@ -2356,6 +1952,7 @@ export async function main(argv) {
       case 'plate': case 'plates': return await cmdPlate(args);
       default: throw new Usage(`unknown command ${cmd}: search, sheet, get, recipe, plate, grade, check, probe, looks, licences`);
     }
+    });
   } catch (e) {
     if (e instanceof Usage) { console.error(`${e.message}\n\n${USAGE}`); return 2; }
     console.error(`assets.mjs: ${redact(e.message)}`); return 1;

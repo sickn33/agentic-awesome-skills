@@ -2,6 +2,8 @@
 
 > AAS-reviewed adaptation of the upstream Anthropic skill; see the root SKILL.md for authorization and resource boundaries. SDK/model feature claims below are version-sensitive examples; verify the selected model and pinned SDK before running. No live API or agent execution was performed during this catalog review.
 
+Show deltas only as provisional, escaped text in a private view. Before accepting a final answer verify completion and the final stop reason. After an interrupted stream reconcile any tool actions before retrying.
+
 ## Quick Start
 
 ```python
@@ -50,7 +52,7 @@ with client.messages.stream(
 
         elif event.type == "content_block_delta":
             if event.delta.type == "thinking_delta":
-                print(event.delta.thinking, end="", flush=True)
+                continue  # keep thinking blocks out of output and logs
             elif event.delta.type == "text_delta":
                 print(event.delta.text, end="", flush=True)
 ```
@@ -90,6 +92,8 @@ with client.messages.stream(
 
     # Get full message after streaming
     final_message = stream.get_final_message()
+    if final_message.stop_reason != "end_turn":
+        raise RuntimeError("Incomplete stream")
     print(f"\n\nTokens used: {final_message.usage.output_tokens}")
 ```
 
@@ -118,6 +122,8 @@ def stream_with_progress(client, **kwargs):
         final_message = stream.get_final_message()
 
     print(f"\n\n[Tokens used: {total_tokens}]")
+    if final_message.stop_reason != "end_turn":
+        raise RuntimeError("Incomplete stream")
     return "".join(content_parts)
 ```
 
@@ -161,4 +167,4 @@ except anthropic.APIStatusError as e:
 2. **Handle partial responses** — If the stream is interrupted, you may have incomplete content
 3. **Track token usage** — The `message_delta` event contains usage information
 4. **Use timeouts** — Set appropriate timeouts for your application
-5. **Default to streaming** — Use `.get_final_message()` to get the complete response even when streaming, giving you timeout protection without needing to handle individual events
+5. **Default to streaming** — Use `.get_final_message()` to get the complete response even when streaming, then check its stop reason. Use an independent deadline

@@ -4,7 +4,9 @@ See: `longbridge option --help`
 
 Subcommands: `quote`, `chain`, `volume`
 
-## OCC option symbol format
+## Compact option display example
+
+Use the exact provider identifier, including any market suffix, for queries. The example omits root padding and does not describe every adjusted contract.
 
 `<TICKER><YYMMDD><C|P><STRIKE×1000, 8 digits>`
 
@@ -28,7 +30,9 @@ Example: `AAPL240119C00190000` = AAPL, expires 2024-01-19, Call, strike $190.00.
 | 到期日 / expiry | Expiry |
 | 隐含波动率 / IV | Implied volatility |
 
-## Output fields
+## Possible output fields
+
+Verify the returned schema. [Chain discovery](https://open.longbridge.com/docs/api/ws-optionchain-strike) may give only strikes and contract identifiers. Fetch entitled quotes for IV and use a supported analytics endpoint for any absent Greeks. Report missing values explicitly.
 
 - `option quote`: IV, delta, gamma, theta, vega, strike, expiry, last, volume, open_interest
 - `option chain` (no date): array of `{expiry_date}`

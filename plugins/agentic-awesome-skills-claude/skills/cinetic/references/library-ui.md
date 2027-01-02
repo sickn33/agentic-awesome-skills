@@ -59,7 +59,7 @@ every piece with its name: render it to see them move.
 | [SendLaunch](#sendlaunch) | join | 24 f | the send button lifts away and the composer falls out of frame; on the cut a small spark of pixels on a dark ground leads the app window in with a smear | a prompt sent and the product starting to work: from the request to the result |
 | [FileDrop](#filedrop) | build | 40 f | the pointer carries a file in on an arc, the file swinging from its tip like a pendulum, drops it into the composer, the send button appears | a document handed to the product: a contract, a brief, a spreadsheet |
 | [Cursor3D](#cursor3d) | emphasis | 20 f | a chunky extruded arrowhead cursor with a satin top, a side wall and a soft shadow glides onto a button, presses and rests with a slow tilt | a press in a soft, three-dimensional product world |
-| [BackdropSwap](#backdropswap) | emphasis | 35 f | a phone holds its place at the centre while the pictures behind it hard-cut every five frames, the phone shifting a few pixels with each | the "wherever you are" beat: one product in many places |
+| [BackdropSwap](#backdropswap) | emphasis | 36 f | a phone holds its place at the centre while the pictures behind it change every twelve frames, the phone shifting a few pixels with each | the "wherever you are" beat: one product in many places |
 | [FloodAway](#floodaway) | exit | 30 f | the cards round a line flood one by one with a saturated colour, keeping their shape and corners, then blow away outward, the outer ones first, turning edge-on | clearing a frame of clutter to leave one line: "too much of this", then the answer |
 | [StickyType](#stickytype) | emphasis | 16 f | a sticky label appears as a square, stretches while its words type into it and draws a connector to what it annotates | a comment or a note pinned on a design, a page, a plan |
 | [RowCool](#rowcool) | build | 60 f | a progress log under a shimmering header: each row lands with its verb in its icon's colour, cools to the ink as the next arrives, the block nudging up | an agent working through its steps, with each step's kind visible |
@@ -75,7 +75,7 @@ Every piece here is built that way, and anything you add beside them should be t
 - Context: the focal component sits in its app (a window with a title bar and sidebar, a palette, a phone, a panel with
   a header and a composer), not alone on the ground.
 - Density inside the focal component: avatars, names, timestamps, states and counts, small icons, hairline dividers,
-  keyboard hints, hover and focus states. Believable data (real names, amounts, file names, times), different in
+  keyboard hints, hover and focus states. Believable data (fictional names, amounts, file names and times), different in
   every row.
 - Type hierarchy: one title weight (600-660), body 400-560, muted secondary lines; primary UI text 30 px or more at
   1080p, secondary lines 24 px or more.
@@ -88,7 +88,7 @@ Every piece here is built that way, and anything you add beside them should be t
 - Real third-party screens (GitHub, VS Code, Figma, Slack, a mail app): show either the product's mark alone (`<Brand>`,
   `<BrandTile>`) or a faithful, detailed rebuild of its real screen, its own layout, colours, icons and wording, with
   the film's content in it. Start from the [host screens](library-hosts.md) (`GitHubPullRequest`, `GitHubIssueColumn`,
-  `VSCodeWindow`); for a host they lack, rebuild it from a current screenshot of the real product, element by element.
+  `VSCodeWindow`); for a host they lack, rebuild it from a current, authorized and redacted screenshot, element by element.
   Never a rough mock (a grey box with the host's name, a title bar and two lines).
 
 Never: a screen shake or a flash on a press, a card that leaves by fading while it rises, a thing that suddenly turns
@@ -153,13 +153,13 @@ folds back into one with two lips. For "it keeps coming" (orders, messages, sign
   6, 5, 4, 4, 3. Collapse: back to front, 2 f apart, 9 f ease-in each.
 - `stack="lips"`: a tight pile instead, each one behind showing only a rim of its card, no text. `pitch` sets the step
   in px (never so that a text line is half hidden).
-- Caution: hold the first one 30-45 f; keep every item's text real and different.
+- Caution: hold the first one 30-45 f; keep every item's text fictional or cleared and distinct.
 
 ### CardFan
 A card lands by shrinking and fans its siblings out from behind it, holds, folds them back and leaves upward. For "it
 is connected to the rest".
 ```tsx
-<CardFan at={T.fan} w={1000} h={204} lift={0.46} cards={[<Notice ... />, <Notice ... />, <Notice ... />]} fanAt={26} foldAt={72} exitAt={86} />
+<CardFan at={T.fan} w={1000} h={204} lift={0.46} cards={notificationCards} fanAt={26} foldAt={72} exitAt={86} />
 ```
 - Numbers: landing as NoticePile's first, gliding 340 px in from the left on an exponential tail (half-life 3.5 f), out
   of a focus blur of `blur` px (12) that halves every 2.5 f (sharp in about 8 f, never a smear); each card behind slides
@@ -191,7 +191,7 @@ row's own box grows into the message card over the list; the avatar, sender, tim
 travel to the header, the unread dot clears, then the body blocks and the action bar (Reply with its key hint) rise in.
 The pointer moves on to Reply and hovers it. `closeAt` folds it back.
 ```tsx
-<RowExpand L={lookLight('#2B5BFF', '#E9EBEF')} rows={mail} index={1} at={T.inbox} openAt={46} closeAt={124} toLine="to me · Tuesday 14 May" detail={[<Para />, <LineItems />, <Attachment />]} w={1680} h={900} size={31} mark={<Brand ... />} />
+<RowExpand L={lookLight('#2B5BFF', '#E9EBEF')} rows={mail} index={1} at={T.inbox} openAt={46} closeAt={124} toLine="to me · Tuesday 14 May" detail={[<Para />, <LineItems />, <Attachment />]} w={1680} h={900} size={31} mark={<ProductMark />} />
 ```
 - Rows: `{ from, color, time, subject, preview, unread, tag: { label, color }, attach, mark }`; 4 rows at size 31 in a 900 px
   pane. `mark` draws a logo or icon in the avatar's place (a company's mark, an app tile), in the row and in the opened
@@ -202,7 +202,7 @@ The pointer moves on to Reply and hovers it. `closeAt` folds it back.
 - Numbers: hover fill 4 f from 12 f before the open; press 2 f before; open 20 f along `cubic-bezier(0.3, 0, 0.1, 1)`
   (position, size, radius 0.5 to 0.95 of the size, shadow level 1 to 6); subject grows 1.45x; detail blocks rise 18 px,
   3 f apart, from +10 f; pointer on Reply at +48 f; close 18 f.
-- Caution: give the message real content (an amount, line items, an attachment); keep previews short enough for one line.
+- Caution: give the demo message fictional details (an amount, line items, an attachment); keep previews short enough for one line.
 
 ### PickList
 A command palette: a query typed at a believable pace, and from the first key the list travels in one decelerating move
@@ -235,7 +235,7 @@ counts change.
 A stepped list carousel: a tile with four accent star ticks shows the active item's icon; beside it the active label is
 big in the ink and its neighbours fade by distance. Steps accelerate. For "every format, every kind".
 ```tsx
-<StepList L={lookLight('#E8572A', '#F4F4F2')} items={[{ label: 'Video', icon: 'Video' }, ...]} at={T.formats} every={[10, 8, 7, 6, 5, 5, 4, 4, 4]} size={84} />
+<StepList L={lookLight('#E8572A', '#F4F4F2')} items={[{ label: 'Video', icon: 'Video' }]} at={T.formats} every={[10, 8, 7, 6, 5, 5, 4, 4, 4]} size={84} />
 ```
 - Numbers: each step one pitch (1.25 of the size) on an exponential arrival (half-life 1.1 f: 70 % in 2 f, the tail
   running on through the hold); the icon swaps by cut; neighbours at 55, 28, 10 %, blended by distance, with up to
@@ -260,7 +260,7 @@ A week fills in a wave: a calendar card (mark, month, Today, a Day / Week / Mont
 line across today); each event appears as a pale ghost of its colour in a wave crossing the week diagonally, then takes
 its tint, colour bar, title and time.
 ```tsx
-<CalendarWave L={lookLight('#2B5BFF', '#E9EBEF')} events={[{ day: 0, start: 9, len: 1, title: 'Stand-up', color: '#3D6BFF' }, ...]} at={T.week} wave={24} w={1680} h={900} size={33} />
+<CalendarWave L={lookLight('#2B5BFF', '#E9EBEF')} events={[{ day: 0, start: 9, len: 1, title: 'Stand-up', color: '#3D6BFF' }]} at={T.week} wave={24} w={1680} h={900} size={33} />
 ```
 - Numbers: event start `at + (distance ^ 0.85) * wave`; ghost scale 0.92 to 1 in 5 f, colour and text 6 f, 5 f later;
   the now line draws across today in 10 f after the wave.
@@ -275,7 +275,7 @@ the last words land, a press the send disc answers, the text travels out of the 
 and an answer card grows out of the composer: the assistant's mark with a shimmering status, the answer by word, a
 result row (a file and two actions), and the status settling to the time it took.
 ```tsx
-<PromptAnswer L={lookLight('#E8572A', '#EFEDEA')} at={T.prompt} prompt="Draft a launch note for Friday" answer="Field kit 2 ships Friday: ..." status="Writing" y={850} w={1360} size={34} mark={<Brand ... />} />
+<PromptAnswer L={lookLight('#E8572A', '#EFEDEA')} at={T.prompt} prompt="Draft a launch note for Friday" answer="Field kit 2 ships Friday: ..." status="Writing" y={850} w={1360} size={34} mark={<ProductMark />} />
 ```
 - Numbers: typing from +8 f at `cps` (17); press `pressDelay` (12) f after the last key; pointer from 24 f before the
   end of typing; text to bubble 16 f along `cubic-bezier(0.3, 0, 0.1, 1)`; card grows 16 f from +10 f; status 34 f;
@@ -359,7 +359,7 @@ Ghost slots round a mark (a shade darker than the ground, fading towards the fie
 tile at a time, scattered, the interval shrinking; label pills pop beside a few. For "a whole set of tools in one
 place".
 ```tsx
-<GhostFill L={lookLight('#2B5BFF', '#F7F5F0')} at={T.suite} items={[{ c: 0, r: -2, icon: 'Music', colors: [...] }, ...]} cols={5} rows={3} center={<Mark />} labels={[{ item: 2, text: 'Beat sync', f: 52 }]} />
+<GhostFill L={lookLight('#2B5BFF', '#F7F5F0')} at={T.suite} items={[{ c: 0, r: -2, icon: 'Music', colors: ['#1265B2', '#103378'] }]} cols={5} rows={3} center={<Mark />} labels={[{ item: 0, text: 'Beat sync', f: 52 }]} />
 ```
 - Numbers: a tile from a pale tint to full colour, critically damped (half-way in 2.5 f, settled by about 10 f; scale
   0.94 to 1); the field keeps a slow push and drift from `at` (`idle`, 0.8 % a second); intervals 6, 5, 5, 4, 4, 3, 3, 2, 2, 2, 1 f;
@@ -372,7 +372,7 @@ each source to its row, light pulses run along them, each row lights in the acce
 figures land and it settles to the surface, and the totals count up in steps.
 For "everything flows into one place".
 ```tsx
-<LinkPanel L={lookDark('#3D8BFF', '#08090C')} at={T.links} sources={[{ title, thumb, chip: '1,204 clicks', row: { label, meta, value } }, ...]} totals={[{ label: 'Revenue', from: 3330, step: 37, steps: 9, prefix: '$' }, ...]} />
+<LinkPanel L={lookDark('#3D8BFF', '#08090C')} at={T.links} sources={linkRows} totals={[{ label: 'Revenue', from: 2997, step: 37, steps: 9, prefix: '$' }]} />
 ```
 - Numbers: sources drop in with blur on an exponential arrival (half-life 2 f); each connector comes in whole, node to row with a port at each end, over
   6 f, 2 f apart, from +8 f, following the panel as it settles (no end ever in mid-air); pulses 12 f source to row,
@@ -384,7 +384,7 @@ For "everything flows into one place".
 Glass stat cards cut on blank over a picture; the figure appears three frames later and counts up in whole numbers at
 a steady rate; smaller cards join round it, each at its own rate. For the cost or the scale of a problem.
 ```tsx
-<StatCount L={lookLight('#1F8A8A', '#E9EBEF')} at={T.cost} cards={[{ label: 'Onboarding cost', sub: 'Last month', from: 10, to: 1240, rate: 27, prefix: '$', pill: { label: 'Paid' }, f: 0, cx: 0.24, cy: 0.66, w: 0.21 }, ...]} />
+<StatCount L={lookLight('#1F8A8A', '#E9EBEF')} at={T.cost} cards={[{ label: 'Onboarding cost', sub: 'Last month', from: 10, to: 1240, rate: 27, prefix: '$', pill: { label: 'Paid' }, f: 0, cx: 0.24, cy: 0.66, w: 0.21 }]} />
 ```
 - Numbers: a card arrives in 3 f (blur 10 to 0, scale 1.05 to 1); figure at +3 f, `rate` units a frame to `to`; pill at
   +12 f; later cards 11 f and 7 f after; glass: white at 74 % with a 22 px backdrop blur, a 1 px white rim, an accent
@@ -398,7 +398,7 @@ Words append into a hub pill that widens to fit them, each word inking in throug
 tool tile pops in round the pill with a coloured dot under it, and the same dot lands on the pill's edge; at `flyAt` the
 tiles fly out past the camera. For integrations said as a line.
 ```tsx
-<HubPill L={lookLight('#1D1F24', '#F6F4EF')} at={T.hub} words={['Works', 'inside', 'your', 'stack']} tiles={[{ mark: <Brand name="figma" size={62} />, dot: '#F2B33D', dx: -0.31, dy: -0.21, word: 0 }, ...]} flyAt={62} />
+<HubPill L={lookLight('#1D1F24', '#F6F4EF')} at={T.hub} words={['Works', 'inside', 'your', 'stack']} tiles={[{ mark: <Brand name="figma" size={62} />, dot: '#F2B33D', dx: -0.31, dy: -0.21, word: 0 }]} flyAt={62} />
 ```
 - Numbers: words every 12, 14, 9 f; the pill steps to its new width in 3 f; the walk gold, rose, coral, sage, blue, navy,
   ink at 2 f a step; tiles pop 0.6 to 1 in 3 f, 0.11 of the frame height, radius 22 %; fly-out 12 f ease-in to 1.35.
@@ -408,7 +408,7 @@ tiles fly out past the camera. For integrations said as a line.
 An app chip (mark and name) inside a sentence rolls vertically like a slot reel; the next chip peeks below at 30 %, the
 reel creeps, then steps, faster each time; the chip's width follows its name and the line closes up.
 ```tsx
-<ChipRoll L={lookLight('#2B5BFF', '#F0F0F0')} at={T.roll} before="find every" after="file you made" chips={[{ name: 'Figma', mark: <Brand name="figma" size={40} /> }, ...]} steps={[22, 34]} stepDur={[6, 4]} size={64} />
+<ChipRoll L={lookLight('#2B5BFF', '#F0F0F0')} at={T.roll} before="find every" after="file you made" chips={threeChips} steps={[22, 34]} stepDur={[6, 4]} size={64} />
 ```
 - Numbers: pitch 1.1 em; neighbours 30 % with 2 px blur; a creep of 0.15 pitch before the first step; steps 6 then 4 f
   ease-in-out.
@@ -470,7 +470,7 @@ target, presses into its wall and rests with a slow tilt. Takes the same `keys` 
 A progress log under a shimmering header: rows step on one at a time (an outline icon on a thin rule, a verb, a grey
 line of detail); each verb lands in its icon's colour and cools to the ink, and each arrival nudges the block up.
 ```tsx
-<RowCool L={lookLight('#2B5BFF', '#EEF0F3')} at={T.work} card rows={[{ icon: 'Search', color: '#2B6BE8', verb: 'Searching', detail: '42 shots across three shoot days' }, ...]} />
+<RowCool L={lookLight('#2B5BFF', '#EEF0F3')} at={T.work} card rows={[{ icon: 'Search', color: '#2B6BE8', verb: 'Searching', detail: '42 shots across three shoot days' }]} />
 ```
 - Numbers: arrivals every 10, 8, 12, 10, 9, 8 f; a row fades in over 8 f (exponential out); the verb holds its colour
   3 f and cools over 9 f; the block stays centred, so it glides up half a row per arrival (critically damped from rest,
@@ -497,7 +497,7 @@ across, warming the bars ahead of it and turning them into the text behind it.
 ### BentoFly
 On a cut, photo tiles, solid tiles, discs and a pill arrive from every side already moving and brake into a bento grid.
 ```tsx
-<BentoFly L={lookLight('#1E3A5F', '#F4F1EA')} at={T.world} cols={4} rows={3} tiles={[{ c: 0, r: 0, cw: 2, kind: 'photo', src: 'img/...', from: 'left' }, ...]} />
+<BentoFly L={lookLight('#1E3A5F', '#F4F1EA')} at={T.world} cols={4} rows={3} tiles={[{ c: 0, r: 0, cw: 2, kind: 'photo', src: 'img/shore.jpg', from: 'left' }]} />
 ```
 - Numbers: 70 % of the travel done on the first frame (less for late tiles), the rest in 12 f expo-out; delays 0-7 f;
   radius 20 % of a tile's height; gutter 1.4 % of the frame width.
@@ -507,7 +507,7 @@ On a cut, photo tiles, solid tiles, discs and a pill arrive from every side alre
 The send button is pressed and lifts away up and to the right while the composer falls out of the bottom of the frame;
 on the cut a small spark of square pixels glows low on a dark ground and leads the next window in from the lower right.
 ```tsx
-<SendLaunch L={lookDark('#E8E8EA', '#0F0F10')} at={T.send} prompt="Build a booking app for a climbing gym" window={<AppPane ... />} winW={1190} winH={756} />
+<SendLaunch L={lookDark('#E8E8EA', '#0F0F10')} at={T.send} prompt="Build a booking app for a climbing gym" window={<AppPane {...paneProps} />} winW={1190} winH={756} />
 ```
 - Numbers: press 3 f; the button rises 0.27 of the frame over 8 f (ease-in); the composer falls from +2 f over 6 f with
   a 20 px smear; the cut at +8 f; the spark's light fades in 9 f, its squares fall out by +20 f; the window enters at
@@ -515,19 +515,19 @@ on the cut a small spark of square pixels glows low on a dark ground and leads t
 - Caution: the window is the answer to the prompt, in the same product chrome.
 
 ### BackdropSwap
-A phone holds its place at the centre while the pictures behind it hard-cut every five frames; the phone shifts a few
+A phone holds its place at the centre while the pictures behind it change every twelve frames; the phone shifts a few
 pixels and a degree with each (so both sides of every cut move), and its shadow falls on every one.
 ```tsx
-<BackdropSwap at={T.world} every={5} backdrops={[{ src: 'img/...' }, { color: '#1E4E8C' }, ...]}><Wallet /></BackdropSwap>
+<BackdropSwap at={T.world} every={12} backdrops={[{ src: 'img/shore.jpg' }, { color: '#1E4E8C' }]}><Wallet /></BackdropSwap>
 ```
 - Numbers: exactly `every` frames each; at most 0.4 % of the frame, 1.5 degrees and 2 % of scale per backdrop.
-- Caution: backdrops that share a colour with the screen; at most eight.
+- Caution: backdrops that share a colour with the screen; at most eight. Keep luminance similar, avoid flashing cuts and offer a single still background for reduced motion.
 
 ### FloodAway
 The cards round a line flood one by one with a saturated colour, keeping their shape and corners, then blow away
 outward at once, the outer ones first, turning edge-on as they go. It clears the frame and leaves the line.
 ```tsx
-<FloodAway cards={[{ node: <Notice ... style={{ width: '100%', height: '100%' }} />, x: 0.17, y: 0.2, w: 0.29, h: 0.13, rot: -3 }, ...]} at={T.clear} color="#2F45D0" radius={31.5 / 140} />
+<FloodAway cards={[{ node: <Notice {...noticeProps} style={{ width: '100%', height: '100%' }} />, x: 0.17, y: 0.2, w: 0.29, h: 0.13, rot: -3 }]} at={T.clear} color="#2F45D0" radius={31.5 / 140} />
 ```
 - Numbers: a card floods in 3 f (its own corners, a lit top edge, no defocus), 1-3 f apart; from `blowAt` (6 f) outer
   cards first, 1 f apart, never before a card has flooded, 12 f quadratic ease-in (moving from the first frame), 0.28

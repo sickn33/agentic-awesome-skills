@@ -1,8 +1,8 @@
 ---
 name: "godot-gdscript"
-description: "GDScript 2.0 for Godot 4.7: static typing, @export and @onready, await and coroutines, and porting 3.x code."
+description: "GDScript 2.0 for Godot 4.8: static typing, @export and @onready, await and coroutines, and porting 3.x code."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-gdscript/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-gdscript/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,14 +14,14 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## When to Use
 
-GDScript 2.0 for Godot 4.7: static typing, @export and @onready, await and coroutines, and porting 3.x code. Use for .gd parse errors ("Cannot infer the type"), a coroutine that never resumes, a null @onready variable or upgrade breakage. Not for signals (`godot-signals-groups`), scenes (`godot-nodes-scenes`), C# (`godot-csharp`) or CI tests (`godot-gdscript-headless-testing`).
+GDScript 2.0 for Godot 4.8: static typing, @export and @onready, await and coroutines, and porting 3.x code. Use for .gd parse errors ("Cannot infer the type"), a coroutine that never resumes, a null @onready variable or upgrade breakage. Not for signals (`godot-signals-groups`), scenes (`godot-nodes-scenes`), C# (`godot-csharp`) or CI tests (`godot-gdscript-headless-testing`).
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-gdscript/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-gdscript). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-gdscript/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-gdscript). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Write typed GDScript that parses on the project's Godot version and behaves the way the
-engine schedules it, then prove every script compiles. Targets **Godot 4.7**; read
+engine schedules it, then check compilation in project context. Targets **Godot 4.8**; read
 `config/features` in `project.godot` and keep an older project on its own version.
 
 ## Workflow
@@ -36,19 +36,11 @@ engine schedules it, then prove every script compiles. Targets **Godot 4.7**; re
    the children, only the first time the node enters the tree (`request_ready()` re-arms
    it). `_physics_process()`: movement and physics. `_process()`: visuals and UI.
 4. **Write coroutines defensively.** Anything after `await` may run frames later, or never.
-5. **Verify before you finish** (paths are relative to this skill's folder):
-   - On a fresh checkout, import first: `godot --headless --path <project> --import`.
-   - Run `godot --headless --path <project> --script <this skill>/assets/check_scripts_compile.gd`.
-     It loads every `.gd` with autoloads and `class_name` types registered; exit 1 lists each
-     `BROKEN` file under the engine's parse error and line. Fix the first error in a file
-     first; later ones are often follow-ons.
-   - Run the main scene briefly and read the log, because Godot exits 0 after runtime errors:
-     `godot --headless --path <project> --quit-after 300 > run.log 2>&1`, then
-     `grep -nE "SCRIPT ERROR|^ERROR:" run.log`.
-   - For behaviour, write a test with `godot-gdscript-headless-testing`. If
-     `godot-nodes-scenes` is installed,
-     `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>` catches broken
-     `preload()`/`load()` paths.
+5. **Verify before you finish.** Work in a trusted project copy after checking plugins, autoloads and scripts.
+   - On a fresh checkout, import first with `godot --headless --path . --import`.
+   - Inspect every changed script in the project editor with global classes and autoloads registered. Check each preload and load path. Fix the earliest parser error first.
+   - Run `godot --headless --path . --quit-after 300` and inspect both output streams for script errors even on exit zero. Exercise each affected scene separately. A startup check covers only scripts that were loaded.
+   - Use reviewed local tests for behavior. Identify files or scenes you could not verify.
 
 ## Patterns
 
@@ -72,5 +64,3 @@ func _process(delta: float) -> void:
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Gotchas · References · Related skills

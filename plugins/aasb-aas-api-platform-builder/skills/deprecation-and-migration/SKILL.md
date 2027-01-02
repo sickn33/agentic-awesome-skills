@@ -74,6 +74,10 @@ Before deprecating anything, answer these questions:
 
 ## The Migration Process
 
+### Check the rollback boundary
+
+For a column rename, keep both columns populated until readers have migrated. Make the old column nullable before stopping writes if it has a `NOT NULL` constraint. Rows created after that cutover may lack the old value. Test a backfill and a restore from backup before authorizing a separate drop. A down migration that recreates the column cannot recover its contents.
+
 ### Step 1: Build the Replacement
 
 Don't deprecate without a working alternative. The replacement must:

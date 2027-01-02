@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T08:30:19.000Z",
+  "generatedAt": "2027-01-02T03:08:15.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -67,6 +67,7 @@
     "bagit-payload-verification": "bagit-payload-fixity-verification",
     "bagit-payload-audit": "bagit-payload-manifest-coverage-audit",
     "bagit-tagmanifest-audit": "bagit-tagmanifest-coverage-audit",
+    "bilingual-picture-publishing": "bilingual-picture-book-publishing",
     "blender-analog-horror": "blender-analog-found-footage-horror",
     "blender-cosmic-horror": "blender-cosmic-eldritch-horror",
     "blender-dream-style": "blender-dream-weirdcore-style",
@@ -200,6 +201,7 @@
     "dollar-bill-figma": "dollar-bill-texture-shader-figma",
     "domain-comparison-tool": "domain-comparison-report-tool",
     "duckdb-timestamptz-bounds": "duckdb-timestamptz-day-bounds",
+    "ecommerce-image-preflight": "ecommerce-image-whitebg-slicer-preflight",
     "editroom-mcp-workflow": "editroom-mcp-mac-shorts-workflow",
     "effect-smol-maintenance": "effect-smol-dependency-maintenance",
     "effect-smol-development": "effect-smol-effect-development",
@@ -299,6 +301,7 @@
     "internal-link-tool": "internal-link-suggestion-tool",
     "interview-style-building": "interview-style-doc-building",
     "javascript-typescript-scaffold": "javascript-typescript-typescript-scaffold",
+    "kokoro-82m-voiceover": "kokoro-82m-local-shorts-voiceover",
     "kubernetes-crd-audit": "kubernetes-crd-storage-version-audit",
     "kubernetes-endpointslice-audit": "kubernetes-endpointslice-readiness-audit",
     "kubernetes-node-review": "kubernetes-node-drain-inventory-review",

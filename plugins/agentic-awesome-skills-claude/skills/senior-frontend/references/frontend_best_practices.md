@@ -20,72 +20,46 @@ Modern frontend development standards for accessibility, testing, TypeScript, an
 ### Semantic HTML
 
 ```tsx
-// BAD - Divs for everything
-<div onClick={handleClick}>Click me</div>
-<div class="header">...</div>
-<div class="nav">...</div>
-
-// GOOD - Semantic elements
-<button onClick={handleClick}>Click me</button>
-<header>...</header>
-<nav>...</nav>
-<main>...</main>
-<article>...</article>
-<aside>...</aside>
-<footer>...</footer>
+<>
+  <header>...</header>
+  <nav>...</nav>
+  <main>
+    <article>...</article>
+    <button type="button" onClick={handleClick}>Click me</button>
+  </main>
+  <aside>...</aside>
+  <footer>...</footer>
+</>
 ```
 
 ### Keyboard Navigation
 
 ```tsx
-// Ensure all interactive elements are keyboard accessible
-function Modal({ isOpen, onClose, children }: ModalProps) {
-  const modalRef = useRef<HTMLDivElement>(null);
+'use client';
+import { useEffect, useRef, useId, type ReactNode } from 'react';
 
+function Modal({ isOpen, title, onClose, children }: {
+  isOpen: boolean; title: string; onClose: () => void; children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
-    if (isOpen) {
-      // Focus first focusable element
-      const focusable = modalRef.current?.querySelectorAll(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      );
-      (focusable?.[0] as HTMLElement)?.focus();
-
-      // Trap focus within modal
-      const handleTab = (e: KeyboardEvent) => {
-        if (e.key === 'Tab' && focusable) {
-          const first = focusable[0] as HTMLElement;
-          const last = focusable[focusable.length - 1] as HTMLElement;
-
-          if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
-
-        if (e.key === 'Escape') {
-          onClose();
-        }
-      };
-
-      document.addEventListener('keydown', handleTab);
-      return () => document.removeEventListener('keydown', handleTab);
-    }
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
+    const dialog = ref.current;
+    if (!dialog || !isOpen) return;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    };
+  }, [isOpen]);
   return (
-    <div
-      ref={modalRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-    >
+    <dialog ref={ref} aria-labelledby={titleId}
+      onCancel={event => { event.preventDefault(); onClose(); }}>
+      <h2 id={titleId}>{title}</h2>
+      <button type="button" onClick={onClose}>Close</button>
       {children}
-    </div>
+    </dialog>
   );
 }
 ```
@@ -93,22 +67,23 @@ function Modal({ isOpen, onClose, children }: ModalProps) {
 ### ARIA Attributes
 
 ```tsx
-// Live regions for dynamic content
+<>
+{/* Live regions for dynamic content */}
 <div aria-live="polite" aria-atomic="true">
   {status && <p>{status}</p>}
 </div>
 
-// Loading states
+{/* Loading states */}
 <button disabled={isLoading} aria-busy={isLoading}>
   {isLoading ? 'Loading...' : 'Submit'}
 </button>
 
-// Form labels
+{/* Form labels */}
 <label htmlFor="email">Email address</label>
 <input
   id="email"
   type="email"
-  aria-required="true"
+  required
   aria-invalid={!!errors.email}
   aria-describedby={errors.email ? 'email-error' : undefined}
 />
@@ -118,7 +93,7 @@ function Modal({ isOpen, onClose, children }: ModalProps) {
   </p>
 )}
 
-// Navigation
+{/* Navigation */}
 <nav aria-label="Main navigation">
   <ul>
     <li><a href="/" aria-current={isHome ? 'page' : undefined}>Home</a></li>
@@ -126,15 +101,15 @@ function Modal({ isOpen, onClose, children }: ModalProps) {
   </ul>
 </nav>
 
-// Toggle buttons
+{/* Toggle buttons */}
 <button
   aria-pressed={isEnabled}
   onClick={() => setIsEnabled(!isEnabled)}
 >
-  {isEnabled ? 'Enabled' : 'Disabled'}
+  Notifications
 </button>
 
-// Expandable sections
+{/* Expandable sections */}
 <button
   aria-expanded={isOpen}
   aria-controls="content-panel"
@@ -145,6 +120,8 @@ function Modal({ isOpen, onClose, children }: ModalProps) {
 <div id="content-panel" hidden={!isOpen}>
   Content here
 </div>
+</>;
+
 ```
 
 ### Color Contrast
@@ -185,23 +162,26 @@ module.exports = {
 
 ```tsx
 // Visually hidden but accessible to screen readers
-const srOnly = 'absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0';
+const srOnly = 'sr-only';
 
-// Skip link for keyboard users
+<>
+{/* Skip link for keyboard users */}
 <a href="#main-content" className={srOnly + ' focus:not-sr-only focus:absolute focus:top-0'}>
   Skip to main content
 </a>
 
-// Icon buttons need labels
+{/* Icon buttons need labels */}
 <button aria-label="Close menu">
   <XIcon aria-hidden="true" />
 </button>
 
-// Or use visually hidden text
+{/* Or use visually hidden text */}
 <button>
   <XIcon aria-hidden="true" />
   <span className={srOnly}>Close menu</span>
 </button>
+</>;
+
 ```
 
 ---
@@ -212,7 +192,7 @@ const srOnly = 'absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap b
 
 ```tsx
 // Button.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Button } from './Button';
 
@@ -352,12 +332,18 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Checkout flow', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    // The local fixture has no live order, payment or notification integrations.
+    await page.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173'
+        ? route.continue()
+        : route.abort()
+    );
+    await page.goto('http://127.0.0.1:4173/');
     await page.click('[data-testid="product-1"] button');
     await page.click('[data-testid="cart-button"]');
   });
 
-  test('completes checkout with valid payment', async ({ page }) => {
+  test('completes a simulated checkout', async ({ page }) => {
     await page.click('text=Proceed to Checkout');
 
     // Fill shipping info
@@ -384,29 +370,23 @@ test.describe('Checkout flow', () => {
 ### Component Props
 
 ```tsx
-// Use interface for component props
-interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'ghost';
-  size?: 'sm' | 'md' | 'lg';
-  isLoading?: boolean;
-  children: React.ReactNode;
-  onClick?: () => void;
-}
-
 // Extend HTML attributes
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary';
   isLoading?: boolean;
+  loadingText?: string;
 }
 
-function Button({ variant = 'primary', isLoading, children, ...props }: ButtonProps) {
+function Button({ variant = 'primary', isLoading, loadingText = 'Loading', children, ...props }: ButtonProps) {
   return (
     <button
       {...props}
+      type={props.type ?? "button"}
+      aria-busy={!!isLoading}
       disabled={props.disabled || isLoading}
       className={cn(variants[variant], props.className)}
     >
-      {isLoading ? <Spinner /> : children}
+      {isLoading ? loadingText : children}
     </button>
   );
 }
@@ -426,8 +406,11 @@ function Box<E extends React.ElementType = 'div'>({
 }
 
 // Usage
+<>
 <Box as="section" id="hero">Content</Box>
 <Box as="article">Article content</Box>
+</>;
+
 ```
 
 ### Discriminated Unions
@@ -507,7 +490,9 @@ interface Admin extends User {
 }
 
 function isAdmin(user: User): user is Admin {
-  return 'role' in user && user.role === 'admin';
+  return 'role' in user && user.role === 'admin' &&
+    'permissions' in user && Array.isArray(user.permissions) &&
+    user.permissions.every(item => typeof item === 'string');
 }
 
 function UserBadge({ user }: { user: User }) {
@@ -586,20 +571,21 @@ function Button({ className, variant, size, ...props }: ButtonProps) {
 }
 
 // Usage
+<>
 <Button variant="primary" size="lg">Large Primary</Button>
-<Button variant="ghost" size="icon"><MenuIcon /></Button>
+<Button variant="ghost" size="icon" aria-label="Open menu"><MenuIcon aria-hidden="true" /></Button>
+</>;
+
 ```
 
 ### Responsive Design
 
 ```tsx
-// Mobile-first responsive design
+<>
+{/* Mobile-first responsive design */}
 <div className="
   grid
-  grid-cols-1          {/* Mobile: 1 column */}
-  sm:grid-cols-2       {/* 640px+: 2 columns */}
-  lg:grid-cols-3       {/* 1024px+: 3 columns */}
-  xl:grid-cols-4       {/* 1280px+: 4 columns */}
+  grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4
   gap-4
   sm:gap-6
   lg:gap-8
@@ -607,35 +593,39 @@ function Button({ className, variant, size, ...props }: ButtonProps) {
   {products.map(product => <ProductCard key={product.id} product={product} />)}
 </div>
 
-// Container with responsive padding
+{/* Container with responsive padding */}
 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
   Content
 </div>
 
-// Hide/show based on breakpoint
+{/* Hide/show based on breakpoint */}
 <nav className="hidden md:flex">Desktop nav</nav>
 <button className="md:hidden">Mobile menu</button>
+</>;
+
 ```
 
 ### Animation Utilities
 
 ```tsx
-// Skeleton loading
-<div className="animate-pulse space-y-4">
+<>
+{/* Skeleton loading */}
+<div className="motion-safe:animate-pulse space-y-4">
   <div className="h-4 bg-gray-200 rounded w-3/4" />
   <div className="h-4 bg-gray-200 rounded w-1/2" />
 </div>
 
-// Transitions
+{/* Transitions */}
 <button className="
-  transition-all
+  motion-safe:transition-transform
   duration-200
   ease-in-out
-  hover:scale-105
-  active:scale-95
+  motion-safe:hover:scale-105
+  motion-safe:active:scale-95
 ">
   Hover me
 </button>
+</>;
 
 // Custom animations in tailwind.config.js
 module.exports = {
@@ -661,7 +651,7 @@ module.exports = {
 };
 
 // Usage
-<div className="animate-fade-in">Fading in</div>
+<div className="motion-safe:animate-fade-in">Fading in</div>
 ```
 
 ---
@@ -758,10 +748,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 const schema = z.object({
   email: z.string().email('Invalid email address'),
-  password: z.string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Password must contain uppercase letter')
-    .regex(/[0-9]/, 'Password must contain number'),
+  password: z.string().min(1, "Enter a password"), // enforce the complete policy on the server
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: 'Passwords do not match',
@@ -777,9 +764,9 @@ function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <Input {...register('email')} error={errors.email?.message} />
-      <Input type="password" {...register('password')} error={errors.password?.message} />
-      <Input type="password" {...register('confirmPassword')} error={errors.confirmPassword?.message} />
+      <Input type="email" aria-label="Email" autoComplete="email" {...register('email')} error={errors.email?.message} />
+      <Input type="password" aria-label="Password" autoComplete="new-password" {...register('password')} error={errors.password?.message} />
+      <Input type="password" aria-label="Confirm password" autoComplete="new-password" {...register('confirmPassword')} error={errors.confirmPassword?.message} />
       <Button type="submit">Register</Button>
     </form>
   );
@@ -789,24 +776,28 @@ function RegisterForm() {
 ### Secure API Calls
 
 ```tsx
-// Use environment variables for API endpoints
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-// Never include secrets in client code - use server-side API routes
-// app/api/data/route.ts
-export async function GET() {
-  const response = await fetch('https://api.example.com/data', {
-    headers: {
-      'Authorization': `Bearer ${process.env.API_SECRET}`, // Server-side only
-    },
+// app/api/data/route.ts. Implement the access and response helpers on the server.
+export async function GET(request: Request) {
+  const scope = await authorizedDataScope(request);
+  if (!scope) return new Response(null, { status: 403 });
+  const secret = process.env.API_SECRET;
+  if (!secret) return new Response(null, { status: 503 });
+  const url = new URL('https://api.example.com/data');
+  url.searchParams.set('tenant', scope.tenantId);
+  const response = await fetch(url, {
+    headers: { Authorization: 'Bearer ' + secret },
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
   });
-
-  return Response.json(await response.json());
+  if (!response.ok) return new Response(null, { status: 502 });
+  const data = validateAndProjectAllowedFields(await response.json(), scope);
+  return Response.json(data, { headers: { 'Cache-Control': 'private, no-store' } });
 }
 ```
 
 ## Snapshot limitations
 
-Examples are excerpts, not production certification. Scaffolder dependencies target historical Next14/React18/Tailwind3 and require a supported, patched dependency plan before installation. Optional scaffold feature templates are incomplete and now reject generation. Generated React/Vite config needs matching aliases, TS JSX and lint setup; auth requires server enforcement, not a frontend HOC. Components/tests assume application imports/styles and fixtures. Bundle scores and KB tables are advisory heuristics, not measured output or grounds to replace packages automatically.
+These excerpts assume the host application's types, imports, fixtures and server-side authorization. Use isolated synthetic accounts and stub billing, orders and outbound services. Validate any data sent to third parties and obtain separate approval for sharing or telemetry. Keep credentials and user data out of browser storage and error reports.
 
-Client components can be server-prerendered: localStorage initializers may cause hydration mismatch; read after mount with a loading boundary and handle errors/key changes. useAsync/DataFetcher examples need cancellation, stale-response and error handling. Custom select/dialog examples omit full keyboard/focus restoration/inert-background behavior; prefer tested primitives. Persist no bearer tokens in localStorage, clear session data on logout, and enforce authorization in API routes. Never share personalized cached data without user/tenant-scoped keys. Match params, fetch caching, revalidateTag, Image preload and dynamic SSR APIs to the installed Next version.
+Use the local generators only in a private, trusted workspace with no concurrent writers. Generated files need review, dependency resolution, testing and separate lint configuration. Heuristic scores and size examples cannot establish production performance. Confirm APIs against the installed framework and test keyboard, focus, zoom and screen reader behavior.

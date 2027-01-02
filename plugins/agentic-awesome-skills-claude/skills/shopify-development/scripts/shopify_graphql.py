@@ -23,7 +23,7 @@ from urllib.error import HTTPError
 
 
 # API Configuration
-API_VERSION = "2026-01"
+API_VERSION = "2027-01"
 MAX_RETRIES = 3
 RETRY_DELAY = 1.0  # seconds
 
@@ -37,12 +37,22 @@ class GraphQLResponse:
 
     @property
     def is_success(self) -> bool:
-        return self.errors is None or len(self.errors) == 0
+        if self.errors not in (None, []) or not isinstance(self.data, dict) or not self.data:
+            return False
+        for result in self.data.values():
+            if result is None or (isinstance(result, dict) and result.get("userErrors", []) != []):
+                return False
+        if "metafieldsSet" in self.data:
+            payload = self.data["metafieldsSet"]
+            return (isinstance(payload, dict) and payload.get("userErrors") == []
+                    and isinstance(payload.get("metafields"), list) and bool(payload["metafields"])
+                    and all(isinstance(item, dict) and item.get("id") for item in payload["metafields"]))
+        return True
 
     @property
     def query_cost(self) -> Optional[int]:
         """Get the actual query cost from extensions."""
-        if self.extensions and 'cost' in self.extensions:
+        if isinstance(self.extensions, dict) and isinstance(self.extensions.get("cost"), dict):
             return self.extensions['cost'].get('actualQueryCost')
         return None
 
@@ -71,9 +81,9 @@ class ShopifyGraphQL:
             shop_domain: Store domain (e.g., 'my-store.myshopify.com')
             access_token: Admin API access token
         """
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*\.myshopify\.com", shop_domain, re.ASCII):
+        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com", shop_domain, re.ASCII):
             raise ValueError("Expected a bare lowercase store.myshopify.com domain")
-        if not access_token or any(c in access_token for c in '\r\n'):
+        if not isinstance(access_token, str) or not re.fullmatch(r"[!-~]+", access_token):
             raise ValueError("Access token is missing or invalid")
         self.shop_domain = shop_domain
         self._opener = build_opener(NoRedirect())
@@ -100,6 +110,9 @@ class ShopifyGraphQL:
             "X-Shopify-Access-Token": self.access_token
         }
 
+        # Only explicit query operations qualify for automatic retries. No
+        # operationName is sent, so a multi-operation document is invalid.
+        retry_read = bool(re.match(r"\s*query\b", query))
         for attempt in range(MAX_RETRIES):
             try:
                 request = Request(
@@ -110,7 +123,12 @@ class ShopifyGraphQL:
                 )
 
                 with self._opener.open(request, timeout=30) as response:
-                    result = json.loads(response.read().decode('utf-8'))
+                    if response.headers.get("X-Shopify-API-Version") != API_VERSION:
+                        raise ValueError("Unexpected API version. Reconcile any mutation before retrying.")
+                    raw = response.read(8_000_001)
+                    if len(raw) > 8_000_000:
+                        raise ValueError("Response exceeds the size limit. Request a smaller page.")
+                    result = json.loads(raw.decode("utf-8"))
                     if not isinstance(result, dict) or not ('data' in result or 'errors' in result):
                         raise ValueError("Invalid GraphQL response envelope")
                     return GraphQLResponse(
@@ -120,7 +138,8 @@ class ShopifyGraphQL:
                     )
 
             except HTTPError as e:
-                if e.code == 429:  # Rate limited
+                if retry_read and e.code == 429 and attempt + 1 < MAX_RETRIES:
+                    e.close()
                     delay = RETRY_DELAY * (2 ** attempt)
                     print(f"Rate limited. Retrying in {delay}s...")
                     time.sleep(delay)
@@ -212,11 +231,6 @@ class ShopifyGraphQL:
                         displayFulfillmentStatus
                         totalPriceSet {
                             shopMoney { amount currencyCode }
-                        }
-                        customer {
-                            id
-                            firstName
-                            lastName
                         }
                         lineItems(first: 5) {
                             edges {
@@ -330,27 +344,7 @@ class ShopifyGraphQL:
         Yields:
             Product dictionaries
         """
-        cursor = None
-        while True:
-            response = self.get_products(first=batch_size, query=query, after=cursor)
-
-            if not response.is_success or not response.data:
-                raise RuntimeError("Pagination failed; results are incomplete")
-
-            products = response.data.get('products', {})
-            edges = products.get('edges', [])
-
-            for edge in edges:
-                yield edge['node']
-
-            page_info = products.get('pageInfo', {})
-            if not page_info.get('hasNextPage'):
-                break
-
-            next_cursor = page_info.get('endCursor')
-            if not next_cursor or next_cursor == cursor:
-                raise RuntimeError("Pagination cursor did not advance")
-            cursor = next_cursor
+        yield from self._pages("products", self.get_products, batch_size, query)
 
     def paginate_orders(
         self,
@@ -367,27 +361,33 @@ class ShopifyGraphQL:
         Yields:
             Order dictionaries
         """
+        yield from self._pages("orders", self.get_orders, batch_size, query)
+
+    @staticmethod
+    def _pages(key, fetch, batch_size, query):
         cursor = None
+        seen = set()
         while True:
-            response = self.get_orders(first=batch_size, query=query, after=cursor)
-
-            if not response.is_success or not response.data:
-                raise RuntimeError("Pagination failed; results are incomplete")
-
-            orders = response.data.get('orders', {})
-            edges = orders.get('edges', [])
-
-            for edge in edges:
-                yield edge['node']
-
-            page_info = orders.get('pageInfo', {})
-            if not page_info.get('hasNextPage'):
-                break
-
-            next_cursor = page_info.get('endCursor')
-            if not next_cursor or next_cursor == cursor:
-                raise RuntimeError("Pagination cursor did not advance")
-            cursor = next_cursor
+            response = fetch(first=batch_size, query=query, after=cursor)
+            if not response.is_success:
+                raise RuntimeError("Pagination failed. Results are incomplete.")
+            page = response.data.get(key)
+            if not isinstance(page, dict) or not isinstance(page.get("edges"), list):
+                raise RuntimeError("Missing connection or edges")
+            info = page.get("pageInfo")
+            if not isinstance(info, dict) or type(info.get("hasNextPage")) is not bool:
+                raise RuntimeError("Invalid pageInfo")
+            if info["hasNextPage"]:
+                cursor = info.get("endCursor")
+                if not page["edges"] or not isinstance(cursor, str) or not cursor.strip() or cursor in seen:
+                    raise RuntimeError("Pagination cursor did not advance")
+                seen.add(cursor)
+            for edge in page["edges"]:
+                if not isinstance(edge, dict) or not isinstance(edge.get("node"), dict):
+                    raise RuntimeError("Invalid connection edge")
+                yield edge["node"]
+            if not info["hasNextPage"]:
+                return
 
 
 # ==================== Utility Functions ====================
@@ -426,12 +426,11 @@ def main():
     import os
 
     # Load from environment
-    shop = os.environ.get('SHOP_DOMAIN', 'your-store.myshopify.com')
+    shop = os.environ.get('SHOP_DOMAIN', '')
     token = os.environ.get('SHOPIFY_ACCESS_TOKEN', '')
 
-    if not token:
-        print("Set SHOPIFY_ACCESS_TOKEN environment variable")
-        return
+    if not shop or not token:
+        raise SystemExit("Set the approved SHOP_DOMAIN and SHOPIFY_ACCESS_TOKEN first.")
 
     client = ShopifyGraphQL(shop, token)
 
@@ -441,12 +440,10 @@ def main():
 
     if response.is_success:
         products = response.data['products']['edges']
-        for edge in products:
-            product = edge['node']
-            print(f"  - {product['title']} ({product['status']})")
+        print(f"Fetched {len(products)} products.")
         print(f"\nQuery cost: {response.query_cost}")
     else:
-        print(f"Errors: {response.errors}")
+        raise SystemExit("Product query failed. Inspect redacted diagnostics.")
 
 
 if __name__ == '__main__':

@@ -46,6 +46,7 @@ export const LightWord: React.FC<{
   const { width, height } = useVideoConfig();
   const style = { fontFamily: font, fontWeight: weight, fontSize: size, letterSpacing: '-0.02em', lineHeight: 1 } as const;
   const L = useTextLayout(text, style);
+  if (!(pitch >= 1 && Math.ceil(width / pitch) * Math.ceil(height / pitch) <= 100000 && hues.length)) throw new RangeError('Invalid light wall');
   const cell = Math.max(6, Math.round(size / 14));
   const R = useRaster(text, { font, size, weight: Math.max(Number(weight), 640), cell, threshold: 0.38 });
   const t = frame - at;

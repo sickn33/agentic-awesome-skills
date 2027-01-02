@@ -47,7 +47,7 @@ test("pathname replacement cannot redirect the existing-file write", (t) => {
   assert.deepEqual(JSON.parse(readFileSync(moved, "utf8")), { voices: [] });
 });
 
-test("existing symlink outputs retain their original target even after retargeting", (t) => {
+test("existing symlink outputs cannot select a merge base", (t) => {
   const dir = fixture(t);
   const path = join(dir, "meta.json");
   const target = join(dir, "target.json");
@@ -55,12 +55,9 @@ test("existing symlink outputs retain their original target even after retargeti
   writeFileSync(target, "{}");
   writeFileSync(victim, "untouched");
   symlinkSync(target, path);
-  const handle = openAudioMeta(path);
-  rmSync(path);
-  symlinkSync(victim, path);
-  handle.write({ bgm: null });
+  assert.throws(() => openAudioMeta(path), /unlinked/);
   assert.equal(readFileSync(victim, "utf8"), "untouched");
-  assert.deepEqual(JSON.parse(readFileSync(target, "utf8")), { bgm: null });
+  assert.deepEqual(JSON.parse(readFileSync(target, "utf8")), {});
 });
 
 test("missing output is created only when saved", (t) => {

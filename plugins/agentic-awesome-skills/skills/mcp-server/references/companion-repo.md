@@ -5,7 +5,7 @@ The `app-lifecycle` skill's capabilities ("Public companion repository") say whe
 ## What it is
 
 - **Two jobs**: the product's public issue tracker (no application source; outside pull requests are not accepted) and the open-source **stdio MCP server that wraps the product's REST API** with the hosted server's tools, under a permissive licence (MIT) and a stated minimum Node version.
-- **Three ways to install**: the npm package (`npx -y <package>`), a desktop bundle (`<product>.mcpb`) attached to each GitHub release, and `npx -y github:<owner>/<product>#vX.Y.Z`.
+- **Installation choices** include a vetted, pinned release of the package, a verified desktop bundle or an inspected build at an immutable revision. Check the source and artifact before running any installer.
 - **Its own `AGENTS.md`** holds the package's rules and its release procedure, and says nothing about the private application beyond its public API.
 - **Layout**: the REST client (reads, actions, pagination, any Markdown the tools build); the stdio server (tools, error mapping, the reply-size cap); tests with no network (`node --test`); `manifest.json` (the desktop bundle's manifest); `server.json` (the registry entry, `references/directories.md`); a bundle script; `glama.json`; `.mcpbignore`; `.gitattributes`; CI and Dependabot.
 
@@ -14,7 +14,7 @@ The `app-lifecycle` skill's capabilities ("Public companion repository") say whe
 - **It leads with what the server does**, then what the product is, then the ways in: sign in to the hosted server, the hosted server with a token, the local package. Directories and GitHub search read the README and the repository description, and a README that opened with "issue tracker" was what the listings showed.
 - It says what the server **cannot** do, from the product's never-exposed list.
 - A tool table per kind (reads, writes) matching the server's tools.
-- **Issues and support** in a section of its own: issues are public, pull requests are not accepted, and nothing that grants access goes in an issue. A README once told users to post a room code, which lets anyone join the room; send such details through the product's support page instead.
+- **Issues and support** in a section of its own: issues are public, pull requests are not accepted, and nothing that grants access goes in an issue. A README once told users to post a room code, which lets anyone join the room. Report issues with redacted or synthetic examples.
 - Badges: Glama's card, CI, npm. One-click install links for Cursor and VS Code, untested until someone records a run (`references/clients.md`). A pinned welcome issue on how to report a bug.
 
 ## The package's rules
@@ -28,7 +28,7 @@ The `app-lifecycle` skill's capabilities ("Public companion repository") say whe
 - **Ids are validated before they reach a URL** (UUIDs where the API uses them).
 - **A write's reply must carry what it names.** A reply like `{"room":[]}` must not count as success: a room needs a code, and a survey or a question an id.
 - **Its `User-Agent` is `<package>/<version>`**, so the product's per-call log counts it: the package reaches the server over REST, and its calls are REST rows whose client is the package and version.
-- Documentation keeps the token out of shell history (`read -rsp`), and a base-URL override for a self-hosted install accepts `https`, and `http` only for `localhost` and `127.0.0.1`.
+- Use the host’s secret facility and bind each credential to an explicitly trusted HTTPS origin. Reject redirects, userinfo and arbitrary URL overrides. Use only synthetic credentials for local loopback tests.
 
 ## One version everywhere
 
@@ -36,12 +36,12 @@ The version lives in `package.json`, `package-lock.json` (top level and `package
 
 ## The release procedure
 
-1. **Set the new version** in every file above. `npm run bundle` will not run until they agree.
+1. **Set the new version** in every file above. Build and verify the bundle before review so the final manifest hash is included.
 2. **An independent review of everything since the package's last release**, `--subject vX.Y.Z..HEAD` with the tag of its latest GitHub release (never one that came with a history begun in another repository), or `--subject HEAD` before its first, plus the working tree, from a fresh session with no checklist (the `independent-review` skill), repeated with another fresh session until a round finds no INTRODUCED finding above Low after that skill's § Triage, and no High or Critical of any age is open. **Before the tag, not after**: a GitHub release is public. A version released on GitHub had its pagination wording found wrong by a review of the hosted server eleven minutes later, and had to be superseded before it reached npm or the registry.
-3. **`npm run bundle`**, then commit and push: `server.json` now carries the new hash.
-4. **`npm publish --access public`.** With two-factor authentication the owner confirms the publish in a browser with a security key (or passes `--otp`), so this step is the owner's. It comes before the registry, which checks the published `package.json` for `mcpName`.
-5. **Tag the reviewed commit, push the tag, then release from it**: `git tag -a vX.Y.Z <full sha> -m vX.Y.Z`, `git push origin vX.Y.Z`, then `gh release create vX.Y.Z <product>.mcpb --repo <owner>/<product> --verify-tag`. `--target` with a short SHA failed with "target_commitish is invalid" (October 2026). A release is public, so the agent runs it once the owner has approved releases in that repository in so many words: without that approval an agent's permission check refused it as a public step, and after it the same command went through. With Glama's Auto-Release on, the release also starts a Glama build and release; Glama's own Build & Release re-rates the same way (`references/directories.md § Glama`).
-6. **`npm run verify-release`**: the asset matches `server.json`, and npm shows the version (npm processes a publish for seconds to minutes; rerun until it passes). **Then start the published version the way a user does, on Linux**: `(cat in.jsonl; sleep 8) | docker run --rm -i node:22-alpine sh -c 'npx -y <package>@<version> <command>'`, with `in.jsonl` holding `initialize`, `notifications/initialized` and `tools/list`, and count the tools in the reply. A run on Windows proves nothing about the bin (§ The package's rules).
+3. Publish only the exact reviewed commit through the repository’s protected process. If the artifact or manifest changes, repeat verification and review.
+4. Only for projects with an explicitly approved public npm target, verify the registry, account, tarball contents and exact version before publication. Leave login and second factors with the owner. Skip npm and any dependent registry entry where it is disabled.
+5. Tag and publish the exact reviewed commit and verified asset using the approved release workflow. Check for automatic downstream releases before pushing. If a tag already exists, confirm the peeled commit and release state before continuing.
+6. **Verify the released bytes.** Compare the release asset with the recorded hash and check any published package against the reviewed version. Smoke-test the verified installed binary on supported systems with synthetic requests for initialization and tool discovery. Check the exact responses and exit status.
 7. **Log in to the registry and publish** as `references/directories.md` § Official MCP Registry says. The owner enters the login's code at GitHub, so this step is the owner's too.
 8. Then the directories: Glama's new release (its build's pinned version bumped, if it installs the package), and `references/directories.md § After a tool change`.
 

@@ -5,9 +5,7 @@ your conversation, no access to prior notes, and no shared context** - only the 
 whatever it can inspect in the workspace. If a constraint is not in the brief or discoverable in
 the repo, it does not exist for pi.
 
-One shortcut: pi auto-loads `AGENTS.md` and `CLAUDE.md` context files from the workspace and its
-parent directories, so conventions written there reach pi without inlining. Restate the
-load-bearing rules in the brief anyway - the brief is the contract.
+The relay disables automatic context discovery. Include verified repository instructions in your brief.
 
 ## Model choice and resumed sessions
 
@@ -24,7 +22,9 @@ A resumed run keeps the session context. Send only the delta brief with `--resum
 Use a compact, block-structured brief. State the task, what done means, the few constraints that
 matter, and the report pi must return.
 
-```xml
+The examples below require an explicitly authorized write and shell run. For read-only work, ask for a plan and run approved gates separately.
+
+```text
 <task>
 One or two sentences: the concrete job and where it lives. Then the specifics - current state, what to
 change, and explicitly what to leave untouched. The leave-untouched list prevents unrelated refactors.
@@ -75,8 +75,7 @@ implementer guess or skip them.
 
 ## Honor repo conventions
 
-Restate the load-bearing house rules in the brief. Pi can inspect the workspace (and auto-loads
-context files), but the important constraints should be directly in front of it.
+Restate the load-bearing house rules in the brief. Pi can inspect the workspace, but the important constraints should be directly in front of it.
 
 ## One task per brief
 
@@ -125,8 +124,7 @@ Report: (1) the root cause and fix, (2) files touched, (3) pytest and ruff outco
 
 The relay pipes the brief to pi on stdin. Unlike CLIs that take the brief as an argument, there
 is no OS argv size cap and the brief never appears in the host process list. Large context can be
-inlined, but prefer pointing pi at workspace files it can read itself. Keep secrets out of the
-brief anyway on shared machines - reference environment variables or files with tight permissions.
+inlined, but prefer pointing pi at workspace files it can read itself. Keep secrets out of briefs, files and inherited variables. Provide only scoped CLI authentication.
 
 Dispatch with [dispatch-and-poll.md](dispatch-and-poll.md), then review and commit with
 [review-and-land.md](review-and-land.md).

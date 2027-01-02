@@ -3,7 +3,7 @@
 This phase is what keeps the result from looking generic. A reference is useful only for the specific, transferable elements you can name and point to.
 
 ## Inspect
-Save each candidate image or live-page screenshot to `refs/` in the run folder, open it and look at it. Record what you saw in `inspection_note`. Pointing at a title or snippet is not inspection.
+Inspect candidates directly. Retain a redacted copy in private `refs/` only where permitted and needed. Otherwise keep a citation and observation alone. Record what you saw in `inspection_note`. Pointing at a title or snippet is not inspection.
 Prefer attributable original work. Use AI-content filters where a source offers them, without treating them as proof of anything.
 
 ## Extract elements

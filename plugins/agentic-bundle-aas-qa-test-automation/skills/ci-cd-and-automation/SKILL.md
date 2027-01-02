@@ -206,19 +206,23 @@ Build error → Agent checks config and dependencies
 
 ### Preview Deployments
 
-Every PR gets a preview deployment for manual testing:
+For approved previews, identify the project explicitly. Fresh checkouts lack the ignored `.vercel/project.json` file. Store the reviewed organization and project IDs in CI settings. Provision synthetic fixtures before running checks and keep production data out of previews.
+
+Run deployment only from reviewed, trusted code on a protected runner with the locked CLI already installed and authenticated through a protected credential store. Never expose deployment credentials to untrusted PR code or pass tokens on the command line.
 
 ```yaml
-# Deploy preview on PR (Vercel/Netlify/etc.)
+# Approved preview deployment from a reviewed ref
 deploy-preview:
   runs-on: ubuntu-latest
-  if: github.event_name == 'pull_request'
+  if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+  environment: preview
   steps:
-    - uses: actions/checkout@v4
+    # Insert the reviewed checkout and locked install steps here.
     - name: Deploy preview
       env:
-        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      run: ./node_modules/.bin/vercel --token "$VERCEL_TOKEN"
+        VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+        VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      run: ./node_modules/.bin/vercel
 ```
 
 ### Feature Flags
@@ -381,7 +385,7 @@ jobs:
 
 | Rationalization | Reality |
 |---|---|
-| "CI is too slow" | Optimize the pipeline (see CI Optimization below), don't skip it. A 5-minute pipeline prevents hours of debugging. |
+| "CI is too slow" | Optimize the pipeline (see CI Optimization above), don't skip it. A 5-minute pipeline prevents hours of debugging. |
 | "This change is trivial, skip CI" | Trivial changes break builds. CI is fast for trivial changes anyway. |
 | "The test is flaky, just re-run" | Flaky tests mask real bugs and waste everyone's time. Fix the flakiness. |
 | "We'll add CI later" | Projects without CI accumulate broken states. Set it up on day one. |

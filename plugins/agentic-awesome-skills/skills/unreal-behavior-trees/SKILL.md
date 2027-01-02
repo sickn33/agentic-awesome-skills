@@ -1,8 +1,8 @@
 ---
 name: "unreal-behavior-trees"
-description: "Unreal Engine 5 (UE 5.8) NPC AI with Behavior Trees, Blackboards, EQS and StateTree: decorators with Observer Aborts, C++ BTTask nodes and running trees from an AIController."
+description: "Unreal Engine 5 (5.8 examples with 5.9 notes) NPC AI with Behavior Trees, Blackboards, EQS and StateTree: decorators with Observer Aborts, C++ BTTask nodes and running trees from an AIController."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-behavior-trees/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-behavior-trees/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,11 +14,11 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-behavior-trees/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-behavior-trees). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-behavior-trees/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-behavior-trees). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Author NPC decision-making in UE5: a Behavior Tree reads a Blackboard, decorators gate
 branches, services keep keys fresh, EQS picks locations or targets, and an AIController runs
-it all. StateTree is the alternative for mode-based AI. Targets **UE 5.8**.
+it all. StateTree is the alternative for mode-based AI. Targets **UE 5.9**.
 
 ## When to use
 
@@ -34,7 +34,7 @@ steering and pathfinding → `game-ai`. The pawn and controller classes themselv
 
 ## Behavior Tree or StateTree?
 
-Both ship in UE 5.8 and Behavior Trees are not deprecated. Default: **keep whatever the
+Both ship in UE 5.9 and Behavior Trees are not deprecated. Default: **keep whatever the
 project already uses**. For a new AI, pick StateTree when the behavior is a set of modes with
 explicit transitions (patrol, alert, combat), and a Behavior Tree when it is a priority list
 that must re-evaluate when Blackboard values change. They also combine: the BT task
@@ -47,7 +47,7 @@ first.
 ## Workflow
 
 1. **Read the project first.** Check `EngineAssociation` in the `.uproject` (this skill targets
-   5.8). List existing AI assets and classes so you extend them instead of duplicating:
+   5.9). List existing AI assets and classes so you extend them instead of duplicating:
    `find Content -name "BT_*" -o -name "BB_*" -o -name "EQS_*" -o -name "ST_*"` and
    `grep -rn "AAIController\|RunBehaviorTree\|UStateTreeAIComponent" Source`. C++ AI code needs
    `"AIModule"` in the module's `*.Build.cs`.
@@ -70,5 +70,3 @@ first.
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Patterns · Verify · Gotchas

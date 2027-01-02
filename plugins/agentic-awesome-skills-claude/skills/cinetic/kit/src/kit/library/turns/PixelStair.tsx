@@ -53,6 +53,7 @@ export const PixelStair: React.FC<
   const rag = ragIn ?? (sky ? 0.22 : 0.32);
   const c = W / cells;
   const cols = cells;
+  if (!(Number.isInteger(cells) && cells > 0 && cells <= 256 && Math.ceil(H / c) * cells <= 100000)) throw new RangeError('Invalid PixelStair geometry or excessive grid size');
   const rows = Math.ceil(H / c);
   const a = (angle * Math.PI) / 180;
   const ca = Math.cos(a), sa = Math.sin(a);

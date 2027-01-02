@@ -25,14 +25,14 @@ scene-to-scene transitions. HF has two paths to translate them:
 
 Translates to scenes that overlap by the transition duration:
 
-- SceneA: [0, 60] = `data-start="0" data-duration="2"`
-- SceneB: [60-15, 60-15+60] = `data-start="1.5" data-duration="2"` (the transition window overlaps the end of A and start of B)
+- SceneA: [0, 60) = `data-start="0" data-duration="2"`
+- SceneB: [45, 105) = `data-start="1.5" data-duration="2"` (the transition window overlaps the end of A and start of B)
 
-Then drive the transition with GSAP:
+At 30 fps these half-open intervals overlap for 15 frames. Place scene B above scene A with explicit stacking and keep A opaque for the default fade. Hide A at its end. Fade A as well only for `shouldFadeOutExitingScene`.
 
 ```js
 // Manual fade (presentation={fade()})
-tl.to(sceneA, { opacity: 0, duration: 0.5, ease: "none" }, 1.5);
+tl.set(sceneA, { opacity: 0 }, 2);
 tl.fromTo(sceneB, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none" }, 1.5);
 ```
 
@@ -51,7 +51,7 @@ tl.fromTo(sceneB, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none" }, 1
 
 ## Timing translations
 
-```tsx
+```text
 linearTiming({durationInFrames: 15})              → ease: "none"
 linearTiming({durationInFrames: 15, easing: ...}) → ease per the easing table in timing.md
 springTiming({config: {damping: 12}})             → ease: "back.out(1.4)" (~0.7 s)
@@ -112,3 +112,5 @@ If the custom presentation uses `useCurrentFrame()` internally to
 animate something _outside_ the simple progress curve, treat the source
 as untranslatable and bow out to the runtime interop pattern (see
 [escape-hatch.md](escape-hatch.md)).
+
+<!-- AAS adapted the translation guidance and examples in January 2027. -->

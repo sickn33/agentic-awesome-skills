@@ -1,8 +1,8 @@
 # Greenfield Templates
 
-> Review boundary: These are starter fragments with placeholders and optional integrations, not a complete installable project. Instantiate identifiers safely, choose supported runtime/dependency versions from the project, and verify every advertised command. Jest/ESLint require real test/configuration files before those scripts can pass. Bind local development servers to loopback, keep unknown commands nonzero, and preserve any pre-existing workflow. Keep each Go tool in its own scripts/<tool>/ directory so go build ./... does not see duplicate main/Violation declarations. No template score or generated file grants review/merge authority.
+> Review boundary: These are starter fragments with placeholders and optional integrations, not a complete installable project. Instantiate identifiers safely, choose supported runtime/dependency versions from the project, and verify every advertised command. Node tests and ESLint require real test/configuration files before those scripts can pass. Bind local development servers to loopback, keep unknown commands nonzero, and preserve any pre-existing workflow. Keep each Go tool in its own scripts/<tool>/ directory so go build ./... does not see duplicate main/Violation declarations. No template score or generated file grants review/merge authority.
 
-Complete, ready-to-use templates for 0→1 project scaffolding. Each section provides real file contents — not placeholders — for bootstrapping a new project with core harness infrastructure.
+Use these starter fragments only in a new, link-free, isolated workspace. Replace every placeholder before validation. Set up a reviewed lockfile and working test, lint, type and harness checks before enabling CI. The CI examples below cover a subset of those steps.
 
 ## Table of Contents
 
@@ -117,7 +117,7 @@ lint-arch:
 	@echo "✓ Architecture checks passed"
 
 clean:
-	rm -rf bin/
+	test ! -L bin && rm -f -- "bin/{project-name}"
 ```
 
 ### scripts/lint-deps/main.go
@@ -213,20 +213,22 @@ var layers = [][]string{
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node src/index.ts",
-    "test": "jest",
+    "dev": "tsx src/index.ts",
+    "test": "node --test tests/*.test.cjs",
     "lint": "npm run lint:arch && eslint src/",
-    "lint:arch": "ts-node scripts/lint-deps.ts && ts-node scripts/lint-quality.ts"
+    "lint:arch": "tsx scripts/lint-deps.ts && tsx scripts/lint-quality.ts"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "eslint": "^8.0.0",
-    "jest": "^29.0.0",
-    "ts-node": "^10.0.0",
-    "typescript": "^5.0.0"
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "typescript-eslint": "8.79.0",
+    "tsx": "4.23.18",
+    "typescript": "5.9.3"
   }
 }
 ```
+
+Use Node 24, a reviewed flat ESLint configuration with typescript-eslint and actual tests in tests/*.test.cjs. Build before testing compiled entry points. Keep the existing runner and validation gates when adapting an established project.
 
 ### tsconfig.json
 
@@ -234,7 +236,8 @@ var layers = [][]string{
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "commonjs",
+    "module": "Node16",
+    "types": ["node"],
     "outDir": "dist",
     "rootDir": "src",
     "strict": true,
@@ -285,8 +288,10 @@ export interface Config {
 
 ### scripts/lint-deps.ts
 
+This heuristic covers literal, single-line from imports. Before enforcing boundaries, resolve all import forms, aliases and re-exports with the project compiler and test mapped entry points.
+
 ```typescript
-#!/usr/bin/env ts-node
+#!/usr/bin/env tsx
 /**
  * Validates that imports respect the layer hierarchy.
  *
@@ -324,7 +329,7 @@ function checkFile(filePath: string): void {
   const lines = content.split("\n");
 
   for (const rule of rules) {
-    if (!filePath.includes(rule.pattern)) continue;
+    if (!filePath.split(path.sep).join("/").startsWith(rule.pattern)) continue;
 
     lines.forEach((line, i) => {
       const importMatch = line.match(/from\s+['"]([^'"]+)['"]/);
@@ -347,10 +352,12 @@ function checkFile(filePath: string): void {
 }
 
 function walkDir(dir: string): void {
-  if (!fs.existsSync(dir)) return;
+  const info = fs.lstatSync(dir);
+  if (!info.isDirectory()) throw new Error("Missing or linked source directory");
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
+    if (!entry.isFile() && !entry.isDirectory()) throw new Error("Unexpected source entry");
     if (entry.isDirectory() && entry.name !== "node_modules") {
       walkDir(fullPath);
     } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts")) {
@@ -362,7 +369,7 @@ function walkDir(dir: string): void {
 walkDir("src");
 
 if (violations === 0) {
-  console.log("✓ All imports follow the layer hierarchy");
+  console.log("No forbidden import patterns found in the selected TypeScript files");
   process.exit(0);
 } else {
   console.error(`\n✗ Found ${violations} layer violation(s)`);
@@ -373,7 +380,7 @@ if (violations === 0) {
 ### scripts/lint-quality.ts
 
 ```typescript
-#!/usr/bin/env ts-node
+#!/usr/bin/env tsx
 /**
  * Validates quality rules:
  * - File size limits (max 500 lines)
@@ -390,6 +397,7 @@ function checkFile(filePath: string): void {
   const lines = content.split("\n");
 
   // Check file size
+  if (lines.at(-1) === "") lines.pop();
   if (lines.length > MAX_FILE_LINES) {
     console.error(
       `✗ ${filePath} has ${lines.length} lines (max ${MAX_FILE_LINES})`,
@@ -417,10 +425,12 @@ function checkFile(filePath: string): void {
 }
 
 function walkDir(dir: string): void {
-  if (!fs.existsSync(dir)) return;
+  const info = fs.lstatSync(dir);
+  if (!info.isDirectory()) throw new Error("Missing or linked source directory");
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
+    if (!entry.isFile() && !entry.isDirectory()) throw new Error("Unexpected source entry");
     if (entry.isDirectory() && entry.name !== "node_modules") {
       walkDir(fullPath);
     } else if (entry.name.endsWith(".ts")) {
@@ -444,7 +454,7 @@ if (violations === 0) {
 
 ## TypeScript/Node Web API
 
-Same as TypeScript CLI, with these additions:
+Replace the CLI entry point with the server below. Adapt the second layer rule to forbid imports of ../api.
 
 ### src/index.ts
 
@@ -627,8 +637,7 @@ format:
 	ruff format src/ tests/
 
 clean:
-	rm -rf dist/ build/ *.egg-info __pycache__
-	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+	@echo "Review generated paths. Remove only artifacts owned by this build in an isolated workspace."
 ```
 
 ### scripts/lint_deps.py
@@ -661,20 +670,16 @@ violations = []
 
 def get_layer(filepath: Path) -> int:
     """Determine the layer of a file based on its path."""
-    parts = (*filepath.parts[:-1], filepath.stem)
-    for part in parts:
-        if part in LAYER_MAP:
-            return LAYER_MAP[part]
-    # main.py at package root
-    if filepath.stem == "main":
-        return 3
-    return -1
+    relative = filepath.relative_to(Path("src") / PACKAGE_NAME)
+    return LAYER_MAP.get(relative.parts[0] if len(relative.parts) > 1 else relative.stem, -1)
 
 
 def check_file(filepath: Path) -> None:
     """Check a single file for layer violations."""
     source_layer = get_layer(filepath)
     if source_layer < 0:
+        if filepath.name != "__init__.py" or filepath.read_text().strip():
+            violations.append(f"Unmapped source module {filepath}")
         return
 
     try:
@@ -716,11 +721,14 @@ def check_file(filepath: Path) -> None:
 
 def main() -> None:
     src_dir = Path("src") / PACKAGE_NAME
-    if not src_dir.exists():
+    if src_dir.is_symlink() or not src_dir.is_dir():
         print(f"Source directory {src_dir} not found")
         sys.exit(1)
 
-    for py_file in src_dir.rglob("*.py"):
+    inputs = list(src_dir.rglob("*.py"))
+    if not inputs or any(p.is_symlink() or not p.is_file() for p in inputs):
+        sys.exit("Expected regular Python sources")
+    for py_file in inputs:
         if "__pycache__" in str(py_file):
             continue
         check_file(py_file)
@@ -781,11 +789,14 @@ def check_file(filepath: Path) -> None:
 
 def main() -> None:
     src_dir = Path("src")
-    if not src_dir.exists():
+    if src_dir.is_symlink() or not src_dir.is_dir():
         print("src/ directory not found")
         sys.exit(1)
 
-    for py_file in src_dir.rglob("*.py"):
+    inputs = list(src_dir.rglob("*.py"))
+    if not inputs or any(p.is_symlink() or not p.is_file() for p in inputs):
+        sys.exit("Expected regular Python sources")
+    for py_file in inputs:
         if "__pycache__" in str(py_file):
             continue
         check_file(py_file)
@@ -808,7 +819,7 @@ if __name__ == "__main__":
 
 ## Python Web API
 
-Same as Python CLI, with these additions:
+Reuse the Python CLI layout. Replace the CLI entry point and its argument test with the server below and a bounded loopback health test in an isolated process. Do not call server main from a CLI unit test.
 
 ### src/{package_name}/main.py (Web API version)
 
@@ -827,7 +838,7 @@ class APIHandler(BaseHTTPRequestHandler):
         else:
             self._json_response(404, {"error": "Not Found"})
 
-    def _json_response(self, status: int, body: dict) -> None:
+    def _json_response(self, status: int, body: dict[str, str]) -> None:
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
@@ -852,7 +863,7 @@ if __name__ == "__main__":
 
 These files are the same regardless of tech stack. All templates use:
 - **Hierarchical numbering** (1, 1.1, 1.2...) for stable cross-references
-- **Placeholder source citations** (`> Sources: [`file`]()`) pointing to files that will be created
+- **Placeholder source citations** (`> Sources: file:line`) pointing to files that will be created
 - **Mermaid diagrams** showing the planned architecture
 
 ### AGENTS.md Template (DeepWiki-style)
@@ -952,7 +963,7 @@ graph TD
     style CMD fill:#f3e5f5
 \`\`\`
 
-> Planned structure. To be enforced by: [\`scripts/lint-deps/main.go\`]()
+> Planned structure. To be enforced by: \`scripts/lint-deps/main.go\`
 
 ### 2.2 Layer Hierarchy
 
@@ -962,7 +973,7 @@ graph TD
 | L1 | \`internal/core/\` | L0 | L2 | Business logic |
 | L2 | \`cmd/\` | L0, L1 | — | CLI commands, entry points |
 
-> Will be enforced by: [\`scripts/lint-deps/main.go\`]()
+> Will be enforced by: \`scripts/lint-deps/main.go\`
 
 ### 2.3 Forbidden Dependencies
 
@@ -987,7 +998,7 @@ type Config struct {
 }
 \`\`\`
 
-> Source: [\`internal/types/types.go\`]() (to be created)
+> Source: \`internal/types/types.go\` (to be created)
 
 ### 3.2 Core Package
 
@@ -1002,14 +1013,14 @@ classDiagram
     }
 \`\`\`
 
-> Source: [\`internal/core/core.go\`]() (to be created)
+> Source: \`internal/core/core.go\` (to be created)
 
 ### 3.3 CLI Commands
 
 **Purpose**: User-facing command interface
 **Location**: \`cmd/root.go\`
 
-> Source: [\`cmd/root.go\`]() (to be created)
+> Source: \`cmd/root.go\` (to be created)
 
 ## 4 Data Flow
 
@@ -1110,7 +1121,7 @@ Last updated: {today's date}
 4. Layer hierarchy enforced by linters
 5. All public APIs documented
 
-> Enforced by: [\`scripts/lint-quality/main.go\`]()
+> Enforced by: \`scripts/lint-quality/main.go\`
 
 ## 4 Quality Trend
 
@@ -1303,6 +1314,8 @@ Format: `{dependency-name}-llms.txt` style — concise, focused on API surface a
 
 ```yaml
 name: CI
+permissions:
+  contents: read
 
 on:
   push:
@@ -1315,10 +1328,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
+          go-version-file: go.mod
 
       - name: Build
         run: go build ./...
@@ -1336,6 +1351,8 @@ jobs:
 
 ```yaml
 name: CI
+permissions:
+  contents: read
 
 on:
   push:
@@ -1348,13 +1365,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Install
-        run: npm install
+        run: npm ci
 
       - name: Build
         run: npm run build
@@ -1370,6 +1389,8 @@ jobs:
 
 ```yaml
 name: CI
+permissions:
+  contents: read
 
 on:
   push:
@@ -1382,6 +1403,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -1396,6 +1419,7 @@ jobs:
       - name: Lint
         run: |
           ruff check src/ tests/
+          mypy src/
           python scripts/lint_deps.py
           python scripts/lint_quality.py
 ```

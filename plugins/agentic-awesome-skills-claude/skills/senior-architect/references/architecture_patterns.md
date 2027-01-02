@@ -13,3 +13,5 @@ Start with the current simple design. Patterns are alternatives, not a maturity 
 Record the actual flow, data owner and trust boundary. For a queue, show producer → durable broker → authorized consumer → output, plus retry/dead-letter and deduplication paths. For a cache, define scope, TTL, version and authoritative fallback. A diagram does not implement those guarantees.
 
 Validate with a workload and failure scenario that can distinguish options, then capture the evidence in a decision record. Do not infer production capacity from a conceptual pattern.
+
+See the [full upstream contents](https://github.com/alirezarezvani/claude-skills/blob/7c0ac67af0f9f4043685519f9913c84b31fc658e/engineering-team/skills/senior-architect/references/architecture_patterns.md#contents) for the extended guide.

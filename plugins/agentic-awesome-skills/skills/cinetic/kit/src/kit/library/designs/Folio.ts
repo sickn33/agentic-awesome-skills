@@ -11,7 +11,7 @@ import type { Design } from './_shared';
 export const Folio: Design = {
   name: 'Folio',
   look: 'serif voice over pictures',
-  palette: { ground: '#E9E9E6', surface: '#F6F6F3', ink: '#121212', muted: '#77756F', accent: '#C8553D', accentInk: '#FFFFFF', line: '#D6D6D2' },
+  palette: { ground: '#E9E9E6', surface: '#F6F6F3', ink: '#121212', muted: '#6E6C67', accent: '#B44832', accentInk: '#FFFFFF', line: '#D6D6D2' },
   accents: ['#171717'],
   grounds: ['paper grey #E9E9E6 with a faint grid (HairlineGrid, cell 0.031)', 'full-bleed editorial pictures', 'near-black #171717 for a voice panel'],
   groundPiece: 'HairlineGrid',

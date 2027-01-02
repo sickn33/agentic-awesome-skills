@@ -13,14 +13,13 @@ Use `working_language` for prose and keep canonical identifiers in English.
 Use `knowledge/ontology.json` for actor and stakeholder terms, then load only
 triggered rule IDs from `knowledge/rules.json`.
 
-Required decisions:
+Use every required product-brief field. Treat the following as working notes. Keep extra fields outside the brief JSON, including stakeholder_effects and product_organization, which belong in the review result.
 
 | Field | Required answer |
 |---|---|
 | stage | idea / prototype / launch / scale |
 | actor_boundary | Operator, beneficiary, affected people, excluded groups. |
-| product_organization | Organization, project owner, issuer, and decision authority. |
-| stakeholder_effects | Who receives value, pays, decides, operates, or bears risk. |
+| business_boundary | Organization, project owner, issuer, decision authority, stakeholders and value exchange. |
 | problem_hypothesis | Actor, situation, frequency, consequence, workaround, evidence standard. |
 | evidence_tier | t0 / t1 / t2 / t3 / t4 |
 | riskiest_claim | The belief most likely to change the direction. |

@@ -184,6 +184,10 @@ Well-defined rubrics make scoring criteria explicit. Measure their effect on var
 
 ## Practical Guidance
 
+### Calibrate automatic approvals
+
+Review a random sample of approvals as well as referred cases. If two bad outputs pass among 20 approvals and there were five bad outputs overall, 10% of approvals were bad and 40% of failures escaped. Report both denominators, the referral rate and results by task type. Before adding a second judge, check whether both judges approve the same failures.
+
 ### Evaluation Pipeline Design
 
 Production evaluation systems require multiple layers:

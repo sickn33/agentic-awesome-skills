@@ -2,7 +2,7 @@
 name: "game-ui-ux"
 description: "Engine-neutral design rules for game HUDs and menus: anchors and containers, scaling, safe areas, gamepad focus, HUDs driven by events instead of polling, and accessibility minimums."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-ui-ux/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/game-ui-ux/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,11 +14,11 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-ui-ux/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-ui-ux). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/game-ui-ux/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/game-ui-ux). Match the project’s engine version. Test the smallest playable case before integrating.
 
-Make every HUD and menu work on a phone, an ultrawide monitor and a TV, with a mouse or only a
-gamepad. This skill decides layout, scaling, focus, screen flow and how UI listens to game
-state; the engine UI skill supplies nodes, components and styling.
+Fit the HUD to the devices and inputs the game supports. Use this guide for layout,
+scaling, focus, screen flow and how UI listens to game state. For a specific widget or
+engine property, start with the engine guide.
 
 ## When to use
 
@@ -56,11 +56,10 @@ logic (`dialogue-systems`), rebinding screens' input logic (`input-systems`), UI
    - Size sweep: launch at 1280x720, 2560x1080 and 1080x2340 (Godot: `--resolution WxH`; needs a
      display or `xvfb-run`, because the headless renderer draws nothing) and save a viewport
      screenshot at each. Inspect them for clipped or overlapping elements.
-   - Ask the user to unplug the mouse, play through every menu with a gamepad and report any
-     screen where nothing is selected or focus escapes.
+   - Try every menu without a pointer. Test initial focus, moving in each direction,
+     Back and reopening the menu. Record any lost focus. Distinguish synthetic navigation
+     from a physical gamepad check.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Patterns · Gotchas · References

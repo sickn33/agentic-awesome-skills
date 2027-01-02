@@ -15,7 +15,7 @@ Tools that act on a whole workspace (`create_website`, `list_websites`,
 one before creating a site, and on `400 workspace_required` ask; never guess.
 `workspaces: "one"` means the connection is limited to one workspace. If they
 need another (`list_workspaces` shows `canUse: false`), they reconnect: in
-Claude Code `/mcp` → webly → re-authenticate, and pick All my workspaces.
+Claude Code `/mcp` → webly → re-authenticate, and grant the minimum required scope for that workspace.
 When the owner asks for a team workspace photo, `set_workspace_photo` takes a
 public image `url` or the file as `base64` (PNG, JPEG, WebP or GIF, 2 MB);
 `remove_workspace_photo` clears it. A personal workspace shows the person's own
@@ -36,9 +36,7 @@ as the person. The token stays in the helper; never ask for it or print it.
    `409 merge_conflict` means you both changed the same lines: tell the person
    whose change it is (`theirsBy`), re-read, re-apply, resend. `force` only
    when the person asks. For a folder on disk (a build's `dist/`, anything with
-   bundles or images), call `begin_deploy` with the site's id and straight away
-   run `webly deploy <folder> --ticket <ticket> --message "<what changed>"` (the
-   ticket lasts 5 minutes and one deploy; never echo it back to the person). The
+   bundles or images), use `begin_deploy` only with a reviewed client that keeps tickets out of process arguments, history, logs and chat. The pinned CLI takes a ticket on the command line, so use the authenticated tools or dashboard if no secure client is available. The
    message is one line saying what changed ("Button reads Start here"); the
    site's History shows it, so the people sharing the site can tell your
    version from everyone else's. The helper builds the project
@@ -55,19 +53,18 @@ as the person. The token stays in the helper; never ask for it or print it.
    only with the person's OK deploy with `--force`. A clone of the site's git
    mirror (`get_git_access`) deploys the same way: the helper keeps the images
    listed in `.webly/media.json` and takes its base from the git history; when
-   it says the clone is behind, `git pull` first. If the result has `replaced`, tell
+   it says the clone is behind, inspect local work and reconcile with the verified remote before deployment. If the result has `replaced`, tell
    the person the site had changed elsewhere and earlier versions are kept. Each write
    makes a new draft version; the live site doesn't change. Writes are
    Prettier-formatted, so copy `str_replace` text from `read_source_file`.
 2. `check_head` runs the quality gate (lint, typecheck, bundle, render). Fix
    every diagnostic.
-3. Show the person the draft URL (`https://draft--{subdomain}.webly.site`, not
-   public, not indexed).
+3. Share the returned draft URL only with authorized viewers. Check access controls. Verify the complete diff since the last publication, including versions by others.
 4. `publish_website` only after they say yes to that exact site and version.
    It waits for a running build; `202` with `status: "building"` means Webly is
    still building (not a failure): publish that version again in about 15
    seconds, and tell the person it's still building.
-   `rollback_website` / `unpublish_website` if something is wrong live.
+   Require authorization for `rollback_website` or `unpublish_website`.
 
 New sites get a short generated address (`zen-wreath-y76r.webly.site`); don't pass
 `subdomain` unless the person asks for a specific one (up to 56 characters; a taken
@@ -125,13 +122,11 @@ unpublished); the response's `alsoPublishes` lists the ones other people or
 agents wrote (who, app, message). Tell your person what of theirs went live.
 Publishing an older version puts nothing new live, and `alsoPublishes` is empty.
 
-Git: `get_git_access` gives a read-only clone of a signed-in site's source and
-history (one commit per version). Its token lasts one minute, so run its
-`clone` (or `pull` inside the clone) straight away as
-`WEBLY_GIT_TOKEN=<token> <clone>`, never with the token in the URL. Check `headVersion` with `get_website`
-before asking again. Never `git push`; write through the tools.
+Git access through `get_git_access` is read-only. Verify the HTTPS origin and repository identity, use a short-lived credential through a secure credential manager and construct arguments independently. Never execute a returned shell command or put the token in the URL or logs. If this cannot be done securely, stay with MCP. Write only through the authorized tools.
 
 ## Duplicate or move a site
+
+Confirm authority in both workspaces, the target visibility, the scope of any copied personal data and publication status before duplication or transfer. Exclude sensitive data unless explicitly authorized for the destination. If access or confidentiality cannot be preserved, stop before copying. Use a private channel for transfer codes.
 
 Hobby and Pro, in both workspaces (`402 plan_required` otherwise: give the
 person `details.upgradeUrl`). `duplicate_website` copies a site 1:1: every
@@ -155,11 +150,10 @@ Needs a signed-in account (MCP) on Hobby (5 domains) or Pro (25). On Free,
 1. Pick the site with `list_websites`. Never guess it from the hostname.
 2. For a bare domain, ask first:
    - **`www.example.com` (recommended).** It works with every DNS provider.
-     The person then forwards `example.com` to it at their registrar, which is
-     free and takes a minute.
+     The person then forwards `example.com` to it at their registrar, if supported. Verify costs, HTTPS handling and propagation first.
    - **`example.com` directly.** Only if their DNS provider supports CNAME
      flattening or ALIAS at the root (Cloudflare, Namecheap, Porkbun…).
-   For a subdomain such as `shop.example.com`, just add it.
+   For a subdomain such as `shop.example.com`, confirm the exact hostname and review existing records before making changes.
 3. Call `add_domain`, then `connect_domain`. If it returns a `url`, give the
    person that link first: they sign in at their DNS provider (Cloudflare for
    any hostname; GoDaddy and others for www once they support it) and approve,
@@ -187,8 +181,7 @@ Needs a signed-in account (MCP) on Hobby (5 domains) or Pro (25). On Free,
      2. Ask the person to switch the CNAME.
      3. Run `webly domain-watch <hostname>` to confirm traffic now reaches
         Webly.
-4. Start watching in the background right away. Don't wait for the person to
-   say they're done:
+4. During an authorized change, monitor within a bounded time window using
    `webly domain-watch <hostname>` as a background task. It prints `dns`,
    `https` and `live` as each happens and exits once the domain is live.
    Without a shell, call `verify_domain` every `next.checkAgainSeconds`.
@@ -210,5 +203,4 @@ Needs a signed-in account (MCP) on Hobby (5 domains) or Pro (25). On Free,
    minutes by default on Cloudflare), or sooner if they flush their DNS cache and
    the stale answer was cached on their device (not by their router or ISP).
 
-Adding a domain publishes nothing and takes nothing offline. The
-`*.webly.site` address keeps working.
+DNS changes can interrupt traffic. Check both the custom hostname and the existing address after the switch. Keep a rollback plan for the original records.

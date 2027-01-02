@@ -30,8 +30,10 @@ longbridge news <SYMBOL> --format json
 | 10-Q            | Quarterly      | Interim financials, MD&A updates, legal proceedings         | Trend vs prior quarters        |
 | 8-K             | Ad hoc         | Material events: earnings, M&A, exec changes, defaults      | Immediate catalyst             |
 | Proxy (DEF 14A) | Annual         | Exec compensation, board composition, shareholder proposals | Governance quality             |
-| Form 4          | Within 2 days  | Insider buy/sell transactions (officers/directors)          | Insider sentiment signal       |
-| SC 13G/13D      | On crossing 5% | Large investor disclosures                                  | Block-holder moves             |
+| Form 4 | Generally two business days after a reportable transaction, subject to exceptions | Transaction codes, holdings and footnotes | Verify the transaction type before interpreting |
+| Schedule 13G/13D | Check the covered class, ownership above 5%, filer category and current deadline | Beneficial ownership and amendments | Ownership changes |
+
+Check [SEC Form 4 instructions](https://www.sec.gov/about/forms/form4.pdf) for timing exceptions. Search [EDGAR](https://www.sec.gov/edgar/search/) by issuer and CIK. Foreign private issuers may file Form 20-F and furnish Form 6-K. A domestic ticker search can miss these records.
 
 ## Workflow
 
@@ -70,7 +72,7 @@ longbridge news <SYMBOL> --format json
 ### Form 4
 
 - Filer: name and title
-- Transaction: buy vs sell, shares, price, date
+- Transaction code, shares, price if reported, date, and footnotes. Separate grants, exercises and withholding from open-market transactions.
 - Post-transaction ownership
 - Pattern: first purchase, cluster selling near highs, 10b5-1 plan flag
 
@@ -97,8 +99,8 @@ longbridge news <SYMBOL> --format json
 - New or escalated risks: {list}
 - Management tone: {cautious / neutral / optimistic}
 
-[Investment signal]
-{Bullish / Bearish / Neutral} — {1-sentence rationale}
+[Interpretation]
+{Evidence, uncertainty and alternative interpretations. Do not infer intent or recommend trades.}
 
 ⚠️ 以上分析仅供参考，不构成投资建议。/ 以上分析僅供參考，不構成投資建議。/ For reference only. Not investment advice.
 ```
@@ -110,4 +112,4 @@ longbridge news <SYMBOL> --format json
 | `command not found: longbridge` | 切换到 MCP；若不可用，请安装 longbridge-terminal | 切換至 MCP；若不可用，請安裝 longbridge-terminal | Fall back to MCP; if unavailable, install longbridge-terminal                   |
 | stderr `not logged in`          | 请执行 `longbridge auth login`                   | 請執行 `longbridge auth login`                   | Run `longbridge auth login`                                                     |
 | `filing` returns empty          | 暂无 SEC 申报数据；尝试 `longbridge news` 补充   | 暫無 SEC 申報數據；嘗試 `longbridge news` 補充   | No filing data available; try `longbridge news` as supplement                   |
-| Non-US symbol requested         | SEC 申报仅适用于美股；港股/A股请改用相应披露渠道 | SEC 申報僅適用於美股；港股/A股請改用相應披露渠道 | SEC filings are US-listed only; for HK/A-share use relevant disclosure channels |
+| Non-US symbol | 核查发行人、EDGAR和当地披露 | 核查發行人、EDGAR和當地披露 | Verify issuer, EDGAR coverage and home-market filings |

@@ -7,13 +7,14 @@
 // reason on screen (an error, a state).
 // Catalogue: ../catalog/ground.ts; props and recipe: references/library-grounds.md.
 import React from 'react';
-import { AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { localMedia } from '../../media';
+import { AbsoluteFill, Img, useCurrentFrame, useVideoConfig } from 'remotion';
 import { at as prog, ease } from '../../motion';
 
 export type PlateShape = { kind: 'rect' | 'circle' | 'pill'; x: number; y: number; w: number; h: number; at: number };
 
 /**
- * PhotoPlate: `src` is a file in public/ (`img/...`) or a URL; `shapes` are outlines in shares of the frame, each
+ * PhotoPlate: `src` is a file in public/ (`img/...`), `shapes` are outlines in shares of the frame, each
  * drawn from its `at`; `tint` multiplies a colour over the picture from `tint.at` (to `tint.until`), easing in and out
  * over `tint.fade` frames.
  */
@@ -34,7 +35,7 @@ export const PhotoPlate: React.FC<{
   const f = useCurrentFrame();
   const { width: W, height: H, fps } = useVideoConfig();
   const s = zoom + (push * Math.max(0, f - at)) / fps;
-  const url = /^(https?:|data:|\/)/.test(src) ? src : staticFile(src.startsWith('img/') ? src : `img/${src}`);
+  const url = localMedia(src.includes('/') ? src : `img/${src}`);
   const sw = Math.max(1, 1.5 * (H / 1080));
   // the re-grade eases in and out (smoothstep over `fade`, at least 8 f) so the light of the frame never jumps
   const fade = Math.max(8, tint?.fade ?? 10);

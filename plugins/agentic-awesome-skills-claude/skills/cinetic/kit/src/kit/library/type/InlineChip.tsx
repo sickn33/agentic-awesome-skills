@@ -6,7 +6,8 @@
 // Caution: the chip shows what the sentence names (a photo, a product, a face), never a decoration; one chip a line.
 // Catalogue: ../catalog/type.ts; props and recipe: references/library-type.md.
 import React from 'react';
-import { Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { localMedia } from '../../media';
+import { Img, useCurrentFrame, useVideoConfig } from 'remotion';
 import { fonts } from '../../fonts';
 import { ease, mix, at as prog } from '../../motion';
 import { useTextLayout } from '../../type';
@@ -49,6 +50,7 @@ export const InlineChip: React.FC<{
   const L = useTextLayout(text, style);
   const words = text.split(/\s+/).filter(Boolean);
   if (!L.ready || L.words.length < words.length || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!words[after]) return null;
   const shown = words.map((_, i) => frame >= (wordTimes?.[i] ?? -Infinity));
   if (!shown.some(Boolean)) return null;
   // chip size now: a sliver that opens, then an optional growth
@@ -81,7 +83,7 @@ export const InlineChip: React.FC<{
       )}
       {p >= 0 && (
         <div style={{ position: 'absolute', left: chipX, top: chipY, width: cw, height: ch, borderRadius: ch * 0.22, overflow: 'hidden', background: chip, boxShadow: `inset 0 0 0 1px rgba(0,0,0,0.06)` }}>
-          {typeof pic === 'string' ? <Img src={staticFile(pic)} style={{ position: 'absolute', left: '50%', top: '50%', width: Math.max(cw, ch * 1.6), height: Math.max(ch, cw / 1.6), objectFit: 'cover', transform: 'translate(-50%, -50%)' }} /> : pic}
+          {typeof pic === 'string' ? <Img src={localMedia(pic)} style={{ position: 'absolute', left: '50%', top: '50%', width: Math.max(cw, ch * 1.6), height: Math.max(ch, cw / 1.6), objectFit: 'cover', transform: 'translate(-50%, -50%)' }} /> : pic}
         </div>
       )}
     </div>

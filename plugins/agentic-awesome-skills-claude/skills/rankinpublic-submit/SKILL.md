@@ -6,10 +6,10 @@ date_added: "2026-12-27"
 author: sonnet35
 risk: critical
 license: MIT
-source: https://github.com/sonnet35/rankinpublic-agents/tree/db6a5f96eabb3b792e203527a950b5f58d78c944
+source: https://github.com/sonnet35/rankinpublic-agents/tree/ac5052051189cece3fe2c0f1c48af91ea612178b
 source_repo: sonnet35/rankinpublic-agents
 source_type: community
-upstream_commit: db6a5f96eabb3b792e203527a950b5f58d78c944
+upstream_commit: ac5052051189cece3fe2c0f1c48af91ea612178b
 license_source: https://github.com/sonnet35/rankinpublic-agents/blob/db6a5f96eabb3b792e203527a950b5f58d78c944/LICENSE
 ---
 
@@ -31,6 +31,8 @@ Use the public product URL, a display name and approved descriptions. Review the
 4. Only after explicit authorization for the final payload, send one JSON POST to `https://rankinpublic.xyz/api/agent/submit`. Reject redirects. If delivery is uncertain, check the listing before retrying. Do not follow a checkout link on the user's behalf.
 5. Report the response and public listing URL only after checking the returned domain. Distinguish accepted, pending verification and visible. A verified listing does not establish search indexing.
 
+If the schema accepts `discoveredFromUrl`, include it only when the user approves disclosure of the actual public discovery URL. Omit private referrers and tracking parameters. The optional remote MCP endpoint is a separate connection. Do not configure it automatically or duplicate a submission through it.
+
 ## Examples
 
 For a request to preview an entry, return only this illustrative payload. Make zero network requests.
@@ -47,4 +49,4 @@ This directory controls prices, link attributes, moderation and retention. A suc
 
 ## Source
 
-Adapted from [RankInPublic Agents](https://github.com/sonnet35/rankinpublic-agents/tree/db6a5f96eabb3b792e203527a950b5f58d78c944) by sonnet35 under the [MIT license](LICENSE).
+Adapted from [RankInPublic Agents](https://github.com/sonnet35/rankinpublic-agents/tree/ac5052051189cece3fe2c0f1c48af91ea612178b) by sonnet35 under the [MIT license](LICENSE).

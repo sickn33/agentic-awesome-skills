@@ -137,7 +137,7 @@ only. Caution: the serif for one role; no full stops on the lines.
 ### Folio
 
 Paper grey #E9E9E6 with a faint grid every 34 px (HairlineGrid at cell 0.031), Newsreader 500 statements at 100 px,
-giant words 220-380 px, corner brackets and handles in clay #C8553D, pictures full-bleed and square. Caution: only for
+giant words 220-380 px, corner brackets and handles in clay #B44832, pictures full-bleed and square. Caution: only for
 a brand that speaks in a serif; UI stays in Inter.
 
 ### Pixel
@@ -160,7 +160,7 @@ only as real interface.
 
 ### Frost
 
-A photograph or footage as the ground (PhotoPlate), frosted glass over it (16 % white, 20 px backdrop blur, 1 px rim
+A photograph or footage as the ground (PhotoPlate), frosted glass over it (80 % near-black, 20 px backdrop blur, 1 px rim
 at 30 %), pills 6 % of the height tall, panels radius 30 px, white Inter 500 at 64 px, a black round send button.
 Caution: only with a picture the user gave or the product's own that passes the
 [picture bar](motion/imagery.md#house-rules); the glass is real interface (an assistant's input, its answers), never a

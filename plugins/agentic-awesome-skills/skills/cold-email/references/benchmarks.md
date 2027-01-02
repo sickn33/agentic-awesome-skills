@@ -14,9 +14,9 @@ The percentages and vendor-attributed findings below are imported historical cla
 | Meeting booking rate       | 0.5–1%  | 1–2%   | 2.3%+     | Reachoutly               |
 | Bounce rate                | 7.5%    | <4%    | <2%       | Belkins                  |
 
-## Realistic Funnel Model
+## Illustrative Funnel Model
 
-500 emails → 100 opens (20%) → 25 replies (5%) → 8 positive replies (30%) → 4 meetings (50%) → 1 client (25% close). ~**0.2% end-to-end conversion** for average performers.
+Example with 500 delivered emails. There were 100 recorded opens (20% of deliveries) and 25 replies (5% of deliveries). Of the replies, 8 were positive (32%). Four positive replies led to meetings (50%) and one meeting led to a client (25%). This gives 0.2% end-to-end in this illustration.
 
 ## Performance Levers (ranked by impact)
 
@@ -30,7 +30,7 @@ The percentages and vendor-attributed findings below are imported historical cla
 
 ## Declining Effectiveness Trend
 
-Reply rates dropped from 7–8% (2020–2022) to 4–5.8% (2024–2025), ~15% YoY decline. Drivers: inbox saturation (10+ cold emails/week, 20% say none relevant), stricter anti-spam (Google's threshold: 0.1% complaints), AI email flood (more volume, less quality signal). Writing craft matters more, not less — gap between average and excellent is widening.
+Different datasets and time periods cannot establish a year-over-year decline or its cause. Compare matched audiences, eligibility rules and observation periods. Verify applicable provider requirements directly before considering a campaign.
 
 ## Response Rates by Seniority
 

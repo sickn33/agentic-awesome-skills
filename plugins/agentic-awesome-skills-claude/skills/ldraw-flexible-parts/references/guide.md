@@ -1,8 +1,16 @@
 # ldraw-flexible-parts
 
-## Hose between fittings (inline)
+## The working loop
 
-An inline flex placement goes in the same `steps` arrays as rigid parts:
+1. **Pick the family and fittings.** Run `./ldraw-agent flex types` and `./ldraw-agent flex guide TYPE`. Define the delivered poses and what must be checked: a curve, a fixed-length item and a moving circuit have different acceptance conditions.
+2. **Place the rigid hardware first:** mounts, shafts, retainers, plugs. Read local interfaces with `part PART` or `connectors MODEL --occurrence N`. Reserve the passage and end approaches before adding nearby bodywork.
+3. **Write the route** for one route or interacting group, with the geometric limits you need.
+4. **`review PLAN`:** checks constraints, synthesizes, measures, renders. Open the images.
+5. **Repair the reported span or fitting**, then recheck nearby routes. If two corrections leave the same defect, change the passage, loop or hardware orientation. Keep the last accepted route; no broad random parameter searches.
+
+## Hose between two fittings
+
+An inline flex placement goes into the same `steps` arrays as rigid parts:
 
 ```json
 {
@@ -17,13 +25,14 @@ An inline flex placement goes in the same `steps` arrays as rigid parts:
 }
 ```
 
-- `part PART` lists hose fittings under `hose_nozzles` (or `flex_ports`). Measured names: pump `2797c01-f1` (`outlet`), valve `4694c01-f1` (`upper`, `inlet`, `lower`), extended cylinder `74981-f2` (`base`, `rod`). The other ~60 pneumatic parts have `nozzle-0`, `nozzle-1`… from LDCad metadata. Names describe locations, not a verified circuit.
-- Pneumatic routes always run with at least `min_radius` 15 and `min_separation` 10 LDU; a plan may raise but not lower them. Without `lead`, an endpoint leaves its fitting straight for 22 LDU.
-- Pre-synthesis warnings: `flex.ports_face_away` (a fitting points away; the hose must loop) and `flex.ports_too_close` (closer than two bend radii plus the leads).
-- Escape hatches, only after inspection: `feature` instead of `port` for a library connector; `at` + `outward` (part-local) for a measured interface without metadata; optional `up`.
-- Endpoint directions point **out** of both fittings. Optional `via` points are in the containing section's frame: `[x,y,z]` or `{"at":[x,y,z],"direction":[dx,dy,dz],"up":[ux,uy,uz]}`. Waypoint directions follow travel. Flat cables need deliberate roll.
+- `part PART` lists hose fittings under `hose_nozzles` (or `flex_ports`). Measured names: pump `2797c01-f1` (`outlet`), valve `4694c01-f1` (`upper`, `inlet`, `lower`), extended cylinder `74981-f2` (`base`, `rod`). The other ~60 pneumatic parts have `nozzle-0`, `nozzle-1`… from LDCad metadata. Names are locations, not a verified circuit.
+- Pneumatic routes always run with at least `min_radius` 15 and `min_separation` 10 LDU; a plan may raise them, never lower them. An endpoint without `lead` leaves its fitting straight for 22 LDU.
+- Before synthesis: `flex.ports_face_away` when a fitting points away from the other end (the hose must loop); `flex.ports_too_close` when fittings are closer than two bend radii plus the leads.
+- Endpoint directions point **out** of both fittings. Optional `via` points are in the containing section's frame: `[x,y,z]` or `{"at":[x,y,z],"direction":[dx,dy,dz],"up":[ux,uy,uz]}`; waypoint directions follow travel. Flat cables need deliberate roll (`up`).
+- Use `feature` instead of `port` for an inspected library connector, or `at` + `outward` (part-local) for a measured interface without metadata. A generic pin is not a hose nozzle; nothing is inferred from appearance.
+- Hoses are not routed automatically; these limits and warnings are the aids.
 
-## Loop around mounted wheels (inline)
+## Loop around mounted wheels
 
 ```json
 {
@@ -33,171 +42,104 @@ An inline flex placement goes in the same `steps` arrays as rigid parts:
 }
 ```
 
-- The wheels are existing rigid placements with their real rotations; routing copies are hidden, so each wheel appears once in the BOM.
-- Interleave `{"control":"INSIDE"}`, `OUTSIDE` or `CROSS` when a studied layout needs it. **Do not append the first wheel to close the loop.**
-- Wheel planes and controls are checked before synthesis; link rotations stay rigid. Inspect closure and engagement yourself: output order is not traversal order and closure is not certified.
-- Supply shafts, bearings, spacers, retention and a supported return run. `examples/retained-chain-drive/model.plan.json` adds the bearings, spacers, stops and hand crank an isolated loop lacks.
+- The wheels are existing rigid placements with their real rotations; routing copies are hidden, so each wheel appears once in the BOM. Do not append the first wheel to close the loop.
+- Interleave `{"control":"INSIDE"}`, `OUTSIDE` or `CROSS` when a studied layout needs it. They affect routing only; they do not mount or align wheels.
+- Wheel planes and controls are checked before synthesis. Inspect closure and engagement yourself: output order is not loop order, and there is no automatic closure certification.
+- Supply shafts, bearings, spacers, retention and a supported return run.
 
-## Review
+## Choose the right kind of route
+
+| Family | What to author and inspect |
+|---|---|
+| Pneumatic tubing | pump/valve/tee/cylinder ports, straight departures, useful slack, separated lanes; seat the end sleeves; branch only at fittings |
+| Electrical leads | plugs, motors, batteries, junctions first; keep the flat cable's roll; leave connector and battery access |
+| Optical fibres | correct distributor and end fittings, guide cross section, ordered fan-out |
+| Flexible axles, Flex-System | rotating axle ends vs inner cable ends vs fixed outer guide supports; retention and travel space |
+| Ribbed/corrugated hoses | broad curves, correct end seats; inspect ring gaps and intersections |
+| String and rope | real anchors, sheaves, supported drum and hook; explicit slack; `STRING_BAND` uses wheel constraints |
+| Minifigure chain | real end links, plausible span; one complete chain is one BOM item |
+| Rubber bands, belts, moulded treads | coplanar mounted wheels, routing order, both loop runs; one posed item |
+| Rigid chain/tread links | compatible wheel/link family, closure seam, pitch, engagement, return-run clearance; each link stays separate |
+| Brick arcs | shape studies only; the straight BRICK_ARC fixture emits reflected bricks and fails rigid validation: do not bypass it |
+
+Aliases and nicknames are resolved by the installed definitions, never guessed. A wheel in the band table is not compatible with every belt or chain: use a demonstrated family pair.
+
+## Repair by diagnostic
+
+| Diagnostic or symptom | Action |
+|---|---|
+| Unknown method, ignored part, insufficient markers | `flex guide TYPE`; move rigid context outside SYNTH; use recognized constraints and exact aliases |
+| Hidden/source controls, synthesized input | restore the editable visible constraints |
+| Nonfinite, scaled, sheared or reflected constraint | recreate a proper rotation from directions |
+| Coincident markers | remove duplicates or shorten a lead that reaches the next waypoint |
+| Backward tangent / hairpin | check the final endpoint sign; choose the other side of the obstacle or a wider return |
+| Bend too tight | inspect the reported location; add space or change the approach (a midpoint can tighten it) |
+| Ribbed hose gaps | use a broader curve; rings ~5.5 LDU apart open gaps once neighbours turn more than ~7° |
+| Flat cable twists | keep deliberate roll/up, inspect plug orientation |
+| Pair/self intersection | change lane or loop at the reported crossing |
+| Wheel-plane mismatch | align effective wheel planes; rotate the complete mounted wheel |
+| No tangent / warning despite exit 0 | inspect wheel order, spacing, controls and radii; LSynth warnings are failures here |
+| Link gap, overlap, wrong engagement | verify wheel family and spacing; never stretch or mirror rigid links |
+| Stale asset report | rebuild from the saved source |
+| Material length changes between poses | add real slack or revise the layout |
+
+## Review the affected assembly
 
 ```sh
 ./ldraw-agent review output/machine.plan.json --section chain-drive.ldr --no-render
 ./ldraw-agent review output/machine.plan.json --views home front back top
 ```
 
-- Rigid parts resolve first; generated geometry goes in at the authored STEP. A rigid part cannot depend on flex geometry.
-- `validation.json` holds the source map, structural failures, route measurements and interaction checks; review copies constraints, MPDs and manifests into `flex/`.
-- Hoses are compared across module instances in the assembly frame. A tube radius enables conservative obstacle candidates (including fitting regions and holes): inspect the named candidates.
-- Start flex studies with `review --contacts none`; connectivity and material clearance are then not established and `physical_validity` stays `not_proven`.
-- Finish with a whole-model review. Scoped reviews exclude parent/sibling interfaces.
+- Rigid parts resolve first; a rigid part cannot depend on generated flex geometry. Scoped reviews exclude parent/sibling interfaces: finish with the whole-model review.
+- `validation.json` holds route measurements and interaction checks under `flex`; review copies constraints, MPDs and manifests into `flex/`. Inline hoses are compared across module instances; a tube radius also enables conservative obstacle candidates (boxes include holes: inspect, do not treat them as proven collisions).
+- Start flex studies with `review --contacts none`: bounds, source checks, previews and BOM still run, but connectivity and clearance are not established. `physical_validity` stays `not_proven`.
 
-## Choose the route by family
-
-| Family | What to author and inspect |
-| --- | --- |
-| Pneumatic tubing | Pump/valve/tee/cylinder ports, straight departures, useful slack, separated lanes. Seat the actual end sleeves. Branch only at actual fittings. |
-| Electrical leads | Plugs, motors, batteries and junctions first. Preserve the flat cable's roll; leave connector insertion and battery access. Check both branches of a light lead. |
-| Optical fibres | Correct distributor and end fittings, thin versus broad guide cross section, ordered fan-out. Missing legacy parts remain errors. |
-| Flexible axles and Flex-System | Distinguish rotating axle ends, inner cable ends and fixed outer guide supports. Provide actual retention and travel space. |
-| Ribbed/corrugated hoses | Broad curves and correct end seats. Inspect ring gaps and intersections, not just the centreline. Fixed segment counts do not certify stock length. |
-| String and rope | Actual anchors, sheaves, supported drum and hook. Author slack explicitly; respect grips and a chosen length. `STRING_BAND` uses wheel constraints. |
-| Minifigure chain | Real end links, alternating links and a plausible span. One complete chain remains one BOM item. |
-| Rubber bands/belts/moulded treads | Coplanar mounted wheels, correct routing order and both loop runs. The output is one posed item; size and tension need separate evidence. |
-| Rigid chain/tread links | Compatible wheel/link family, closure seam, pitch, engagement, supports and return-run clearance. Each link stays rigid and separate in the BOM. |
-| Brick arcs | Shape studies only. The installed BRICK_ARC fixture emits reflected bricks and fails rigid validation: do not bypass that failure. |
-
-Aliases are resolved by installed definitions, not guessed. A wheel in the global band table is not compatible with every belt or chain: use a demonstrated family pair.
-
-## Repair by diagnostic
-
-| Diagnostic or symptom | Action |
-| --- | --- |
-| Unknown method, ignored part, insufficient markers | Use `flex guide TYPE`; move rigid context outside SYNTH and use recognized constraints. Check exact aliases. |
-| Hidden/source controls, synthesized input | Restore the editable visible constraints. `SYNTH HIDE` hides output wheels; commented type-1 input is ignored. |
-| Nonfinite, scaled, sheared or reflected constraint | Recreate a proper rotation from directions. |
-| Coincident markers | Remove duplicates, or shorten a lead that reaches the next waypoint. A reversal needs a real loop. |
-| Backward tangent / hairpin | Check the final endpoint sign and the marked span. Choose the other side of the obstacle or a wider return. |
-| Bend too tight | Inspect the reported location. Increase space or change the approach; adding a midpoint can tighten the bend. |
-| Ribbed hose gaps | Rings sit ~5.5 LDU apart and gap once neighbours turn more than ~7°: use a broader curve. |
-| Flat cable twists | Keep deliberate roll/up directions, check plug orientation, remove needless twists. |
-| Pair/self intersection | Change lane or loop at the crossing. Pair checks include endpoint regions. |
-| Wheel-plane mismatch | Align effective wheel planes, including configured offsets; rotate the complete mounted wheel. |
-| No tangent / warning despite exit 0 | Inspect wheel order, spacing, controls and radii. The adapter treats LSynth warnings as failure. |
-| Link gap, overlap or wrong engagement | Verify wheel family and spacing, inspect the closure seam, change the layout. Never stretch or mirror links. |
-| Stale asset report | Rebuild from the saved source; source, output and definition hashes must match. |
-| Missing legacy geometry | Locate the correct part or make an explicit inspected substitution. |
-| Custom resolution / GHOST rejected | Default resolution only: `HOSE_RES`/`BAND_RES` and GHOST inputs are unsupported. |
-| Material length changes between poses | Add and account for real slack or revise the layout. |
-
-## Declared flexible assets
-
-Alternatively keep LSynth constraints in a separate file and declare them; `build` and `review` prepare them:
-
-```json
-{
-  "version": 1,
-  "author": "Your name",
-  "assets": [{"source": "hoses.ldr", "namespace": "my-hoses", "checks": {"min_radius": 15}}],
-  "sections": [{
-    "name": "machine.ldr",
-    "description": "Hose route study",
-    "steps": [[{"id": "hoses", "ref": "my-hoses.ldr", "colour": 4, "at": [0, 0, 0]}]]
-  }]
-}
-```
-
-- A single-section LDR source's root is `NAMESPACE.ldr`; MPD sources keep their FILE names. Use distinct namespaces.
-- `timeout` (seconds, default 90). `checks` accepts `min_radius`, `max_turn`, `tube_radius`, `min_separation`, `length`, `length_tolerance`, `block`, `obstacles`, `obstacle_section` (LDU; chosen limits, not material properties).
-- Cache: `.cache/flex-assets/` and `.cache/flex-synthesis/` (delete to discard). The current library and limits are checked every time.
-- Existing `"assets": ["hoses.mpd"]` entries stay portable without LSynth.
-
-### Constraint syntax
-
-```text
-0 SYNTH BEGIN TECHNIC_PNEUMATIC_HOSE_BEVELED 4
-1 4 -60 0 0 0 -1 0 1 0 0 0 0 1 LS01.dat
-1 4 0 -40 0 0 -1 0 1 0 0 0 0 1 LS01.dat
-1 4 60 0 0 0 -1 0 1 0 0 0 0 1 LS01.dat
-0 SYNTH END
-```
-
-- At least two visible constraints in path order. Each marker's local **−Y points along the path** (away from the start, into the end).
-- A band uses real pulley/wheel/gear placements (only parts under `band_constraints`) in loop order; `0 SYNTH INSIDE`, `OUTSIDE`, `CROSS` control wrap side. LSynth flattens a band into its first wheel's plane; `flex check` catches offsets first.
-- Explicit colour in each `SYNTH BEGIN`. Keep the original visible constraints (LSynth comments markers out in output). Blocks stay within one FILE section.
-
-### Python and CLI authoring
-
-```python
-from pathlib import Path
-from ldraw_tools.flex_authoring import Endpoint, Waypoint, document, hose
-
-# These coordinates are a geometry fixture. In a model use measured fittings.
-start = Endpoint((0, 0, 0), (1, 0, 0), lead=22, up=(0, 0, 1))
-end = Endpoint((140, -100, 0), (0, 1, 0), lead=22, up=(0, 0, 1))
-source = document(hose(start, end, via=[
-    Waypoint((80, 0, 0), (1, 0, 0), up=(0, 0, 1)),
-    Waypoint((140, -60, 0), (0, -1, 0), up=(0, 0, 1)),
-], name="valve-to-cylinder"))
-Path("output/my-hoses.ldr").write_bytes(source.encode())
-```
-
-```python
-from ldraw_tools.flex_authoring import band, document, placement
-
-source = document(band([
-    placement("4019.dat", (-60, 0, 0)),
-    placement("4019.dat", (60, 0, 0)),
-], method="TECHNIC_CHAIN_LINK", name="drive-chain", hide=True))
-```
-
-- `Endpoint.on_part(part_at, part_matrix, local_at, local_outward, lead=22)` for a measured interface; `Endpoint.from_feature(parts, part_code, feature_id, at=part_at, matrix=part_matrix, lead=22)` for a connector from `part`. Use the same placement variables as the rigid part.
-- `hide=True` when the rigid assembly already owns the wheels. An `up` vector parallel to travel is invalid. Never mix local and world frames in one block.
-- `corner_waypoints`, `return_waypoints`, `offset_waypoints` produce waypoint data; `jsonable()` puts it in a plan. Their control radius does not promise the synthesized radius.
+## Standalone routes and assets
 
 ```sh
+./ldraw-agent flex build examples/flex-basics/hose.ldr --output output/flex/hose.mpd
+./ldraw-agent review output/flex/hose.mpd --contacts none
 ./ldraw-agent flex hose --start 0 0 0 --start-direction 1 0 0 \
-  --end 160 0 0 --end-direction -1 0 0 --lead 22 \
-  --output output/lead.ldr
-./ldraw-agent flex build output/lead.ldr \
-  --min-radius 15 --tube-radius 5 --report output/lead-check.json
-./ldraw-agent review output/lead.mpd --contacts none
+  --end 160 0 0 --end-direction -1 0 0 --lead 22 --output output/lead.ldr
+./ldraw-agent flex build output/lead.ldr --min-radius 15 --tube-radius 5 --report output/lead-check.json
 ```
 
-`flex build` checks, synthesizes, measures, then publishes the MPD and `.manifest.json`; on any failure the previous MPD stays. `--force` replaces output after successful checks, `--no-cache` reruns the engine, `--timeout` bounds synthesis, `--namespace` sets the prefix. Place the returned `root` via `"assets": ["my-hose.mpd"]`. Regenerate after moving endpoints relative to each other. Never run `lsynth --install-parts`.
-
-## Check coverage
-
-- `flex check SOURCE`: control structure, recognized constraints, rotations, coincidence, tangent directions, band planes. It cannot prove a collision-free route.
-- `flex check SOURCE --asset ASSET.mpd`: measures generated placements (bend samples, segment turns, spacing, length for hoses; counts and bounds for bands). Lengths along segment origins are not stock lengths. `--length`/`--length-tolerance` set a geometric target.
-- `--min-radius`, `--max-turn`, `--tube-radius`, `--min-separation` add criteria. `--block N` checks one block against same-section neighbours. `--obstacles rigid.mpd --tube-radius R` (with `--obstacle-section NAME`) flags oriented-box candidates in the same frame: warnings to inspect, not proven collisions.
-- Exit 0: selected checks passed; 1: a check failed; 2: input/dependency/execution failure. Read `coverage` and `diagnostics`, not just `checks_passed`.
-- Continuous hoses, cables, bands and one-piece treads become **one posed embedded part per block**; Technic chain/tread links and BRICK_ARC bricks stay rigid placements. Posed parts have no verified connector metadata, stock length, tension or elasticity.
+- A raw hose source is visible `LS01.dat` markers inside `0 SYNTH BEGIN TECHNIC_PNEUMATIC_HOSE_BEVELED 4` … `0 SYNTH END`; each marker's local −Y points along the path. Keep the original constraints: synthesized output cannot reconstruct them.
+- `flex build` checks the source, synthesizes, measures and only then publishes the MPD and `.manifest.json`; `--force` replaces output after passing checks, `--no-cache` reruns the engine, `--timeout` bounds synthesis. Failures leave the previous MPD intact.
+- `flex check SOURCE` checks structure, rotations, markers, tangents and band planes; `--asset ASSET.mpd` measures the generated result (bend samples, segment turns, spacing, length). Add `--min-radius`, `--max-turn`, `--tube-radius`, `--min-separation`, `--length`, `--block N`, `--obstacles rigid.mpd`. Exit 0 = selected checks passed, 1 = a check failed, 2 = input/dependency failure. Read `coverage` and `diagnostics`, not just `checks_passed`.
+- Declare constraint files in a plan instead: `"assets": [{"source": "hoses.ldr", "namespace": "my-hoses", "checks": {"min_radius": 15}}]`, then place `my-hoses.ldr`. `timeout` defaults to 90 s. Regenerate after moving endpoints relative to each other.
+- Python helpers: `ldraw_tools.flex_authoring` (`Endpoint`, `Waypoint`, `hose`, `band`, `placement`, `document`; `Endpoint.on_part`, `Endpoint.from_feature`).
+- Generated assets embed their geometry and need no LSynth to open. Never run `lsynth --install-parts` for this workflow.
 
 ## Worked references
 
-| Example | Lesson |
-|---|---|
-| `examples/flex-basics/` (`hose.ldr`, `band.ldr`, `chain.ldr`) | Syntax, synthesis and BOM ownership only; no frames, length or engagement. `flex build examples/flex-basics/hose.ldr --output output/hose.mpd` |
-| `examples/pneumatic-press/named.plan.json` | Pump `2797c01-f1`, valve `4694c01-f1`, extended cylinder `74981-f2` on a portal frame, three `TECHNIC_PNEUMATIC_HOSE_BEVELED` hoses, nozzle references and mounting contracts. Measured: sleeves coaxial, min bend radius 16.9 (limit 15), tube distance ≥ 11.2 (limit 10). |
-| `examples/retained-chain-drive/` | Supported static chain loop: side rails, bearing caps, shaft spacers/stops, hand crank. Keep wheel spacing and mounting grid. |
-| `examples/workshop-machine/` | Complete integration: trestles, workbench, retained chain module under a portal-mounted cylinder, pump/valve pads, three hoses; every child reviewed alone and in its parent. |
+| Example | What it teaches | Limits |
+|---|---|---|
+| `examples/flex-basics/` (`hose.ldr`, `band.ldr`, `chain.ldr`) | syntax, synthesis and BOM ownership | no frames; no stock length, tension or engagement |
+| `examples/pneumatic-press/` | portal frame with pump `2797c01-f1`, valve `4694c01-f1`, extended cylinder `74981-f2` and three fitted hoses | pressure, circuit, stock length and loaded travel untested |
+| `examples/retained-chain-drive/` | supported chain loop: side rails, bearing caps, shaft spacers/stops, hand crank | no running tension or wear test |
+| `examples/workshop-machine/` | complete integration: trestles, bonded bench, chain module under a portal-mounted cylinder, pump/valve pads, three hoses | cargo transport and hose slack across travel untested |
+
+The press's canonical source is `named.plan.json` (nozzle references and mounting contracts):
 
 ```sh
 cp examples/pneumatic-press/named.plan.json output/press.plan.json
 ./ldraw-agent review output/press.plan.json --views home front back top
 ```
 
-The press shows the hose recipe: first marker on the nozzle base pointing out, a second 22 LDU further out so the hose runs straight before bending, optional waypoints, then the mirror at the target. Moving a fitting away from its supports fails its required joint even if the hose follows. Its first attempt failed with ribbed hose turning 36–56° between rings: always check bend radius.
+Its measured result: six end sleeves exactly coaxial on their nozzles; minimum bend radius 16.9 LDU (limit 15), no segment turn above 5.6°; tube-to-tube distance ≥ 11.2 LDU (limit 10). The valve's three nozzles sit 11–22 LDU apart, so its hoses leave side by side. Moving a fitting away from its supports fails its required joint even if the hose follows. A first attempt with ribbed hose broke visibly (36–56° between rings): check the bend radius on every route.
 
-For multiple poses, keep part identities and required lengths, regenerate each pose and inspect extremes plus intermediates. A sampled sweep is not proof of motion. If lengths, space or connections cannot be established, report the construction as unresolved rather than dropping features or relaxing checks.
+## Complete the rigid construction
+
+A loop needs a carrier with bearings, spacers, retainers and a supported return run; a cable needs real end anchors; a hose needs matching fittings and accessible controls. Keep a clear assembly order and clearance for the delivered pose. For multiple poses, keep physical identities and lengths, regenerate each pose and inspect extremes: a sampled sequence of curves is not proof of one hose moving. If lengths, space or connections cannot be established, report the construction as unresolved; never drop requested features or relax checks to pass.
 
 ## Source docs
 
-Verbatim copies, for details not covered above:
+Additional documentation in the pinned upstream tree:
 
-- [docs/agent/guides/flex.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/references/docs-agent-guides-flex.md)
-- [docs/agent/reference/flex.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/references/docs-agent-reference-flex.md)
-- [examples/flex-basics/README.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/references/examples-flex-basics-README.md)
-- [examples/pneumatic-press/README.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/references/examples-pneumatic-press-README.md)
-- [examples/retained-chain-drive/README.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/references/examples-retained-chain-drive-README.md)
-- [examples/workshop-machine/README.md](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/references/examples-workshop-machine-README.md)
+- [docs/agent/guides/flex.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/flexible-parts/references/docs-agent-guides-flex.md)
+- [docs/agent/reference/flex.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/flexible-parts/references/docs-agent-reference-flex.md)
+- [examples/flex-basics/README.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/flexible-parts/references/examples-flex-basics-README.md)
+- [examples/pneumatic-press/README.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/flexible-parts/references/examples-pneumatic-press-README.md)
+- [examples/retained-chain-drive/README.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/flexible-parts/references/examples-retained-chain-drive-README.md)
+- [examples/workshop-machine/README.md](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/flexible-parts/references/examples-workshop-machine-README.md)

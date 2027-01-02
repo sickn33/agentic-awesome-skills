@@ -93,25 +93,38 @@ const takePhoto = async () => {
 // @aparajita/capacitor-secure-storage, Ionic Identity Vault, or an
 // equivalent Android Keystore-backed plugin.
 const saveToken = async (token: string) => {
-  await SecureStorage.set({ key: 'auth_token', value: token });
+  await SecureStorage.set('auth_token', token, false);
 };
 
 const getToken = async (): Promise<string | null> => {
-  const { value } = await SecureStorage.get({ key: 'auth_token' });
-  return value;
+  const value = await SecureStorage.get('auth_token', false);
+  return typeof value === 'string' ? value : null;
 };
 
 // Push notifications
+// Start once after opt-in. The owner calls the returned cleanup on teardown.
 const initPush = async () => {
   const permission = await PushNotifications.requestPermissions();
-  if (permission.receive === 'granted') {
-    await PushNotifications.register();
-  }
-  PushNotifications.addListener('registration', () => {
-    console.log('Push registration succeeded');
+  if (permission.receive !== 'granted') return async () => {};
+  const success = await PushNotifications.addListener('registration', () => {
+    console.info('Push registration succeeded');
   });
+  const listeners = [success];
+  const cleanup = async () => { await Promise.all(listeners.map(h => h.remove())); };
+  try {
+    listeners.push(await PushNotifications.addListener('registrationError', () => {
+      console.warn('Push registration failed');
+    }));
+    await PushNotifications.register();
+    return cleanup;
+  } catch (error) {
+    await cleanup();
+    throw error;
+  }
 };
 ```
+
+Use these [secure storage methods](https://github.com/aparajita/capacitor-secure-storage/blob/main/src/definitions.ts) only on a verified native implementation. Never fall back to browser storage for credentials. [Register push listeners](https://capacitorjs.com/docs/apis/push-notifications) before registration and remove them when finished.
 
 ## Performance Best Practices
 
@@ -120,7 +133,7 @@ const initPush = async () => {
 - Lazy-load routes with React.lazy / dynamic imports
 - Avoid `setTimeout`/`setInterval` for animations; use CSS transitions
 - Use `@ionic/react` components — they handle mobile-specific touch handling
-- Ionic virtual scroll for long lists
+- Use a supported [framework virtualization library](https://ionicframework.com/docs/react/virtual-scroll) for long lists
 
 ## Build & Deploy
 
@@ -146,7 +159,7 @@ cd android && ./gradlew bundleRelease
 class MyPlugin : Plugin() {
     @PluginMethod
     fun doNativeWork(call: PluginCall) {
-        val value = call.getString("input") ?: return call.reject("No input")
+        val value = call.getString("input") ?: run { call.reject("No input"); return }
         // Do native work
         val result = JSObject()
         result.put("output", "processed: $value")
@@ -154,6 +167,9 @@ class MyPlugin : Plugin() {
     }
 }
 
+```
+
+```typescript
 // TypeScript usage
 import { registerPlugin } from '@capacitor/core';
 const MyPlugin = registerPlugin<{ doNativeWork: (opts: { input: string }) => Promise<{ output: string }> }>('MyPlugin');

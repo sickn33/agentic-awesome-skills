@@ -100,11 +100,11 @@ Find a move by what it does, then open its section. File order: plan, look, soun
   - [The motion pass](taste.md#the-motion-pass)
   - [Bug passes](taste.md#bug-passes)
 
-## [type.md](type.md): Type: how a film sets its words
+## [type.md](type.md) · Type for a product film
 
 - [1. One sans voice](type.md#1-one-sans-voice)
 - [2. Size by word count](type.md#2-size-by-word-count)
-- [3. One spectacle size in a film](type.md#3-one-spectacle-size-in-a-film)
+- [3. Scale through the subject](type.md#3-scale-through-the-subject)
 - [4. Weight](type.md#4-weight)
 - [5. Tracking by size](type.md#5-tracking-by-size)
 - [6. Sentence case](type.md#6-sentence-case)
@@ -112,11 +112,11 @@ Find a move by what it does, then open its section. File order: plan, look, soun
   - [Over a busy photograph](type.md#over-a-busy-photograph)
 - [8. Few words, built](type.md#8-few-words-built)
 - [9. Emphasis by colour](type.md#9-emphasis-by-colour)
-- [10. Serif only with a reason](type.md#10-serif-only-with-a-reason)
+- [10. Sans throughout](type.md#10-sans-throughout)
 - [11. No eyebrows, no kickers](type.md#11-no-eyebrows-no-kickers)
 - [12. Labels, figures and mono](type.md#12-labels-figures-and-mono)
 - [13. In code](type.md#13-in-code)
-- [Tells: what makes type look generated](type.md#tells-what-makes-type-look-generated)
+- [Review the copy](type.md#review-the-copy)
 
 ## [sound-design.md](sound-design.md): Sound design: placing sound on picture
 

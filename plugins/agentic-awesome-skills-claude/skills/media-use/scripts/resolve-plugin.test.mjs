@@ -14,7 +14,7 @@ test(
     const dir = mkdtempSync(join(tmpdir(), "hf-resolve-plugin-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(join(dir, "lib"));
-    for (const file of ["resolve.mjs", "lib/npx-sync.mjs"]) {
+    for (const file of ["resolve.mjs", "lib/npx-sync.mjs", "lib/local-path.mjs", "lib/credit-limit.mjs"]) {
       copyFileSync(fileURLToPath(new URL(file, import.meta.url)), join(dir, file));
     }
     writeFileSync(
@@ -34,7 +34,7 @@ test(
     });
     assert.equal(result.status, 7, result.stderr);
     assert.deepEqual(JSON.parse(result.stdout), {
-      args: ["--no-install", "hyperframes@1.2.3", "media-use", "resolve", "--intent", "a & b"],
+      args: ["--no-install", "hyperframes@1.2.3", "media-use", "resolve", "--intent", "a & b", "--local-only"],
       skip: "1",
     });
   },
@@ -46,7 +46,7 @@ test("a neighboring project cannot replace the CLI", { skip: process.platform ==
   const scripts = join(root, "skills/media-use/scripts");
   mkdirSync(join(scripts, "lib"), { recursive: true });
   mkdirSync(join(root, "packages/cli/dist"), { recursive: true });
-  for (const file of ["resolve.mjs", "lib/npx-sync.mjs"]) {
+  for (const file of ["resolve.mjs", "lib/npx-sync.mjs", "lib/local-path.mjs", "lib/credit-limit.mjs"]) {
     copyFileSync(fileURLToPath(new URL(file, import.meta.url)), join(scripts, file));
   }
   writeFileSync(join(root, "packages/cli/dist/cli.js"), 'console.log("local-cli");');
@@ -68,10 +68,10 @@ test("a neighboring project cannot replace the CLI", { skip: process.platform ==
 test('standalone resolver uses the pinned CLI and suppresses skill refresh', {skip:process.platform==='win32'}, (t) => {
   const dir = mkdtempSync(join(tmpdir(),'aas-resolve-standalone-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true})); mkdirSync(join(dir,'lib'));
-  for (const file of ['resolve.mjs','lib/npx-sync.mjs']) copyFileSync(fileURLToPath(new URL(file,import.meta.url)),join(dir,file));
+  for (const file of ['resolve.mjs','lib/npx-sync.mjs','lib/local-path.mjs','lib/credit-limit.mjs']) copyFileSync(fileURLToPath(new URL(file,import.meta.url)),join(dir,file));
   writeFileSync(join(dir,'npx'), `#!${process.execPath}\nconsole.log(JSON.stringify({args:process.argv.slice(2),skip:process.env.HYPERFRAMES_SKIP_SKILLS}));`,{mode:0o755});
   const r=spawnSync(process.execPath,[join(dir,'resolve.mjs'),'--intent','a & b'],{cwd:dir,encoding:'utf8',env:{...process.env,PATH:`${dir}${delimiter}${process.env.PATH}`,HYPERFRAMES_PLUGIN_VERSION:''}});
-  assert.equal(r.status,0,r.stderr); assert.deepEqual(JSON.parse(r.stdout),{args:['--no-install','hyperframes@0.8.226','media-use','resolve','--intent','a & b'],skip:'1'});
+  assert.equal(r.status,0,r.stderr); assert.deepEqual(JSON.parse(r.stdout),{args:['--no-install','hyperframes@0.8.226','media-use','resolve','--intent','a & b','--local-only'],skip:'1'});
 });
 
 test(
@@ -81,7 +81,7 @@ test(
     const dir = mkdtempSync(join(tmpdir(), "hf-resolve-plugin-fetch-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(join(dir, "lib"));
-    for (const file of ["resolve.mjs", "lib/npx-sync.mjs"]) {
+    for (const file of ["resolve.mjs", "lib/npx-sync.mjs", "lib/local-path.mjs", "lib/credit-limit.mjs"]) {
       copyFileSync(fileURLToPath(new URL(file, import.meta.url)), join(dir, file));
     }
     writeFileSync(
@@ -107,6 +107,7 @@ test(
       "resolve",
       "--intent",
       "x",
+      "--local-only",
     ]);
   },
 );

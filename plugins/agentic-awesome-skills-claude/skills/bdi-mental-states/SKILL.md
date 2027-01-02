@@ -148,6 +148,8 @@ Mental entities link to supporting evidence for traceable reasoning:
 
 ## Temporal Dimensions
 
+Record when a fact applied and when the agent learned it. For example, a closure effective at 08:30 but reported at 08:40 can explain a revised route without making an 08:35 choice irrational. Preserve the earlier belief and its evidence. Missing closure data leaves the route status unknown. Replay both decisions locally before considering any action.
+
 Mental states persist over bounded time periods:
 
 ```turtle

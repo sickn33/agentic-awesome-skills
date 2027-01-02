@@ -34,11 +34,11 @@ longbridge kline <SYMBOL> --period day --count 252 --format json
 | Pearson ρ matrix | 皮尔森相关矩阵 | 皮爾森相關矩陣 | Pearson correlation matrix |
 | Spearman ρ       | 斯皮尔曼相关   | 斯皮爾曼相關   | Spearman correlation       |
 | Rolling 60d corr | 60日滚动相关   | 60日滾動相關   | 60-day rolling correlation |
-| ADF p-value      | 协整 p 值      | 協整 p 值      | ADF p-value                |
+| Engle-Granger p-value | 协整 p 值 | 協整 p 值 | Engle-Granger p-value                |
 | Half-life        | 半衰期（天）   | 半衰期（天）   | Half-life (days)           |
 | Cluster          | 相关聚类       | 相關聚類       | Correlation cluster        |
 
-Present: (1) full correlation matrix table with colour coding (high ≥ 0.8 = red, low ≤ 0.2 = green); (2) rolling-correlation narrative; (3) cointegration results if relevant; (4) portfolio implication note. Cite **Longbridge Securities** / **数据来源：长桥证券** / **數據來源：長橋證券**.
+Present: (1) full correlation matrix table with signed coefficients and textual magnitude labels (high absolute value > 0.8, low < 0.2); (2) rolling-correlation narrative; (3) cointegration results if relevant; (4) portfolio implication note. Cite **Longbridge Securities** / **数据来源：长桥证券** / **數據來源：長橋證券**.
 
 ## Error handling
 
@@ -48,4 +48,4 @@ Present: (1) full correlation matrix table with colour coding (high ≥ 0.8 = re
 | `not logged in` / `unauthorized` | 请运行 `longbridge auth login`            | 請執行 `longbridge auth login`            | Run `longbridge auth login`                     |
 | Only 1 symbol provided           | 至少需要2个标的才能计算相关性             | 至少需要2個標的                           | Need at least 2 symbols                         |
 | > 10 symbols                     | 最多支持10个标的，请精简列表              | 最多支持10個標的                          | Max 10 symbols; please reduce list              |
-| Other stderr                     | 直接显示原始错误                          | 直接顯示原始錯誤                          | Surface verbatim                                |
+| Other stderr | 脱敏后概述 | 去識別後摘要 | Summarize after removing secrets and private account information. |

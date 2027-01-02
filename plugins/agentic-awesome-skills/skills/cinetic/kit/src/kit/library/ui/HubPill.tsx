@@ -11,7 +11,7 @@ import React from 'react';
 import { useVideoConfig } from 'remotion';
 import { Icon } from '../../icons';
 import { at, clamp, ease, mix, springAt, springs } from '../../motion';
-import { useTextWidth } from '../../type';
+import { useTextWidths } from '../../type';
 import { type Look, useUiFrame, withPace } from './_shared';
 
 export type HubTile = {
@@ -58,7 +58,7 @@ const HubPillInner: React.FC<{
   const T: number[] = [];
   for (let i = 0; i < words.length; i++) T.push(i === 0 ? start : T[i - 1] + (every[Math.min(i - 1, every.length - 1)] ?? 9));
   // widths of every prefix of the line, measured in the real face
-  const widths = words.map((_, i) => useTextWidth(words.slice(0, i + 1).join(' '), style));
+  const widths = useTextWidths(words.map((_, i) => ({ text: words.slice(0, i + 1).join(' '), style })));
   const shown = T.filter((t) => frame >= t).length;
   if (shown === 0) return null;
   // the pill's width steps to its new text on each word's frame (most of it on that frame, settled two later)

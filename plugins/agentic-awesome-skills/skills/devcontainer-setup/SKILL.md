@@ -6,9 +6,11 @@ source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-03-06
 license: CC-BY-SA-4.0
 license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
-license_attribution: "Adapted for AAS from trailofbits/skills. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md. The legacy Vibeship source label is incorrect. The guide and support files are from Trail of Bits. CC-BY-SA-4.0 for the support files listed in UPSTREAM-NOTICE.md"
+license_attribution: "Adapted for AAS from trailofbits/skills. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md. The legacy Vibeship source label is incorrect. The guide and support files are from Trail of Bits. AAS revised the setup, version checks and handling of mounts. CC-BY-SA-4.0 for the support files listed in UPSTREAM-NOTICE.md"
 ---
 ## Bundled upstream support
+
+This guide adapts [Trail of Bits’ original guide](https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md) under CC-BY-SA-4.0. The historical Vibeship and Apache label in the source field is incorrect. Preserve the Trail of Bits attribution and share-alike terms.
 
 Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](UPSTREAM-NOTICE.md) for their pinned sources, licenses, hashes, and import changes.
 
@@ -32,6 +34,8 @@ Draft a development container from the project requirements. Verify the base ima
 This tracked bundle includes the two references and their CC-BY-SA-4.0 notice/license, but no resources directory, Dockerfile, devcontainer.json, post_install.py, .zshrc or install.sh. The workflow below describes an upstream design, not runnable bundled automation. Stop that template-copy/helper path when files are absent. Draft a minimal reviewed configuration from the project requirements or use a separately reviewed immutable upstream source; do not execute an invented helper or automatically install plugins. Preserve existing configuration and lockfiles.
 
 Devcontainers execute image/feature/lifecycle/build code and mount host files; they are not a strong boundary for hostile repositories by default. Avoid Docker socket, host credentials, privileged mode and NET_ADMIN. Agent-writable firewall rules are not an independent network boundary. Scope persistent volumes per project/user and consider retained credentials. Install/configuration/marketplace changes require authorization. Validate from a disposable trusted checkout before opening an untrusted project.
+
+Review the effective mounts and environment before starting the container. Mount the reviewed `.devcontainer/` read-only at the actual workspace path and check for a second writable alias. Check whether bubblewrap and socat are available and whether sandboxing is active. Their presence alone proves no isolation. Remove automatic forwarding of `CLAUDE_CODE_OAUTH_TOKEN` and `ANTHROPIC_API_KEY` from `remoteEnv`. Do not expose host secrets, home configuration or shared credential volumes to build and lifecycle code.
 
 ## Workflow
 
@@ -63,7 +67,7 @@ Check in order (use first match):
 4. `go.mod` → module path (last segment after `/`)
 5. Directory name as fallback
 
-Convert to slug: lowercase, replace spaces/underscores with hyphens.
+Treat manifest values as data. Replace runs outside lowercase ASCII letters and digits with a single hyphen after lowercasing. Strip leading and trailing hyphens. Reject empty or colliding slugs. Serialize JSON without raw string substitution.
 
 ### Detect Language Stack
 
@@ -114,17 +118,20 @@ The historical upstream design describes these tools. Check the actual image bef
 
 ## Language-Specific Sections
 
+Feature tags below show the major release line and can change. Select a reviewed version and verify the resolved artifact before building. Use the project toolchain constraints for runtime versions and omit any unverified feature.
+
 ### Python Projects
 
 **Detection:** `pyproject.toml`, `requirements.txt`, `setup.py`, or `*.py` files
 
 **Dockerfile additions:**
 
-If uv is available, choose a Python version compatible with `pyproject.toml`. Replace the placeholder before using this Dockerfile fragment:
+If uv is available, choose a Python version compatible with `pyproject.toml`. Supply the approved version via the PYTHON_VERSION build argument and check that the resulting interpreter is available to the non-root runtime user.
 
 ```dockerfile
 # Install Python via uv (fast binary download, not source compilation)
-RUN uv python install <version> --default
+ARG PYTHON_VERSION
+RUN test -n "$PYTHON_VERSION" && uv python install "$PYTHON_VERSION" --default
 ```
 
 **devcontainer.json extensions:**
@@ -230,10 +237,7 @@ If `Cargo.lock` exists, use locked builds:
 ```
 cargo build --locked
 ```
-If no lockfile, use standard build:
-```
-cargo build
-```
+Without a lockfile, leave automatic dependency resolution unset until authorized.
 
 ---
 
@@ -246,7 +250,7 @@ cargo build
 ```json
 {
   "ghcr.io/devcontainers/features/go:1": {
-    "version": "latest"
+    "version": "{{APPROVED_GO_VERSION}}"
   }
 }
 ```
@@ -297,9 +301,9 @@ Pattern for new mounts in `devcontainer.json`:
 }
 ```
 
-Common additions:
-- `source={{PROJECT_SLUG}}-cargo-${devcontainerId},target=/home/vscode/.cargo,type=volume` (Rust)
-- `source={{PROJECT_SLUG}}-go-${devcontainerId},target=/home/vscode/go,type=volume` (Go)
+Only use the following examples if the container actually has this user and home directory. Avoid persisting credentials and executables. Verify all mounted paths and effective permissions.
+- `source={{PROJECT_SLUG}}-cargo-${devcontainerId},target=/home/vscode/.cargo/registry,type=volume` (Rust)
+- `source={{PROJECT_SLUG}}-go-${devcontainerId},target=/home/vscode/go/pkg/mod,type=volume` (Go)
 
 ---
 
@@ -316,7 +320,7 @@ Before presenting files to the user, verify:
 1. All `{{PROJECT_NAME}}` placeholders are replaced with the human-readable name
 2. All `{{PROJECT_SLUG}}` placeholders are replaced with the slugified name
 3. JSON syntax is valid in `devcontainer.json` (no trailing commas, proper nesting)
-4. Language-specific extensions are added for all detected languages
+4. Only approved language extensions are included. Replace any Go version placeholder using the reviewed toolchain version.
 5. Any lifecycle command uses available tools and approved files. Resolve template placeholders while preserving runtime variables such as `${devcontainerId}`.
 
 ---

@@ -24,6 +24,8 @@ Collect the intended use, organization type, team size, deployment model and whe
 
 ## How It Works
 
+If a license has already been purchased, distinguish the public project license key from account secrets. Ask whether the owner wants a separate configuration change. Keep keys out of the intake record and leave the project untouched.
+
 1. Separate the framework terms from asset rights and hosting charges. Match each question to the current terms at https://www.remotion.dev/license and record the date and applicable wording if available.
 2. Return a table of fact, relevant clause and unresolved question. If a team definition or exception is unclear, draft a question for the vendor and leave the status unresolved.
 
@@ -45,4 +47,4 @@ Use supplied examples or an authorized local project in read-only mode. Return a
 
 ## Sources and related skills
 
-[Project reference at a fixed revision](https://github.com/remotion-dev/skills/tree/5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a/skills/remotion-license)
+[Project reference at a fixed revision](https://github.com/remotion-dev/skills/tree/82b4a2d87e24bab5384976b91a8aa2ed3da4162a/skills/remotion-license)

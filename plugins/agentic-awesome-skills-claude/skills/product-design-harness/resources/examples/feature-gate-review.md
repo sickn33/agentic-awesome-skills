@@ -59,18 +59,14 @@
 | Human-owned decision | Risk |
 | Trade-off | Delay automation to protect data correctness and learn the actual reporting job. |
 | Execution boundary | Do not build scheduled export yet. Create a static report mock and test workflow fit. |
-| Next smallest action | Run five workflow interviews and one static report test. |
+| Next smallest action | Assess one synthetic report against the documented weekly workflow. |
 
 This is a `verify` result. The allowed work is the proof step, not a context
 pack or implementation handoff.
 
 ## Handoff Boundary
 
-Execution may create:
-
-- one static report sample
-- interview guide
-- evidence table
+Within existing user authorization, use one static synthetic report and record gaps in an evidence table. Any interviews require separate authorization.
 
 Execution must not create:
 

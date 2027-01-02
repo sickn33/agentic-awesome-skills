@@ -1,6 +1,8 @@
 # Dynamic Caption Techniques
 
-You are here because SKILL.md told you to read this file before writing animation code. Pick your technique combination from the table below based on the energy level you detected from the transcript, then implement using standard GSAP patterns.
+Start with readable, still captions. Offer a separate reduced-motion version
+when adding motion. Avoid flashing, rapid alternation and effects that obscure
+the words. These optional variations depend on the audience and edit.
 
 ## Technique Selection by Energy
 
@@ -12,17 +14,17 @@ You are here because SKILL.md told you to read this file before writing animatio
 | Medium-low   | Karaoke (minimal scale change)        | Fade                | Single style, vary ease per group         |
 | Low          | Karaoke (warm tones, slow transition) | Collapse            | Alternate every 4 groups                  |
 
-**All energy levels use karaoke highlight as the baseline.** The difference is intensity — high energy gets accent color + glow + 15% scale pop on active words, low energy gets a gentle white shift with 3% scale.
+For a karaoke effect, emphasize the active word with weight or an underline.
+Avoid relying on color alone. Use one consistent marker for key terms.
 
-**Emphasis words always break the pattern.** When a word is flagged as emphasis (emotional keyword, ALL CAPS, brand name), give it a stronger animation than surrounding words (larger scale, accent color, overshoot ease). This creates contrast.
+## Audio-Reactive Captions
 
-**Marker highlight modes add a visual layer on top of karaoke.** For emphasis words that need more than color/scale, add a marker-style effect: highlight sweep, circle, burst, scribble, or sketchout (search the registry, `/hyperframes-registry`). Match mode to energy: burst for hype, circle for key terms, highlight for standard, scribble for subtle.
+Use audio modulation only when requested and the edit supports it. Validate
+each group has a positive duration and is inside the clip. Check that the
+bands are finite and normalized between 0 and 1 and the frame rate matches
+the source data. Use a separate inner element if the exit affects scale.
 
-## Audio-Reactive Captions (Mandatory for Music)
-
-**If the source audio is music (vocals over instrumentation, beats, any musical content), you MUST extract audio data and add audio-reactive animations.** This is not optional — music without audio reactivity looks disconnected. Even low-energy ballads get subtle bass pulse and treble glow.
-
-No special wiring is needed. The group loop already iterates over every caption group to build entrance, karaoke, and exit tweens. At that point, read the audio data for each group's time range and use it to modulate the group's animation intensity with regular GSAP tweens.
+ The group loop already iterates over every caption group to build entrance, karaoke, and exit tweens. At that point, read the audio data for each group's time range and use it to modulate the group's animation intensity with regular GSAP tweens.
 
 ```js
 // Load audio data inline (same pattern as TRANSCRIPT)
@@ -34,7 +36,7 @@ GROUPS.forEach(function (group, gi) {
 
   // Read peak energy for this group's time range
   var startFrame = Math.floor(group.start * AUDIO.fps);
-  var endFrame = Math.min(Math.floor(group.end * AUDIO.fps), AUDIO.totalFrames - 1);
+  var endFrame = Math.min(Math.ceil(group.end * AUDIO.fps) - 1, AUDIO.totalFrames - 1);
   var peakBass = 0;
   var peakTreble = 0;
   for (var f = startFrame; f <= endFrame; f++) {
@@ -51,14 +53,14 @@ GROUPS.forEach(function (group, gi) {
       scale: 1 + peakBass * 0.06,
       textShadow:
         "0 0 " + Math.round(peakTreble * 12) + "px rgba(255,255,255," + peakTreble * 0.4 + ")",
-      duration: 0.3,
+      duration: Math.min(0.3, (group.end - group.start) / 2),
       ease: "power2.out",
     },
     group.start,
   );
 
   // Reset at exit so audio-driven values don't persist
-  tl.set(groupEl, { scale: 1, textShadow: "none" }, group.end - 0.15);
+  tl.set(groupEl, { scale: 1, textShadow: "none", opacity: 0, visibility: "hidden" }, group.end);
 });
 ```
 
@@ -69,12 +71,12 @@ Keep audio reactivity subtle — 3-6% scale variation and soft glow. Heavy pulsi
 To generate the audio data file:
 
 ```bash
-python3 <SKILL_DIR>/audio/scripts/extract-audio-data.py audio.mp3 --fps 30 --bands 8 -o audio-data.json
+python3 "<SKILL_DIR>/audio/scripts/extract-audio-data.py" audio.mp3 --fps 30 --bands 8 -o audio-data.json
 ```
 
 ## Combining Techniques
 
-Don't use the same highlight animation on every group — cycle through styles using the group index. Don't combine multiple competing animations on the same word at the same timestamp. Vary techniques across groups to match the content's pace changes.
+Don't combine multiple competing animations on the same word at the same timestamp. Vary techniques across groups to match the content's pace changes.
 
 **Marker highlight effects** layer well with karaoke — use karaoke for the word-by-word reveal, then add a marker effect on emphasis words only. For example: karaoke highlights each word in white, but brand names get a yellow highlight sweep and stats get a red circle. Cycle marker modes across groups for visual variety.
 

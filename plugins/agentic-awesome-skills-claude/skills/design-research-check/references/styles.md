@@ -19,9 +19,9 @@ Find the entry by searching the **Words** lines for the user's words, and read t
 5. **Blend honestly.** Two genres can share a page only if one is the structure and the other is detail ("Swiss grid,
    risograph colour"). Write which is which in the art-direction card. Three genres is a collage.
 6. **Keep the checks.** A genre never excuses low contrast, unreadable type, missing labels or hidden content.
-   Period-correct is not a waiver: a brutalist page still needs 4.5:1 text and a visible focus ring.
+   Avoid flashes, provide pause controls for automatic motion and a still alternative for reduced motion. For example, a brutalist page still needs 4.5:1 text and a visible focus ring.
 
-Fonts named here are free stand-ins (Google Fonts unless marked) chosen for character, not exact revivals. Say
+Font names are suggestions. Verify individual licences and permitted platforms before embedding any font. Say
 "stand-in" in the spec. If the brand owns a licensed face, use it.
 
 ---
@@ -105,7 +105,7 @@ Fonts named here are free stand-ins (Google Fonts unless marked) chosen for char
 - **Reads as:** lettering that fills and warps to a shape, vibrating complementary colours.
 - **Type:** swelling display lettering (Shrikhand, Monoton for accents); for body, a plain grotesk so it stays readable.
 - **Grid:** centred, filled to the edges, letterforms as the composition.
-- **Colour:** complementary pairs at equal value (orange and blue, magenta and green). Use only on large display, never body text.
+- **Colour:** complementary pairs at equal value (orange and blue, magenta and green). Use only for decoration. Keep text on a solid, contrasting ground.
 - **Image:** illustration, op-art patterns, swirls.
 - **Motion:** slow hue or pattern drift; respect reduced motion strictly.
 - **Study:** Wes Wilson, Victor Moscoso, Bonnie MacLean Fillmore posters.
@@ -131,7 +131,7 @@ Fonts named here are free stand-ins (Google Fonts unless marked) chosen for char
 - **Grid:** visible layers, text set over images, columns that collide.
 - **Colour:** dirty neutrals, film-photo colour, one acid accent.
 - **Image:** scanned textures, cropped photos, film grain.
-- **Motion:** layers sliding at different speeds; flickers kept rare.
+- **Motion:** layers sliding at different speeds; avoid flicker.
 - **Study:** David Carson (*Ray Gun*), Emigre magazine (Zuzana Licko, Rudy VanderLans), Neville Brody (*The Face*), April Greiman.
 - **Seeds:** `david carson ray gun layout`, `emigre magazine typography`, `deconstructed typography poster`.
 - **Costume:** random rotation and a distressed font on everything, which reads as broken, not designed.
@@ -143,7 +143,7 @@ Fonts named here are free stand-ins (Google Fonts unless marked) chosen for char
 - **Grid:** objects floating in space with hard shadows; tilted blocks.
 - **Colour:** pastel pink, mint, yellow, cobalt, black outline; patterns as fills.
 - **Image:** pattern tiles (squiggles, dots, grids), 3D primitive shapes.
-- **Motion:** shapes bobbing on loops; keep it to the decoration layer.
+- **Motion:** one short decorative movement with a static alternative.
 - **Study:** Ettore Sottsass, Nathalie Du Pasquier patterns, Peter Shire.
 - **Seeds:** `memphis design pattern`, `memphis style poster 80s`, `postmodern pattern branding`.
 - **Costume:** confetti on a SaaS hero. (Not to be confused with "corporate Memphis", below.)
@@ -281,7 +281,7 @@ Fonts named here are free stand-ins (Google Fonts unless marked) chosen for char
 - **Grid:** tables, centred content, horizontal rules, frames.
 - **Colour:** saturated web-safe colours, grey bevels.
 - **Image:** pixel GIFs, badges (88x31), under-construction signs.
-- **Motion:** marquee feel (use CSS, respect reduced motion), blinking very rarely.
+- **Motion:** marquee feel (use CSS, respect reduced motion), avoid blinking.
 - **Study:** archived personal homepages (One Terabyte of Kilobyte Age, Cameron's World).
 - **Seeds:** `geocities style website`, `90s personal homepage design`, `web 1.0 aesthetic`.
 - **Costume:** for a real product, use it as an accent (a 404 page, a guestbook), not the main shop.
@@ -403,7 +403,7 @@ Fonts named here are free stand-ins (Google Fonts unless marked) chosen for char
 - **Grid:** 12-column with tiles of 3 to 4 different spans; every tile shows something specific.
 - **Colour:** neutral tiles with product colour inside them.
 - **Image:** real product renders and UI crops, never icons in boxes.
-- **Motion:** tiles reveal content on hover or scroll once.
+- **Motion:** keep content available by touch and keyboard. Reserve hover for optional emphasis.
 - **Study:** Apple product pages and keynotes, hardware launch pages.
 - **Seeds:** `bento grid website product`, `feature grid product page`.
 - **Costume:** six equal cards with icons, called "bento".
@@ -632,9 +632,9 @@ Fonts named here are free stand-ins (Google Fonts unless marked) chosen for char
 - **Reads as:** information first: dense tables, tabular numbers, colour only for meaning.
 - **Type:** grotesk with tabular figures and a mono for numbers (IBM Plex Sans and Mono).
 - **Grid:** tight rows (28 to 32px), aligned decimal columns, panels.
-- **Colour:** dark or light neutral, green and red only for change, amber for warning.
+- **Colour:** dark or light neutral, pair changes with signs and warnings with text labels alongside colour.
 - **Image:** charts drawn with care, sparklines in tables.
-- **Motion:** value ticks and flashes on change (short).
+- **Motion:** stable value updates without flashing. Provide a way to pause live updates.
 - **Study:** Bloomberg Terminal, exchange trading screens, scientific instruments.
 - **Seeds:** `trading terminal ui`, `dense data dashboard design`, `financial data table design`.
 - **Costume:** gradient cards with one big number each.

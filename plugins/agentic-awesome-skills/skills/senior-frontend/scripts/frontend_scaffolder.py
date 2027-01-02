@@ -7,7 +7,7 @@ Tailwind CSS, and best practice configurations.
 
 Usage:
     python frontend_scaffolder.py my-app --template nextjs
-    python frontend_scaffolder.py dashboard --template react --features auth,api
+    python frontend_scaffolder.py dashboard --template react --dry-run
     python frontend_scaffolder.py landing --template nextjs --dry-run
 """
 
@@ -24,7 +24,10 @@ def safe_user_path(path_value, base_dir="."):
     if base_dir != ".":
         raise ValueError("Custom base directories are not supported for CLI paths")
     base_path = Path.cwd().resolve()
-    resolved_path = Path(path_value).expanduser().resolve()
+    candidate = Path(path_value).expanduser().absolute()
+    if ".." in candidate.parts or any(p.is_symlink() for p in (candidate, *candidate.parents) if p.is_relative_to(base_path)):
+        raise ValueError("Select a workspace path without symbolic links or parent segments")
+    resolved_path = candidate.resolve()
     try:
         resolved_path.relative_to(base_path)
     except ValueError as exc:
@@ -36,17 +39,13 @@ from typing import Dict, List, Optional
 # Project templates
 TEMPLATES = {
     "nextjs": {
-        "name": "Next.js 14+ App Router",
+        "name": "Next.js 16 App Router",
         "description": "Modern Next.js with App Router, Server Components, and TypeScript",
         "structure": {
             "app": {
                 "layout.tsx": "ROOT_LAYOUT",
                 "page.tsx": "HOME_PAGE",
                 "globals.css": "GLOBALS_CSS",
-                "(auth)": {
-                    "login": {"page.tsx": "AUTH_PAGE"},
-                    "register": {"page.tsx": "AUTH_PAGE"},
-                },
                 "api": {
                     "health": {"route.ts": "HEALTH_ROUTE"},
                 },
@@ -84,7 +83,6 @@ TEMPLATES = {
             "tailwind.config.ts",
             "tsconfig.json",
             "postcss.config.js",
-            ".eslintrc.json",
             ".prettierrc",
             ".gitignore",
             "package.json",
@@ -122,11 +120,10 @@ TEMPLATES = {
             },
         },
         "config_files": [
-            "vite.config.ts",
+            "vite.config.mts",
             "tailwind.config.ts",
             "tsconfig.json",
             "postcss.config.js",
-            ".eslintrc.json",
             ".prettierrc",
             ".gitignore",
             "package.json",
@@ -186,10 +183,9 @@ FEATURES = {
 # File content templates
 FILE_CONTENTS = {
     "ROOT_LAYOUT": '''import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+
 
 export const metadata: Metadata = {
   title: 'My App',
@@ -203,7 +199,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         {children}
       </body>
     </html>
@@ -212,9 +208,9 @@ export default function RootLayout({
 ''',
     "HOME_PAGE": '''export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
+    <main className="flex min-h-screen flex-col items-center justify-center p-6 sm:p-24">
       <h1 className="text-4xl font-bold">Welcome</h1>
-      <p className="mt-4 text-lg text-gray-600">
+      <p className="mt-4 text-lg text-muted-foreground">
         Get started by editing app/page.tsx
       </p>
     </main>
@@ -234,10 +230,10 @@ export default function RootLayout({
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215 20% 35%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 40%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
@@ -247,6 +243,10 @@ export default function RootLayout({
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
+    --muted-foreground: 215 20% 76%;
+    --ring: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
   }
 }
 
@@ -271,6 +271,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'default', size = 'default', ...props }, ref) => {
     return (
       <button
+        type="button"
         className={cn(
           'inline-flex items-center justify-center rounded-md font-medium transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -278,7 +279,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           {
             'bg-primary text-primary-foreground hover:bg-primary/90': variant === 'default',
             'bg-destructive text-destructive-foreground hover:bg-destructive/90': variant === 'destructive',
-            'border border-input bg-background hover:bg-accent': variant === 'outline',
+            'border border-input bg-background hover:bg-accent hover:text-accent-foreground': variant === 'outline',
             'hover:bg-accent hover:text-accent-foreground': variant === 'ghost',
           },
           {
@@ -299,7 +300,7 @@ Button.displayName = 'Button';
 
 export { Button, type ButtonProps };
 ''',
-    "UI_INPUT": '''import { forwardRef } from 'react';
+    "UI_INPUT": '''import { forwardRef, useId } from 'react';
 import { cn } from '@/lib/utils';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -308,6 +309,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, error, ...props }, ref) => {
+    const errorId = useId();
     return (
       <div className="w-full">
         <input
@@ -322,8 +324,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
           ref={ref}
           {...props}
+          aria-invalid={error ? true : props['aria-invalid']}
+          aria-describedby={[props['aria-describedby'], error && errorId].filter(Boolean).join(' ') || undefined}
         />
-        {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
+        {error && <p id={errorId} role="alert" className="mt-1 text-sm text-destructive dark:text-red-300">{error}</p>}
       </div>
     );
   }
@@ -395,9 +399,6 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000
 
 export const ROUTES = {
   home: '/',
-  login: '/login',
-  register: '/register',
-  dashboard: '/dashboard',
 } as const;
 
 export const QUERY_KEYS = {
@@ -405,7 +406,8 @@ export const QUERY_KEYS = {
   products: ['products'],
 } as const;
 ''',
-    "HOOK_DEBOUNCE": '''import { useState, useEffect } from 'react';
+    "HOOK_DEBOUNCE": ''''use client';
+import { useState, useEffect } from 'react';
 
 export function useDebounce<T>(value: T, delay: number = 500): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -418,32 +420,33 @@ export function useDebounce<T>(value: T, delay: number = 500): T {
   return debouncedValue;
 }
 ''',
-    "HOOK_LOCAL_STORAGE": '''import { useState, useEffect } from 'react';
+    "HOOK_LOCAL_STORAGE": """'use client';
+import { useEffect, useState } from 'react';
 
-export function useLocalStorage<T>(
-  key: string,
-  initialValue: T
-): [T, (value: T | ((prev: T) => T)) => void] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    if (typeof window === 'undefined') return initialValue;
-
-    try {
-      const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
-    } catch {
-      return initialValue;
-    }
-  });
-
+// Only non-sensitive string preferences. A key change resets readiness.
+export function useLocalStorage(key: string, fallback: string) {
+  const [entry, setEntry] = useState<{ key: string; value: string } | null>(null);
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(key, JSON.stringify(storedValue));
+    let value = fallback;
+    try {
+      value = window.localStorage.getItem(key) ?? fallback;
+    } catch {
+      // Storage is optional.
     }
-  }, [key, storedValue]);
-
-  return [storedValue, setStoredValue];
+    setEntry({ key, value });
+  }, [key, fallback]);
+  function save(value: string) {
+    setEntry({ key, value });
+    try {
+      window.localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return [entry?.key === key ? entry.value : fallback, save, entry?.key === key] as const;
 }
-''',
+""",
     "TYPES_INDEX": '''export interface User {
   id: string;
   email: string;
@@ -474,18 +477,6 @@ export async function GET() {
   });
 }
 ''',
-    "AUTH_PAGE": ''''use client';
-
-export default function AuthPage() {
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="w-full max-w-md p-8">
-        <h1 className="text-2xl font-bold text-center">Authentication</h1>
-      </div>
-    </div>
-  );
-}
-''',
     "LAYOUT_HEADER": '''import Link from 'next/link';
 
 export function Header() {
@@ -496,8 +487,8 @@ export function Header() {
           Logo
         </Link>
         <nav className="ml-auto flex gap-4">
-          <Link href="/about" className="text-sm text-muted-foreground hover:text-foreground">
-            About
+          <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+            Home
           </Link>
         </nav>
       </div>
@@ -531,9 +522,9 @@ export function Sidebar({ children }: SidebarProps) {
 
 function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
+    <main className="flex min-h-screen flex-col items-center justify-center p-6 sm:p-24">
       <h1 className="text-4xl font-bold">Welcome</h1>
-      <p className="mt-4 text-lg text-gray-600">
+      <p className="mt-4 text-lg text-muted-foreground">
         Get started by editing src/App.tsx
       </p>
       <Button className="mt-6">Get Started</Button>
@@ -579,7 +570,8 @@ def generate_structure(
             if not dry_run:
                 current_path.parent.mkdir(parents=True, exist_ok=True)
                 file_content = FILE_CONTENTS.get(content, "")
-                current_path.write_text(file_content)
+                with current_path.open("x", encoding="utf-8") as handle:
+                    handle.write(file_content)
             created_files.append(str(current_path))
 
     return created_files
@@ -601,7 +593,8 @@ def generate_config_files(
         file_path = project_path / config_file
         if config_file in config_templates:
             if not dry_run:
-                file_path.write_text(config_templates[config_file])
+                with file_path.open("x", encoding="utf-8") as handle:
+                    handle.write(config_templates[config_file])
             created_files.append(str(file_path))
 
     return created_files
@@ -609,56 +602,49 @@ def generate_config_files(
 
 def get_config_templates(name: str, template: str, features: List[str]) -> Dict[str, str]:
     """Get configuration file contents."""
+    if features:
+        raise ValueError("Optional feature generation is unavailable")
     deps = {
         "nextjs": {
             "dependencies": {
-                "next": "^14.0.0",
-                "react": "^18.2.0",
-                "react-dom": "^18.2.0",
-                "clsx": "^2.0.0",
-                "tailwind-merge": "^2.0.0",
+                "next": "16.5.3",
+                "react": "19.3.1",
+                "react-dom": "19.3.1",
+                "clsx": "2.1.1",
+                "tailwind-merge": "2.6.2"
             },
             "devDependencies": {
-                "@types/node": "^20.0.0",
-                "@types/react": "^18.2.0",
-                "@types/react-dom": "^18.2.0",
-                "autoprefixer": "^10.0.0",
-                "eslint": "^8.0.0",
-                "eslint-config-next": "^14.0.0",
-                "postcss": "^8.0.0",
-                "prettier": "^3.0.0",
-                "tailwindcss": "^3.4.0",
-                "typescript": "^5.0.0",
-            },
+                "@types/node": "22.20.8",
+                "@types/react": "19.3.4",
+                "@types/react-dom": "19.3.0",
+                "autoprefixer": "10.7.1",
+                "postcss": "8.5.35",
+                "prettier": "3.10.3",
+                "tailwindcss": "3.4.19",
+                "typescript": "5.9.3"
+            }
         },
         "react": {
             "dependencies": {
-                "react": "^18.2.0",
-                "react-dom": "^18.2.0",
-                "clsx": "^2.0.0",
-                "tailwind-merge": "^2.0.0",
+                "react": "19.3.1",
+                "react-dom": "19.3.1",
+                "clsx": "2.1.1",
+                "tailwind-merge": "2.6.2"
             },
             "devDependencies": {
-                "@types/react": "^18.2.0",
-                "@types/react-dom": "^18.2.0",
-                "@vitejs/plugin-react": "^4.0.0",
-                "autoprefixer": "^10.0.0",
-                "eslint": "^8.0.0",
-                "postcss": "^8.0.0",
-                "prettier": "^3.0.0",
-                "tailwindcss": "^3.4.0",
-                "typescript": "^5.0.0",
-                "vite": "^5.0.0",
-            },
-        },
+                "@types/node": "22.20.8",
+                "@types/react": "19.3.4",
+                "@types/react-dom": "19.3.0",
+                "autoprefixer": "10.7.1",
+                "postcss": "8.5.35",
+                "prettier": "3.10.3",
+                "tailwindcss": "3.4.19",
+                "typescript": "5.9.3",
+                "@vitejs/plugin-react": "6.4.0",
+                "vite": "8.4.6"
+            }
+        }
     }
-
-    # Add feature dependencies
-    for feature in features:
-        if feature in FEATURES:
-            for dep in FEATURES[feature].get("dependencies", []):
-                deps[template]["dependencies"][dep] = "latest"
-
     package_json = {
         "name": name,
         "version": "0.1.0",
@@ -667,14 +653,14 @@ def get_config_templates(name: str, template: str, features: List[str]) -> Dict[
             "dev": "next dev" if template == "nextjs" else "vite",
             "build": "next build" if template == "nextjs" else "vite build",
             "start": "next start" if template == "nextjs" else "vite preview",
-            "lint": "eslint . --ext .ts,.tsx",
+            "typecheck": "tsc --noEmit",
             "format": "prettier --write .",
         },
         "dependencies": deps[template]["dependencies"],
         "devDependencies": deps[template]["devDependencies"],
     }
 
-    return {
+    config = {
         "package.json": json.dumps(package_json, indent=2),
         "tsconfig.json": '''{
   "compilerOptions": {
@@ -689,7 +675,7 @@ def get_config_templates(name: str, template: str, features: List[str]) -> Dict[
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "plugins": [{ "name": "next" }],
     "paths": {
@@ -703,6 +689,7 @@ def get_config_templates(name: str, template: str, features: List[str]) -> Dict[
         "tailwind.config.ts": '''import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -734,6 +721,8 @@ const config: Config = {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
+        input: 'hsl(var(--muted-foreground))',
+        card: { DEFAULT: 'hsl(var(--background))', foreground: 'hsl(var(--foreground))' },
         border: 'hsl(var(--border))',
         ring: 'hsl(var(--ring))',
       },
@@ -762,32 +751,22 @@ const nextConfig = {
     remotePatterns: [],
     formats: ['image/avif', 'image/webp'],
   },
-  experimental: {
-    optimizePackageImports: ['lucide-react'],
-  },
 };
 
 module.exports = nextConfig;
 ''',
-        "vite.config.ts": '''import { defineConfig } from 'vite';
+        "vite.config.mts": '''import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
 });
-''',
-        ".eslintrc.json": '''{
-  "extends": ["next/core-web-vitals", "prettier"],
-  "rules": {
-    "react/no-unescaped-entities": "off"
-  }
-}
 ''',
         ".prettierrc": '''{
   "semi": true,
@@ -833,7 +812,6 @@ coverage/
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>''' + name + '''</title>
   </head>
@@ -844,6 +822,15 @@ coverage/
 </html>
 ''',
     }
+
+
+    if template == "react":
+        ts = json.loads(config["tsconfig.json"])
+        ts["compilerOptions"].pop("plugins")
+        ts["compilerOptions"]["paths"] = {"@/*": ["./src/*"]}
+        ts["include"] = ["src", "vite.config.mts"]
+        config["tsconfig.json"] = json.dumps(ts, indent=2)
+    return config
 
 
 def scaffold_project(
@@ -859,14 +846,17 @@ def scaffold_project(
         return {"error": "Project name must be 1-64 lowercase letters, digits, or hyphen-separated words"}
     if output_dir.is_symlink():
         return {"error": "Output directory must not be a symbolic link"}
-    output_dir = output_dir.resolve()
+    try:
+        output_dir = safe_user_path(output_dir)
+    except ValueError as exc:
+        return {"error": str(exc)}
     project_path = output_dir / name
     if project_path.is_symlink():
         return {"error": "Project path must not be a symbolic link"}
     if features:
         return {"error": "Optional feature files are unimplemented placeholders in this snapshot; implement them explicitly before generating a project."}
 
-    if project_path.exists() and not dry_run:
+    if project_path.exists():
         return {"error": f"Directory already exists: {project_path}"}
 
     template_config = TEMPLATES.get(template)
@@ -889,29 +879,18 @@ def scaffold_project(
         generate_config_files(project_path, template, name, features, dry_run)
     )
 
-    # Add feature files
-    for feature in features:
-        if feature in FEATURES:
-            for file_path, content_key in FEATURES[feature]["files"].items():
-                full_path = project_path / file_path
-                if not dry_run:
-                    full_path.parent.mkdir(parents=True, exist_ok=True)
-                    content = FILE_CONTENTS.get(content_key, f"// TODO: Implement {content_key}")
-                    full_path.write_text(content)
-                created_files.append(str(full_path))
-
     return {
         "name": name,
         "template": template,
         "template_name": template_config["name"],
         "features": features,
         "path": str(project_path),
-        "files_created": len(created_files),
+        "files_created": 0 if dry_run else len(created_files),
         "files": created_files,
-        "next_steps": [
-            f"cd {name}",
-            "npm install",
-            "npm run dev",
+        "dry_run": dry_run,
+        "next_steps": [] if dry_run else [
+            "Review the generated project, versions and lifecycle scripts.",
+            "Only with authorization, resolve a lockfile, audit and type-check in an isolated environment.",
         ],
     }
 
@@ -923,18 +902,21 @@ def print_result(result: Dict) -> None:
         return
 
     print(f"\n{'='*60}")
-    print(f"Project Scaffolded: {result['name']}")
+    print("Preview" if result["dry_run"] else "Project created", result["name"])
     print(f"{'='*60}")
     print(f"Template: {result['template_name']}")
     print(f"Location: {result['path']}")
-    print(f"Files Created: {result['files_created']}")
+    print("Files planned" if result["dry_run"] else "Files created", len(result["files"]))
+    if result["dry_run"]:
+        print("\n".join(result["files"]))
+        return
 
     if result["features"]:
         print(f"Features: {', '.join(result['features'])}")
 
-    print(f"\nNext Steps:")
+    print("\nNext steps")
     for step in result["next_steps"]:
-        print(f"  $ {step}")
+        print(f"  - {step}")
 
     print(f"{'='*60}\n")
 
@@ -945,6 +927,7 @@ def main():
     )
     parser.add_argument(
         "name",
+        nargs="?",
         help="Project name (kebab-case recommended)"
     )
     parser.add_argument(
@@ -960,7 +943,7 @@ def main():
     )
     parser.add_argument(
         "--features", "-f",
-        help="Comma-separated features to add (auth,api,forms,testing,storybook)"
+        help="Reserved, generation unavailable (auth,api,forms,testing,storybook)"
     )
     parser.add_argument(
         "--list-templates",
@@ -993,7 +976,7 @@ def main():
         return
 
     if args.list_features:
-        print("\nAvailable Features:")
+        print("\nReserved features (unavailable):")
         for key, feature in FEATURES.items():
             print(f"  {key}: {feature['description']}")
             deps = ", ".join(feature.get("dependencies", []))
@@ -1001,6 +984,8 @@ def main():
                 print(f"    Adds: {deps}")
         return
 
+    if not args.name:
+        parser.error("Provide a project name")
     features = []
     if args.features:
         features = [f.strip() for f in args.features.split(",")]

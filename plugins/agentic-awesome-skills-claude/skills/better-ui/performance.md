@@ -22,17 +22,17 @@ Recipes for transition specificity and compositing hints.
 
 ```tsx
 // Good: explicit properties
-<button className="transition-[scale,background-color] duration-150 ease-out">
+<button className="transition-[scale,background-color] duration-150 ease-out">Save</button>;
 
 // Bad: transition all
-<button className="transition-all duration-150 ease-out">
+<button className="transition-all duration-150 ease-out">Save</button>;
 ```
 
 In Tailwind 4, `transition-transform` covers `transform, translate, scale, rotate`, and in Tailwind 3 only `transform`. Use it when animating transforms alone. Mixing transform and other properties takes the bracket syntax, as in `transition-[scale,opacity,filter]`.
 
 ## Use will-change sparingly
 
-`will-change` promotes an element to its own compositing layer ahead of time. Without it the browser promotes when the animation starts, and that one-time promotion can stutter on the first frame. Each extra layer costs memory, so never add it preemptively.
+`will-change` hints that the browser could prepare an optimization such as layer promotion. The browser may ignore it. Remove the hint after use. Each extra layer costs memory, so never add it preemptively.
 
 ```css
 /* Good: names the property that animates */
@@ -45,7 +45,7 @@ In Tailwind 4, `transition-transform` covers `transform, translate, scale, rotat
   will-change: all;
 }
 
-/* Bad: these never composite */
+/* Bad: do not assume these properties can be composited */
 .animated-card {
   will-change: background-color, padding;
 }

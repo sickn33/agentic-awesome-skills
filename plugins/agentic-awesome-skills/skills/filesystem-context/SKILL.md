@@ -205,6 +205,10 @@ Semantic search and filesystem search work well together: semantic search for co
 
 ## Practical Guidance
 
+### Verify that the next reader can recover the evidence
+
+Before replacing a log with a pointer, check the intended reader’s access to the saved revision. Keep a short failure excerpt and a locator in the handoff. If an acknowledgment is missing, reconcile the output against the attempt and input revision before scheduling another writer. Remove only owned scratch files whose readers and retention requirements allow cleanup.
+
 ### When to Use Filesystem Context
 
 **Use filesystem patterns when:**

@@ -8,6 +8,6 @@ License wording is unchanged; text-only trailing whitespace and EOF blank lines 
 
 | Local file | Original upstream path | Original Git blob SHA | Import changes |
 | --- | --- | --- | --- |
-| `scripts/relay.mjs` | `skills/vibe-delegate/scripts/relay.mjs` | `3f188dd0f652d8f57248b77a1c2ae2b374abd66e` | content unchanged |
+| `scripts/relay.mjs` | `skills/vibe-delegate/scripts/relay.mjs` | `3f188dd0f652d8f57248b77a1c2ae2b374abd66e` | Local changes for plan by default, explicit edits, lane guards, private artifacts, Git status parsing and safe terminal output. |
 
 The relay launches the user-installed, authenticated agent CLI. Write-capable modes can approve child tools automatically; they are not a host sandbox. Invoke only for explicitly authorized delegation, keep credentials out of task briefs, and review the child output and project changes before landing them. This import does not run the CLI.

@@ -1,7 +1,7 @@
 // SlotSwap (object, emphasis): between two words a picture card cuts to the next picture every few frames, faster and
 // faster, each a different size and shape, and the words hug every new card on the same frame, so the line breathes
 // round the pictures; the last picture holds.
-// Numbers: cuts 7, 6, 6, 5, 5, 4, 4, 4 f apart (accelerating), no slide and no fade; each card 30-46 % of H tall and
+// Numbers: cuts 16, 14, 12 f apart (accelerating), no slide and no fade; each card 30-46 % of H tall and
 // 0.7-1.5 times as wide, radius 4 % of its height, a soft shadow; the words 6.2 % of H (a headline, weight 560),
 // 0.45 em from the card.
 // Caution: the pictures are the proof of the line (the work, the products, the people); one word each side.
@@ -25,7 +25,7 @@ export const SlotSwap: React.FC<{
   seed?: number;
   x?: number;
   y?: number;
-}> = ({ pics, at = 0, before = '', after = '', gaps = [7, 6, 6, 5, 5, 4, 4, 4], ink = '#16181D', ground = '#F4F4F2', size, seed = 9, x, y }) => {
+}> = ({ pics, at = 0, before = '', after = '', gaps = [16, 14, 12], ink = '#16181D', ground = '#F4F4F2', size, seed = 9, x, y }) => {
   const f = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   if (f < at) return null;

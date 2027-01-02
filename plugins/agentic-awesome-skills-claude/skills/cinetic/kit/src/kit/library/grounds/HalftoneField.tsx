@@ -3,7 +3,7 @@
 // the clusters change shape.
 // Numbers: ground #E6E6E6, pitch 2.5 % of the short side (27 px at 1080), dots 0.55-0.92 of the pitch by tone, black
 // clusters on 15-40 % of the field; each palette holds 12 f or more; on a swap the clusters change on the frame and the ink
-// eases to the next one over `blend` frames (6), so the field never strobes and never jumps in brightness.
+// eases to the next one over `blend` frames (6), check the final sequence for flashes.
 // Caution: one flat ink a palette by default, the inks of one lightness; the type sits on a plain backing box, never on
 // the dots.
 // Catalogue: ../catalog/ground.ts; props and recipe: references/library-grounds.md.
@@ -32,6 +32,10 @@ export const HalftoneField: React.FC<{
 }> = ({ ground = '#E6E6E6', palettes = [['#E8684A'], ['#E9823A'], ['#DC5A6E'], ['#D2553A']], swaps = [], cluster = '#141414', coverage = 0.25, pitch = 0.025, blend = 6, seed = 4 }) => {
   const f = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
+  if (!(pitch > 0) || !Number.isFinite(pitch) || (W * H) / (pitch * Math.min(W, H)) ** 2 > 500000)
+    throw new RangeError('HalftoneField pitch out of range');
+  if (!palettes.length || palettes.some((v) => !v.length || v.length > 3)) throw new Error('Expected palettes of 1-3 colours');
+  if (swaps.some((s, i) => i > 0 && s - swaps[i - 1] < 12)) throw new Error('Space colour changes at least 12 frames apart');
   const k = swaps.filter((s) => f >= s).length;
   const pal = palettes[k % palettes.length];
   const prev = palettes[(k - 1 + palettes.length) % palettes.length];
@@ -78,5 +82,5 @@ export const HalftoneField: React.FC<{
       }
     }
   };
-  return <FrameCanvas width={W} height={H} draw={draw} deps={[f, k, ground, JSON.stringify(palettes), cluster, coverage, pitch, blend, seed]} />;
+  return <FrameCanvas width={W} height={H} draw={draw} deps={[f, k, ground, JSON.stringify(palettes), JSON.stringify(swaps), cluster, coverage, pitch, blend, seed]} />;
 };

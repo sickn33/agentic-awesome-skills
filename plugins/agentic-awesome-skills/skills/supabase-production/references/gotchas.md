@@ -20,10 +20,10 @@ Read these before writing a query, an RPC, a migration or a connection string. E
 
 ## The server's reads are never cached
 
-Next patches `fetch`, and the Supabase client uses it, so by default a read can be served from Next's cache.
+Caching defaults vary by Next.js version and configuration. Verify live reads independently of prerendering and route caching.
 
 - The one database client sets `cache: "no-store"`.
-- Any page that reads live data says `export const dynamic = "force-dynamic"`.
+- Use `export const dynamic = "force-dynamic"` only where the framework supports that route setting.
 
 (`2026-08-27`, building the first slice: a row was written and missing from the very next render.)
 
@@ -117,11 +117,10 @@ A Supabase CLI older than 2.99.0 installs its binary in a postinstall script, wh
 
 ## TLS to Postgres is whatever each URL asks for
 
-**SSL enforcement is off by default** (Supabase's docs, read 2026-10-25; `npx supabase ssl-enforcement get --project-ref <ref> --experimental`). So Postgres also accepts unencrypted connections, and a URL with no `sslmode` connects in clear. That includes an operator's `create role … password` statements.
+Read the actual project setting and the effective connection policy for each client. The absence of an explicit TLS mode does not establish whether a connection was encrypted.
 
-- **With node-postgres, `sslmode=require` alone does not mean what libpq means.** Without `uselibpqcompat=true` it sets `ssl: true`, which verifies the certificate against the public authorities, and Supabase signs its database certificates with its own CA, so the connection fails (`pg` 8.23.1 and `pg-connection-string`'s README, read `2026-10-25`). Use `sslmode=verify-full` with Supabase's CA (downloadable from the dashboard's database settings) as `sslrootcert`, which verifies it. Where you cannot ship the CA file, `sslmode=require&uselibpqcompat=true` encrypts but does not check the certificate; record which components run that way.
-- **On the Supabase CLI's `--db-url`, the URL's own `sslmode` means what libpq means.** CLI 2.122.0 adds `uselibpqcompat=true` itself whenever the URL carries any `ssl` parameter, and the commands it still hands to its older Go binary follow libpq too (its bundled code, read `2026-10-25`). So add `sslmode=verify-full&sslrootcert=<Supabase's CA>` there, or `sslmode=require` to encrypt without checking the certificate, and never `uselibpqcompat`.
-- **Then turn enforcement on.** Turning it on before every URL asks for TLS cuts off the ones that don't.
+- Use [verified TLS](https://supabase.com/docs/guides/platform/ssl-enforcement) with hostname verification and the correct trusted CA. For clients with libpq semantics use `sslmode=verify-full` and the appropriate root certificate. Check the behavior of the installed driver and CLI. Never downgrade verification to work around certificate errors.
+- Test verified connections for all consumers, including migration tools and poolers, before enabling server-side enforcement during an approved change window.
 - **Record the posture**, with `ssl-enforcement get` and `network-restrictions get`, in the integration notes.
 
 (`2026-10-24`, a monitoring product: a read-only check found enforcement off on both projects, and two of its components, including the operator commands that set login passwords, connecting in clear.)
@@ -140,8 +139,8 @@ A Supabase CLI older than 2.99.0 installs its binary in a postinstall script, wh
 
 **What to do with it:**
 
-- **Search the whole red log for `<html`, `supabase.co` and `Ray ID`**, not only the failure list.
-- An error page is enough to blame the vendor. Its absence does not clear the vendor.
+- **Search redacted diagnostics for `<html`, `supabase.co` and `Ray ID`**, not only the failure list.
+- A gateway page localizes the failure to a request path. Check timing, deployment, proxy and provider evidence before assigning a cause.
 - Neither does a passing light probe, or `supabase branches list` reporting `ACTIVE_HEALTHY`.
 - **A retry guard that knows one costume misfiles the other two.**
 - Record a cause only when a mechanism explains both the hits and the misses. One correlation is not a receipt.

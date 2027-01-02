@@ -516,7 +516,7 @@ Every profile must implement the same commands and invariants:
 
 ### PowerShell Profile Templates
 
-Use these templates only when the selected command surface is PowerShell. Keep them compatible with
+These are uninstalled examples. Use an isolated, trusted tree without hard links, junctions or concurrent writers. Verify each transition, pending ledger row, exact archive window and proposal manually before mutation. Recover interrupted transitions by inspecting the affected files before retrying. Use these templates only when the selected command surface is PowerShell. Keep them compatible with
 Windows PowerShell 5.1 and PowerShell 7; avoid non-ASCII marker literals and ambiguous method
 overloads in `.ps1` templates.
 
@@ -578,57 +578,49 @@ function Write-Text([string]$Path, [string]$Content) {
   if ($parent -and -not (Test-Path -LiteralPath $parent)) {
     New-Item -ItemType Directory -Path $parent | Out-Null
   }
-  Set-Content -Encoding UTF8 -LiteralPath $Path -Value $Content
+  Set-Content -Encoding UTF8 -NoNewline -LiteralPath $Path -Value $Content
 }
 
 function Parse-FrontMatter([string]$Path) {
-  $text = Read-Text $Path
+  $lines = (Read-Text $Path) -split "`r?`n"
+  if ($lines[0] -cne "---") { throw "Missing front matter: $Path" }
   $result = @{}
-  if (-not $text.StartsWith("---")) { throw "Missing front matter: $Path" }
-  $lines = $text -split "`r?`n"
   for ($i = 1; $i -lt $lines.Length; $i++) {
-    if ($lines[$i] -eq "---") { break }
-    if ($lines[$i] -match "^\s*([^:#]+):\s*(.*)\s*$") {
-      $key = $Matches[1].Trim()
-      if ($result.ContainsKey($key)) { throw "Duplicate frontmatter key $key in $Path" }
-      $value = $Matches[2].Trim().Trim('"')
-      if ($value -match "^\[(.*)\]$") {
-        $items = $Matches[1].Split(",") | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ }
-        $result[$key] = @($items)
-      } else {
-        $result[$key] = $value
+    if ($lines[$i] -ceq "---") { return $result }
+    if ($lines[$i] -cnotmatch '^([a-z][a-z0-9_]*): +(.+)$') { throw "Malformed header in $Path" }
+    $key = $Matches[1]
+    $value = $Matches[2].Trim()
+    if ($result.ContainsKey($key)) { throw "Duplicate frontmatter key $key in $Path" }
+    if ($key -in @("modules", "files", "tags")) {
+      if ($value -notmatch '^\[ *(?:"[^"\\\x00-\x1f]+"(?: *, *"[^"\\\x00-\x1f]+")*)? *\]$') {
+        throw "Expected an inline list of quoted strings for $key"
       }
-    }
+      $result[$key] = @([regex]::Matches($value, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+    } elseif ($value -match '^"([^"\\\x00-\x1f]+)"$') {
+      $result[$key] = $Matches[1]
+    } elseif ($value -cmatch '^[a-zA-Z0-9_./-]+$') {
+      $result[$key] = $value
+    } else { throw "Unsupported value for $key in $Path" }
   }
-  return $result
+  throw "Missing closing front matter delimiter in $Path"
 }
 
 function Set-FrontMatterValues([string]$Path, [hashtable]$Values) {
-  $text = Read-Text $Path
-  if (-not $text.StartsWith("---")) { throw "$Path has no front matter." }
+  $meta = Parse-FrontMatter $Path
+  $lines = (Read-Text $Path) -split "`r?`n"
   foreach ($key in $Values.Keys) {
-    $value = $Values[$key]
-    $line = if ($value -is [array]) {
-      $quoted = $value | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }
-      "${key}: [" + ($quoted -join ", ") + "]"
-    } else {
-      "${key}: `"$value`""
+    if ($key -notin @("status", "location", "updated_at") -or $Values[$key] -cnotmatch '^[a-z0-9_-]+$') {
+      throw "Unsupported transition field or value: $key"
     }
-    if ($text -match "(?m)^$([regex]::Escape($key)):\s*.*$") {
-      $text = [regex]::Replace($text, "(?m)^$([regex]::Escape($key)):\s*.*$", [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $line }, 1)
-    } else {
-      $lines = $text -split "`r?`n"
-      for ($i = 1; $i -lt $lines.Length; $i++) {
-        if ($lines[$i] -eq "---") {
-          $before = @($lines[0..($i - 1)])
-          $after = @($lines[$i..($lines.Length - 1)])
-          $text = (@($before + $line + $after) -join "`n")
-          break
-        }
+    if (-not $meta.ContainsKey($key)) { throw "Missing transition field: $key" }
+    for ($i = 1; $lines[$i] -cne "---"; $i++) {
+      if ($lines[$i].StartsWith("${key}:")) {
+        $lines[$i] = ('{0}: "{1}"' -f $key, $Values[$key])
+        break
       }
     }
   }
-  Write-Text $Path $text
+  Write-Text $Path ($lines -join "`n")
 }
 
 function Get-SectionLines([string]$Path, [string]$Heading) {
@@ -666,12 +658,13 @@ function Get-IndexEntries {
     $location = $pair[0]
     $base = $pair[1]
     if (-not (Test-Path -LiteralPath $base)) { continue }
-    Get-ChildItem -LiteralPath $base -Directory | ForEach-Object {
+    Get-ChildItem -LiteralPath $base -Directory -Force | Sort-Object Name | ForEach-Object {
+      if ($_.Name -cnotmatch '^[A-Za-z0-9][A-Za-z0-9-]*$') { throw "Invalid change directory" }
       $summary = Join-Path $_.FullName "summary.md"
-      if (-not (Test-Path -LiteralPath $summary)) { return }
+      if (-not (Test-Path -LiteralPath $summary -PathType Leaf)) { throw "Missing summary: $summary" }
       $meta = Parse-FrontMatter $summary
       $decisions = Get-SectionLines $summary "Decisions" | Where-Object { $_ -notmatch "Pending" }
-      $relativePath = (Resolve-Path -LiteralPath $_.FullName -Relative).TrimStart([char[]]@(".", "\"))
+      $relativePath = "harness/changes/$location/$($_.Name)"
       $entries.Add([ordered]@{
         id = $_.Name
         title = $meta["title"]
@@ -691,7 +684,7 @@ function Get-IndexEntries {
 }
 
 function Get-IndexJson {
-  $entries = Get-IndexEntries
+  $entries = @(Get-IndexEntries)
   if ($entries.Count -eq 0) { return "[]`n" }
   $json = ConvertTo-Json -InputObject @($entries) -Depth 8
   return ($json + "`n")
@@ -699,18 +692,14 @@ function Get-IndexJson {
 
 function Reindex {
   Ensure-Dirs
-  $entries = Get-IndexEntries
+  $entries = @(Get-IndexEntries)
   Write-Text $IndexPath (Get-IndexJson)
   Write-Output "Rebuilt harness/changes/INDEX.json ($($entries.Count) entries)."
 }
 
 function Invoke-EvolutionCheck([string]$Reason) {
-  if (-not (Test-Path -LiteralPath $HarnessEvolve)) { return }
-  try {
-    & $HarnessEvolve check -Reason $Reason
-  } catch {
-    Write-Warning "Auto-evolve check failed: $($_.Exception.Message)"
-  }
+  if (-not (Test-Path -LiteralPath $HarnessEvolve -PathType Leaf)) { throw "Missing evolution script" }
+  & $HarnessEvolve check -Reason $Reason
 }
 
 function Show-EvolutionReminder {
@@ -729,7 +718,7 @@ function Assert-NoActive {
 function New-Change([string]$Title) {
   Ensure-Dirs
   if ([string]::IsNullOrWhiteSpace($Title)) { throw "Missing title." }
-  if ($Title -match '["\r\n\x00-\x1f]') { throw "Title must be a single line without quotes/control characters." }
+  if ($Title -match '["\\\r\n\x00-\x1f]') { throw "Title must be a single line without quotes, backslashes or control characters." }
   Assert-NoActive
   $date = Get-DateText
   $slug = ConvertTo-Slug $Title
@@ -911,6 +900,12 @@ function Validate-Change([string]$Dir, [bool]$ForCompletion = $false) {
   $status = $meta["status"]
   if (-not $status) { throw "summary.md missing status front matter." }
   $phase = $meta["phase"]
+  if ($isActive -and $phase -notin @("intake", "spec", "plan", "implement", "validate", "done")) {
+    throw "Invalid active phase"
+  }
+  if ($isActive -and ($status -ne "in_progress" -or $meta["location"] -ne "active")) {
+    throw "Invalid active status or location"
+  }
   $planReview = $meta["plan_review"]
   $spec = Read-Text (Join-Path $Dir "spec.md")
   $reviewText = ""
@@ -923,21 +918,20 @@ function Validate-Change([string]$Dir, [bool]$ForCompletion = $false) {
   if ($isActive -and ($ForCompletion -or $phase -match "^(implement|validate|done)$") -and $planReview -ne "approved" -and $reviewText -notmatch "(?im)^## Plan Review\r?\n(?:(?!^## ).*\r?\n)*?- Status:\s*approved\s*$") {
     throw "summary.md plan_review must be approved before implementation. Record plan approval in summary.md or reviews/review.md."
   }
-  if ($isActive -and $tasks -match "(?m)^- \[[ xX]\] (?!T\d{3})") {
+  if ($isActive -and $tasks -match "(?m)^[ \t]*[-*+] +\[[ xX]\](?! +T\d{3} +\S)") {
     throw "tasks.md task lines must use T### ids with target paths and validation notes so agents can execute them predictably."
   }
   if ($status -eq "completed" -or $ForCompletion) {
     $validation = Get-ValidationStatus $summary $meta
-    if ($validation -ne "pass") { throw "completed change must have validation_status: pass or a passing Validation section." }
+    if ($validation -ne "pass") { throw "completed change requires explicit validation_status: pass." }
     $executableTasks = ($tasks -split "(?m)^## Deferred Tasks\s*$")[0]
-    if ($executableTasks -match "(?m)^- \[ \] T\d{3}\b") {
+    if ($executableTasks -match "(?m)^[ \t]*[-*+] +\[ \] +T\d{3}\b") {
       throw "completed change has pending tasks without a Deferred Tasks explanation."
     }
   }
 }
 
 function Show-Status {
-  Ensure-Dirs
   $summary = Join-Path $Active "summary.md"
   if (-not (Test-Path -LiteralPath $summary)) {
     Write-Output "No active change."
@@ -955,7 +949,7 @@ function New-ClosedId([hashtable]$Meta) {
   $slug = $Meta["slug"]
   if (-not $slug) { $slug = ConvertTo-Slug $Meta["title"] }
   $slug = ConvertTo-Slug $slug
-  $id = "$date-$slug"
+  $id = $date + '-' + $slug
   return $id
 }
 
@@ -967,7 +961,13 @@ function Move-Active([string]$TargetBase, [string]$Status, [string]$Reason) {
   if ($TargetBase -eq $Archive -and $Status -notin @("completed", "blocked", "abandoned")) {
     throw "close status must be completed, blocked, or abandoned."
   }
-  if ($Status -eq "completed") { Validate-Change $Active $true }
+  if ($Reason -match '[\x00-\x1f]') { throw "Invalid transition reason" }
+  if ($Status -eq "completed") {
+    Validate-Change $Active $true
+    if (($meta["slug"] -match "^auto-evolve-harness-" -or $meta["tags"] -contains "auto-evolve") -and (Test-Path -LiteralPath $EvolutionPending)) {
+      throw "Complete pending review first"
+    }
+  }
   $targetLocation = if ($TargetBase -eq $Parking) { "parking" } else { "archive" }
   $newStatus = if ($TargetBase -eq $Parking) { "parked" } else { $Status }
   Set-FrontMatterValues $summary @{
@@ -976,14 +976,15 @@ function Move-Active([string]$TargetBase, [string]$Status, [string]$Reason) {
     updated_at = (Get-DateText)
   }
   if ($Reason) {
-    Add-Content -Encoding UTF8 -LiteralPath $summary -Value "`n## Transition Note`n`n- $Reason`n"
+    $note = @("", "## Transition Note", "", ("- " + $Reason)) -join [Environment]::NewLine
+    Add-Content -Encoding UTF8 -LiteralPath $summary -Value $note
   }
   $meta = Parse-FrontMatter $summary
   $id = New-ClosedId $meta
   $target = Join-Path $TargetBase $id
   $n = 2
   while (Test-Path -LiteralPath $target) {
-    $target = Join-Path $TargetBase "$id-$n"
+    $target = Join-Path $TargetBase ($id + '-' + $n)
     $n++
   }
   Move-Item -LiteralPath $Active -Destination $target
@@ -1000,6 +1001,7 @@ function Resume-Change([string]$Id) {
   $source = Join-Path $Parking $Id
   if (-not (Test-Path -LiteralPath $source)) { throw "Parking change not found: $Id" }
   $summary = Join-Path $source "summary.md"
+  if (-not (Test-Path -LiteralPath $summary -PathType Leaf)) { throw "Missing parked summary" }
   if (Test-Path -LiteralPath $summary) {
     Set-FrontMatterValues $summary @{
       status = "in_progress"
@@ -1016,10 +1018,10 @@ function Resume-Change([string]$Id) {
 }
 
 function Search-Index([string]$Query) {
-  if (-not (Test-Path -LiteralPath $IndexPath)) { Reindex }
+  if (-not (Test-Path -LiteralPath $IndexPath)) { throw "Missing index. Run reindex in an authorized workspace." }
   $items = Get-Content -Encoding UTF8 -Raw -LiteralPath $IndexPath | ConvertFrom-Json
   $items | Where-Object { ($_ | ConvertTo-Json -Depth 8) -match [regex]::Escape($Query) } |
-    Select-Object id,title,status,location,path,validation_status | Format-Table -AutoSize
+    Select-Object -Property @("id","title","status","location","path","validation_status") | Format-Table -AutoSize
 }
 
 function Show-Context {
@@ -1040,7 +1042,6 @@ function Show-Context {
   if (Test-Path -LiteralPath $IndexPath) { Write-Output "- harness/changes/INDEX.json" } else { Write-Output "- Run scripts/harness-change.ps1 reindex" }
 }
 
-Ensure-Dirs
 switch ($Command) {
   "new" { New-Change ($ChangeArgs -join " ") }
   "status" { Show-Status }
@@ -1068,6 +1069,7 @@ param(
   [int]$Threshold = 5,
   [ValidateRange(1, 10000)]
   [int]$Window = 10,
+  [ValidateSet("manual", "close", "reindex")]
   [string]$Reason = "manual"
 )
 
@@ -1099,7 +1101,7 @@ function Write-Text([string]$Path, [string]$Content) {
   if ($parent -and -not (Test-Path -LiteralPath $parent)) {
     New-Item -ItemType Directory -Path $parent | Out-Null
   }
-  Set-Content -Encoding UTF8 -LiteralPath $Path -Value $Content
+  Set-Content -Encoding UTF8 -NoNewline -LiteralPath $Path -Value $Content
 }
 
 function Read-State {
@@ -1138,12 +1140,12 @@ function Get-ArchiveItems {
     throw "Missing harness/changes/INDEX.json. Run scripts/harness-change.ps1 reindex first."
   }
   $raw = Get-Content -Encoding UTF8 -Raw -LiteralPath $IndexPath
-  if ([string]::IsNullOrWhiteSpace($raw)) { return @() }
+  if ([string]::IsNullOrWhiteSpace($raw) -or -not $raw.TrimStart().StartsWith("[")) { throw "Invalid index" }
   $parsed = $raw | ConvertFrom-Json
   $items = @($parsed | ForEach-Object { $_ })
   return @($items | Where-Object {
     $_.location -eq "archive" -and -not (Test-AutoEvolveArchive $_)
-  } | Sort-Object updated_at, id)
+  } | Sort-Object -Property @("updated_at","id"))
 }
 
 function Ensure-ResultsHeader {
@@ -1160,6 +1162,9 @@ function Add-ResultRow([string]$ChangeId, [string]$OldScore, [string]$NewScore, 
   if ($EvalMode -notin @("independent_review", "dry_run", "full_test")) {
     throw "eval_mode must be independent_review, dry_run, or full_test."
   }
+  foreach ($cell in @($ChangeId, $OldScore, $NewScore, $Dimension, $Note)) {
+    if ($cell -match '[\x00-\x1f]|^\s*[=+@-]') { throw "Unsafe TSV cell" }
+  }
   $timestamp = (Get-Date).ToString("s")
   $line = @($timestamp, $ChangeId, $OldScore, $NewScore, $Status, $Dimension, ($Note -replace "`t", " "), $EvalMode) -join "`t"
   Add-Content -Encoding UTF8 -LiteralPath $ResultsPath -Value $line
@@ -1173,8 +1178,9 @@ function New-Pending([object[]]$ArchiveItems, $State, [string]$TriggerReason) {
   $candidateItems = @($ArchiveItems | Select-Object -Last $State.window)
   $candidateLines = @()
   foreach ($item in $candidateItems) {
-    $path = [string]$item.path
-    if (-not $path) { $path = "harness/changes/archive/$($item.id)" }
+    if ($item.id -cnotmatch '^[A-Za-z0-9][A-Za-z0-9-]*$') { throw "Bad archive ID" }
+    $path = "harness/changes/archive/$($item.id)"
+    if ($item.path -cne $path) { throw "Archive path mismatch" }
     $candidateLines += "- $path/summary.md"
   }
   $now = (Get-Date).ToString("s")
@@ -1264,6 +1270,17 @@ function Collect-EvolutionInput {
 function Mark-Complete {
   $state = Read-State
   $archives = @(Get-ArchiveItems)
+  if (-not $state.pending -or -not (Test-Path -LiteralPath $PendingPath -PathType Leaf)) { throw "No pending review" }
+  $rows = @(Import-Csv -LiteralPath $ResultsPath -Delimiter "`t" -Encoding UTF8)
+  if ($rows.Count -lt 1) { throw "Missing terminal result" }
+  $row = $rows[-1]
+  if ($row.status -notin @("keep","revert","rejected","noop") -or $row.eval_mode -notin @("independent_review","dry_run","full_test")) {
+    throw "Invalid result"
+  }
+  if ($row.status -eq "keep" -and $row.eval_mode -ne "independent_review") { throw "Independent review required" }
+  if ((Get-Item -LiteralPath $ResultsPath).LastWriteTimeUtc -lt (Get-Item -LiteralPath $PendingPath).LastWriteTimeUtc) {
+    throw "Stale result. Verify the proposal and decision manually."
+  }
   $state.last_evolved_archive_count = $archives.Count
   $last = @($archives | Select-Object -Last 1)
   $state.last_evolved_change_id = if ($last.Count -gt 0) { $last[0].id } else { $null }
@@ -1343,23 +1360,9 @@ if (Test-Path -LiteralPath (Join-Path $Active "summary.md")) {
   if (-not (Test-Path -LiteralPath (Join-Path $Active "reviews"))) {
     Fail "Active change missing reviews/."
   }
-  $summary = Get-Content -Encoding UTF8 -Raw -LiteralPath (Join-Path $Active "summary.md")
-  $spec = Get-Content -Encoding UTF8 -Raw -LiteralPath (Join-Path $Active "spec.md")
-  $tasks = Get-Content -Encoding UTF8 -Raw -LiteralPath (Join-Path $Active "tasks.md")
-  $review = ""
-  $reviewPath = Join-Path $Active "reviews/review.md"
-  if (Test-Path -LiteralPath $reviewPath) { $review = Get-Content -Encoding UTF8 -Raw -LiteralPath $reviewPath }
-  $phase = [regex]::Match($summary, '(?m)^phase:\s*"?([^"\r\n]+)"?').Groups[1].Value
-  $planReview = [regex]::Match($summary, '(?m)^plan_review:\s*"?([^"\r\n]+)"?').Groups[1].Value
-  if ($phase -match "^(implement|validate|done)$" -and $spec -match "\[NEEDS CLARIFICATION:") {
-    Fail "Active spec.md still has high-impact [NEEDS CLARIFICATION] markers. Resolve them or move phase back to intake/plan."
-  }
-  if ($phase -match "^(implement|validate|done)$" -and $planReview -ne "approved" -and $review -notmatch "(?im)^## Plan Review\r?\n(?:(?!^## ).*\r?\n)*?- Status:\s*approved\s*$") {
-    Fail "Active change cannot enter implementation until plan_review is approved in summary.md or an equivalent approved Plan Review is recorded."
-  }
-  if ($tasks -match "(?m)^- \[[ xX]\] (?!T\d{3})") {
-    Fail "tasks.md contains executable task lines without T### ids. Use '- [ ] T001 [P?] [US?] Action with target path and validation note'."
-  }
+  & $HarnessChange validate
+} elseif (@(Get-ChildItem -LiteralPath $Active -Force).Count) {
+  Fail "Partial active change without a summary"
 }
 
 if (-not (Test-Path -LiteralPath $IndexPath)) {
@@ -1367,7 +1370,7 @@ if (-not (Test-Path -LiteralPath $IndexPath)) {
 }
 $actual = Get-Content -Encoding UTF8 -Raw -LiteralPath $IndexPath
 $expected = (& $HarnessChange index-json) -join "`n"
-if ($actual.Trim() -ne $expected.Trim()) {
+if ($actual.Trim() -cne $expected.Trim()) {
   Fail "harness/changes/INDEX.json is stale. Run: powershell -NoProfile -File scripts/harness-change.ps1 reindex"
 }
 
@@ -1397,9 +1400,11 @@ $exclude = "[\\/](node_modules|vendor|\.git|dist|build|coverage|target|\.cache)[
 $extensions = @(".ts", ".tsx", ".js", ".jsx", ".json", ".md", ".ps1", ".py", ".go", ".rs", ".java", ".cs", ".yml", ".yaml")
 $violations = New-Object System.Collections.Generic.List[string]
 
-Get-ChildItem -Recurse -File | Where-Object {
+$Root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
+Get-ChildItem -LiteralPath $Root -Recurse -File -Force -ErrorAction Stop | Where-Object {
   $_.FullName -notmatch $exclude -and $extensions -contains $_.Extension
 } | ForEach-Object {
+  if (($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Linked input" }
   $path = $_.FullName
   $decoder = New-Object System.Text.UTF8Encoding($false, $true)
   try { $text = $decoder.GetString([IO.File]::ReadAllBytes($path)) } catch { throw "Invalid UTF-8: $path" }

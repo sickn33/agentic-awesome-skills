@@ -126,7 +126,7 @@ Some non-Node projects use `package.json` for script aliases:
 
 ```bash
 # Check if package.json scripts exist
-cat package.json | python3 -c "import sys,json; [print(k,v) for k,v in json.load(sys.stdin).get('scripts',{}).items()]"
+cat package.json | python3 -c "import sys,json; [print(k) for k in json.load(sys.stdin).get('scripts',{})]"
 ```
 
 ### 4. docker-compose.yml Discovery

@@ -280,6 +280,41 @@ class AuditTests(unittest.TestCase):
         self.assertIn("duplicate_record_across_pages", codes(report))
         self.assertIn("pagination_or_total_mismatch", codes(report))
 
+    def test_missing_pagination_links_cannot_prove_complete_coverage(self):
+        for key in ["previous_page", "next_page"]:
+            with self.subTest(key=key):
+                data = snapshot()
+                page = calls(data, "list_prospects_in_list")[0]
+                del page["result"]["pagination"][key]
+                report = audit.audit(data)
+                self.assertFalse(report["all_selected_memberships_captured"])
+                self.assertIn(key + "_mismatch", codes(report))
+
+    def test_wrong_capture_shape_is_rejected(self):
+        data = snapshot()
+        calls(data, "list_prospects_in_list")[0]["arguments"]["search"] = "filtered"
+        with self.assertRaises(audit.InputError):
+            audit.audit(data)
+        data = snapshot()
+        fields = calls(data, "list_flow_template_fields")[0]["result"]["built_in_fields"]
+        fields.append(fields[0])
+        with self.assertRaises(audit.InputError):
+            audit.audit(data)
+        data = snapshot()
+        data["captured_at"] = "2026-10-16\n00:00:00Z"
+        with self.assertRaises(audit.InputError):
+            audit.audit(data)
+        data = snapshot()
+        one_text(data, [None] * 501, "message_sequence", "messages")
+        with self.assertRaises(audit.InputError):
+            audit.audit(data)
+
+    def test_repeated_references_keep_unique_first_seen_order(self):
+        self.assertEqual(
+            audit.parse_template("{{topic}}{{first_name}}{{custom_fields.topic}}" * 2000),
+            ([("custom", "topic"), ("builtin", "first_name")], []),
+        )
+
     def test_pagination_boolean_is_not_integer(self):
         data = snapshot()
         calls(data, "list_prospects_in_list")[0]["result"]["pagination"]["page"] = True

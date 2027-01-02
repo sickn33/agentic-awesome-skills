@@ -1,7 +1,9 @@
 // The motion library's catalogue (src/kit/library/catalog/<category>.ts) read from plain Node: each file's entries are
-// plain data between `= [` and the closing `];`, so they are evaluated without a TypeScript step. Shared by frames.mjs
+// plain data between `= [` and the closing `];`, read as data without loading any project code. Shared by frames.mjs
 // (library, check) and library-docs.mjs.
 import fs from 'node:fs';
+import { readConstant } from './data-constants.mjs';
+import { local, source } from './scope.mjs';
 import path from 'node:path';
 
 /**
@@ -23,19 +25,22 @@ export const CATEGORIES = {
 /** The catalogue folder of a kit or film project (its root folder), or null when it has none. */
 export const catalogDir = (root = process.cwd()) => {
   const d = path.join(root, 'src', 'kit', 'library', 'catalog');
-  return fs.existsSync(path.join(d, 'types.ts')) ? d : null;
+  if (!fs.existsSync(local(d, root))) return null;
+  source(path.join(d, 'types.ts'), root);
+  return d;
 };
 
-/** The plain array of a catalogue file: from its `export const` line's `= [` to the last `];`. */
+// Each file contains one exported array named after its category.
 export const arrayOf = (src, file) => {
-  const a = src.indexOf('= [', Math.max(0, src.search(/^export const /m)));
-  const b = src.lastIndexOf('];');
-  if (a < 0 || b < a) throw new Error(`${file}: no "export const NAME: ... = [ ... ];"`);
-  try {
-    return new Function(`"use strict"; return (${src.slice(a + 2, b + 1)});`)();
-  } catch (e) {
-    throw new Error(`${file}: the entries are not plain data (${e.message})`);
+  const category = path.basename(file, '.ts');
+  const entries = readConstant([src], category.toUpperCase(), true);
+  if (!Array.isArray(entries) || !entries.length) throw new Error('Empty catalogue category');
+  for (const e of entries) {
+    if (!e || e.category !== category || typeof e.name !== 'string' || !/^[A-Z]\w*$/.test(e.name) ||
+        e.reel?.film !== CATEGORIES[category]?.film || !Number.isSafeInteger(e.reel.from) || e.reel.from < 0 ||
+        !Number.isSafeInteger(e.reel.to) || e.reel.to < e.reel.from || e.reel.to > 100000) throw new Error('Invalid catalogue entry');
   }
+  return entries;
 };
 
 /** The catalogue's entries in catalogue order (category by category); null when the project has no catalogue. */
@@ -45,8 +50,7 @@ export function loadLibrary(root = process.cwd()) {
   const out = [];
   for (const category of Object.keys(CATEGORIES)) {
     const file = path.join(dir, `${category}.ts`);
-    if (!fs.existsSync(file)) continue;
-    out.push(...arrayOf(fs.readFileSync(file, 'utf8'), file));
+    out.push(...arrayOf(source(file, root), file));
   }
   return out;
 }

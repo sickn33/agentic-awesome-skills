@@ -2,8 +2,7 @@
 // explicit boundaries:
 //
 //   retrieve — search HeyGen's music library by mood, download the top track.
-//        Synchronous. assets/bgm/track.mp3. Requested with mode "retrieve" or
-//        when mode is omitted and a HeyGen credential is present.
+//        Synchronous. Requested only with explicit --bgm-mode retrieve.
 //   generate — local MusicGen by default; Google Lyria only when explicitly
 //        requested via provider "lyria" (cloud: $GEMINI_API_KEY/$GOOGLE_API_KEY
 //        + preinstalled google-genai). MusicGen needs preinstalled
@@ -13,11 +12,11 @@
 //        wait-bgm.mjs before assembling. assets/bgm/track.wav.
 //
 // No automatic pip install and no silent model download: missing dependencies
-// or an uncached model stop gracefully with setup guidance. Missing/failed BGM
-// never blocks a render.
+// or an uncached model stop with setup guidance. Always verify the result.
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, openSync, closeSync, rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, openSync, closeSync } from "node:fs";
 import { join } from "node:path";
 import { downloadTo, searchSounds } from "./heygen.mjs";
 import { agentWritePath } from "./media-record.mjs";
@@ -33,12 +32,12 @@ export { BGM_BED_VOLUME, BGM_SILENT_VOLUME, bgmDefaultVolume } from "./bgm-volum
 const BGM_PY_DEPS = ["transformers", "torch", "soundfile", "numpy"];
 const BGM_PY_PROBE =
   "import transformers, soundfile, torch, numpy; from transformers import MusicgenForConditionalGeneration";
-const LYRIA_PY_DEPS = ["google-genai", "python-dotenv"];
+const LYRIA_PY_DEPS = ["google-genai"];
 const LYRIA_PY_PROBE = "import google.genai";
 
 function pyOk(probe) {
   const { cmd, args } = pythonInvocation(["-c", probe]);
-  return spawnSync(cmd, args, { stdio: "ignore" }).status === 0;
+  return spawnSync(cmd, args, { stdio: "ignore", timeout: 60000 }).status === 0;
 }
 
 // Guidance only: packages must be installed into a separate approved Python
@@ -143,7 +142,10 @@ export function generateBgmDetached({
   const rel = agentWritePath(hyperframesDir, "assets/bgm/track.wav", { anomalies });
   const abs = join(hyperframesDir, rel);
   const baseMeta = { path: rel, mode: null, volume: bgmDefaultVolume(hasVoice), pending: true };
-  const targetS = Math.max(1, durationS);
+  if (!Number.isFinite(durationS) || durationS <= 0 || durationS > 600 ||
+      !Number.isFinite(seedSeconds) || typeof prompt !== "string" || prompt.length > 2000)
+    return { disabled: true, reason: "Invalid music request or duration outside 0-600 seconds" };
+  const targetS = Math.max(0.001, r3(durationS));
 
   if (requested === "lyria") {
     if (!lyriaKey()) {
@@ -155,7 +157,7 @@ export function generateBgmDetached({
     if (!lyriaRecipe || !existsSync(lyriaRecipe)) {
       return {
         disabled: true,
-        reason: `Lyria requested but lyria-recipe.py was not found; pass --lyria-recipe or install it; no track generated`,
+        reason: `Lyria requested but lyria-recipe.py was not found; check the reviewed installation; no track generated`,
       };
     }
     if (!pyOk(LYRIA_PY_PROBE)) {
@@ -172,23 +174,30 @@ export function generateBgmDetached({
   }
 
   mkdirSync(join(hyperframesDir, "assets", "bgm"), { recursive: true });
-  const log = join(hyperframesDir, "assets", "bgm", `bgm-${Date.now()}.log`);
-  const fd = openSync(log, "w");
+  const log = join(hyperframesDir, "assets", "bgm", `bgm-${randomUUID()}.log`);
+  const launch = (cmd, args) => {
+    const fd = openSync(log, "wx", 0o600);
+    try {
+      const proc = spawn(cmd, args, {
+        cwd: hyperframesDir, detached: true, stdio: ["ignore", fd, fd],
+      });
+      proc.on("error", () => {});
+      if (!proc.pid) throw new Error("Could not start music renderer");
+      proc.unref();
+      return proc;
+    } finally { closeSync(fd); }
+  };
 
   if (requested === "lyria") {
     const { cmd, args } = pythonInvocation([
       lyriaRecipe,
       "--output",
-      abs,
+      rel,
       "--duration",
       String(targetS),
-      "--prompt",
-      prompt,
+      `--prompt=${prompt}`,
     ]);
-    rmSync(abs, { force: true }); // wait-bgm takes any file here as the finished track
-    const proc = spawn(cmd, args, { detached: true, stdio: ["ignore", fd, fd] });
-    proc.unref();
-    closeSync(fd);
+    const proc = launch(cmd, args);
     return {
       ...baseMeta,
       mode: "detached-single",
@@ -210,10 +219,7 @@ export function generateBgmDetached({
     allowModelDownload: downloadOk,
   });
   const { cmd, args } = pythonInvocation(["-c", script]);
-  rmSync(abs, { force: true });
-  const proc = spawn(cmd, args, { detached: true, stdio: ["ignore", fd, fd] });
-  proc.unref();
-  closeSync(fd);
+  const proc = launch(cmd, args);
   return {
     ...baseMeta,
     mode: targetS > seedS ? "detached-seed-loop" : "detached-seed-trim",
@@ -230,7 +236,7 @@ export function generateBgmDetached({
 // positional limit), then trim it down or crossfade-loop it up to the target.
 function musicgenScript({ prompt, abs, targetS, seedS, allowModelDownload = false }) {
   return `
-import math, os, sys, traceback
+import math, os, sys, tempfile
 from pathlib import Path
 import numpy as np
 import soundfile as sf
@@ -289,12 +295,15 @@ try:
     final = apply_fade(final, sr)
     peak = float(np.max(np.abs(final)))
     if peak > 1.0: final = final / peak
-    sf.write(out_path, final, sr)
+    if not np.isfinite(final).all() or not np.any(final):
+        raise ValueError("Invalid generated samples")
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(out_path)) as tmp:
+        staged = os.path.join(tmp, "complete.wav")
+        sf.write(staged, final, sr, subtype="PCM_16")
+        os.link(staged, out_path)
     print(f"[musicgen] wrote {out_path} samples={final.shape[0]} sr={sr}", flush=True)
 except Exception:
-    traceback.print_exc()
-    if not allow_download:
-        print("[musicgen] facebook/musicgen-small is not cached and model download was not opted in; set MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1 (or bgm.allow_model_download=true / --allow-model-download) to allow it.", flush=True)
+    print("RuntimeError: MusicGen failed. Verify the approved model cache and environment.", flush=True)
     sys.exit(1)
 `;
 }

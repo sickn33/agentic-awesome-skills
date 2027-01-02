@@ -34,8 +34,8 @@ Specialized workflow for creating custom WordPress themes from scratch, includin
    - Enhanced custom CSS
 
 6. **Iframed Editor**
-   - Block API v3+ enables iframed post editor
-   - Full enforcement in 7.1, opt-in in 7.0
+   - WordPress 7.0 checks the Block API versions of blocks in the post. Test a post containing a legacy v2 block as well as a post using only v3 blocks.
+   - [WordPress 7.1 and Gutenberg 23.6](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-api-versions/) use the post editor iframe regardless of the blocks' API versions.
 
 
 ## Workflow Phases

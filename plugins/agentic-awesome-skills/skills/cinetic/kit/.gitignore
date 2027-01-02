@@ -9,3 +9,9 @@ src/films/_*/
 # render leftovers outside out/: a stopped joins run, a sheet --safe overlay
 .join.txt
 *.safe.png
+# Private caches, stock originals, rights records and generated audio index
+.cinetic/
+assets/
+public/assets/
+src/sfx.ts
+.env*

@@ -13,13 +13,13 @@ Contents: page, video, scenes, tweens, helpers, whole-film tools, voice, checker
 <script src="build/voice.js"></script>   <!-- only with narration -->
 <script>
 const v = Stage.video({ width: 1920, height: 1080, fps: 30, background: '#0e1036' });
-v.scene('hook', { dur: 2.4, intent: 'Stop the scroll' }, s => { ... });
-v.scene('proof', { dur: 5, overlap: .5, in: { type: 'push', dir: 'left' }, intent: '...' }, s => { ... });
+v.scene('hook', { dur: 2.4, intent: 'Stop the scroll' }, s => { s.rise('h1', 0); });
+v.scene('proof', { dur: 5, overlap: .5, in: { type: 'push', dir: 'left' }, intent: 'Show the result' }, s => { s.tween('.cam', { scale: [1, 1.08] }, { at: 0, dur: 4 }); });
 v.ready();
 </script>
 ```
 
-Open the page through any local web server to preview it: space plays, arrow keys step one frame, and `?t=4.2` jumps.
+Open the page through a reviewed loopback-only server rooted in the clean project to preview it: space plays, arrow keys step one frame, and `?t=4.2` jumps.
 
 ## Scenes
 
@@ -78,10 +78,17 @@ Every `at` is in seconds from the start of the scene. Calls chain.
 ## Timing to a voice
 
 ```js
-const at = id => VOICE.at(id).start;
-v.scene('hook', { start: 0, dur: at('page') - .3 }, ...);
-v.scene('page', { start: at('page') - .3, dur: at('end') - at('page') }, s => {
-  const word = VOICE.at('page').words.find(w => /photo/.test(w.w)).start - s.start;
+// Alternative scenes before v.ready(), with #hook, #page and .shutter inside #page.
+const at = id => {
+  const cue = VOICE.at(id);
+  if (!Number.isFinite(cue?.start)) throw new Error("Missing voice cue " + id);
+  return cue.start;
+};
+v.scene('hook', { start: 0, dur: at('page') - .3, intent: 'Introduce the subject' }, () => {});
+v.scene('page', { start: at('page') - .3, dur: at('end') - at('page') + .3, intent: 'Reveal the picture' }, s => {
+  const target = VOICE.at('page').words.find(w => /photo/i.test(w.w));
+  if (!Number.isFinite(target?.start)) throw new Error('Missing photo word cue');
+  const word = target.start - s.start;
   s.tween('.shutter', { opacity: [1, 0] }, { at: word, dur: .3 });
 });
 ```

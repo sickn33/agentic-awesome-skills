@@ -2,6 +2,8 @@
 
 Cross-fade recipes for an icon that swaps on a state change, with and without a motion library. Icon weight, color and direction live in [icons.md](icons.md).
 
+Use a stable, meaningful label for these toggle buttons. For a changing action name like Play or Pause, use the action label and omit `aria-pressed`.
+
 ## Which library
 
 Check the project's `package.json`. Import from `"motion/react"` when `motion` is installed, or `"framer-motion"` when that is. Where both exist, follow the imports the component or its nearest peers already use. Where neither is present, use the CSS cross-fade and never add a dependency just for icon transitions.
@@ -9,17 +11,22 @@ Check the project's `package.json`. Import from `"motion/react"` when `motion` i
 ## Motion
 
 ```tsx
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-function IconButton({ isActive, icon: Icon }) {
+function IconButton({ isActive, icon: Icon, label, onClick }) {
+  const hidden = useReducedMotion() === false
+    ? { opacity: 0, scale: 0.25, filter: "blur(4px)" }
+    : { opacity: 0 };
   return (
-    <button>
+    <button type="button" aria-label={label} aria-pressed={isActive} onClick={onClick}>
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           key={isActive ? "active" : "inactive"}
-          initial={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+          aria-hidden="true"
+          style={{ display: "inline-flex" }}
+          initial={hidden}
           animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          exit={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+          exit={hidden}
           transition={{ type: "spring", duration: 0.3, bounce: 0 }}
         >
           <Icon />
@@ -45,10 +52,10 @@ const layer = cn(
 const shown = "scale-100 opacity-100 blur-[0px]";
 const hidden = "scale-[0.25] opacity-0 blur-[4px]";
 
-function IconButton({ isActive, ActiveIcon, InactiveIcon }) {
+function IconButton({ isActive, ActiveIcon, InactiveIcon, label, onClick }) {
   return (
-    <button>
-      <span className="grid place-items-center">
+    <button type="button" aria-label={label} aria-pressed={isActive} onClick={onClick}>
+      <span aria-hidden="true" className="grid place-items-center">
         <span className={cn(layer, isActive ? shown : hidden)}>
           <ActiveIcon />
         </span>

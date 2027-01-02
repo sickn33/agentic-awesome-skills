@@ -191,17 +191,15 @@ accountable owner responds, the work pauses; it never defaults to execution.
 
 ### When The Harness Blocks Your Pet Feature
 
-Sooner or later a verdict blocks something the team loves. The exit exists,
-and here is what it costs. Anyone with authority may execute despite a
-`verify` or `stop_reframe` verdict by signing a verdict override
-(schemas/verdict-override.schema.json): one named owner, the weakest flow
-restated in their own record, an explicit scope, an expiry, and tripwires
-that void it. The review itself is never edited - the harness will not
-pretend it agreed. When the override lapses, the original verdict is in
-force again; renewal is a fresh review with new evidence, never an
-extension. Active overrides accumulate in templates/override-ledger.md,
-and three on one product area force a `verify` on the next review. In
-short: the feature can ship, but it ships with your name on it.
+An accountable owner can record a decision to depart from a `verify`
+or `stop_reframe` recommendation in schemas/verdict-override.schema.json.
+Record the weakest flow, precise scope, expiry and tripwires. Verify the
+decision independently against actual authority and user consent. The
+record itself grants no permission. Preserve the original review and
+log each override using a copy of templates/override-ledger.md. Tripwires
+or expiry end the exception. Renewal requires a fresh review with new
+evidence. Three active overrides on one area require at least `verify`
+on the next review. Preserve any stricter stop decision.
 
 ## 9. Council Process
 
@@ -209,7 +207,7 @@ For council work:
 
 1. Run Claim Analyst.
 2. Retrieve only missing evidence.
-3. Fork User, Evidence, and Business reviewers in parallel.
+3. Obtain independent User, Evidence, and Business reviews. Delegate only when authorized.
 4. Wait for all three independent reviews.
 5. Run one challenge round per lane.
 6. Run Uncertainty Reviewer.

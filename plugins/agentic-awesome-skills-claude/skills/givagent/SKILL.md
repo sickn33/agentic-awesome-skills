@@ -6,9 +6,9 @@ risk: safe
 source: https://github.com/seankwon816/givagent-mcp
 source_repo: seankwon816/givagent-mcp
 source_type: community
-upstream_commit: 74a545551d9f5545e7965d5a9d81f74cd1abf542
+upstream_commit: ff37a714cbc3408e95d1c00b2bff0d39c0efa0c8
 license: MIT
-license_source: https://github.com/seankwon816/givagent-mcp/blob/74a545551d9f5545e7965d5a9d81f74cd1abf542/LICENSE
+license_source: https://github.com/seankwon816/givagent-mcp/blob/ff37a714cbc3408e95d1c00b2bff0d39c0efa0c8/LICENSE
 date_added: "2026-12-05"
 author: seankwon816
 tags: [mcp, diagnostics, supply-chain, llm-pricing, claude-code, codex, cursor, clean-docs]
@@ -39,9 +39,9 @@ Keep shared configuration free of credentials. This workflow uses the read-only 
 
 ## Workflow
 
-1. Use `lookup_facts` for named public packages, models, services, or error codes.
-2. Use `read_clean` on a public primary-documentation URL, following a returned `next_cursor` when more of the document is needed.
-3. Use `find_for_task` for comparisons by price, context window, or capability. Keep returned inquiry tickets local.
+1. Use `lookup_facts` for named public packages, models, services, or error codes. For an upgrade, request `fields: ["diff"]` with two exact versions of the same public package in `names`. Keep manifests local.
+2. Use `read_clean` on a public documentation or OpenAPI URL. Pass the returned `next_cursor` as `cursor` for the next page, or use an `offset` from `jump_sections` to reach a specific section.
+3. Use `find_for_task` for comparisons by price, context window, or capability. For version-specific documentation, include the ecosystem, package, exact version and topic. Flag unversioned results and keep returned inquiry tickets local.
 4. Use `read_live_feed` for public status and release signals. Check the source timestamp and version before drawing a conclusion.
 
 ## Example

@@ -2,7 +2,7 @@
 // times, a word rasterised into a grid of cells (dot-matrix, tile and pixel letters) with a seeded hash, and a word
 // drawn in a hard pixel face (PixelText).
 import React from 'react';
-import { continueRender, delayRender } from 'remotion';
+import { cancelRender, continueRender, delayRender } from 'remotion';
 import { settle } from '../../motion';
 import type { TextLayout } from '../../type';
 
@@ -60,14 +60,14 @@ export const useRaster = (text: string, o: { font: string; size: number; weight?
   const { font, size, weight = 600, cell, threshold = 0.42, tracking = 0 } = o;
   const key = JSON.stringify([text, font, size, weight, cell, threshold, tracking]);
   const [r, setR] = React.useState<Raster>(() => cache.get(key) ?? { ready: false, w: 0, h: 0, cols: 0, rows: 0, cells: [], cell, charX: [], charW: [] });
-  const [handle] = React.useState(() => (cache.has(key) ? null : delayRender(`raster ${text}`)));
+  if (!(cell >= 1 && cell <= 2048 && size > 0 && size <= 4096) || text.length > 4096) throw new RangeError('Invalid raster parameters');
   React.useLayoutEffect(() => {
     if (cache.has(key)) {
       setR(cache.get(key)!);
-      if (handle !== null) continueRender(handle);
       return;
     }
     let alive = true;
+    const handle = delayRender('measure raster text');
     const spec = `${weight} ${size}px ${font}`;
     const load = (() => {
       try {
@@ -92,8 +92,9 @@ export const useRaster = (text: string, o: { font: string; size: number; weight?
         const height = Math.ceil(size * 1.25);
         const cols = Math.ceil(width / cell);
         const rows = Math.ceil(height / cell);
-        c.width = cols * cell;
-        c.height = rows * cell;
+        if (!(cols > 0 && rows > 0 && cols * rows <= 65536 && cols * rows * cell * cell <= 16777216)) throw new RangeError('Raster exceeds canvas budget');
+        c.width = Math.ceil(cols * cell);
+        c.height = Math.ceil(rows * cell);
         ctx.font = spec;
         ctx.fillStyle = '#fff';
         ctx.textBaseline = 'alphabetic';
@@ -139,10 +140,10 @@ export const useRaster = (text: string, o: { font: string; size: number; weight?
                 char: charOf((cx + 0.5) * cell),
               });
         // trim empty rows and columns so the box hugs the ink
-        const minC = Math.min(...cells.map((q) => q.col));
-        const maxC = Math.max(...cells.map((q) => q.col));
-        const minR = Math.min(...cells.map((q) => q.row));
-        const maxR = Math.max(...cells.map((q) => q.row));
+        const minC = cells.length ? Math.min(...cells.map((q) => q.col)) : 0;
+        const maxC = cells.length ? Math.max(...cells.map((q) => q.col)) : -1;
+        const minR = cells.length ? Math.min(...cells.map((q) => q.row)) : 0;
+        const maxR = cells.length ? Math.max(...cells.map((q) => q.row)) : -1;
         const out: Raster = {
           ready: true,
           cell,
@@ -154,11 +155,15 @@ export const useRaster = (text: string, o: { font: string; size: number; weight?
           charX: starts.map((s0) => s0 - minC * cell),
           charW: adv,
         };
+        if (cache.size >= 64) cache.delete(cache.keys().next().value!);
         cache.set(key, out);
         setR(out);
-        if (handle !== null) continueRender(handle);
+      }).catch((error) => { if (alive) cancelRender(error); }).finally(() => {
+        if (alive) continueRender(handle);
+        alive = false;
       });
     return () => {
+      if (alive) continueRender(handle);
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -196,12 +201,14 @@ export const typeTimes = (text: string, start: number, per: number, seed: number
 /** A word drawn in a pixel face: the sans set small on a canvas, hard-thresholded and scaled up with square pixels. */
 export const PixelText: React.FC<{ text: string; size: number; font: string; weight: number; color: string; cell: number; baseline: number; height: number }> = ({ text, size, font, weight, color, cell, baseline, height }) => {
   const ref = React.useRef<HTMLCanvasElement>(null);
-  const [handle] = React.useState(() => delayRender(`pixel ${text}`));
+  if (!(cell >= 1 && size > 0 && height > 0)) throw new RangeError("Invalid pixel text dimensions");
   const s = size / cell;
   const w = Math.ceil((text.length * size * 0.75) / cell) + 2;
   const h = Math.ceil(height / cell) + 1;
+  if (w * h > 16777216 || w > 16384 || h > 16384) throw new RangeError('Pixel text exceeds canvas budget');
   React.useLayoutEffect(() => {
     let alive = true;
+    const handle = delayRender('draw pixel text');
     const spec = `${weight} ${s}px ${font}`;
     Promise.resolve()
       .then(() => document.fonts.load(spec, text))
@@ -218,12 +225,15 @@ export const PixelText: React.FC<{ text: string; size: number; font: string; wei
         const img = ctx.getImageData(0, 0, c.width, c.height);
         for (let i = 3; i < img.data.length; i += 4) img.data[i] = img.data[i] > 100 ? 255 : 0;
         ctx.putImageData(img, 0, 0);
-        continueRender(handle);
+      }).catch((error) => { if (alive) cancelRender(error); }).finally(() => {
+        if (alive) continueRender(handle);
+        alive = false;
       });
     return () => {
+      if (alive) continueRender(handle);
       alive = false;
     };
-  }, [text, s, font, weight, color, baseline, cell, handle]);
+  }, [text, s, font, weight, color, baseline, cell, w, h]);
   return <canvas ref={ref} width={w} height={h} style={{ position: 'absolute', left: 0, top: 0, width: w * cell, height: h * cell, imageRendering: 'pixelated' }} />;
 };
 

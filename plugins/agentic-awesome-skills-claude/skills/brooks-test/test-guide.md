@@ -131,17 +131,13 @@ Look for Architecture Mismatch:
 
 **Test suite performance:** A slow test suite is a first-class maintainability risk — it
 breaks the fast-feedback loop and causes developers to skip running tests locally.
-- If the full suite runtime is known and > 10 minutes → 🟡 Warning
-- If the full suite runtime is > 30 minutes or unknown → 🔴 Critical (unknown suite time
-  means nobody is running it regularly)
-- If tests that could be unit tests are integration tests, that is a Performance Mismatch:
-  each misclassified test adds seconds of avoidable wait time
+- Record measured duration, scope, environment and the applicable feedback budget. Unknown runtime is unmeasured. Leave performance severity open until there is evidence.
+- Consider a smaller test if it would protect the same behavior and reduce measured feedback time. Confirm that coverage survives the change.
 
 Source: Meszaros — xUnit Test Patterns, Slow Tests (p. 253)
 
 ### Step 5: Apply Iron Law, Output Report
 
-Apply the Iron Law format from `../_shared/common.md` to each finding.
+Use the heading `Test Quality Review` and give each symptom, source location, consequence and remedy.
 
-Use the standard Report Template. Mode: Test Quality Review.
 Include the Test Suite Map as a code block immediately before the `## Findings` heading, labeled "Test Suite Map".

@@ -1,4 +1,7 @@
 <!--
+  AAS adaptation. Reference only. Verify local dependencies and recheck contrast
+  with project colours. Encode caption data as JSON and escape literal less-than
+  characters as \u003c before including it inside a script element.
   Bold Poster — caption skin (preset-local source).
 
   This is the preset's own lower-third karaoke caption look: a caption skin to read or
@@ -26,7 +29,7 @@
   square block on paper-white reading, no blur) with the stacked text-shadow on it;
   spoken words settle to solid ink, panel cleared.
 -->
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" integrity="sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2" crossorigin="anonymous"></script>
 
 <!-- the project's :root tokens go here -->
 <style data-brand-tokens></style>
@@ -92,7 +95,7 @@
   .caption-word {
     display: inline-block;
     padding: 0 0.06em;
-    color: color-mix(in srgb, var(--cap-ink, #1c1410) 42%, var(--cap-canvas, #ffffff));
+    color: color-mix(in srgb, var(--cap-ink, #1c1410) 84%, var(--cap-canvas, #ffffff));
   }
   /* current word — THE tomato-red panel (box-shadow spread = a hard square block
      w/o layout shift; no blur), paper-white reading on top carrying the stacked
@@ -116,11 +119,11 @@
 
   /* optional per-word accents (dormant until a word-classer tags them) */
   /* brand / key term — Shrikhand display, bold poster's display face inflection */
-  .caption-word.cap-brand {
+  .caption-word.cap-brand:not(.is-active) {
     font-family: var(--font-display, "Shrikhand"), Georgia, serif;
   }
   /* numerals / data — the mono chrome voice, slightly recessed */
-  .caption-word.cap-num {
+  .caption-word.cap-num:not(.is-active) {
     font-family: var(--font-body, "Libre Baskerville"), ui-monospace, monospace;
     color: color-mix(in srgb, var(--cap-ink, #1c1410) 72%, var(--cap-canvas, #ffffff));
   }
@@ -128,7 +131,7 @@
   .caption-word.cap-cta {
     text-decoration: underline;
     text-decoration-thickness: 2px;
-    text-decoration-color: var(--cap-accent-2, #f5f2ef);
+    text-decoration-color: var(--cap-accent-2, #d8000f);
     text-underline-offset: 0.1em;
   }
 
@@ -195,8 +198,10 @@
       var next = GROUPS[g + 1];
       var isLast = g === GROUPS.length - 1;
       var start = Math.max(0, Number(group.start));
-      var end = isLast ? DURATION : Math.min(Number(next.start), Number(group.end) + 0.3);
-      if (end <= start) end = start + 0.01;
+      var end = Math.min(DURATION, isLast ? DURATION : Number(next.start), Number(group.end) + 0.3);
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+        throw new Error("Check caption group timing and order.");
+      }
 
       // group on/off — exactly one group visible at a time
       tl.set(groupEl, { opacity: 1 }, start);
@@ -206,7 +211,11 @@
       // engine's frame-by-frame seek; .call callbacks would NOT fire).
       words.forEach(function (w, i) {
         var el = document.getElementById("caption-word-" + g + "-" + i);
-        var at = Math.max(start, Number(w.start));
+        var at = Number(w.start);
+        if (!Number.isFinite(at) || at < start || at >= end || !Number.isFinite(Number(w.end))
+            || Number(w.end) <= at || Number(w.end) > end || (i && at < Number(words[i - 1].start))) {
+          throw new Error("Check caption word timing.");
+        }
         tl.set(el, { className: "caption-word" }, start); // upcoming (also resets on reverse-seek)
         tl.set(el, { className: "caption-word is-active" }, at); // current
         tl.fromTo(el, { scale: 0.9 }, { scale: 1, duration: 0.16, ease: "back.out(2.2)" }, at);

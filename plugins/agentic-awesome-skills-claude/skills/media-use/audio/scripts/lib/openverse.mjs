@@ -1,8 +1,10 @@
 // Sound effects from Openverse (https://api.openverse.org): free, no key.
-// Anonymous use is rate limited (20 requests a minute, 200 a day); callers fall
+// Anonymous use is rate limited. Callers fall
 // back to the bundled library when it is unavailable.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readCappedBody } from "../../../scripts/lib/media-fetch.mjs";
+import { localPath } from "../../../scripts/lib/local-path.mjs";
+import { mkdirSync, readFileSync, appendFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const OPENVERSE_AUDIO_URL = "https://api.openverse.org/v1/audio/";
@@ -25,7 +27,8 @@ const SOURCE_HOSTS = new Set(["freesound.org", "www.jamendo.com", "commons.wikim
 function httpsUrl(url, hosts) {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "https:" && (!hosts || hosts.has(parsed.hostname))
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password && !parsed.port &&
+      parsed.href.length <= 300 && (!hosts || hosts.has(parsed.hostname))
       ? oneLine(parsed.href)
       : "";
   } catch {
@@ -41,9 +44,17 @@ export class OpenverseUnavailableError extends Error {
   }
 }
 
+function licenseLink(value) {
+  const url = httpsUrl(value, new Set(["creativecommons.org"]));
+  return /^https:\/\/creativecommons\.org\/licenses\/by\/(?:[1234]\.0|2\.5)\/$/.test(url) ? url : "";
+}
+
 function usable(result) {
   return (
     OPENVERSE_SFX_LICENSES.has(result?.license) &&
+    (result.license !== "by" || (oneLine(result.attribution) && oneLine(result.creator) &&
+      oneLine(result.title) && httpsUrl(result.foreign_landing_url, SOURCE_HOSTS) &&
+      licenseLink(result.license_url))) &&
     PLAYABLE_FILETYPES.has(result.filetype) &&
     typeof result.url === "string" &&
     result.url.startsWith("https://") &&
@@ -94,17 +105,18 @@ export async function searchOpenverseSfx(query, { fetchImpl = fetch } = {}) {
   try {
     response = await fetchImpl(`${OPENVERSE_AUDIO_URL}?${params}`, {
       headers: { Accept: "application/json" },
+      redirect: "error",
       signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
     });
   } catch (error) {
-    throw new OpenverseUnavailableError(`Openverse unreachable (${error.message})`);
+    throw new OpenverseUnavailableError("Openverse unreachable (fetch failed)");
   }
   if (response.status === 429)
     throw new OpenverseUnavailableError("Openverse rate limit reached (HTTP 429)");
   if (!response.ok) throw new OpenverseUnavailableError(`Openverse HTTP ${response.status}`);
   let body;
   try {
-    body = await response.json();
+    body = JSON.parse((await readCappedBody(response, 2 * 1024 * 1024, "Openverse")).toString());
   } catch {
     throw new OpenverseUnavailableError("Openverse returned non-JSON");
   }
@@ -116,19 +128,20 @@ export function writeSfxCredit(creditsPath, file, sound) {
   if (sound.license !== "by") return;
   // The sound may come from a saved record, not this run's pick: clean it again here.
   const sourceUrl = httpsUrl(sound.sourceUrl, SOURCE_HOSTS);
-  const source = sourceUrl ? ` Source: ${sourceUrl}` : "";
-  const line = `- \`${file}\`: ${oneLine(sound.credit)}${source}`;
+  const license = licenseLink(sound.licenseUrl);
+  if (!license || !sourceUrl || !oneLine(sound.creator) || !oneLine(sound.title) || !oneLine(sound.credit))
+    throw new Error("Missing attribution information");
+  localPath(dirname(creditsPath), creditsPath);
+  const line = `- \`${oneLine(file)}\`: ${oneLine(sound.credit)} Source: ${sourceUrl} ${license} (${oneLine(sound.title)}, ${oneLine(sound.creator)})`;
   let prior = "";
   try {
     prior = readFileSync(creditsPath, "utf8");
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
-  const kept = prior
-    .split("\n")
-    .filter((l) => l.startsWith("- ") && !l.startsWith(`- \`${file}\`:`));
+  if (prior.split(/\r?\n/).includes(line)) return;
   const header =
     "# Sound effect credits\n\nThese sounds are licensed CC BY: credit them wherever the video is published.\n\n";
   mkdirSync(dirname(creditsPath), { recursive: true });
-  writeFileSync(creditsPath, `${header}${[...kept, line].join("\n")}\n`);
+  appendFileSync(creditsPath, `${prior ? "\n" : header}${line}\n`, { mode: 0o600 });
 }

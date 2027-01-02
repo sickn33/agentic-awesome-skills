@@ -25,7 +25,7 @@ const V0: V3 = [0, -1, 0];
 const V1: V3 = [0, 1, 0];
 const V2: V3 = [R3, 0, 0];
 const C: V3 = [R3 / 3, 0, 0];
-const V3a: V3 = [R3 / 3, 0, 1.63];
+const V3a: V3 = [R3 / 3, 0, Math.sqrt(8 / 3)];
 
 export const WireTetra: React.FC<{
   at?: number;
@@ -55,7 +55,7 @@ export const WireTetra: React.FC<{
   for (let i = 0; i < used; i++) for (let k = 0; k < 3; k++) cen[k] += pts[i][k] / used;
   const swing = ease.inOut(clamp((t - 48) / 8));
   const scale = logScale(0.11, size / 2.2, swing) * Math.min(W, H) * mix(clamp(t / 22), 0.8, 1);
-  const yaw = (t < 22 ? mix(ease.inOut(t / 22), -0.6, 1.5) : 1.5 + (t - 22) * 0.035 + swing * 0.5) + Math.max(0, t - 56) * 0.0105;
+  const yaw = (t < 22 ? mix(ease.inOut(t / 22), -0.6, 1.5) : 1.5 + (Math.min(t, 56) - 22) * 0.035 + swing * 0.5) + Math.max(0, t - 56) * 0.0105;
   const pitch = 0.35 + split * 0.25 - swing * 0.2;
   const roll = -0.35 + lift * 0.3;
   const proj = pts.map((p) => {

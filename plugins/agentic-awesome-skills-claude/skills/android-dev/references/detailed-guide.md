@@ -170,7 +170,7 @@ Before writing screens, define:
 - Support all screen sizes: phones, foldables, tablets (`WindowSizeClass`)
 - Test at 320dp, 360dp, 411dp, 600dp+, 840dp+ widths
 - Foldable hinge awareness via `WindowInfoTracker`
-- Edge-to-edge display + `WindowInsets` handling required for Android 15+
+- Android 15+ [enforces edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge) for apps targeting API 35 or higher. Apply `WindowInsets` to keep controls clear of system bars.
 
 ---
 
@@ -182,8 +182,8 @@ Before writing screens, define:
 **Kotlin:**
 - Prefer `data class`, `sealed class`, `object`, `enum class` appropriately
 - No `!!` null assertions — use `?.let`, `?: return`, `requireNotNull` with message
-- Coroutines: always specify `CoroutineScope` + `Dispatcher` explicitly; never `GlobalScope`
-- Use `@Stable` / `@Immutable` on Compose state classes for smart recomposition
+- Use structured concurrency, inject dispatchers for blocking work and [preserve cancellation](https://developer.android.com/kotlin/coroutines/coroutines-best-practices).
+- Use `@Stable` or `@Immutable` only when the class satisfies the [Compose stability contract](https://developer.android.com/develop/ui/compose/performance/stability/fix). A false promise can cause skipped updates.
 
 **Java:**
 - `@NonNull` / `@Nullable` annotations on every method param and return type
@@ -252,12 +252,12 @@ sealed class AppException(msg: String) : Exception(msg) {
 }
 ```
 
-Use `AppResult<T>` as return type for all repository + use case functions. ViewModels map to `UiState.Error`.
+Choose `AppResult<T>` or Kotlin `Result<T>` consistently for fallible operations. The architecture examples use the latter. ViewModels map to `UiState.Error`.
 
 ### Crash Reporting
-- Integrate **Firebase Crashlytics** or **Sentry** from day one
-- Set user identifiers and custom keys before crash occurs
-- Non-fatal exceptions logged for all caught errors
+- Configure an approved crash reporter only after privacy and consent requirements are met
+- Exclude personal identifiers and allowlist only safe diagnostic fields
+- Record actionable sanitized failures. Never log tokens, request bodies or exception text containing user data.
 - ANR monitoring enabled
 - Crash-free sessions target: **≥ 99.5%**
 
@@ -347,10 +347,10 @@ Release tag
 **Recommended CI:** GitHub Actions, Bitrise, or CircleCI.
 
 ### Play Store Release Strategy
-- Always release to **internal → closed → open testing** before production
+- Choose testing tracks appropriate to the app and current Play Console eligibility.
 - Use **staged rollouts**: 5% → 20% → 50% → 100% with 24-48h monitoring
 - Monitor Crashlytics + ANR rate + rating before expanding rollout
-- **Never skip staged rollout** for significant changes
+- Use staged rollout for eligible updates. Plan a separate launch process for first publication.
 
 ### App Signing
 - Upload key (Play App Signing): stored in CI secrets, never committed
@@ -389,7 +389,7 @@ Release tag
 - Connection pooling configured
 
 ### Battery
-- Background work only via **WorkManager** with appropriate constraints
+- Use **WorkManager** for deferrable persistent tasks with appropriate constraints
 - Location updates: request only needed accuracy level; stop when backgrounded
 - Wakelocks used sparingly with explicit release
 
@@ -418,10 +418,14 @@ Release tag
 | UI lag | Recomposition loops | `derivedStateOf`, stable params |
 | Blank screen after API call | Error swallowed silently | Check error state propagation |
 | Deep link not working | Manifest intent-filter missing | Verify `adb shell am start` test |
-| Push notification silent | Background restrictions | Test on real devices across OEMs |
+| Push notification silent | Permission denial, hibernation or background restrictions | Check delivery separately from display. Test on a fresh install and after extended inactivity. |
+
+On Android 13+ (API 33+), declare and check [`POST_NOTIFICATIONS`](https://developer.android.com/develop/ui/compose/notifications/notification-permission) for non-exempt notifications. Apps targeting API 33+ can request it when users enable the feature. Handle denial without blocking unrelated work. A foreground service still needs a notification even though starting the service does not require this permission.
+
+On Android 12+ for apps targeting API 31+, [hibernation](https://developer.android.com/topic/performance/app-hibernation) resets runtime permissions and stops push delivery, including high-priority FCM. Recheck permissions when the user returns.
 
 ### Logging Standards
-- **Production:** Firebase Crashlytics only (no `Log.d` in release builds)
+- **Production:** Only approved redacted diagnostics (no `Log.d` in release builds)
 - **Debug/Staging:** Timber with debug tree
 - Log levels: ERROR (crashes), WARN (recoverable), INFO (key events), DEBUG (dev only)
 - Never log PII — mask emails, phone numbers, tokens in logs
@@ -443,8 +447,8 @@ Follow this phase structure for any new Android project:
 - [ ] Module structure defined
 - [ ] Design system tokens defined (colors, type, spacing, shapes)
 - [ ] CI pipeline running (lint + unit tests + build)
-- [ ] Crash reporting integrated (Crashlytics/Sentry)
-- [ ] Analytics baseline integrated (Firebase/Amplitude)
+- [ ] Crash reporting reviewed and configured only if approved
+- [ ] Analytics disabled until approved, scoped and tested for consent
 - [ ] API contract / mock server set up
 - [ ] DI framework configured
 - [ ] Navigation skeleton implemented
@@ -473,7 +477,7 @@ Follow this phase structure for any new Android project:
 ### Phase 3 — Hardening (Weeks 12-14)
 - [ ] Performance profiling (startup, scroll, memory)
 - [ ] E2E test suite on device farm (Firebase Test Lab)
-- [ ] Security review (certificate pinning, biometrics, secure storage)
+- [ ] Review biometrics, secure storage and TLS compatibility. Android [discourages certificate pinning](https://developer.android.com/privacy-and-security/security-ssl). Test the [ML-KEM rollout](https://developer.android.com/blog/posts/securing-androids-network-connections-for-the-quantum-era) with the app's network stack and verify that CDN and load balancer endpoints handle larger, multi-packet TLS ClientHello messages.
 - [ ] Proguard / R8 rules verified
 - [ ] Crash-free rate ≥ 99.5% on staging
 - [ ] Play Store listing, screenshots, privacy policy

@@ -4,8 +4,8 @@ Guide for building UI extensions and Shopify Functions.
 
 ## Version boundaries
 
-React snippets below are legacy illustrations, not 2026-01 executable examples.
-Current 2026-01 Admin extensions use Preact and web components; generate target
+React snippets below are legacy illustrations, not 2027-01 executable examples.
+Current 2027-01 Admin extensions use Preact and web components; generate target
 configuration/source with the CLI and typecheck against its generated schema.
 Hooks such as useData/useApi must come from the matching SDK; omitted imports,
 backend functions and network capabilities are not bundled implementations.
@@ -33,71 +33,12 @@ Customize checkout and thank-you pages with native-rendered components.
 ### Setup
 
 ```bash
-shopify app generate extension --type checkout_ui_extension
+shopify app generate extension  # Choose the checkout UI template
 ```
 
-Configuration (`shopify.extension.toml`):
-
-```toml
-api_version = "2026-01"
-name = "gift-message"
-type = "ui_extension"
-
-[[extensions.targeting]]
-target = "purchase.checkout.block.render"
-
-[capabilities]
-network_access = true
-api_access = true
-```
-
-### Basic Example
-
-```javascript
-import {
-  reactExtension,
-  BlockStack,
-  TextField,
-  Checkbox,
-  useApi,
-} from "@shopify/ui-extensions-react/checkout";
-
-export default reactExtension("purchase.checkout.block.render", () => (
-  <Extension />
-));
-
-function Extension() {
-  const [message, setMessage] = useState("");
-  const [isGift, setIsGift] = useState(false);
-  const { applyAttributeChange } = useApi();
-
-  useEffect(() => {
-    if (isGift) {
-      applyAttributeChange({
-        type: "updateAttribute",
-        key: "gift_message",
-        value: message,
-      });
-    }
-  }, [message, isGift]);
-
-  return (
-    <BlockStack spacing="loose">
-      <Checkbox checked={isGift} onChange={setIsGift}>
-        This is a gift
-      </Checkbox>
-      {isGift && (
-        <TextField
-          label="Gift Message"
-          value={message}
-          onChange={setMessage}
-          multiline={3}
-        />
-      )}
-    </BlockStack>
-  );
-}
-```
+Keep the generated target, module, handle and version in `shopify.extension.toml`.
+Review capabilities individually. Enable network or API access only when needed.
+For an explicit gift-message save see the legacy handler in `../SKILL.md`.
 
 ### Common Hooks
 
@@ -112,7 +53,7 @@ const { extensionPoint, shop, storefront, i18n, sessionToken } = useApi();
 ```javascript
 const lines = useCartLines();
 lines.forEach((line) => {
-  console.log(line.merchandise.product.title, line.quantity);
+  renderQuantity(line.quantity);
 });
 ```
 
@@ -120,7 +61,7 @@ lines.forEach((line) => {
 
 ```javascript
 const address = useShippingAddress();
-console.log(address.city, address.countryCode);
+const hasDestination = Boolean(address?.countryCode);
 ```
 
 **useApplyCartLinesChange:**
@@ -179,7 +120,7 @@ Extend Shopify admin interface.
 Custom actions on resource pages.
 
 ```bash
-shopify app generate extension --type admin_action
+shopify app generate extension  # Choose an admin action
 ```
 
 ```javascript
@@ -197,11 +138,9 @@ function Extension() {
   const { data } = useData();
 
   async function handleExport() {
-    const response = await fetch("/api/export", {
-      method: "POST",
-      body: JSON.stringify({ productId: data.product.id }),
-    });
-    console.log("Exported:", await response.json());
+    // App-defined helper verifies session, merchant scope and explicit consent.
+    const result = await exportApprovedProduct(data.product.id);
+    if (!result?.ok) throw new Error("Export failed");
   }
 
   return (
@@ -240,16 +179,21 @@ function Extension() {
   const [analytics, setAnalytics] = useState(null);
 
   useEffect(() => {
-    fetchAnalytics(data.product.id).then(setAnalytics);
-  }, []);
+    let active = true;
+    setAnalytics(null);
+    fetchAnalytics(data.product.id)
+      .then(result => { if (active) setAnalytics(result); })
+      .catch(() => { if (active) setAnalytics(null); });
+    return () => { active = false; };
+  }, [data.product.id]);
 
   return (
     <BlockStack>
       <Text variant="headingMd">Product Analytics</Text>
-      <Text>Views: {analytics?.views || 0}</Text>
-      <Text>Conversions: {analytics?.conversions || 0}</Text>
+      <Text>Views: {analytics?.views ?? "Unavailable"}</Text>
+      <Text>Conversions: {analytics?.conversions ?? "Unavailable"}</Text>
       <Badge tone={analytics?.trending ? "success" : "info"}>
-        {analytics?.trending ? "Trending" : "Normal"}
+        {analytics ? (analytics.trending ? "Trending" : "Normal") : "Unavailable"}
       </Badge>
     </BlockStack>
   );
@@ -313,16 +257,14 @@ function Extension() {
   const [amount, setAmount] = useState("");
 
   function handleIssue() {
-    // Issue gift card
-    navigation.pop();
+    // Preview only. Issuance requires a separate authorized billing workflow.
   }
 
   return (
     <Screen name="Gift Card" title="Issue Gift Card">
       <BlockStack>
         <TextField label="Amount" value={amount} onChange={setAmount} />
-        <TextField label="Recipient Email" />
-        <Button onPress={handleIssue}>Issue</Button>
+        <Button onPress={handleIssue}>Preview</Button>
       </BlockStack>
     </Screen>
   );
@@ -400,13 +342,15 @@ Serverless backend customization.
 ### Create Function
 
 ```bash
-shopify app generate extension --type function
+shopify app generate extension  # Choose the specific Function target
 ```
 
-### Order Discount Function
+### Legacy product discount sketch
 
-```javascript
-// input.graphql
+The following function shapes illustrate older targets. Use generated input and output types for the selected API. Payment, discount and validation each need their own input queries.
+
+```graphql
+# input.graphql
 query Input {
   cart {
     lines {
@@ -423,8 +367,11 @@ query Input {
   }
 }
 
+```
+
+```javascript
 // function.js
-export default function orderDiscount(input) {
+export default function productDiscount(input) {
   const targets = input.cart.lines
     .filter(line => line.merchandise?.product?.hasTag)
     .map(line => ({
@@ -453,7 +400,7 @@ export default function orderDiscount(input) {
 ```javascript
 export default function paymentCustomization(input) {
   const hidePaymentMethods = input.cart.lines.some(
-    (line) => line.merchandise.product.hasTag,
+    (line) => line.merchandise?.product?.hasTag,
   );
 
   if (!hidePaymentMethods) {
@@ -488,10 +435,11 @@ export default function cartValidation(input) {
 
   // Min $50 for wholesale
   const isWholesale = input.cart.lines.some(
-    (line) => line.merchandise.product.hasTag,
+    (line) => line.merchandise?.product?.hasTag,
   );
 
-  if (isWholesale && input.cart.cost.totalAmount.amount < 50) {
+  const total = input.cart.cost.totalAmount;
+  if (isWholesale && total.currencyCode === "USD" && Number(total.amount) < 50) {
     errors.push({
       localizedMessage: "Wholesale orders require $50 minimum",
       target: "cart",
@@ -515,13 +463,16 @@ function Extension() {
   async function fetchData() {
     const token = await sessionToken.get();
 
-    const response = await fetch("https://your-app.com/api/data", {
+    // Supply a fixed HTTPS endpoint from the approved app configuration.
+    const response = await fetch(TRUSTED_APP_DATA_URL, {
+      redirect: "error",
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
     });
 
+    if (!response.ok) throw new Error("Data unavailable");
     return await response.json();
   }
 }

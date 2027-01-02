@@ -47,6 +47,7 @@ export const TileFlood: React.FC<
   const clock = mix(Math.pow(t, 1.6), 0, 1.0001);
   // every tile's distance to its nearest spawning corner (with that corner's delay), normalised by the largest, so the
   // flood spends the whole move filling the frame and lands on its last frame
+  if (!(corners.length > 0 && Number.isInteger(tiles) && tiles > 0 && tiles <= 256 && th > 0 && (Math.ceil(H * 2 / th) + 3) * (tiles + 3) <= 100000)) throw new RangeError('Invalid TileFlood geometry or excessive grid size');
   const rows = Math.ceil(H / (th / 2)) + 2;
   const cellsList: Array<[number, number, number, number]> = [];
   let farthest = 0;

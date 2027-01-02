@@ -2,19 +2,19 @@
 name: "pygame-core"
 description: "Builds and debugs 2D games in Python with pygame-ce (imported as pygame): the event-update-draw loop, delta time, Surfaces and Rects, Sprite groups and headless tests."
 risk: "critical"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/pygame-core/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/pygame-core/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # pygame Core
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/pygame-core/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/pygame-core). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/pygame-core/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/pygame-core). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
 
 Build and debug a pygame game. New code targets **pygame-ce 2.5.8**, the maintained
 community fork; it installs as `pygame-ce` and imports as `pygame`. Legacy `pygame` 2.6
@@ -40,13 +40,12 @@ the related skills below.
 3. **One loop per frame:** drain events, update with a clamped `dt`, draw, `flip()`. Use
    pixels per second, and float positions (`FRect` or `Vector2`).
 4. **Load assets after `set_mode`**, then `convert()` / `convert_alpha()` once each.
-5. **Verify headless.** Run the tests and a short scripted run with the dummy drivers (see
-   the check below), then open the saved PNG. Report what ran. Feel, audio and real input
-   still need a person: ask the user to play for a minute and report speed, controls and
-   sound.
+5. **Verify.** Exercise movement with fixed inputs, run the dummy display and inspect the
+   PNG. Then try actual keys and sound in a running build if available. Report which of
+   these worked and where a device check is still missing.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
 
-Pattern: a loop that can run headless · The check to run · Gotchas
+A loop that can run headless · The check to run · Gotchas

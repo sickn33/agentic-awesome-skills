@@ -3,7 +3,7 @@ name: traderspy-smart-money
 description: "Track what top crypto futures traders hold on Binance, Hyperliquid, Bybit and OKX with TraderSpy: elite leaderboard, positions, trader profiles and history. Use for \"what are whales doing\"."
 category: finance
 risk: safe
-source: "https://github.com/target1m/traderspy-mcp/tree/069aae5a84640d671f92705a2e3bc0b62efca1e0/skills/smart-money"
+source: "https://github.com/target1m/traderspy-mcp/tree/821420df30f9c4c3b8774323efa2b1ad681807e8/skills/smart-money"
 source_repo: target1m/traderspy-mcp
 source_type: official
 date_added: "2026-09-25"
@@ -11,7 +11,7 @@ author: target1m
 tags: [traderspy, crypto, smart-money, whale-tracking, mcp]
 tools: [claude, cursor, gemini]
 license: MIT
-license_source: "https://github.com/target1m/traderspy-mcp/blob/069aae5a84640d671f92705a2e3bc0b62efca1e0/LICENSE"
+license_source: "https://github.com/target1m/traderspy-mcp/blob/821420df30f9c4c3b8774323efa2b1ad681807e8/LICENSE"
 ---
 
 # TraderSpy Smart Money
@@ -57,9 +57,11 @@ user asks about "BTC positions", pass `symbol: "BTC"` — the filter matches bot
 `lastEvent` (`increase`, `partial_close`, or null when the last change was the open itself). Notional ≈ `size × markPrice`; use
 notional, not row count, for the observed sample. Verify contract size/units for each instrument before aggregation; a leaderboard sample does not establish whole-market net exposure.
 
-**Freshness.** Binance and Bybit snapshots refresh every 5–15 minutes, Hyperliquid every 15 minutes
-plus live fills, OKX every 10–60 minutes. On a free-tier key the feed is delayed 15 minutes — if
-`get_positions` returns nothing newer than that, say the feed is delayed rather than "no activity".
+**Freshness.** Positions are read from each exchange on a schedule: the top-ranked traders about
+once a minute, the rest of the tracked set every 5–15 minutes. There is no live fill stream, so a new
+position can show up a few minutes after it opened. On a free-tier key the feed is delayed 15
+minutes — if `get_positions` returns nothing newer than that, say the feed is delayed rather than
+"no activity".
 
 **Leaderboard rows** (`get_top_traders`) carry the exchange's own ranking snapshot: `roi`, `pnl`,
 `assets` (account size), `winRate` (null on Hyperliquid — the exchange does not publish it),
@@ -92,11 +94,11 @@ and score-based), then `get_top_traders` for a specific exchange or window if th
 ROI/PnL. Explain that 7-day ROI rankings reward one lucky week; the smart score is built to
 penalise exactly that.
 
-**"Should I copy trader X?" / "Research this trader"** → `get_trader_profile` + one or two pages of
+**"Research this trader" / "Is trader X any good?"** → `get_trader_profile` + one or two pages of
 `get_trader_position_history`. From the history compute what the user actually needs: win rate
 from closed rows, typical hold time (`closeTime − openTime`), typical leverage, how concentrated
 in one coin, worst single trade, and whether the recent month looks like the all-time record.
-Present it as a profile. Copying is the user's decision — this connector cannot follow anyone.
+Present it as a profile, not as a reason to follow anyone: this connector cannot follow, copy or trade for anyone.
 
 **"Are the pros long or short?" (whole market)** → `get_positions` `status: open` on the majors
 plus `get_market_stats`; for exchange-wide long/short ratios of ALL accounts use

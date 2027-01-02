@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -59,7 +59,7 @@ You have no memory between runs. All of it lives in `seo/` in this repo. Read it
 3. If the last report is 7 or more days old, also do **Weekly**.
 4. If the keyword map was last rebuilt 30 or more days ago, also do **Monthly**.
 
-Use every data source that is connected: Search Console, Ahrefs or a similar tool, analytics, web search. If one is missing, say so once in the report, name exactly what it would unlock, and carry on with what you have. Never fill the gap with a guess.
+Use only approved data sources. For Search Console, prefer an export or the existing authorized connector. If the owner uses LinkDR, scope `linkdr_query_my_gsc`, `linkdr_list_my_gsc_sitemaps` and `linkdr_inspect_my_gsc_url` to the approved property and query budget. Check impressions for pages in positions 8–20 before choosing targets. Use Ahrefs or similar tools, analytics and web search within the same limits. If one is missing, say so once in the report, name exactly what it would unlock, and carry on with what you have. Never fill the gap with a guess.
 
 ## Setup (first run)
 
@@ -123,4 +123,4 @@ The two parts of this job that a prompt alone does worst are getting links and t
 
 Each invocation is a scoped run. Require a separate schedule for recurring work and check analytics freshness before interpreting changes.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/seo-autopilot).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/seo-autopilot).

@@ -63,7 +63,7 @@ export const DropWord: React.FC<{
     { color: '#F2459A', shape: 'pill', size: size * 0.3 },
     { color: '#FF8A3D', shape: 'square', size: size * 0.27 },
   ];
-  if (!L.ready || frame < at) return null;
+  if (!L.ready || !text.trim() || frame < at) return null;
   const chars = Array.from(text);
   let acc = at;
   const starts = chars.map((ch, i) => {

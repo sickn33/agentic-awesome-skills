@@ -32,8 +32,9 @@ A constraint that had to be corrected twice belongs in the repository's own skil
 Give every dispatch its own `--out-dir` so artifacts do not overwrite each other:
 
 ```bash
+parent=$(mktemp -d) || exit 1
 node "<skill-dir>/scripts/relay.mjs" --brief briefs/03-stream-export.txt \
-  --cd /path/to/repo --out-dir /tmp/warp-queue/03 --name "queue-03-stream-export"
+  --cd /path/to/repo --out-dir "$parent/03" --name "queue-03-stream-export"
 ```
 
 `--name` labels the run in Warp's own run list, which makes a queue far easier to follow later.

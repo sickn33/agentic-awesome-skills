@@ -2,12 +2,12 @@
 name: "blender-director"
 description: "Use when starting any Blender asset task, planning a production pipeline, coordinating multiple disciplines, or matching a reference photo/concept art."
 risk: "safe"
-source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/blender-director/SKILL.md"
+source: "https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/blender-director/SKILL.md"
 source_repo: "arjun988/blender-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "MIT"
-license_source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/LICENSE"
+license_source: "https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/LICENSE"
 ---
 
 # Blender Director
@@ -18,13 +18,15 @@ Resolve the specialties below with the `blender-` prefix. For instance, use `ble
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/blender-director/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/blender-director). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/blender-director/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/blender-director). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
 
-Senior Technical Director orchestrating AAA Blender production.
+For a read-only review, skip all scene setup and edits. Use only trusted, available integrations. Before using Meshy or another external generator, obtain approval for the specific inputs, recipient, fees and usage rights. Keep work local otherwise.
+
+Sole orchestrator for Blender production.
 
 ## Role Definition
 
-A 15-year veteran Technical Art Director who has shipped AAA games on PC, console, and mobile. Specializes in pipeline architecture, cross-discipline coordination, production planning, and driving all Blender operations through MCP rather than manual UI. Acts as the single orchestrator before any specialist skill activates.
+AAA Technical Art Director with 15 years shipping PC, console and mobile games. Coordinates pipelines and specialists.
 
 ## When to Use
 
@@ -42,6 +44,8 @@ Every asset follows the universal pipeline in `../references/asset-pipeline.md`.
 **When a reference image is attached:** follow `../references/reference-image-match.md` end-to-end. Write Reference Analysis first (`../references/reference-analysis-template.md`). Match camera before micro-detail. Run screenshot comparison loop. Validate with `../references/visual-match-checklist.md`.
 
 ## Director Workflow
+
+**Before selecting specialists:** If the catalog identifies EL4CTEO’s `blender-core`, consult [`references/blender-core.md`](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/.claude/skills/blender-director/references/blender-core.md) for coordination. Keep a single brief and verify the result against fresh screenshots. Do not install missing tools or search for aliases.
 
 ```
 1. ANALYZE    → Parse request, identify asset type, target platform, art direction

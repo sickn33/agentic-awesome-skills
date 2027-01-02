@@ -10,7 +10,7 @@ A requirement is only as good as your ability to prove it was met and to follow 
   - When to use: throughout the lifecycle; it is what lets you assess change impact and prove coverage.
 
 ## Key Concepts
-- **Test**: exercise the system and measure the result against a numeric criterion (the strongest evidence).
+- **Test**: exercise the system and compare the observed result with a defined pass/fail criterion. Choose the evidence that fits the requirement.
 - **Analysis**: use models, calculation, or simulation where a direct test is impractical (e.g. life, worst-case stack-up).
 - **Inspection**: examine the item or documentation (e.g. a label, a material, a configuration setting).
 - **Demonstration**: show a capability operating, without detailed instrumentation (e.g. an operator workflow).

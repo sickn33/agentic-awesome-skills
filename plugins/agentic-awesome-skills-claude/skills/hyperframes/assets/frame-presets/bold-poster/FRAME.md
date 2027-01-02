@@ -20,19 +20,19 @@ colors:
 typography:
   # — reading + chrome ramp —
   body:    { fontFamily: "Libre Baskerville", cqw: 0.85, weight: 400, lineHeight: 1.75, color: "dark" }
-  body-cell:{ fontFamily: "Libre Baskerville", cqw: 0.7, weight: 400, lineHeight: 1.55 }
+  body-cell: { fontFamily: "Libre Baskerville", cqw: 0.7, weight: 400, lineHeight: 1.55 }
   label:   { fontFamily: "Space Grotesk", px: 10, weight: 600, tracking: "2px", upper: true, color: "red" }
-  bullet-body:{ fontFamily: "Space Grotesk", cqw: 0.62, weight: 400, lineHeight: 1.45 }
+  bullet-body: { fontFamily: "Space Grotesk", cqw: 0.62, weight: 400, lineHeight: 1.45 }
   # — display / hero ramp (Shrikhand 400, tilted) —
-  card-title:{ fontFamily: "Shrikhand", cqw: 1.9, weight: 400, lineHeight: 1.1, color: "dark" }
-  cell-number:{ fontFamily: "Shrikhand", cqw: 2.7, weight: 400, lineHeight: 1.0, color: "red" }
-  section-header:{ fontFamily: "Shrikhand", cqw: 3.3, weight: 400, lineHeight: 1.0, color: "dark" }
-  red-quote:{ fontFamily: "Shrikhand", cqw: 4.7, weight: 400, lineHeight: 1.15, color: "bg", shadow: "stacked" }
-  hero-title-bottom:{ fontFamily: "Shrikhand", cqw: 10.4, weight: 400, lineHeight: 0.9, color: "dark", rotate: "2deg" }
-  hero-title:{ fontFamily: "Shrikhand", cqw: 11.5, weight: 400, lineHeight: 0.88, color: "dark" }
-  hero-title-red:{ fontFamily: "Shrikhand", cqw: 13.5, weight: 400, lineHeight: 0.85, color: "red", rotate: "-4deg" }
-  close-big:{ fontFamily: "Shrikhand", cqw: 13.5, weight: 400, lineHeight: 0.88, color: "red", rotate: "-5deg" }
-  stat-big:{ fontFamily: "Shrikhand", cqw: 22.0, weight: 400, lineHeight: 0.82, color: "red", rotate: "-6deg" }
+  card-title: { fontFamily: "Shrikhand", cqw: 1.9, weight: 400, lineHeight: 1.1, color: "dark" }
+  cell-number: { fontFamily: "Shrikhand", cqw: 2.7, weight: 400, lineHeight: 1.0, color: "red" }
+  section-header: { fontFamily: "Shrikhand", cqw: 3.3, weight: 400, lineHeight: 1.0, color: "dark" }
+  red-quote: { fontFamily: "Shrikhand", cqw: 4.7, weight: 400, lineHeight: 1.15, color: "bg", shadow: "stacked" }
+  hero-title-bottom: { fontFamily: "Shrikhand", cqw: 10.4, weight: 400, lineHeight: 0.9, color: "dark", rotate: "2deg" }
+  hero-title: { fontFamily: "Shrikhand", cqw: 11.5, weight: 400, lineHeight: 0.88, color: "dark" }
+  hero-title-red: { fontFamily: "Shrikhand", cqw: 13.5, weight: 400, lineHeight: 0.85, color: "red", rotate: "-4deg" }
+  close-big: { fontFamily: "Shrikhand", cqw: 13.5, weight: 400, lineHeight: 0.88, color: "red", rotate: "-5deg" }
+  stat-big: { fontFamily: "Shrikhand", cqw: 22.0, weight: 400, lineHeight: 0.82, color: "red", rotate: "-6deg" }
 
 spacing:
   pad-slide: "3cqw 3.6cqw"
@@ -45,7 +45,7 @@ components:
     description: "The most prominent chrome."
   hero-title-stack:
     typography: "{typography.hero-title} + {typography.hero-title-red} + {typography.hero-title-bottom}"
-    transform: "≥4 tilt (−4°/+2°), ≥1 line in {colors.red}"
+    transform: "≥1 tilt (−4°/+2°), ≥1 line in {colors.red}"
     description: "A 3-line Shrikhand composition — the signature opener."
   stat-big:
     typography: "{typography.stat-big}"
@@ -53,8 +53,8 @@ components:
     transform: "rotate(-6deg)"
     description: "Hero numeral at poster scale."
   fin-grid:
-    border: "0.3cqw solid {colors.dark} outer"
-    rule: "0.15cqw solid {colors.dark} inner (touching at intersections)"
+    border: "3px solid {colors.dark} outer"
+    rule: "1.5px solid {colors.dark} inner (touching at intersections)"
     rounded: "0"
     typography: "{typography.cell-number} ({colors.red}) + {typography.label} + {typography.body-cell}"
     description: "The double-border tabular signature."
@@ -75,13 +75,15 @@ components:
     description: "Full-bleed dark statement surface; red accents."
   stacked-text-shadow:
     shadow: "2px 2px 0 rgba(28,20,16,.25), 4px 4px 0 rgba(28,20,16,.2), 6px 6px 0 rgba(28,20,16,.15)"
-    appliesTo: "red display text on red panels only"
+    appliesTo: "white display text on red panels only"
     description: "The ONLY shadow in the system — text-shadow, not box-shadow."
   bullet:
     marker: "red em-dash (—) or round (•) glyph at absolute-left"
     color: "{colors.red}"
     description: "No default disc bullets; capped at three."
 ---
+
+> AAS adaptation. The preset metadata is valid YAML. For essential text, the delivery size and contrast checks in the project take priority over decorative examples.
 
 # Bold Poster — Frame (video / frame layer)
 
@@ -218,7 +220,7 @@ the red tilted title. **Silence** ~60%. **Fixed** −5° tilt, red close-big. **
 ### Do
 
 - Stack hero titles in 3 Shrikhand lines — at least one tilted, at least one red.
-- Make every numeral **red Shrikhand**; tilt statement display **−5° to −6°**.
+- Use red Shrikhand numerals on white, white on red; tilt statement display **−5° to −6°**.
 - Set eyebrows in **Space Grotesk 600 uppercase, 2–3px**, red; body in **Baskerville, line 1.75**.
 - Build data grids with the **3px outer + 1.5px inner double border**; use red leftbar cards elsewhere.
 - Use **red em-dash bullets, capped at three**; apply the stacked text-shadow on red display.

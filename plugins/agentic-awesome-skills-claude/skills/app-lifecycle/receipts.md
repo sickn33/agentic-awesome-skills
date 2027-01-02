@@ -37,9 +37,9 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `Undated`: A set of prompts walked a live Q&A product through stages 0–8, one per stage. Each told the agent where it sat in the lifecycle, not how to do its job, because the instructions already held the how.
 
-## An owner away from the machine can still sign a CLI in by device code.
+## The owner handles sign-in privately.
 
-- `2026-10-31`, an evals product signed its reviewer CLI in this way.
+- `2026-10-31`, an evals product used device login for its reviewer CLI. The owner should handle it directly.
 
 ## Let the coordinator choose phase boundaries for agent capacity and quality.
 

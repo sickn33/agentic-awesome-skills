@@ -69,7 +69,7 @@ public class HomeViewModel extends ViewModel {
                 List<Item> items = repository.getItems();
                 _uiState.postValue(UiState.success(items));
             } catch (Exception e) {
-                _uiState.postValue(UiState.error(e.getMessage()));
+                _uiState.postValue(UiState.error("Could not load items"));
             }
         });
     }
@@ -77,7 +77,7 @@ public class HomeViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-        executor.shutdown();
+        executor.shutdownNow();
     }
 }
 ```
@@ -140,9 +140,11 @@ public class HomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         viewModel = new ViewModelProvider(this,
-            new HomeViewModelFactory(new ItemRepository(requireContext())))
+            new HomeViewModelFactory(new ItemRepository(requireContext(), AppExecutors.io())))
             .get(HomeViewModel.class);
 
+        ItemAdapter adapter = new ItemAdapter(item -> { /* Navigate using the item ID. */ });
+        binding.recyclerView.setAdapter(adapter);
         viewModel.uiState.observe(getViewLifecycleOwner(), state -> {
             binding.progressBar.setVisibility(state.isLoading() ? View.VISIBLE : View.GONE);
             binding.recyclerView.setVisibility(state.isSuccess() ? View.VISIBLE : View.GONE);
@@ -250,11 +252,13 @@ public class ApiClient {
     private static final String BASE_URL = BuildConfig.API_BASE_URL;
     private static ApiService INSTANCE;
 
-    public static ApiService getInstance() {
+    public static synchronized ApiService getInstance() {
         if (INSTANCE == null) {
             OkHttpClient client = new OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS)
+                .followRedirects(false)
+                .followSslRedirects(false)
                 .addInterceptor(new AuthInterceptor())
                 .addInterceptor(new HttpLoggingInterceptor()
                     .setLevel(HttpLoggingInterceptor.Level.NONE))
@@ -277,9 +281,16 @@ public class AuthInterceptor implements Interceptor {
     @NonNull
     @Override
     public Response intercept(@NonNull Chain chain) throws IOException {
+        HttpUrl expected = HttpUrl.get(BuildConfig.API_BASE_URL);
+        HttpUrl target = chain.request().url();
+        if (!target.isHttps() || !expected.isHttps()
+                || !expected.host().equals(target.host()) || expected.port() != target.port()) {
+            throw new IOException("Unapproved API destination");
+        }
         String token = TokenStorage.getInstance().getToken();
+        if (token == null || token.trim().isEmpty()) throw new IOException("Sign-in required");
         Request request = chain.request().newBuilder()
-            .addHeader("Authorization", "Bearer " + token)
+            .header("Authorization", "Bearer " + token)
             .build();
         return chain.proceed(request);
     }
@@ -295,9 +306,10 @@ public class ItemRepository {
     private final ItemDao itemDao;
     private final ApiService apiService;
     private final Context context;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Executor executor;
 
-    public ItemRepository(Context context) {
+    public ItemRepository(Context context, Executor appExecutor) {
+        this.executor = appExecutor;
         this.context = context.getApplicationContext();
         AppDatabase db = AppDatabase.getInstance(context);
         this.itemDao = db.itemDao();
@@ -418,6 +430,8 @@ public class ItemAdapter extends ListAdapter<Item, ItemAdapter.ItemViewHolder> {
 ```xml
 <!-- Use ConstraintLayout — flat hierarchy = better performance -->
 <androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -436,7 +450,7 @@ public class ItemAdapter extends ListAdapter<Item, ItemAdapter.ItemViewHolder> {
 ```
 
 - Always use **ViewBinding** (not `findViewById`, not DataBinding for simple cases)
-- Enable in `build.gradle.kts`: `viewBinding { enable = true }`
+- Enable [View Binding](https://developer.android.com/topic/libraries/view-binding) in the module's `build.gradle.kts` with `android { buildFeatures { viewBinding = true } }`
 - Null `binding` in `onDestroyView()` to prevent Fragment memory leaks
 
 ---
@@ -451,13 +465,14 @@ public Result<List<Item>> getItemsSafe() {
         if (!response.isSuccessful()) {
             return Result.failure(new HttpException(response));
         }
-        List<Item> items = Objects.requireNonNull(response.body())
+        if (response.body() == null) {
+            return Result.failure(new ParseException("Empty response body", null));
+        }
+        List<Item> items = response.body()
             .stream().map(ItemMapper::toDomain).collect(Collectors.toList());
         return Result.success(items);
     } catch (IOException e) {
         return Result.failure(new NetworkException("Network error", e));
-    } catch (NullPointerException e) {
-        return Result.failure(new ParseException("Empty response body", e));
     }
 }
 
@@ -466,9 +481,15 @@ public class AppException extends Exception {
     public AppException(String message) { super(message); }
     public AppException(String message, Throwable cause) { super(message, cause); }
 }
-public class NetworkException extends AppException { ... }
-public class ParseException extends AppException { ... }
-public class AuthException extends AppException { ... }
+public class NetworkException extends AppException {
+    public NetworkException(String message, Throwable cause) { super(message, cause); }
+}
+public class ParseException extends AppException {
+    public ParseException(String message, Throwable cause) { super(message, cause); }
+}
+public class AuthException extends AppException {
+    public AuthException(String message) { super(message); }
+}
 ```
 
 ---
@@ -519,49 +540,41 @@ public class DatabaseModule {
 
 ## Unit Testing (Java)
 
-The sketch below requires an injected deterministic executor, lifecycle test
-setup and awaited emissions before it is executable. Stub the repository before
-constructing a ViewModel that starts loading in its constructor.
+This JUnit 4 example uses synchronous LiveData delivery and waits for a terminal state from the real background executor. Provide the project’s imports and model fixtures. The earlier Fragment uses an application-owned `AppExecutors.io()` for the repository.
 
 ```java
-@ExtendWith(MockitoExtension.class)
-class HomeViewModelTest {
+public class HomeViewModelTest {
+    @Rule public final InstantTaskExecutorRule instant = new InstantTaskExecutorRule();
 
-    @Mock
-    ItemRepository mockRepository;
-
-    HomeViewModel viewModel;
-
-    @BeforeEach
-    void setup() {
-        viewModel = new HomeViewModel(mockRepository);
+    private UiState<List<Item>> awaitResult(ItemRepository repository) throws Exception {
+        HomeViewModel vm = new HomeViewModel(repository);
+        CountDownLatch done = new CountDownLatch(1);
+        androidx.lifecycle.Observer<UiState<List<Item>>> observer = state -> {
+            if (state != null && !state.isLoading()) done.countDown();
+        };
+        vm.uiState.observeForever(observer);
+        try {
+            assertTrue(done.await(3, TimeUnit.SECONDS));
+            return vm.uiState.getValue();
+        } finally {
+            vm.uiState.removeObserver(observer);
+            vm.onCleared(); // Same package as the ViewModel.
+        }
     }
 
-    @Test
-    void loadItems_success_emitsSuccessState() throws Exception {
+    @Test public void initialLoadSucceeds() throws Exception {
+        ItemRepository repository = mock(ItemRepository.class);
         List<Item> items = Arrays.asList(new Item("1", "Test"));
-        when(mockRepository.getItems()).thenReturn(items);
-
-        viewModel.loadItems();
-
-        // Illustrative only: await a SUCCESS/ERROR LiveData emission using a bounded
-        // latch/test observer and InstantTaskExecutorRule before asserting.
-        // The rule alone does not wait for this background ExecutorService.
-        UiState<List<Item>> state = viewModel.uiState.getValue();
-        assertNotNull(state);
+        when(repository.getItems()).thenReturn(items);
+        UiState<List<Item>> state = awaitResult(repository);
         assertTrue(state.isSuccess());
         assertEquals(items, state.data);
     }
 
-    @Test
-    void loadItems_failure_emitsErrorState() throws Exception {
-        when(mockRepository.getItems()).thenThrow(new IOException("Network error"));
-
-        viewModel.loadItems();
-
-        UiState<List<Item>> state = viewModel.uiState.getValue();
-        assertNotNull(state);
-        assertTrue(state.isError());
+    @Test public void initialLoadFails() throws Exception {
+        ItemRepository repository = mock(ItemRepository.class);
+        when(repository.getItems()).thenThrow(new IOException("Network error"));
+        assertTrue(awaitResult(repository).isError());
     }
 }
 ```

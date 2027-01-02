@@ -79,7 +79,7 @@ above is the built-in floor; the guards go deeper.
 
 ## The commit boundary
 
-When the gates pass and the diff holds, **you commit** — the orchestrator, never the implementer. The
+With authorization, once the gates pass and the diff holds, **you commit** — the orchestrator, never the implementer. The
 `build` agent *can* write the working tree, but committing should be the act of the party that verified
 the work, not the one that produced it. Write a clear message describing what landed. If your project
 attributes co-authorship, that's the place for it.
@@ -92,17 +92,17 @@ workspace between those two points — however messy an interrupted run looks, i
 they are the implementer's new files, and no diff shows their contents. The tree is evidence,
 not clutter. After that inspection the
 verdict can legitimately be to discard — work built on a premise you have since corrected, for
-example — and then `git checkout`/`clean` is the right tool. The ban is on reflexive cleanup
+example. Obtain authorization before discarding verified task changes. The ban is on reflexive cleanup
 before anyone has looked.
 
 ## Reworking: send the delta, not the whole task
 
 If the review turns up problems, don't restate the entire brief. Continue the same OpenCode session with
-just the correction:
+just the correction, after verifying the latest session and authorization for edits:
 
 ```bash
 echo "The fix is right, but the test mocks the DB session - use the real migrated fixture instead, and
-drop the now-unused import." | node "<skill-dir>/scripts/relay.mjs" --resume-last --cd /path/to/repo
+drop the now-unused import." | node "<skill-dir>/scripts/relay.mjs" --agent build --resume-last --cd /path/to/repo
 ```
 
 (`<skill-dir>` is this skill's install directory — see [dispatch-and-poll.md](dispatch-and-poll.md).)
@@ -113,7 +113,7 @@ original, no shortcuts. Repeat until it's right, then commit.
 
 ## Surface, don't absorb
 
-The human opted into delegation, so committing verified, gate-passing work is the agreed contract.
+Delegation alone authorizes no commits.
 But keep them in the loop on anything that changes the shape of the work:
 
 - **Report design decisions** OpenCode made, and any defensible-but-unrequested turns it took.

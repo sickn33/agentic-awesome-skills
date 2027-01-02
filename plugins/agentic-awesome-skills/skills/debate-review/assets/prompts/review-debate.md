@@ -33,8 +33,7 @@ ordering, schema drift or migrations. Do not relabel a non-blocking issue as blo
 through. Zero new findings is the expected outcome on most PRs. Do not pad.
 
 ## Bar
-- Every verdict and every new finding carries evidence: `file:line` or quoted code. Where a grep or a
-  test settles it, run it and quote the command and output. A refutation without evidence is a
+- Every verdict and every new finding carries evidence: `file:line` or quoted code. Use static search and trusted test evidence from the reviewed revision. Never run PR code. Mark missing runtime evidence explicitly and redact secrets. A refutation without evidence is a
   downgrade.
 - Do not invent files, lines, or runtime behaviour. If a conclusion rests on an inference, say so and
   keep the confidence honest.

@@ -33,7 +33,7 @@ value. TF32 is an fp32-storage mode that runs matmuls at 10 mantissa bits on ten
 
 **Fix — default ladder (PyTorch 2.x)**:
 1. **bf16 autocast** on Ampere+ (A100/H100/4090/...) — the modern default; same range as fp32, no GradScaler, robust. `torch.autocast("cuda", dtype=torch.bfloat16)`.
-2. **TF32** for the fp32 matmuls that remain (the non-autocast path) — `torch.set_float32_matmul_precision("high")`. Free ~speedup, negligible convergence impact for most nets (P2).
+2. **Consider reduced internal precision** for the fp32 matmuls that remain (the non-autocast path) — `torch.set_float32_matmul_precision("high")`. Measure convergence and throughput (P2).
 3. **fp16 autocast + GradScaler** ONLY if stuck on a card with no bf16 tensor cores (V100/T4/2080Ti) — needs the scaler (P5) and is overflow-prone.
 4. **Pure fp32** as the diagnostic fallback: if a run NaNs, *first* prove it's finite in fp32 before blaming the model. fp32 isolates "is this a numerics bug or a model bug."
 
@@ -53,13 +53,9 @@ matmuls at full fp32 on the tensor cores' slow path unless TF32 is re-enabled. C
 
 **Fix**: opt back in once at startup —
 ```python
-torch.set_float32_matmul_precision("high")   # preferred: enables TF32 (or bf16x3) for fp32 matmul
-# legacy-equivalent, still works:
-torch.backends.cuda.matmul.allow_tf32 = True
-torch.backends.cudnn.allow_tf32 = True
+torch.set_float32_matmul_precision("high")
 ```
-`"high"` = TF32; `"highest"` = true fp32 (default); `"medium"` = even coarser. HF Trainer exposes `--tf32 1`.
-Most nets converge identically with TF32 as with fp32. URLs:
+[`"high"`](https://docs.pytorch.org/docs/2.12/generated/torch.set_float32_matmul_precision.html) allows TF32 or a bfloat16-based algorithm and falls back to `"highest"` where needed. It leaves convolutions separate. Compare against `"highest"` before adopting it. URLs:
 https://github.com/pytorch/pytorch/pull/76509 ·
 https://docs.pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html ·
 https://docs.pytorch.org/docs/2.12/notes/numerical_accuracy.html
@@ -75,7 +71,7 @@ hands whatever card is free, so the right precision is a *per-rental* fact, not 
 
 **Fix**: branch on capability at runtime, never hardcode —
 ```python
-use_bf16 = torch.cuda.is_bf16_supported()    # True on Ampere+
+use_bf16 = torch.cuda.is_bf16_supported(including_emulation=False)  # PyTorch 2.12, CUDA
 amp_dtype = torch.bfloat16 if use_bf16 else torch.float16
 ```
 On V100/T4 use fp16+GradScaler (P5). FP8 (H100) is opt-in via Transformer Engine / `torchao`, not plain
@@ -95,13 +91,15 @@ URL: https://www.e2enetworks.com/blog/nvidia-a100-vs-h100-vs-h200-gpu-comparison
 
 **Fix**:
 ```python
+scaler = torch.amp.GradScaler("cuda", enabled=(amp_dtype == torch.float16))
 for x, y in loader:
     optimizer.zero_grad(set_to_none=True)
     with torch.autocast("cuda", dtype=amp_dtype):   # forward + loss ONLY
         out = model(x); loss = loss_fn(out, y)
     # backward is OUTSIDE autocast:
-    loss.backward()                                 # (+ scaler for fp16, P5)
-    optimizer.step()
+    scaler.scale(loss).backward()
+    scaler.step(optimizer)
+    scaler.update()
 ```
 Keep the model and optimizer in fp32; do NOT call `model.half()`. Use the new `torch.amp.autocast("cuda",
 ...)` / `torch.amp.GradScaler("cuda")` API — `torch.cuda.amp.*` is **deprecated** in PyTorch 2.x. autocast
@@ -218,7 +216,7 @@ scale that avoids overflow, so it backs off forever. Common in attention logits 
 
 **Fix**: switch fp16 → **bf16** (P1) — its fp32 range absorbs the large values; this is the single most
 effective fix. If bf16 is unavailable (V100/T4): keep the overflow-prone block (final logits, attention
-scores, the loss) in **fp32** via a nested `torch.autocast("cuda", enabled=False)` region, and apply z-loss
+scores, the loss) in **fp32** via a nested `torch.autocast("cuda", enabled=False)` region. Cast floating inputs to `.float()` before the operation that overflows. Evaluate z-loss
 (P15) / qk-norm (P16) to stop the logits growing.
 URL: https://medium.com/better-ml/loss-spikes-in-training-causes-detection-and-mitigations-ed66e591b1a1
 
@@ -303,9 +301,15 @@ numerical instability and (in low precision) overflow → collapse.
 **Fix**: add an auxiliary **z-loss** = `1e-4 · (log Z)²` where `Z` is the softmax denominator
 (`log Z = logsumexp(logits)`), pulling `log Z → 0`:
 ```python
-logits = model(x)
-z = torch.logsumexp(logits.float(), dim=-1)
-loss = F.cross_entropy(logits, y) + 1e-4 * (z ** 2).mean()
+logits = model(x).float()  # [batch, length, vocabulary], y already aligned
+scores = logits.reshape(-1, logits.size(-1))
+targets = y.reshape(-1)
+valid = targets != -100
+if not valid.any():
+    raise ValueError("no supervised tokens")
+scores, targets = scores[valid], targets[valid]
+z = torch.logsumexp(scores, dim=-1)
+loss = F.cross_entropy(scores, targets) + 1e-4 * z.square().mean()
 ```
 Coefficient **1e-4** is the PaLM/ST-MoE value; too large lets z-loss dominate. Standard in LLM pretraining;
 also the recommended fix for MoE router instability. URLs:

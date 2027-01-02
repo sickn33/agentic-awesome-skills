@@ -32,7 +32,7 @@ piece lives in `src/kit/library/camera/` (one file a piece, named after it), wit
 | [TiltScroll](#tiltscroll) | idle, exit | 60 f | a long page turned a little in 3D on a dark ground scrolls up steadily like a poster passing the lens, then rushes into the cut with a vertical smear | showing a whole site or document the product made, in passing |
 | [RowTrack](#rowtrack) | idle, build | 100 f | the camera tracks sideways along a row of slots, cards or years at a constant height, slowing steadily, each one taking its turn at the centre | a row of things that belong together (a tray, a timeline, a shelf) shown as one long object instead of cuts |
 | [PlanetPull](#planetpull) | join, exit | 18 f | a dark grid floor pulls back into the top of a gridded planet: the corners open onto a strong sky and the lit rim sinks to a low horizon | from a close, abstract floor to a big world; a horizon for a card or a line to rise over |
-| [FractalPull](#fractalpull) | build, exit | 46 f | a small grid of cells scanned row by row replicates outward, a plus first, then a field, while the camera pulls back to a fine flickering field | one process becoming many: scale, parallel work, a fleet |
+| [FractalPull](#fractalpull) | build, exit | 46 f | a small grid of cells scanned row by row replicates outward, a plus first, then a field, while the camera pulls back to a fine field of shaded rows | one process becoming many: scale, parallel work, a fleet |
 
 <!-- /library:pieces -->
 
@@ -52,7 +52,7 @@ at about 2.2x to the wide view, where the typing finishes.
 <CaretCam text="Draft a launch plan for the spring range" at={T.type} inAt={T.type + 20} color="rgba(255,255,255,0.58)" ink="#141519" accent="#2F5BFF"><Scene /></CaretCam>
 ```
 - Numbers: a character every 1-3 f (2 on average, seeded); the cut in about 20 f after the first character; macro text
-  30 % of the frame height; at each word start the camera re-aims to put the caret at 40 % of the width, a critically
+  30 % of the shorter frame dimension; at each word start the camera re-aims to put the caret at 40 % of the width, a critically
   damped glide (`glide`, half-life 3 f; 0: the measured catch in 3 f, 65 %, 90 %, 100 %, then a hold); the way out one
   frame at 2.2x.
 - Caution: one a film, 25-60 characters of plain words. For a prompt typed giant on its own (no bar), use `CaretFollow`
@@ -158,12 +158,12 @@ the sky, behind the planet).
 
 ### FractalPull
 A small grid of cells, a strong row stepping through it, replicates outward (a plus of grids first, then a field) while
-the camera pulls back without stopping, until the frame is a fine field flickering row by row.
+the camera pulls back without stopping, until the frame is a fine field shaded row by row.
 ```tsx
 <FractalPull at={T.scale} dur={46} color="#E8492B" ground="#FFFFFF" />
 ```
 - Numbers: units of 4 x 4 cells; neighbours appear by their distance from the centre (3 f for the plus, then faster);
-  the pull to 1/5 over 46 f on an in-out; each unit's row steps every 3 f with its own phase.
+  the pull to 1/5 over 46 f on an in-out; each unit's row steps every 12 f with its own phase.
 - Caution: one colour on a light ground; cut away once the field is fine, never hold it.
 
 ## In the reel

@@ -19,11 +19,11 @@
   },
   "translation_notes": [
     "spring({damping:12, stiffness:100, mass:1}) → back.out(1.4) over 0.7s. Spring overshoot+settle and back.out's overshoot+settle have similar shape; budget ~0.02 SSIM for the late-tail curvature mismatch (validated lower than predicted in spec; original notes overestimated drift).",
-    "<Sequence from durationInFrames> → a sub-composition host with data-start/data-duration in seconds; the scene's own file uses local time and explicit gsap.set(opacity, 0/1) at its boundaries to crossfade in/out cleanly",
+    "<Sequence from durationInFrames> → a sub-composition host with data-start/data-duration in seconds; the scene's own file uses local time and explicit gsap.set(opacity, 0/1) at its boundaries to cut at the scene boundaries",
     "<Audio src volume> → <audio data-start data-duration data-volume>",
     "<Img src={staticFile('x')}> → <img src='assets/x'> (`../assets/x` inside the scene sub-composition file); setup.sh copies the asset into both fixture trees",
     "interpolate with default linear easing → ease:'none' in GSAP",
     "Fonts again rely on system Helvetica/Arial; ~0.015 SSIM cost from AA differences"
   ],
-  "rationale": "Threshold 0.95 sits ~0.015 below measured p05 (0.966). T2 actually validated cleaner than T1 because the lower title fontWeight (140px vs T1's 160px) shows less of the system-font fallback divergence."
+  "rationale": "AAS correction: threshold 0.95 sits 0.017 below the recorded p05 (0.967). The title uses 140px vs T1’s 160px at the same weight (800)."
 }

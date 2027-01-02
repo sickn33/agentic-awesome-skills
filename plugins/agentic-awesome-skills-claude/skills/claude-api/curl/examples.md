@@ -6,8 +6,12 @@ Use these examples when the user needs raw HTTP requests or is working in a lang
 
 ## Setup
 
+Use Bash with shell tracing disabled. Supply the key through a secret manager, validate that it is a single header value, and use the Bash builtin to pass it over stdin. Keep request data separate from stdin. Never include the key in command history, process arguments or debug logs. Set your approved model and deadline before use.
+
 ```bash
-export ANTHROPIC_API_KEY="your-api-key"
+set +x
+: "${ANTHROPIC_API_KEY:?Missing secret}"
+[[ "$ANTHROPIC_API_KEY" != *$'\r'* && "$ANTHROPIC_API_KEY" != *$'\n'* ]] || exit 1
 ```
 
 ---
@@ -15,9 +19,9 @@ export ANTHROPIC_API_KEY="your-api-key"
 ## Basic Message Request
 
 ```bash
-curl https://api.anthropic.com/v1/messages \
+builtin printf 'x-api-key: %s\n' "${ANTHROPIC_API_KEY:?}" |\
+  curl -q --fail --silent --show-error --max-time 90 --header @- https://api.anthropic.com/v1/messages \
   -H "Content-Type: application/json" \
-  -H "x-api-key: $ANTHROPIC_API_KEY" \
   -H "anthropic-version: 2023-06-01" \
   -d '{
     "model": "claude-opus-5-5",
@@ -33,9 +37,9 @@ curl https://api.anthropic.com/v1/messages \
 ## Streaming (SSE)
 
 ```bash
-curl https://api.anthropic.com/v1/messages \
+builtin printf 'x-api-key: %s\n' "${ANTHROPIC_API_KEY:?}" |\
+  curl -q --fail --silent --show-error --max-time 90 --header @- https://api.anthropic.com/v1/messages \
   -H "Content-Type: application/json" \
-  -H "x-api-key: $ANTHROPIC_API_KEY" \
   -H "anthropic-version: 2023-06-01" \
   -d '{
     "model": "claude-opus-5-5",
@@ -45,11 +49,11 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-The response is a stream of Server-Sent Events:
+Abbreviated Server-Sent Events follow. Check for stream errors and a final stop reason even on HTTP 200.
 
 ```
 event: message_start
-data: {"type":"message_start","message":{"id":"msg_...","type":"message",...}}
+data: {"type":"message_start","message":{"id":"msg_...","type":"message","role":"assistant","content":[]}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
@@ -72,9 +76,9 @@ data: {"type":"message_stop"}
 ## Tool Use
 
 ```bash
-curl https://api.anthropic.com/v1/messages \
+builtin printf 'x-api-key: %s\n' "${ANTHROPIC_API_KEY:?}" |\
+  curl -q --fail --silent --show-error --max-time 90 --header @- https://api.anthropic.com/v1/messages \
   -H "Content-Type: application/json" \
-  -H "x-api-key: $ANTHROPIC_API_KEY" \
   -H "anthropic-version: 2023-06-01" \
   -d '{
     "model": "claude-opus-5-5",
@@ -94,12 +98,12 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-When Claude responds with a `tool_use` block, send the result back:
+After a completed tool request, validate each call, obtain authorization and return every result with the original ID and full assistant content. This synthetic single-call exchange shows the resulting shape.
 
 ```bash
-curl https://api.anthropic.com/v1/messages \
+builtin printf 'x-api-key: %s\n' "${ANTHROPIC_API_KEY:?}" |\
+  curl -q --fail --silent --show-error --max-time 90 --header @- https://api.anthropic.com/v1/messages \
   -H "Content-Type: application/json" \
-  -H "x-api-key: $ANTHROPIC_API_KEY" \
   -H "anthropic-version: 2023-06-01" \
   -d '{
     "model": "claude-opus-5-5",
@@ -135,10 +139,10 @@ curl https://api.anthropic.com/v1/messages \
 > **Thinking:** Verify the selected model and SDK support adaptive/enabled/disabled modes and effort. Do not assume a fixed budget or adaptive option is accepted by every model.
 
 ```bash
-# Opus 4.6: adaptive thinking (recommended)
-curl https://api.anthropic.com/v1/messages \
+# Use adaptive thinking only when supported and budgeted
+builtin printf 'x-api-key: %s\n' "${ANTHROPIC_API_KEY:?}" |\
+  curl -q --fail --silent --show-error --max-time 90 --header @- https://api.anthropic.com/v1/messages \
   -H "Content-Type: application/json" \
-  -H "x-api-key: $ANTHROPIC_API_KEY" \
   -H "anthropic-version: 2023-06-01" \
   -d '{
     "model": "claude-opus-5-5",

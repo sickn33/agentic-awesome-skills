@@ -14,12 +14,46 @@ can read them in one go). Copy it into the repository and run that copy in the t
 """
 import argparse
 import datetime as dt
+from fnmatch import fnmatch
 import json
 import re
 import sys
 from pathlib import Path
 
 REVIEW = re.compile(r"\(review (\d{4})-(\d{2})\)")
+
+
+def matched_files(root, key):
+    """Expand relative glob segments without descending into links."""
+    pattern = Path(key)
+    if not pattern.parts or pattern.anchor or ".." in pattern.parts:
+        raise ValueError("budget paths must stay inside the project")
+    pending = [(root, pattern.parts)]
+    visited = set()
+    while pending:
+        base, parts = pending.pop()
+        if (base, parts) in visited:
+            continue
+        visited.add((base, parts))
+        if not parts:
+            if base.is_file():
+                if base.stat().st_nlink != 1:
+                    raise ValueError("linked budget target")
+                yield base
+            continue
+        if not base.is_dir():
+            continue
+        part = parts[0]
+        if part == "**":
+            pending.append((base, parts[1:]))
+        for path in base.iterdir():
+            if not fnmatch(path.name, part):
+                continue
+            if path.is_symlink() or path.resolve() != path:
+                raise ValueError("linked budget path")
+            if path.name == ".git":
+                continue
+            pending.append((path, parts if part == "**" else parts[1:]))
 
 
 def main() -> int:
@@ -29,15 +63,20 @@ def main() -> int:
     args = ap.parse_args()
     root = Path(args.root).resolve()
     cfg = root / "budgets.json"
-    if not cfg.exists():
+    if cfg.resolve() != cfg or not cfg.is_file() or cfg.stat().st_nlink != 1:
         print(f"no budgets.json in {root}", file=sys.stderr)
         return 1
     budgets = json.loads(cfg.read_text(encoding="utf-8"))
     month = args.today or dt.date.today().strftime("%Y-%m")
 
+    if not isinstance(budgets, dict) or not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month):
+        raise ValueError("expected a budget object and a valid YYYY-MM")
+
     seen, over = {}, 0
     for key, limit in budgets.items():
-        matched = [p for p in sorted(root.glob(key)) if p.is_file()]
+        if type(limit) is not int or limit < 0:
+            raise ValueError("budgets must be nonnegative integers")
+        matched = sorted(matched_files(root, key))
         if not matched:
             print(f"NONE  no file matches {key}")
             over += 1
@@ -57,6 +96,8 @@ def main() -> int:
         print(f"{mark:4}  {words:6} / {limit:<6} {rel}")
         for n, line in enumerate(text.splitlines(), 1):
             for y, m in REVIEW.findall(line):
+                if not 1 <= int(m) <= 12:
+                    raise ValueError("invalid review month")
                 if f"{y}-{m}" < month:
                     print(f"      past review {y}-{m}: {rel}:{n}")
     print(f"result: {'ok' if not over else f'{over} file(s) over budget or unmatched'}")
@@ -64,4 +105,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ValueError, RuntimeError, OSError):
+        sys.exit("Invalid or unreadable budget configuration or file.")

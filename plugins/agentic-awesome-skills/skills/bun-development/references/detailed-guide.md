@@ -14,8 +14,9 @@ brew install oven-sh/bun/bun
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 curl -fsSLo "$tmpdir/bun-install.sh" https://bun.sh/install
-cat "$tmpdir/bun-install.sh"  # review the full installer before executing
-bash "$tmpdir/bun-install.sh"
+cat "$tmpdir/bun-install.sh"
+# Stop here. Review the full installer and verify its source.
+# Only in a separate approved step in the same shell: bash "$tmpdir/bun-install.sh"
 
 # Windows: use the official installation page to save the installer to a private
 # review directory. Read the ENTIRE script, verify its source/version, then run it
@@ -169,13 +170,13 @@ bun outdated
 ```bash
 # Execute package binaries
 bunx prettier --write .
-bunx tsc --init
-bunx create-react-app my-app
+bunx -p typescript tsc --init
+bunx create-vite my-app --template react
 
 # With specific version
 bunx -p typescript@4.9 tsc --version
 
-# Run without installing
+# May download and execute a package outside the project dependencies
 bunx cowsay "Hello from Bun!"
 ```
 
@@ -211,9 +212,9 @@ bun run server.ts --port 3000
 bun run dev
 bun run build
 
-# Short form (for scripts)
+# Short form when the script name does not collide with a Bun command
 bun dev
-bun build
+# Use bun run build for the package script. Bare bun build invokes the bundler.
 ```
 
 ### 4.2 Watch Mode
@@ -274,6 +275,8 @@ for await (const chunk of reader) {
 ```
 
 ### 5.2 HTTP Server (Bun.serve)
+
+[Bun 1.5](https://bun.com/blog/bun-v1.5) defaults `Bun.serve()` to production. For local development use `--hot` or `--watch` without `NODE_ENV=production`, or set `development: true` explicitly in a local-only configuration. `NODE_ENV=development` alone no longer enables development mode.
 
 ```typescript
 const server = Bun.serve({
@@ -495,6 +498,8 @@ expect(spy).toHaveBeenCalled();
 
 ### 7.1 Basic Build
 
+In Bun 1.5, `bun build` defaults to production even with `--watch`. For a development bundle, add `--development` or set `development: true` in `Bun.build()`. Minification still requires an explicit option.
+
 ```bash
 # Bundle for production
 bun build ./src/index.ts --outdir ./dist
@@ -606,13 +611,14 @@ Bun supports CommonJS require/require.resolve, process.hrtime and setImmediate; 
 ### 9.1 Use Bun-native APIs
 
 ```typescript
-// Slow (Node.js compat)
+// Compare on the same workload with non-sensitive fixtures.
+// Node.js compatibility API
 import fs from "fs/promises";
-const content = await fs.readFile("./data.txt", "utf-8");
+const nodeContent = await fs.readFile("./data.txt", "utf-8");
 
-// Fast (Bun-native)
+// Bun-native API
 const file = Bun.file("./data.txt");
-const content = await file.text();
+const bunContent = await file.text();
 ```
 
 ### 9.2 Use Bun.serve for HTTP
@@ -624,6 +630,8 @@ const app = express();
 
 // Alternative: Bun.serve; benchmark representative routes before speed claims
 Bun.serve({
+  hostname: "127.0.0.1",
+  port: 3001,
   fetch(req) {
     return new Response("Hello!");
   },
@@ -631,7 +639,7 @@ Bun.serve({
 
 // Or use Elysia (Bun-optimized framework)
 import { Elysia } from "elysia";
-new Elysia().get("/", () => "Hello!").listen(3000);
+new Elysia().get("/", () => "Hello!").listen({ hostname: "127.0.0.1", port: 3002 });
 ```
 
 ### 9.3 Bundle for Production

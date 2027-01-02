@@ -62,7 +62,15 @@ $message = $client->messages->create(
         ['role' => 'user', 'content' => 'What is the capital of France?'],
     ],
 );
-echo $message->content[0]->text;
+if ($message->stopReason !== 'end_turn') {
+    throw new \RuntimeException("Incomplete response");
+}
+$textParts = [];
+foreach ($message->content as $block) {
+    if ($block instanceof \Anthropic\Messages\TextBlock) {
+        $textParts[] = $block->text;
+    }
+}
 ```
 
 ---
@@ -79,7 +87,10 @@ $stream = $client->messages->createStream(
 );
 
 foreach ($stream as $event) {
-    echo $event;
+    if ($event instanceof \Anthropic\Messages\RawContentBlockDeltaEvent
+        && $event->delta instanceof \Anthropic\Messages\TextDelta) {
+        displayPrivatePreview($event->delta->text);
+    }
 }
 ```
 

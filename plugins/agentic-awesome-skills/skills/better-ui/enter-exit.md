@@ -12,7 +12,7 @@ Recipes for staged entrances and the exits that follow them. For interactive sta
 ### Motion
 
 ```tsx
-const item = {
+const movingItem = {
   hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
   visible: {
     opacity: 1,
@@ -23,6 +23,9 @@ const item = {
 };
 
 function PageHeader() {
+  const item = useReducedMotion() === false
+    ? movingItem
+    : { hidden: { opacity: 0 }, visible: { opacity: 1 } };
   return (
     <motion.div
       initial="hidden"
@@ -77,13 +80,16 @@ A popover, dialog or element toggled from `display: none` has no previous style 
 ```css
 [popover] {
   opacity: 0;
-  translate: 0 12px;
+  translate: 0 var(--offset, 0px);
   transition-property: opacity, translate, display, overlay;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  [popover] { --offset: 12px; }
+}
 [popover]:popover-open {
   opacity: 1;
   translate: 0 0;
@@ -93,14 +99,16 @@ A popover, dialog or element toggled from `display: none` has no previous style 
 @starting-style {
   [popover]:popover-open {
     opacity: 0;
-    translate: 0 12px;
+    translate: 0 var(--offset, 0px);
   }
 }
 ```
 
-`@starting-style` and discrete `display` transitions are Baseline 2024. `overlay` is Chromium only, and browsers without support show and hide instantly.
+Check support for starting styles, discrete display transitions and overlay in the project’s target browsers. The control must work even when transitions are skipped.
 
 ## Exit animations
+
+In the surrounding component, set `const canMove = useReducedMotion() === false`.
 
 ### Subtle exit
 
@@ -108,8 +116,7 @@ A popover, dialog or element toggled from `display: none` has no previous style 
 <motion.div
   exit={{
     opacity: 0,
-    y: -12,
-    filter: "blur(4px)",
+    ...(canMove ? { y: -12, filter: "blur(4px)" } : {}),
     transition: { duration: 0.15, ease: "easeOut" },
   }}
 >
@@ -125,7 +132,7 @@ Slide fully out only where the destination carries meaning, such as a card retur
 <motion.div
   exit={{
     opacity: 0,
-    x: "-100%",
+    ...(canMove ? { x: "-100%" } : {}),
     transition: { duration: 0.2, ease: "easeOut" },
   }}
 >
@@ -139,8 +146,13 @@ Slide fully out only where the destination carries meaning, such as a card retur
 /* Good: subtle exit */
 .item-exit {
   opacity: 0;
-  transform: translateY(-12px);
-  transition: opacity 150ms ease-out, transform 150ms ease-out;
+  transition: opacity 150ms ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .item-exit {
+    transform: translateY(-12px);
+    transition-property: opacity, transform;
+  }
 }
 
 /* Bad: dramatic exit that steals focus */

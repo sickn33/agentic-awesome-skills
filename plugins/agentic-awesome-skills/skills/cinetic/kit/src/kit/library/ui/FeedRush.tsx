@@ -4,7 +4,7 @@
 // over its first quarter (quadratic), cruises a fifth at about one row a frame, brakes over the rest (cubic); vertical smear
 // 0.11 of the speed in px, at most 34 px; the counter grows geometrically to `total` with the travel; the highlight
 // fills over the last 8 f.
-// Caution: rows must be real and different (12 or more in the pool); the target row's text is the one to read, short
+// Caution: use distinct fictional or authorized rows (12 or more in the pool); the target row's text is the one to read, short
 // enough for two lines.
 // Catalogue: ../catalog/ui.ts; props and recipe: references/library-ui.md.
 import React from 'react';
@@ -71,6 +71,7 @@ const FeedRushInner: React.FC<{
   const panelH = headH + bodyH;
   const focus = 1; // the middle visible slot
   const rushAt = start + (intro - 1) * every + wait;
+  if (!(Number.isInteger(dur) && dur > 0 && dur <= 7200 && Number.isInteger(intro) && intro >= 1 && Number.isInteger(pass) && pass >= 0 && intro + pass <= 7200 && rows.length >= 2 && Number.isInteger(target) && rows[target])) throw new RangeError('Check feed rows, target and duration');
   const table = rushTable(dur);
   const K = intro + pass; // the index the target lands at
   const s0 = Math.max(0, intro - show); // offset after the intro
@@ -90,7 +91,7 @@ const FeedRushInner: React.FC<{
   const hi = at(frame, landF - 8, 8, ease.out);
   const push = at(frame, landF - 4, 30, ease.soft);
   const pool = rows.filter((_, k) => k !== target);
-  const item = (k: number) => (k === K ? rows[target] : pool[(k * 5 + 2) % pool.length]);
+  const item = (k: number) => (k === K ? rows[target] : pool[(k + 2) % pool.length]);
   // the counter: one per intro row, then geometric with the travel
   const introShown = Math.min(intro, Math.max(0, Math.floor((frame - start) / every) + 1));
   const c0 = Math.max(1, intro);

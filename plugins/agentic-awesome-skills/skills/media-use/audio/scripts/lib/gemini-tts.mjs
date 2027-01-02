@@ -1,4 +1,6 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { readCappedBody } from "../../../scripts/lib/media-fetch.mjs";
+import { storeFile } from "../../../scripts/lib/local-path.mjs";
+import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { geminiAuth } from "./gemini-auth.mjs";
 
@@ -41,7 +43,7 @@ export async function synthesizeGemini(
     const response = await fetchImpl(
       "https://generativelanguage.googleapis.com/v1beta/interactions",
       {
-        method: "POST",
+        method: "POST", redirect: "error",
         headers: { "Content-Type": "application/json", ...auth.headers },
         signal: AbortSignal.timeout(120_000),
         body: JSON.stringify({
@@ -54,12 +56,12 @@ export async function synthesizeGemini(
       },
     );
     if (!response.ok) {
-      const detail = await response.text();
-      throw new Error(`Gemini TTS HTTP ${response.status}: ${detail}`);
+      await response.body?.cancel();
+      throw new Error(`Gemini TTS HTTP ${response.status}`);
     }
-    const payload = await response.json();
+    const payload = JSON.parse((await readCappedBody(response, 64 * 1024 * 1024, "Gemini")).toString());
     if (payload.status !== "completed") {
-      throw new Error(`Gemini TTS did not complete (${payload.status ?? "missing status"})`);
+      throw new Error("Gemini TTS did not complete");
     }
     const audio = (payload.steps ?? [])
       .filter((step) => step.type === "model_output")
@@ -82,7 +84,7 @@ export async function synthesizeGemini(
       throw new Error("Gemini TTS returned invalid WAV audio");
     }
     mkdirSync(dirname(wavAbs), { recursive: true });
-    writeFileSync(wavAbs, bytes);
+    storeFile(wavAbs, bytes);
     return { ok: true, words: null };
   } catch (error) {
     // Error responses must never echo the credential into logs or metadata.
@@ -95,16 +97,12 @@ export async function synthesizeGemini(
   }
 }
 
-// undici reports "fetch failed" and keeps the real reason (e.g. UND_ERR_SOCKET,
-// "other side closed") in `error.cause`.
 function withCause(error) {
-  const message = String(error?.message ?? error);
-  const cause = error?.cause;
-  if (!cause) return message;
-  const detail = [cause.code, cause.message ?? (typeof cause === "string" ? cause : "")]
-    .filter(Boolean)
-    .join(": ");
-  return detail ? `${message} (${detail})` : message;
+  const message = String(error?.message ?? "");
+  if (/^(Gemini TTS |Gemini service-account |Custom Gemini voices |Unsupported Gemini TTS model)/.test(message))
+    return message.split("\n")[0].slice(0, 180);
+  if (/timed out|timeout/i.test(message)) return "Gemini request timed out";
+  return "Gemini request or audio write failed. Verify job status before retrying.";
 }
 
 function pcmToWav(pcm, mime) {

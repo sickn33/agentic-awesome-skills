@@ -1,3 +1,4 @@
+// AAS modification: verify launcher arguments before npm runs.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -89,6 +90,8 @@ test("only an explicit launcher option permits the pinned CLI download", () => {
   assert.equal(invocation(["info", "--allow-cli-download"], opts).args[0], "--offline");
   assert.throws(() => invocation(["--allow-cli-download", "skills", "update"], opts), /plugin manager/);
   assert.throws(() => invocation(["--script", "--eval"], opts), /bundled/);
+  assert.throws(() => invocation(["--package", "other"], opts), /command before/);
+  assert.throws(() => invocation(["--allow-cli-download", "--yes"], opts), /command before/);
 });
 
 test("Windows launches npx through Node without shell argument interpretation", () => {

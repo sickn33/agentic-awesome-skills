@@ -12,15 +12,19 @@ import {
   readFileSync,
   readdirSync,
   existsSync,
-  writeFileSync,
+  lstatSync,
 } from "node:fs";
-import { join, basename, resolve, dirname } from "node:path";
+import { privateFile, localPath, storeFile } from "./lib/local-path.mjs";
+import { join, basename, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(SCRIPT_DIR, "..", "..", "..");
+// Evaluate only trusted, reviewed local test blocks. No installed skill writes.
+if (process.argv.length !== 3 || process.argv[2] !== "--local-fixtures")
+  throw new Error("Run in a private fixture root with --local-fixtures");
+const REPO_ROOT = process.cwd();
 const RESOLVE_SCRIPT = join(SCRIPT_DIR, "resolve.mjs");
 
 const TEST_BLOCKS = [
@@ -36,13 +40,19 @@ const TEST_BLOCKS = [
 // Run resolve.mjs with args as a literal argv array (no shell), so values
 // interpolated from manifest metadata (--intent prompt, --type) can't inject
 // shell. Mirrors the execFileSync fix in probe.mjs / heygen-search.mjs.
-function run(args, opts = {}) {
+function run(args) {
+  const opts = { cwd: args[args.indexOf("--project") + 1] };
   try {
     return {
       ok: true,
-      output: execFileSync(process.execPath, [RESOLVE_SCRIPT, ...args], {
+      output: execFileSync(process.execPath, [RESOLVE_SCRIPT, "--local-only", ...args], {
         encoding: "utf8",
         timeout: 15000,
+        env: {
+          PATH: process.env.PATH, HOME: opts.cwd, USERPROFILE: opts.cwd,
+          HYPERFRAMES_CONFIG_DIR: join(opts.cwd, ".config"),
+          HYPERFRAMES_MEDIA_HOME: opts.cwd, HYPERFRAMES_NO_TELEMETRY: "1",
+        },
         stdio: "pipe",
         ...opts,
       }).trim(),
@@ -75,7 +85,15 @@ function evalBlock(blockPath) {
   const tmp = mkdtempSync(join(tmpdir(), `mu-eval-${name}-`));
 
   try {
-    cpSync(fullPath, tmp, { recursive: true });
+    localPath(REPO_ROOT, blockPath, { dir: true });
+    cpSync(fullPath, tmp, {
+      recursive: true,
+      filter: (src) => {
+        const s = lstatSync(src);
+        if (!s.isDirectory() && (!s.isFile() || s.nlink !== 1)) throw new Error("Unexpected fixture");
+        return true;
+      },
+    });
 
     // baseline: what the agent sees WITHOUT media-use
     const baseline = countAssetFiles(tmp);
@@ -134,10 +152,10 @@ function evalBlock(blockPath) {
 
     // test resolve cache hit: try resolving something that was adopted
     let resolveTest = null;
-    if (manifest.length > 0) {
+    if (manifest.length > 0 && ["image", "icon", "sfx", "bgm", "video"].includes(manifest[0].type)) {
       const first = manifest[0];
       const prompt = first.provenance?.prompt || first.description;
-      const r = run(["--type", first.type, "--intent", prompt, "--project", tmp, "--json"]);
+      const r = run(["--type", first.type, "--intent=" + String(prompt), "--project", tmp, "--json"]);
       if (r.ok) {
         try {
           resolveTest = JSON.parse(r.output);
@@ -201,7 +219,7 @@ function generateReport(results) {
       const missHandled = r.resolveMiss?.ok === false;
 
       return `<tr>
-        <td><strong>${r.name}</strong></td>
+        <td><strong>${escapeHtml(r.name)}</strong></td>
         <td>${r.baseline.fileCount} files, ${r.baseline.htmlCount} comp${r.baseline.htmlCount === 1 ? "" : "s"}</td>
         <td>${r.adopted.count} adopted</td>
         <td>${hasMetadata ? "<span class='pass'>with metadata</span>" : "<span class='warn'>no metadata</span>"}</td>
@@ -219,7 +237,7 @@ function generateReport(results) {
         .map((m) => {
           const dur = m.duration != null ? `${m.duration}s` : "—";
           const dims = m.width && m.height ? `${m.width}×${m.height}` : "—";
-          return `<tr><td>${m.id}</td><td>${m.type}</td><td>${dur}</td><td>${dims}</td><td class="path">${m.path}</td><td>${m.description || ""}</td></tr>`;
+          return `<tr><td>${escapeHtml(m.id)}</td><td>${escapeHtml(m.type)}</td><td>${escapeHtml(dur)}</td><td>${escapeHtml(dims)}</td><td class="path">${escapeHtml(m.path)}</td><td>${escapeHtml(m.description || "")}</td></tr>`;
         })
         .join("\n");
 
@@ -230,19 +248,19 @@ function generateReport(results) {
       const refRows = r.assetRefs
         .map(
           (c) =>
-            `<tr><td class="path">${c.composition}</td><td class="path">${c.ref}</td><td>${c.covered ? "<span class='pass'>covered</span>" : "<span class='warn'>not in manifest</span>"}</td></tr>`,
+            `<tr><td class="path">${escapeHtml(c.composition)}</td><td class="path">${escapeHtml(c.ref)}</td><td>${c.covered ? "<span class='pass'>covered</span>" : "<span class='warn'>not in manifest</span>"}</td></tr>`,
         )
         .join("\n");
 
       return `<div class="block-detail">
-        <h3>${r.name}</h3>
-        <p style="font-size:13px;color:var(--muted)">${r.compositions.length} composition${r.compositions.length === 1 ? "" : "s"}: ${r.compositions.join(", ")}</p>
+        <h3>${escapeHtml(r.name)}</h3>
+        <p style="font-size:13px;color:var(--muted)">${r.compositions.length} composition${r.compositions.length === 1 ? "" : "s"}: ${escapeHtml(r.compositions.join(", "))}</p>
 
         <div class="comparison">
           <div class="col">
             <h4>Baseline (no media-use)</h4>
             <p>Agent sees: ${r.baseline.fileCount} raw files in assets/<br>No metadata, no type info, no relationship to compositions.</p>
-            <pre class="file-list">${r.baseline.files.join("\n") || "(no assets)"}</pre>
+            <pre class="file-list">${escapeHtml(r.baseline.files.join("\n") || "(no assets)")}</pre>
           </div>
           <div class="col">
             <h4>With media-use (after --adopt)</h4>
@@ -270,9 +288,11 @@ function generateReport(results) {
     })
     .join("\n");
 
-  return `<title>media-use eval report</title>
+  return `<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>media-use eval report</title>
 <style>
-:root { --bg: #fafaf7; --text: #1b1b18; --muted: #7a756a; --accent: #0d7377; --good: #1a7a3a; --warn: #b45309; --fail: #dc2626; --border: #e8e5df; --surface: #fff; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; --sans: system-ui, -apple-system, sans-serif; --serif: Georgia, serif }
+:root { --bg: #fafaf7; --text: #1b1b18; --muted: #675f54; --accent: #0d7377; --good: #1a7a3a; --warn: #b45309; --fail: #b91c1c; --border: #e8e5df; --surface: #fff; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; --sans: system-ui, -apple-system, sans-serif; --serif: Georgia, serif }
 * { box-sizing: border-box; margin: 0 } body { background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.6; font-size: 15px; padding: 40px 24px }
 .wrap { max-width: 1100px; margin: 0 auto }
 h1 { font-family: var(--sans); font-size: 28px; font-weight: 700; margin-bottom: 8px; letter-spacing: -.02em }
@@ -327,18 +347,12 @@ pre.index { white-space: pre; }
 <h2>Before / after comparisons</h2>
 ${details}
 
-<div class="verdict ${passed.length >= 3 ? "ship" : "wait"}">
-  ${
-    passed.length >= 3
-      ? `<strong>Ship it.</strong> ${passed.length}/${all.length} blocks adopted successfully with metadata. Resolve cache hits work. Miss handling is clean.`
-      : `<strong>Needs work.</strong> Only ${passed.length} blocks adopted. Check the failures above.`
-  }
-</div>
+<p>Inspect metadata, cache results and missing references in each row. Skipped fixtures have no evidence.</p>
 </div>`;
 }
 
 function escapeHtml(str) {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 console.log("media-use eval · running against registry blocks...\n");
@@ -364,6 +378,9 @@ for (const block of TEST_BLOCKS) {
 }
 
 const report = generateReport(results);
-const outPath = join(SCRIPT_DIR, "..", "eval-report.html");
-writeFileSync(outPath, report);
+const outPath = privateFile("eval-report.html", { fresh: true });
+storeFile(outPath, report);
+if (results.some((r) => !r || !r.adopted.count || !r.manifest.some((m) => m.duration || m.width) ||
+    !["cached", "project"].includes(r.resolveTest?._source) || r.resolveMiss?.ok !== false ||
+    r.assetRefs.some((ref) => !ref.covered))) process.exitCode = 1;
 console.log(`\nReport: ${outPath}`);

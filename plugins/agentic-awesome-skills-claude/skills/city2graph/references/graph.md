@@ -37,6 +37,8 @@ nodes, edges = c2g.contiguity_graph(parcels)
 
 data = c2g.gdf_to_pyg(nodes, edges, node_feature_cols=["area_m2"], edge_feature_cols=["weight"])
 c2g.validate_pyg(data)  # raises if the object cannot be converted back
+if not torch.isfinite(data.x).all() or not (data.x[:, 0] > 0).all():
+    raise ValueError("Check parcel areas before taking logarithms")
 data.score = torch.log(data.x[:, 0])
 scored, _ = c2g.pyg_to_gdf(data, additional_node_cols=["score"])  # IDs, geometry, CRS restored
 
@@ -66,12 +68,21 @@ facilities = gpd.read_file("facilities.gpkg").to_crs(27700)
 # without an error, so one-hot encode as float and check the width of x afterwards
 land_use = pd.get_dummies(parcels["land_use"], prefix="use", dtype=float)
 category = pd.get_dummies(facilities["category"], prefix="cat", dtype=float)
+if not (np.isfinite(parcels.area) & (parcels.area > 0)).all():
+    raise ValueError("Provide positive, finite parcel areas")
 parcels = parcels.join(land_use).assign(log_area=np.log(parcels.area))
 pois = facilities.join(category)
 
 # Scale features and targets with training parcels only
 observed = parcels["land_price"].notna()
 train = observed & (np.random.default_rng(0).random(len(parcels)) < 0.8)
+prices = parcels.loc[observed, "land_price"]
+if not (np.isfinite(prices) & (prices > 0)).all():
+    raise ValueError("Check observed prices before log scaling")
+if train.sum() < 2 or not (observed & ~train).any():
+    raise ValueError("Need at least two training and one held-out observation")
+if parcels.loc[train, ["log_area", "land_price"]].nunique().min() < 2:
+    raise ValueError("Training area and price must each vary")
 for column in ["log_area"]:
     parcels[column] = (parcels[column] - parcels.loc[train, column].mean()) / parcels.loc[
         train, column
@@ -92,6 +103,7 @@ data = c2g.gdf_to_pyg(
     node_label_cols={"parcel": ["target"]},
 )  # undirected by default: also adds ("poi", "rev_is_nearby", "parcel")
 assert data["parcel"].x.shape[1] == len(parcel_features)
+assert data["poi"].x.shape[1] == len(category.columns) > 0
 
 
 class PriceModel(torch.nn.Module):
@@ -128,7 +140,10 @@ mapped, _ = c2g.pyg_to_gdf(data, additional_node_cols={"parcel": ["predicted"]})
 parcels["predicted_price"] = np.exp(mapped["parcel"]["predicted"] * spread + centre)
 held_out = observed & ~train
 baseline = parcels["land_use"].map(parcels[train].groupby("land_use")["land_price"].median())
+baseline = baseline.astype(float).fillna(parcels.loc[train, "land_price"].median())
 for name, guess in {"model": parcels["predicted_price"], "land-use median": baseline}.items():
+    if not np.isfinite(guess[held_out]).all():
+        raise ValueError("Both models must cover the same held-out parcels")
     error = (guess - parcels["land_price"])[held_out].abs().median()
     print(f"{name}: median absolute error on held-out parcels {error:,.0f}")
 

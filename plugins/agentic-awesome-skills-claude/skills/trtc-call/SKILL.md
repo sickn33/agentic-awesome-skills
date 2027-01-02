@@ -28,6 +28,8 @@ Integrate TRTC Call (TUICallKit) into a Flutter or native iOS Swift app: 1v1 and
 
 For TUICallKit on Flutter or native iOS, distinguish an incoming call from joining a meeting. Test accept, decline, hang-up and permission denial on test accounts. Route missing offline alerts separately to trtc-push.
 
+For a web request, separate an official demo from changes to an existing application. Inspect the selected subproject’s manifest and entry point for Vue 3 or React 18. A directory named `web` alone is insufficient. If several applications match, confirm the target. The upstream web probe, build and launch tools are absent here. Provide a plan without starting a server or uploading project details.
+
 ### Upstream implementation reference
 
 The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.

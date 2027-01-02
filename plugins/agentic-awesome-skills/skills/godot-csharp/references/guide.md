@@ -45,7 +45,7 @@ public partial class Health : Node
 
     private int _hp = 100;
 
-    public override void _Ready() => HealthChanged += OnHealthChanged;
+    public override void _EnterTree() => HealthChanged += OnHealthChanged;
 
     public override void _ExitTree() => HealthChanged -= OnHealthChanged;
 
@@ -59,18 +59,23 @@ public partial class Health : Node
 }
 ```
 
+Pair `_EnterTree` with `_ExitTree`. A pooled node can leave and rejoin the tree without
+running `_Ready` again. Check that it reports each change exactly once after reuse.
+
 ### 3. Instancing a scene
 
 ```csharp
+using Godot;
+
 public partial class Spawner : Node2D
 {
-    private static readonly PackedScene Bullet = GD.Load<PackedScene>("res://bullet.tscn");
+    private static readonly PackedScene Spark = GD.Load<PackedScene>("res://spark.tscn");
 
-    public void Shoot(Vector2 at)
+    public void Spawn(Vector2 at)
     {
-        var b = Bullet.Instantiate<Node2D>();
-        b.Position = ToLocal(at);   // world -> this parent's space, before _Ready runs
-        AddChild(b);
+        var spark = Spark.Instantiate<Node2D>();
+        spark.Position = ToLocal(at);   // world -> this parent's space, before _Ready runs
+        AddChild(spark);
     }
 }
 ```
@@ -114,13 +119,13 @@ gd.Connect("died", Callable.From(OnDied));
   it reaches the Output panel and log file.
 - **Web export fails** → C# projects cannot export to the web in Godot 4. Android and iOS
   work but are experimental, and iOS exports need macOS.
-- **Android export fails but desktop works** → the generated `.csproj` switches to
-  `net9.0` for Android, so a .NET 9 or later SDK is required. Keep that condition when
-  editing the file.
+- **Android export fails after upgrading** → find any conditional `TargetFramework` in
+  the `.csproj`. Godot 4.8 generates `net10.0` for Android too. A stale `net9.0` override
+  can still win over the first target framework in a migrated project.
 
 ## References
 
-- Read [`references/csharp-setup-and-interop.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-csharp/references/csharp-setup-and-interop.md) for `.csproj` details and NuGet, export
+- Read [`references/csharp-setup-and-interop.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-csharp/references/csharp-setup-and-interop.md) for `.csproj` details and NuGet, export
   attribute variants, `Godot.Collections` vs `System.Collections`, `await ToSignal(...)`,
   `[GlobalClass]` resources, a GDScript-to-C# API table, and per-platform export notes.
 
@@ -134,21 +139,19 @@ gd.Connect("died", Callable.From(OnDied));
 
 ## Version notes
 
-Last verified: 2026-11-30 against the Godot 4.7.2 docs and engine source (C# was not built or
-run for this check).
+Last verified 2026-12-14. Built the player, health and spawner patterns with .NET 10 and
+Godot.NET.Sdk 4.8.0. Tested scene placement and signal re-entry in the 4.8 .NET editor
+headlessly. Platform exports and the interop fragment were not exercised.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
-- SDK minimums: .NET 8 or later, .NET 9 or later for Android exports. The generated
-  `.csproj` targets `net8.0` and `net9.0` when `GodotTargetPlatform` is `android`.
-  .NET 8 and 9 reached end of support on 2026-11-10; .NET 10 (LTS) is supported until
-  2028-11-14.
-- Godot 4.8 (RC 1, 2026-11-27) requires .NET 10 or later.
+Godot 4.8 requires .NET 10. Godot 4.7 generated `net8.0` by default and `net9.0` on
+Android. Both older runtimes reached end of support on 2026-11-10. For an upgrade, review
+[Godot’s 4.8 migration guide](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html).
+
 - Web export: not supported for C# in Godot 4. Android and iOS: experimental since 4.2.
 - Sources: [C# basics](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html),
   [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core),
   [C# signals](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html),
   [Cross-language scripting](https://docs.godotengine.org/en/stable/tutorials/scripting/cross_language_scripting.html),
-  [ProjectGenerator.cs @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/mono/editor/GodotTools/GodotTools.ProjectEditor/ProjectGenerator.cs),
+  [ProjectGenerator.cs @ 4.8](https://github.com/godotengine/godot/blob/4.8-stable/modules/mono/editor/GodotTools/GodotTools.ProjectEditor/ProjectGenerator.cs),
   [ExceptionUtils.cs @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs),
   [Godot releases](https://github.com/godotengine/godot/releases).

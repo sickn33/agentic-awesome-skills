@@ -2,19 +2,19 @@
 name: "save-systems"
 description: "Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave, atomic writes and versioned migration."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/save-systems/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/save-systems/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Save systems
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/save-systems/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/save-systems). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/save-systems/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/save-systems). Match the project’s engine version. Test the smallest playable case before integrating.
 
 A save file is a serialized snapshot of game state that must survive crashes, restarts and
 patches. The hard parts are choosing what to save, writing it so a crash mid-save cannot
@@ -45,11 +45,17 @@ screens and rollback in a visual novel (`visual-novel`).
 6. **Load defensively**: parse, read version, refuse newer saves, migrate older ones step by
    step, validate, then apply. Fall back to the backup on failure and tell the player.
 7. **Autosave at safe boundaries** (checkpoint, level change), throttled, into its own slot.
-8. **Run the checks** below, then ask the user for the quit-and-relaunch test.
+8. **Run the checks** with a disposable profile isolated from cloud saves. Quit fully,
+   relaunch and compare inventory, position, flags and a seed larger than 2^53.
+   Repeat after a second save. Cross-device sync requires separate authorization.
 
 ## Patterns
 
 ### 1. State as plain data
+
+Validate the seed as a decimal integer within the supported range before applying
+any state. When migrating numeric seeds, reject values that have already lost
+precision. Converting a rounded value to a string cannot recover the original.
 
 ```gdscript
 func capture_state() -> Dictionary:
@@ -58,7 +64,7 @@ func capture_state() -> Dictionary:
         "player": { "hp": player.hp, "pos": [player.position.x, player.position.y] },
         "inventory": player.inventory.to_array(),  # ids + counts, not Item nodes
         "flags": world.flags,
-        "seed": world.seed,                        # regenerate procedural content
+        "seed": str(world.seed),                   # preserve large integers in JSON
     }
 
 func apply_state(data: Dictionary) -> void:        # rebuild from data; no live references
@@ -66,6 +72,7 @@ func apply_state(data: Dictionary) -> void:        # rebuild from data; no live 
     player.position = Vector2(data["player"]["pos"][0], data["player"]["pos"][1])
     player.inventory.from_array(data["inventory"])
     world.flags = data["flags"]
+    world.seed = int(data["seed"])                 # after validation and migration
 ```
 
 ## Continue the workflow

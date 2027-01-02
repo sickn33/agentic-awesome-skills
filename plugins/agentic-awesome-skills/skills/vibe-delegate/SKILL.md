@@ -9,7 +9,7 @@ source_repo: amElnagdy/delegate-skills
 source_type: community
 date_added: '2026-08-26'
 license: MIT
-license_source: https://github.com/amElnagdy/delegate-skills/blob/master/LICENSE
+license_source: https://github.com/amElnagdy/delegate-skills/blob/3aa72d681a79e2a9d09bd9a316353003ae1cb4a7/LICENSE
 metadata:
   version: 0.5.0
 ---
@@ -37,7 +37,7 @@ The loop needs only a shell command and file access, so any comparable orchestra
 
 ## Prerequisites (check once)
 
-1. Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/), then Mistral Vibe:
+1. For separately authorized setup, verify the release and install [`uv`](https://docs.astral.sh/uv/getting-started/installation/), then Mistral Vibe:
    - `uv tool install mistral-vibe`
 2. Configure your API key with `vibe --setup`, or set `MISTRAL_API_KEY` in the environment.
 3. Confirm `vibe --version` succeeds.
@@ -54,8 +54,7 @@ context. Include the goal, current state, what to change, what to leave untouche
 **actual** gates, and a report contract. Tell Vibe not to commit. Keep one task per brief. See
 [references/writing-the-brief.md](references/writing-the-brief.md).
 
-Default mode cannot approve most shell commands headlessly, so the orchestrator runs the gates. Ask
-Vibe to run them only when the human explicitly authorized `--full-access`.
+Use a reviewed, isolated workspace with only the required scoped CLI authentication. The orchestrator runs approved gates after inspecting scripts and changes.
 
 ### 2. Dispatch
 
@@ -67,7 +66,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # limit turns for cost control:           add --max-turns <n>
 # indicative price threshold/token cap:  add --max-price <usd> --max-tokens <n>
 # planning/read-only:                     add --plan-only
-# unrestricted shell and tools:           add --full-access (explicit authorization required)
+# authorized implementation:              add --accept-edits
 # resume the most recent session:         add --resume-last  (delta brief only)
 # resume a specific session:              add --session <id> (delta brief only)
 # see all options:                        node .../relay.mjs --help
@@ -100,7 +99,7 @@ See [references/review-and-land.md](references/review-and-land.md).
 
 ### 5. Land it
 
-The implementer edits the working tree; **the orchestrator commits.** Commit only after the gates pass
+The implementer edits the working tree; **only the orchestrator may commit.** Commit only with authorization after the gates pass
 and the diff holds. If rework is needed, send a delta brief with `--resume-last` or `--session <id>`,
 then review again.
 
@@ -114,26 +113,14 @@ In `--prompt` mode the relay always sets the agent profile explicitly:
 
 | Relay flag | What Vibe gets | Use when |
 | --- | --- | --- |
-| *(default)* | `--agent accept-edits` | Normal implementation — built-in file edits are approved |
-| `--plan-only` | `--agent plan` | Read-only review, exploration, or planning |
-| `--full-access` | `--agent auto-approve` | Explicitly authorized runs that need arbitrary shell/tools |
+| Default or `--plan-only` | `--agent plan` | Review and planning |
+| `--accept-edits` | `--agent accept-edits` | Explicitly authorized edits |
 
-Default mode lets Vibe edit files inside the target worktree. Approval-gated shell commands,
-including most project gates, are denied headlessly; the orchestrator runs the gates.
-`--full-access` disables Vibe's tool approvals and permits arbitrary shell/tool execution under the
-user account; use it only with explicit human authorization. Always inspect `touchedFiles` and the
-diff after a run.
-
-`--trust` is always passed to prevent interactive directory-trust prompts in headless runs. It is
-not a sandbox and does not grant tool permissions.
+Check the local agent definitions and directory trust before running. The relay never grants directory trust. Keep host restrictions active. The AAS delegate-setup package lacks a lane resolver, so omit `--lane` unless a compatible resolver has been installed and reviewed separately.
 
 ## Authorization model
 
-Delegation is something the human opts into. Once they have ("run this queue", "proceed"), committing
-verified, gate-passing work is the agreed contract. Two limits remain: **surface, don't absorb**
-(report Vibe's design decisions, defensible-but-unasked turns, and non-blocking nitpicks) and **stop
-for scope changes** (if correct completion needs going beyond the brief, ask instead of expanding the
-mandate). See [references/review-and-land.md](references/review-and-land.md).
+Delegation alone authorizes no spending, installation, commit, push or publication. Confirm the provider, data scope and budget first. Report unrequested decisions and stop on scope changes. See [references/review-and-land.md](references/review-and-land.md).
 
 ## References
 
@@ -152,4 +139,4 @@ mandate). See [references/review-and-land.md](references/review-and-land.md).
 - Runtime helper `scripts/relay.mjs` is bundled from the revision recorded in `UPSTREAM-NOTICE.md`. Requires the corresponding installed and authenticated CLI, Node 18+, and git.
 - Relay never commits — it only returns structured result JSON; you review and land the commit.
 
-> Adapted from [amElnagdy/delegate-skills](https://github.com/amElnagdy/delegate-skills) (MIT) — runtime and references pinned in UPSTREAM-NOTICE.md.
+> Adapted from [amElnagdy/delegate-skills](https://github.com/amElnagdy/delegate-skills) (MIT) — runtime provenance recorded in UPSTREAM-NOTICE.md.

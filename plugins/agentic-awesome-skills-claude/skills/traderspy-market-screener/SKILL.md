@@ -3,7 +3,7 @@ name: traderspy-market-screener
 description: "Scan the most-traded crypto futures pairs for up to 3 technical conditions in one TraderSpy call, compare coins, and backtest what followed a condition. Use for \"which coins are oversold\"."
 category: finance
 risk: safe
-source: "https://github.com/target1m/traderspy-mcp/tree/069aae5a84640d671f92705a2e3bc0b62efca1e0/skills/market-screener"
+source: "https://github.com/target1m/traderspy-mcp/tree/821420df30f9c4c3b8774323efa2b1ad681807e8/skills/market-screener"
 source_repo: target1m/traderspy-mcp
 source_type: official
 date_added: "2026-09-25"
@@ -119,6 +119,11 @@ How to read it honestly:
 **"What's oversold right now?"** → one `screen_symbols`. Present the table, then (optional, one more
 call) `backtest_condition` the same condition on the top match so the answer carries "and here is
 what that has meant on this coin before".
+
+**Screen, then dig in** → a screener row already carries bias, trend, RSI, ADX and ATR% on one
+timeframe. When the user wants more on the best matches (levels, VWAP, the 1h/4h/1d picture), pass
+the top three as `symbols` to ONE `get_technical_indicators` call (technical-analysis) — never one
+call per coin.
 
 **"Find me setups" / "watchlist"** → decide the archetype with the user in one line (mean-reversion
 vs trend-continuation vs breakout), run one scan per archetype (2–3 calls), and present each list

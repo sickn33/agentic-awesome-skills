@@ -65,6 +65,7 @@ const GhostFillInner: React.FC<{
     t += gaps[Math.min(k, gaps.length - 1)];
   });
   const filled = new Map(items.map((it, i) => [`${it.c},${it.r}`, i]));
+  if (![rows, cols].every(v => Number.isInteger(v) && v >= 0 && v <= 50)) throw new RangeError('Invalid tile grid');
   const slots: Array<{ c: number; r: number }> = [];
   for (let r = -rows; r <= rows; r++) for (let c = -cols; c <= cols; c++) slots.push({ c, r });
   // the field fades towards an ellipse round the centre

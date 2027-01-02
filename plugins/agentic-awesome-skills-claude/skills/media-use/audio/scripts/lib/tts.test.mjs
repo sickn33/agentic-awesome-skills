@@ -110,13 +110,13 @@ test("synthesizeHeygen surfaces a thrown HTTP error (e.g. 402) instead of swallo
     {
       heygenAuthHeaders: () => ({}),
       heygenJSON: async () => {
-        throw new Error("HeyGen POST /voices/speech → HTTP 402\nplan_upgrade_required");
+        throw Object.assign(new Error("plan_upgrade_required"), { status: 402 });
       },
     },
   );
   assert.equal(res.ok, false);
   assert.match(res.error, /402/);
-  assert.match(res.error, /plan_upgrade_required/);
+  assert.doesNotMatch(res.error, /plan_upgrade_required/);
 });
 
 test("synthesizeHeygen surfaces a failed audio_url fetch with its status", async () => {
@@ -124,7 +124,7 @@ test("synthesizeHeygen surfaces a failed audio_url fetch with its status", async
     { text: "hi", voiceId: "v1", lang: "en", speed: 1, wavAbs: "/tmp/x.wav" },
     {
       heygenAuthHeaders: () => ({}),
-      heygenJSON: async () => ({ data: { audio_url: "http://audio.example/x" } }),
+      heygenJSON: async () => ({ data: { audio_url: "https://audio.example/x" } }),
       fetch: async () => ({ ok: false, status: 403 }),
     },
   );
@@ -148,8 +148,8 @@ test("synthesizeHeygen reports wav transcode failures", async () => {
       { text: "hi", voiceId: "v1", lang: "en", speed: 1, wavAbs: join(dir, "voice.wav") },
       {
         heygenAuthHeaders: () => ({}),
-        heygenJSON: async () => ({ data: { audio_url: "http://audio.example/x" } }),
-        fetch: async () => ({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(0) }),
+        heygenJSON: async () => ({ data: { audio_url: "https://audio.example/x" } }),
+        fetch: async () => new Response("broken"),
         transcodeToWav: () => false,
       },
     );
@@ -235,17 +235,18 @@ test("npx hyperframes args do not fetch packages without explicit opt-in", () =>
 });
 
 test("pickProvider heygen with an unreadable credentials path says to fix that path", () => {
-  const saved = ["HEYGEN_API_KEY", "HYPERFRAMES_API_KEY", "HYPERFRAMES_CONFIG_DIR"].map((k) => [
+  const saved = ["HEYGEN_API_KEY", "HYPERFRAMES_API_KEY", "HEYGEN_ACCESS_TOKEN", "HYPERFRAMES_CONFIG_DIR"].map((k) => [
     k,
     process.env[k],
   ]);
   const dir = mkdtempSync(join(tmpdir(), "tts-cred-"));
   try {
+    delete process.env.HEYGEN_ACCESS_TOKEN;
     delete process.env.HEYGEN_API_KEY;
     delete process.env.HYPERFRAMES_API_KEY;
     process.env.HYPERFRAMES_CONFIG_DIR = dir;
     mkdirSync(join(dir, "credentials"));
-    assert.throws(() => pickProvider("heygen"), /fix or remove that path/);
+    assert.throws(() => pickProvider("heygen"), /check that path/);
   } finally {
     for (const [k, v] of saved) {
       if (v === undefined) delete process.env[k];

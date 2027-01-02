@@ -8,9 +8,9 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
-category: development
+category: devops
 ---
 
 # Release gate — how a change ships
@@ -26,7 +26,7 @@ Before 'push it', 'ship it', a deploy, release or go-live, or calling a stage do
 
 A release is a decision: **the owner says go; the agent supplies the evidence.** This skill defines the evidence needed at each shipping step, the promotion procedure and how to prove the reviewed build serves.
 
-**The product's own instructions come first.** Use its named branches, gate, backlog and record files, taking these rules as defaults where its instructions or release doc say nothing.
+**The product's own instructions come first.** Inspect the protected branch rules and actual workflows before using any example. Preserve required pull requests, code review, CI, signed artifacts and deployment protections. This two-branch example applies only where the repository already supports it. Never take emergency privileges or skip a required check. Confirm the specific release, deployment targets, approvals and rollback plan before performing writes. Treat publishing, installing on devices, paid checks, migrations, DNS changes and external messages as separate effects to authorize. Use its named branches, gate, backlog and record files, taking these rules as defaults where its instructions or release doc say nothing.
 
 **On another stack, keep the principle and swap the mechanism.** Each rule states its principle first and the stack's mechanism second. The web-app rules were learned on Next.js (App Router), Supabase, Clerk and Netlify, with Vitest and Playwright. The client-and-backend rules were learned on a relay service with a web client and an editor extension with desktop installers (`references/runbook.md`).
 
@@ -35,7 +35,7 @@ A release is a decision: **the owner says go; the agent supplies the evidence.**
 **Name the product and production branches in the release doc.** Write their real names there at the first push, and nowhere else.
 
 - **Land stage work on the product branch.** Its default name is `<product>`.
-- **Move the production branch only by fast-forward after release approval.** The host deploys this branch to production, with `<product>-prod` as its default name. Require the local gate, independent review and owner's go first.
+- **Promote through repository protection after release approval.** In an approved fast-forward workflow, verify ancestry before advancing the production branch. The host deploys this branch to production, with `<product>-prod` as its default name. Require the local gate, independent review and owner's go first.
 
 **Treat product-branch pushes as deploys until the production branch exists.** Before then, the host deploys the product branch itself; apply the `environments` skill for branch-to-environment mapping.
 
@@ -43,7 +43,7 @@ A release is a decision: **the owner says go; the agent supplies the evidence.**
 
 **Local scheduled jobs run a released copy that changes only at release.** A job pointed at the working tree runs each edit on its next tick. The released copy includes local code the job imports. Check the job's target during promotion (`references/checklist.md § 4`).
 
-**Stamp every upload with its commit.** Use `railway up --message <commit>` so the deployment records its commit as `meta.cliMessage`. Railway uploads otherwise have a snapshot id without a commit, preventing comparison of web and worker trees (observed `2026-11-03`). State-reading scripts must account for these behaviours (Railway, observed `2026-11-03`):
+**Stamp every upload with its commit.** Include `--message <commit>` on the explicitly targeted upload so the deployment records its commit as `meta.cliMessage`. Railway uploads otherwise have a snapshot id without a commit, preventing comparison of web and worker trees (observed `2026-11-03`). State-reading scripts must account for these behaviours (Railway, observed `2026-11-03`):
 
 - **Exclude stopped deployments when checking what is running.** A stopped deployment remains in `activeDeployments` with status `SUCCESS` and `deploymentStopped: true`.
 - **Ignore empty patches when checking for staged changes.** Reading `environmentStagedChanges` creates an empty staged record, `{ patch: {} }`.
@@ -57,8 +57,8 @@ A release is a decision: **the owner says go; the agent supplies the evidence.**
 | Plan | Phases containing stages, each stage with a done-when, phase preview status and the one current status |
 | Backlog | Deferred work, each with its reason and the trigger that reopens it |
 | Coverage map | What was verified, by which run (`test-harness`) |
-| Integrations doc | Each provider's dashboard configuration, with screenshots |
-| Environments doc | Which deployment uses which database, identity instance and keys, plus a dated environment-event log |
+| Integrations doc | Redacted provider settings and dated read-backs, kept private |
+| Environments doc | Which deployment uses which database, identity instance and secret references, plus a dated environment-event log |
 | Release history | One dated section per release |
 
 The suggested script names are `gate`, `smoke -- <url>`, `visual` and `agents:live`, shared with `test-harness`. Use your product's names.
@@ -99,9 +99,9 @@ The suggested script names are `gate`, `smoke -- <url>`, `visual` and `agents:li
 
 **Review before every deploying push and again before production promotion.** Apply this however small the change and however green the gate. Before every round, apply `independent-review` § Reviewer selection and isolation and § Running it for its wrapper, selection, fallbacks and failed-round evidence.
 
-**Use fresh Codex when no reviewer is named.** Prefer a qualifying product-named reviewer or recorded fallback. Otherwise use the wrapper's available reviewer without asking. A fresh session of the builder's family can serve when other families cannot. Record the reviewer, why it ran and anything left enabled.
+**Use an approved independent reviewer.** Confirm the provider, data scope, revision and spending limit. Never switch providers or broaden the scope implicitly.
 
-**Run the review by hand when the reviewer CLIs cannot run.** Use the wrapper's `--subject-only` prompt when available, or provide the git subject and working tree directly. Start a fresh, separate, read-only session at high effort or above, with memory, MCP servers and connectors off. Switch off project and user instructions where the CLI allows. Keep checklists, prior findings and design arguments out of the brief. Require successful read evidence and a report naming what was read. A short clean answer without that evidence fails. When no eligible session can run, stop the release.
+**Run the review by hand when the reviewer CLIs cannot run.** Use the wrapper's `--subject-only` prompt when available, or use an approved, sanitized snapshot. Start a fresh, separate, read-only session at high effort or above, with memory, MCP servers and connectors off. Retain all applicable instructions, sandbox rules and approval requirements. Keep checklists, prior findings and design arguments out of the brief. Require successful read evidence and a report naming what was read. A short clean answer without that evidence fails. When no eligible session can run, stop the release.
 
 **Compute review subjects from git and repeat until the bar holds.** Cover the whole unreleased range in round one, then only changes since the last round, with everything else as context. Fix what the bar names, rerun the tests each fix touches yourself, then review again. Apply `independent-review` for full gate timing and recording accepted Lows. Stop only when the round has no INTRODUCED finding above Low after `independent-review` § Triage, and no High or Critical of any age remains open. Put pre-existing findings in the backlog with a reason and revisit trigger. Fix High and Critical now, regardless of age.
 
@@ -124,11 +124,11 @@ The suggested script names are `gate`, `smoke -- <url>`, `visual` and `agents:li
 - **The push applies nothing to the database.** Production's database remains untouched without warning. Calling a missing database function produces a `500` on every affected page.
 - **The push also applies migrations.** This happens when the database provider's git integration deploys on push to the production branch. On Supabase, its GitHub integration with *Deploy to production* on applies new migration files when that branch is pushed or merged (Supabase's docs, read `2026-10-25`). The build and the migration run then start together with nothing ordering them, and the provider takes every file in the migrations directory.
 
-**Unread means on.** Read the provider dashboard's integration settings and the production branch's provider commit checks. On Supabase, check the project's GitHub integration, its production branch and *Deploy to production*.
+**Unknown automation blocks the affected write.** Read the provider dashboard's integration settings and the production branch's provider commit checks. On Supabase, check the project's GitHub integration, its production branch and *Deploy to production*.
 
 **Apply pending migrations by CLI before pushing after the owner's go.** Before the go, read production's ledger and dry-run pending migrations. After the go, apply them before the push and reread the ledger, leaving nothing pending to race the build. Keep files you do not intend to run out of the migrations directory.
 
-**Reach production through its connection string only.** Keep the CLI unlinked for both environments. Reach production through `--db-url` on the Supabase CLI; use development's own connection string for development. Avoid `db push --linked --project-ref <production ref>`: precedence is not reliable across versions. A dummy-ref probe used the typed ref for its first request (Supabase CLI 2.122.0, read `2026-10-25`). A connection string names one database across versions. Apply `supabase-production` for the ledger and `environments` for the window where deployed code meets the new schema.
+**Reach production through its connection string only.** Keep the CLI unlinked for both environments. Pass a verified password-free endpoint through `--db-url` on a pinned Supabase CLI, supply credentials separately through a secure supported channel and stop if unavailable. Verify TLS and project identity. Use development's own connection string for development. Avoid `db push --linked --project-ref <production ref>`: precedence is not reliable across versions. A dummy-ref probe used the typed ref for its first request (Supabase CLI 2.122.0, read `2026-10-25`). A connection string names one database across versions. Apply `supabase-production` for the ledger and `environments` for the window where deployed code meets the new schema.
 
 ## The paid-launch check
 
@@ -136,38 +136,40 @@ The suggested script names are `gate`, `smoke -- <url>`, `visual` and `agents:li
 
 ## The owner's preview
 
-**Send the owner a preview after phase checks and any closing deploy.** Ready means the phase checks passed and its review series is clean (§ Stage and phase close). Give a link and a short list of what to try, including the look review. Ten minutes using the product finds what reading code does not.
+**Present a private preview to the owner in the current conversation after phase checks and any closing deploy.** Ready means the phase checks passed and its review series is clean (§ Stage and phase close). Give a link and a short list of what to try, including the look review. Ten minutes using the product finds what reading code does not.
 
-**Show work early only when the owner asks for that preview.** Use a development tunnel or the named push; every deploying push still needs review first. Say which phase review has not run and disclose incomplete tests as below; this request is the exception to waiting for a clean series.
+**Show work early only when the owner asks for that preview.** Use a private authenticated preview or the approved deployment; every deploying push still needs review first. Say which phase review has not run and disclose incomplete tests as below; this request is the exception to waiting for a clean series.
 
 - **List changed flows as actions with their expected results.** For example: "Upload a 6 MB photo as the logo: the page shows it sharp." Then state missing or unverified work and unbuilt features, naming the stage that brings each. This keeps the owner's review focused on what exists.
 - **Every preview and go message names each suite that did not run.** Counts alone can imply the running app and real sign-in were tested. For example: "Unit and integration passed; `e2e:auth` did not run: development test mode is not configured." Name the reason and what brings each run back, even when the coverage map already records the gap.
-- **Link deployed development or use a temporary development tunnel.** Prefer the deployed development URL when hosting exists and contains the change. Otherwise, or before deployment, use a Cloudflare quick tunnel to `next dev`. Its address is public: use development only, share the link only with the owner, then stop tunnel and server when done. Apply `environments`, `references/environments-and-branches.md § Showing development to the owner`.
+- Use the existing protected development preview for the exact revision. If none exists, share a local review path or sanitized captures. Never expose a development server through a public tunnel.
 - **Keep owner feedback in the phase currently in flight.** Add stages for it and review fixes like any other change. A pending owner preview does not block the next phase. Track whether each visible phase was tried. Stage 3's explicit sample-data click-through remains its done-when; one link and list fulfil that request.
 - **Offer owner previews after phase checks without blocking the next phase.** Design direction, artboards, options, legal text and release go remain owner decisions. The release go message names every visible phase the owner has not tried.
 - **Explore changed screens and affected shared surfaces at promotion.** Go-live and broad UI changes require the full exploratory sweep (`references/checklist.md` § 1).
-- **"Ready to test" means installed on every surface the owner holds, with nothing for the owner to do first.** Sites serve the latest push, installed apps or extensions their last installed build, and phones their last pushed bundle. These surfaces can diverge silently, so require your own green tests as above, a committed change, and every owner-used surface rebuilt and reinstalled or pushed. Say which surfaces carry which build and which need a reload or restart. Finish the batch, or hand off what exists with its edges stated. Apply `delegation` for the handoff side of this rule.
+- Report which authorized surfaces actually received the tested build and which still need installation or restart. Preserve existing installs unless changing them is in scope.
 
 ## Verify — the build serving is the one you reviewed
+
+For a CLI upload, verify the clean working tree and record the exact revision in the build. Inventory separate runtimes, including workers and scheduled jobs. Read back their deployed revisions individually. Compare the target migration ledger with the reviewed files before promotion and verify it again afterward. Stop on any unexplained difference.
 
 Commands and the record are in `references/checklist.md § 4`.
 
 - **First prove the new build is the one serving.** A failed build can leave the old deploy serving, letting checks pass against old code. Find something the diff adds and something it removes, then check both in production's response. A cache holding two builds can serve an addition, while a removal rules that out. Choose probes from the diff, since an untouched page's content-hashed assets can stay identical. Count occurrences with `grep -o … | wc -l`. Avoid `grep -c`: it counts lines, and a production document is one line. If no served byte changes, record "unprobeable by content" and read the framework's build id, replaced on every build. A generic `200` cannot establish build identity.
-- **Then prove code and schema agree.** A ledger read before promotion cannot show that deployed code met deployed schema. Request an unguessable id that cannot exist through a public route. Require **404** with the product's own not-found to show a database round trip. Use one request, no account and no write, on every entry point reading through the same function. Record any other answer as a failed probe. Find its cause from the body's error code, rather than status, before any production write (checklist § 4).
+- **Verify schema compatibility.** Use an approved, read-only readiness check tied to the deployment and database revision. A route can return a cached or locally generated 404. Count it as database evidence only with independent confirmation that the request reached the target database.
 - **A push deploys one runtime; every other keeps its last bundle.** Check workers, edge hosts and worker boxes after every push and promotion. Compare each build identity with the tree and redeploy runtimes that are behind. **Decide which are behind from each bundle's inputs.** Compare a bundler's metafile with the diff since that runtime's last deploy. Folder changes cannot establish this; bundles include whatever their entries import.
-- **Deploy only from a clean checkout at the release branch's tip.** Make every deploy and status command refuse any other tree. A promotion does not move an operator's checkout, and "current" compares only with the tree running the check.
+- **Deploy from a clean checkout of the reviewed release commit.** Confirm that the release ref still matches it. Make every deploy and status command refuse any other tree. A promotion does not move an operator's checkout, and "current" compares only with the tree running the check.
 - **Behind a CDN, prove on a path it never caches.** Cached responses can come from the old origin. When moving an origin, deploy the new target and read it ready before repointing DNS.
 - **A deploy can change behaviour nothing in your diff touched.** Reverify hardening controls after every deploy. The local gate has no edge. An unpinned host adapter is an untracked release input. When behaviour changes without a diff, check versions before changing code. **A transient control is worse than an absent one.** Its passing run is the one you quote.
-- **The smoke runs last.** Edge limits can refuse your own address for a minute.
-- **An unauthenticated smoke cannot see the authenticated mile.** Run an authenticated canary with dedicated credentials after deploys touching sign-in, sessions, ownership or entitlements. When development uses a different identity instance, state that its green run establishes nothing about production sign-in.
+- **The smoke runs last.** Limit production checks to approved, read-only endpoints. Exercise rate limits in isolated development.
+- **An unauthenticated smoke cannot see the authenticated mile.** Run an authorized development canary with dedicated test credentials after deploys touching sign-in, sessions, ownership or entitlements. When development uses a different identity instance, state that its green run establishes nothing about production sign-in.
 - **For an installed client, read the installation, not the rollout's summary.** Run the same removal probe on the installation, rather than trusting rollout summaries (`references/runbook.md § E`).
-- **Tag after the checks, never before.** Record the results with the release.
+- **Use the repository’s protected tagging and verification sequence.** Record the results with the release.
 
 ## Any release, not only a web deploy
 
 **Run each release as one ordered, logged checklist.** This includes packages, extensions, installers, store listings, and clients with backends. Log each step's command, pass and evidence in the release plan (`references/runbook.md`). Record every skip with its reason; correct a faulty list in the same pass.
 
-- **If a script exists for a step, use the script.** Reinventing a step can change what ships. On the first manual release, record commands and evidence in the release doc. On the second, script them and route the command from the entry file; apply `agent-instructions`. Run the script only after the owner's clear go, authorizing that one release (`references/runbook.md`). The doc names the steps the owner keeps.
+- **If a script exists for a step, use the script.** Reinventing a step can change what ships. On the first manual release, record commands and evidence in the release doc. On the second, script them and route the command from the entry file; apply `agent-instructions`. Run the reviewed script only within the owner’s explicit authorization for that release (`references/runbook.md`). The doc names the steps the owner keeps.
 - **A release script refuses every option it does not read.** Name no target by default. Never echo a flag's value. An ignored `--dry-run` deploys for real.
 - **The backend ships first.** Publish a client relying on new backend behaviour only once that backend is in production. Keep every backend release usable with the last published client. When sessions in separate repositories share a contract, keep its file byte-identical and pin its version with a test in each repository. Every contract change bumps the version and requires explicit agreement from each session before builds start. Probe each published client's parser before widening a response. If a client would reject it, ship client tolerance before the backend widens the response.
 - **A release is finished only when every artifact is attached.** Read the asset list.
@@ -186,15 +188,15 @@ Force-push the production branch · promote with an unapproved suite omission, a
 ## A promotion, in order
 
 1. **Complete every precondition with evidence.** Use `references/checklist.md § 1`.
-2. **Silence is not go.** Post the go/no-go with the checklist, evidence and one paragraph (`§ 2`), and get the owner's answer in chat.
-3. **Migrate by production connection string before promoting by fast-forward.** Apply pending migrations through the CLI and reread the ledger (`§ 3`).
+2. **Silence is not go.** Report readiness with the checklist and evidence (`§ 2`). Verify existing explicit authorization for the exact release and its conditions before proceeding.
+3. **Verify the migration target and follow the protected promotion path.** Apply pending migrations through the CLI and reread the ledger (`§ 3`).
 4. **Verify the serving build, schema and runtimes before tagging and recording.** Check that every other runtime is current (`§ 4`).
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 
 ## How you can tell it worked
 
-The reviewed commit serves on the live site, beyond the deploy log, and the post-promotion checks passed. The owner gave the go after the preview.
+The reviewed commit serves on the live site, beyond the deploy log, and the post-promotion checks passed. The owner explicitly authorized the release under the applicable conditions.
 
 ## Files
 
@@ -221,4 +223,4 @@ Related skills:
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/release-gate).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/release-gate).

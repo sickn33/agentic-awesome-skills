@@ -25,20 +25,20 @@ shopify-development/
     └── tests/                # Unit tests
 ```
 
-## Validated GraphQL
+## GraphQL examples
 
-Examples target API 2026-01; no reproducible MCP schema-validation evidence is bundled. Validate each operation against that version and inspect mutation userErrors.
+Examples target API 2027-01; no reproducible MCP schema-validation evidence is bundled. Validate each operation against that version and inspect mutation userErrors.
 
 ## Quick Start
 
 ```bash
-# Install Shopify CLI
-npm install -g @shopify/cli@latest
+# Check the approved, pinned installation
+shopify version
 
 # Create new app
 shopify app init
 
-# Start development
+# In the generated directory, with an approved test store and tunnel
 shopify app dev
 ```
 
@@ -53,7 +53,7 @@ This skill activates when the user mentions:
 
 ## API Version
 
-Example target: **2026-01** (Quarterly releases with 12-month support)
+Example target: **2027-01** (Quarterly releases with 12-month support)
 
 ## License
 

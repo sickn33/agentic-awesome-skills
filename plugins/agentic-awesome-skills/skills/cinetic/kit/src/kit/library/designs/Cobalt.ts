@@ -11,7 +11,7 @@ import type { Design } from './_shared';
 export const Cobalt: Design = {
   name: 'Cobalt',
   look: 'saturated blue field',
-  palette: { ground: '#2140D9', surface: 'rgba(255,255,255,0.14)', ink: '#FFFFFF', muted: 'rgba(255,255,255,0.72)', accent: '#FFFFFF', accentInk: '#2140D9', line: 'rgba(255,255,255,0.25)' },
+  palette: { ground: '#2140D9', surface: 'rgba(255,255,255,0.14)', ink: '#FFFFFF', muted: 'rgba(255,255,255,0.91)', accent: '#FFFFFF', accentInk: '#2140D9', line: 'rgba(255,255,255,0.25)' },
   accents: ['#FF6A2B'],
   grounds: ['ultramarine #2140D9 with concentric arcs (CobaltArcs)', 'white #FFFFFF title cards', 'near-black #05070F for input scenes'],
   groundPiece: 'CobaltArcs',

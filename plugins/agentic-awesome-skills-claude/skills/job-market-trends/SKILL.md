@@ -33,6 +33,8 @@ Use authorized local exports or pasted records with source, posting ID, first ob
 
 ### 1. Establish the inputs
 
+Check the export metadata for the requested country and region in both periods. If a provider excluded a market from the account or supplied only a demo sample, mark that market as missing. Ask for matching exports before comparing periods. Never count an unavailable market as zero postings or substitute another country.
+
 Select two complete intervals with the same weekday mix. Use half-open intervals so midnight at a period boundary belongs to exactly one cohort. Use either first observation time or employer publication time consistently. State which one. Do not substitute a later edit time.
 
 Hold geography, title variants and source coverage fixed. For bilingual roles, apply the same language variants to both periods. Exclude the target skill from the retrieval filters. A search that requires Python cannot measure how common Python is.
@@ -61,6 +63,10 @@ Illustrative complete weekly cohorts with identical sources and title filters:
 | Second | 60 | 50 | 10 | 15 | 30% | 25.0% to 41.7% |
 
 Five fewer ads mentioned Python. Its share among readable ads rose by 10 percentage points. Even assigning all missing first-week ads a match and none in the second week leaves the second share higher. This conclusion applies to the collected ads.
+
+> Can I compare last week’s Bavaria export with this week’s US demo page?
+
+No. Report last week’s Bavaria baseline, label the US page as a sample and request a Bavaria export for the second week using the original filters.
 
 ## Limitations
 

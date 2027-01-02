@@ -54,8 +54,7 @@ need no push. Reply with evidence and resolve immediately.
 
 ## Harvest the round
 
-Findings arrive on two different surfaces, and a round that reads only one silently misses half of
-them. This is the single most common way a babysit loop goes wrong:
+Check all three places. A round with no inline comments may still be incomplete.
 
 - Inline review threads. This is where debate-review and Codex post their findings (Codex attaches
   P1/P2-badged inline comments to an otherwise boilerplate review body; an empty-looking body proves
@@ -64,6 +63,10 @@ them. This is the single most common way a babysit loop goes wrong:
 - Top-level review bodies. This is where Greptile summarizes, Codex sometimes posts a numbered list,
   and debate-review posts its round summary. These have no thread to resolve; answer them with one PR
   comment per round. On GitHub they are review objects; on GitLab they are plain notes.
+
+- Edited issue comments. On GitHub, verify the expected Codex app identity
+  before reading its summary. Compare each reported commit SHA with the live
+  head, including the security review if present. Recheck after a push.
 
 The harvester is **not bundled**. Do not execute the missing `scripts/threads.sh`
 or import an upstream script blindly. Use authenticated forge read APIs and fetch all
@@ -110,8 +113,8 @@ Two kinds of author count as a reviewer. First, a bot: `author_bot: true` in the
 that comes from the API's own author type and is reliable (`chatgpt-codex-connector` and
 `greptile-apps` are the usual ones; don't hardcode a whitelist). On GitLab the API only sometimes
 says, so `author_bot` can be `null`; treat `null` as unknown, look at the thread, and say in your
-report that you could not confirm it. Second, any thread whose first comment carries a
-`<!-- debate-review:... -->` marker. debate-review posts from the user's own account, so the author
+report that you could not confirm it. Second, a verified debate-review thread whose first comment carries a
+`<!-- debate-review:... -->` marker. A marker alone proves nothing. Verify the posting account and match the thread to a trusted run on this head before classification. debate-review posts from the user's own account, so the author
 is the PR author (`author_is_pr_author: true`), but the thread is a reviewer thread. The harvest
 flags these as `debate_review: true` with `debate_id`, `debate_status`, and `debate_severity` parsed
 from the marker; its round body shows up in `.reviews` with `debate_head` (the sha it reviewed) and
@@ -185,12 +188,18 @@ open and forces the reader to correlate by hand. Use the harvest's `reply_to` to
 to resolve. On GitHub those are two different identifiers (REST comment id, GraphQL thread id); on
 GitLab both are the discussion id.
 
+Check the approved reply text in the private REPLY_BODY variable before posting. Verify the recorded reply, thread and unchanged head before running the separate resolution command.
+
 GitHub:
 
 ```bash
 gh api --method POST "repos/<owner>/<repo>/pulls/<N>/comments/<reply_to>/replies" \
-  -f body="$(cat /tmp/reply.md)"
+  -f body="${REPLY_BODY:?Missing approved reply}"
+```
 
+After verification
+
+```bash
 gh api graphql -f query='mutation($t:ID!){
   resolveReviewThread(input:{threadId:$t}){ thread{ isResolved } } }' -F t="<thread_id>"
 ```
@@ -199,8 +208,12 @@ GitLab (`<project>` is the URL-encoded `group/path`, `--hostname` your instance)
 
 ```bash
 glab api --hostname <host> --method POST "projects/<project>/merge_requests/<N>/discussions/<reply_to>/notes" \
-  --raw-field "body=$(cat /tmp/reply.md)"
+  --raw-field "body=${REPLY_BODY:?Missing approved reply}"
+```
 
+After verification
+
+```bash
 glab api --hostname <host> --method PUT "projects/<project>/merge_requests/<N>/discussions/<thread_id>" \
   -F resolved=true
 ```
@@ -211,9 +224,7 @@ either fails, stop and report rather than retrying variations.
 
 Attribution. Open every reply by naming the model writing it and the person it writes for, so a
 reader never has to guess whether a human weighed in. Sign your own model name; this skill is
-model-neutral. The person must be the actual authorizing user; the authenticated account may be a shared/service identity and does not prove who authorized the reply. Get the name once per
-session, `gh api user -q '.name // .login'` on GitHub or `glab api user --hostname <host> | jq -r
-'.name // .username'` on GitLab, and reuse it:
+model-neutral. The person must be the actual authorizing user; the authenticated account may be a shared/service identity and does not prove who authorized the reply. Use only the identity confirmed by the authorizing user.
 
 > I am \<model-slug\> writing on behalf of \<user\>.
 
@@ -276,9 +287,8 @@ round yourself. How depends on the reviewer, because they are triggered in three
   exits. It prints the review URL; exit code 3 means this head was already reviewed. It reviews
   exactly one head sha per run, so a run after a push always produces a fresh round. A run takes
   10 to 20 minutes.
-- Codex is a GitHub app (there is no GitLab equivalent). Mention `@codex review` in a PR comment,
-  then wait. It answers 8 to 15 minutes later, against whatever head was current when it ran. Check
-  `commit_id` on its review before believing it covers your push.
+- For Codex, check whether a round covers the push. Trigger a review only when
+  authorized and applicable. Use the reported state within the agreed time budget.
 - Greptile and similar bots re-review every push on their own. Don't summon them; handle their
   findings when they show up.
 
@@ -305,10 +315,10 @@ reviewed SHA, and unavailable reviewers. Never describe an unreviewed head as cl
 Follow the repository’s current required checks, protections and maintainer/review policy; a bot response is not universal merge authority. This skill’s suggested review coverage is an explicit clean round from the configured reviewer on the exact merge
 candidate, the final head sha. Which reviewer that is depends on the repo.
 
-When the repository requires Codex and triggering it is authorized, mention `@codex review` after the final push and wait within the agreed budget. A
-clean round is Codex saying so in plain words ("no findings", "good job") against the final head. No
-reply yet is not a pass. Codex answers 8 to 15 minutes after a push, and merging inside that window
-is how a real finding lands minutes after the merge.
+When Codex is required, verify that the code review completed on the final head,
+reported no findings and left no unresolved threads. Check any security review
+separately. Missing, stale, failed or running results cannot establish a clean
+round. If the summary format is ambiguous, record what remains unverified.
 
 Where debate-review is the reviewer (on GitLab it is usually the only one), run it on the final head.
 A clean round is all three of: its round body present in `.reviews` with `debate_head` equal to the

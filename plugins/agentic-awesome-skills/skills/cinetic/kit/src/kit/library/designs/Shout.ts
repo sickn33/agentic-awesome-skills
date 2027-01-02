@@ -11,7 +11,7 @@ import type { Design } from './_shared';
 export const Shout: Design = {
   name: 'Shout',
   look: 'loud poster type',
-  palette: { ground: '#FFFFFF', surface: '#FFFFFF', ink: '#0A0A0A', muted: '#6A6A6A', accent: '#E8322B', accentInk: '#FFFFFF', line: '#E8E8EC' },
+  palette: { ground: '#FFFFFF', surface: '#FFFFFF', ink: '#0A0A0A', muted: '#6A6A6A', accent: '#DB2823', accentInk: '#FFFFFF', line: '#E8E8EC' },
   accents: ['#0A0A0A'],
   grounds: ['white with a graph grid (HairlineGrid, cell 0.028)', 'red flood #E8322B', 'black #0A0A0A'],
   groundPiece: 'HairlineGrid',

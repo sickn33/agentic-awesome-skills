@@ -153,14 +153,14 @@ classification_rules:
       - No architectural impact
       - Clear, isolated scope
     execution_mode: direct
-    verification: static_only
+    verification: static_plus_affected_behavior
 
   medium:
     criteria:
       - Multi-file change (2-5 files)
       - Clear scope, well-defined deliverable
       - May affect multiple layers
-    execution_mode: subagent
+    execution_mode: direct_or_authorized_delegation
     verification: static + runtime + functional
 
   complex:
@@ -486,4 +486,4 @@ Capabilities can cache their output to avoid re-computation:
 | analyze_architecture | harness/.analysis/architecture.json | Until source files change |
 | audit_harness | harness/.analysis/audit.json | 24 hours |
 
-Cache invalidation: Compare file mtimes against cache mtime.
+Invalidate caches on input, configuration or tool changes using content fingerprints. A TTL can shorten reuse only.

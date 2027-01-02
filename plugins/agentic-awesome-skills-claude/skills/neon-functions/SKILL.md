@@ -26,7 +26,7 @@ Reach for Neon Functions when the workload is a request/response handler that be
 - **A backend that branches with your data.** Each branch runs its own version of the function at its own URL, against its own isolated database (and storage, and gateway) state. Preview deployments, CI, and dev environments each get a self-contained backend — deploying to a child never affects the parent.
 - **Webhooks, bots, and post-response work.** Webhook handlers that fan out into multiple DB writes, Discord/WebSocket bots, and fire-and-forget follow-ups via `waitUntil` (analytics, audit logs) all fit.
 
-If the workload is a pure static site, a cron/background job that needs its own lifecycle and cancellation, or something that must run outside `us-east-2` today, this isn't the right tool yet (see Timeouts and Availability below).
+Check the target region and runtime limits first. Keep independently scheduled jobs with a service that supports their lifecycle.
 
 ## What It Does
 
@@ -38,29 +38,37 @@ If the workload is a pure static site, a cron/background job that needs its own 
 
 ## Architecture: where Functions fit
 
-Neon (Functions included) is **backend primitives, not full-stack app hosting**. Host your app on **Vercel** (or Netlify, or another frontend/app host); Functions are the long-running, stateful slice of your backend that lives next to your data. They compose with that platform in two ways:
+A Function can host multiple routes and serve bundled assets. Verify the framework’s server entry point and client build output first. Keep working authentication and routing when adding a Function to an existing app.
 
 - **Add a Function to a full-stack app.** Your Next.js / TanStack Start app on Vercel (or Netlify) owns UI, auth (e.g. Neon Auth), and talks directly to Neon Postgres and Object Storage. When one workload outgrows the host's short serverless limits — a WebSocket or SSE server, or a long-running agent that would time out — move just that piece onto a Neon Function. (See [Functions as an agent backend](#functions-as-an-agent-backend-nextjs-and-similar-frameworks) for the client-direct pattern.)
 - **Run the whole backend control plane on Functions.** Especially when the frontend is **client-only** — TanStack Router, React Router in client mode, and similar SPAs hosted on Vercel or Netlify — the client calls Functions **directly**. Build REST APIs and request/response agents, host **MCP servers**, and run anything stateful or that belongs close to Postgres and Object Storage.
 
 Either way, secure a Function like any standalone REST API: verify a JWT or API key at the top of the handler (see the WARNING under [Functions as an agent backend](#functions-as-an-agent-backend-nextjs-and-similar-frameworks)). Because a Function is just your backend, you can **move pieces between your host and Neon** — relocate an agent or a stateful WebSocket server onto a Function when it needs more runtime, and back if needed.
 
+### Protect each route
+
+List public routes explicitly. For protected requests, verify the token’s signature, issuer, audience and expiry, then check access to the requested resource. Keep gateway credentials on the server. Validate webhook signatures before processing events and make retries idempotent. Return private files only after checking ownership, streaming the body to bound memory use.
+
+For a streaming agent, the browser can call the function directly with a short-lived access token in the authorization header. Restrict allowed origins. Keep raw tokens, user prompts and request bodies out of logs.
+
 ## Setup
 
-Functions are declared in `neon.ts` (see the `neon` skill for the branch-first workflow and `neon.ts` basics). Add `@neon/config` and declare functions under `preview.functions`, keyed by **slug**:
+This Node.js adaptation adds request isolation and deployment safeguards to the [upstream example](https://github.com/neondatabase/agent-skills/tree/9c0961b7dfac3754e731f23316cc7dea3d21ff81/skills/neon-functions). Review dependencies and configuration before loading project code. Use a disposable branch with synthetic data. Confirm the account, branch, access controls, public exposure, plan and cost before creating a branch, provisioning, deploying or deleting resources. Branches may inherit real data and call shared external services.
+
+Implement application-specific guards before running these sketches. Reject missing configuration or identity. Require a verified access token with resource-specific scopes, limit request sizes before parsing, and authorize reads and writes separately.
+
+Functions are declared in `neon.ts` (see the `neon` skill for the branch-first workflow and `neon.ts` basics). Add `@neon/config` and declare functions under `functions`, keyed by **slug**:
 
 ```typescript
 // neon.ts
 import { defineConfig } from "@neon/config/v1";
 
 export default defineConfig({
-  preview: {
-    functions: {
-      todos: {
-        // slug: ^[a-z0-9]{1,20}$ — lowercase letters/digits, no hyphens
-        name: "todo api", // display label only
-        source: "src/index.ts", // entry file, relative to neon.ts
-      },
+  functions: {
+    todos: {
+      // slug: ^[a-z0-9]{1,20}$ — lowercase letters/digits, no hyphens
+      name: "todo api", // display label only
+      source: "src/index.ts", // entry file, relative to neon.ts
     },
   },
 });
@@ -78,6 +86,8 @@ import { Pool } from "pg";
 import { parseEnv } from "@neon/env";
 import config from "../neon";
 import { todos } from "./db/schema";
+import { eq } from "drizzle-orm";
+import { requireUser, readBoundedTodo } from "./guards";
 
 const env = parseEnv(config);
 const pool = new Pool({ connectionString: env.postgres.databaseUrl, max: 5 });
@@ -86,11 +96,15 @@ const db = drizzle(pool);
 const app = new Hono();
 app.get("/", (c) => c.text("Neon + Hono + Drizzle"));
 app.post("/todos", async (c) => {
-  const { text } = await c.req.json<{ text: string }>();
-  const [row] = await db.insert(todos).values({ text }).returning();
+  const { id: ownerId } = await requireUser(c.req.raw, "todos:write");
+  const { text } = await readBoundedTodo(c.req.raw);
+  const [row] = await db.insert(todos).values({ text, ownerId }).returning({ id: todos.id });
   return c.json(row, 201);
 });
-app.get("/todos", async (c) => c.json(await db.select().from(todos)));
+app.get("/todos", async (c) => {
+  const { id } = await requireUser(c.req.raw, "todos:read");
+  return c.json(await db.select({ text: todos.text }).from(todos).where(eq(todos.ownerId, id)).limit(50));
+});
 
 export default app;
 ```
@@ -117,7 +131,7 @@ When `neon checkout` _creates_ a new branch and a `neon.ts` is present, it appli
 
 ## Neon Infrastructure as Code (`neon.ts`)
 
-The `preview.functions` block from [Setup](#setup) is part of `neon.ts`, Neon's infrastructure-as-code file — one TypeScript file declares every function (its `source`, display `name`, and `env`) alongside any other branch services, in version control (see the `neon` skill for the full reference). Treat it like Terraform for your branch:
+The `functions` block from [Setup](#setup) is part of `neon.ts`, Neon's infrastructure-as-code file — one TypeScript file declares every function (its `source`, display `name`, and `env`) alongside any other branch services, in version control (see the `neon` skill for the full reference). Treat it like Terraform for your branch:
 
 ```bash
 neon config status   # print the branch's live config (deployed functions)
@@ -127,18 +141,7 @@ neon config apply    # bundle + deploy the declared functions  (neon deploy is a
 
 Functions are **branch-scoped**: each branch runs its own deployment at its own URL. When a `neon.ts` is present, `neon checkout` applies the policy as it _creates_ a branch, so a fresh preview/CI branch comes up with the function already deployed. Checking out an _existing_ branch doesn't redeploy — run `neon deploy` to apply changes.
 
-Per-branch deploy tuning (e.g. `runtime`) lives in the `branch` closure, keyed by slug, so it can vary by branch without changing which functions exist:
-
-```typescript
-export default defineConfig({
-  preview: {
-    functions: { todos: { name: "todo api", source: "src/index.ts" } },
-  },
-  branch: (branch) => ({
-    preview: { functions: { todos: { runtime: "nodejs24" } } },
-  }),
-});
-```
+Use `waitUntil` only for best-effort work. Commit required writes or enqueue them durably before returning the response.
 
 ## Environment variables
 
@@ -152,23 +155,23 @@ Neon injects branch-scoped connection strings and service URLs at runtime — yo
 | `NEON_AUTH_BASE_URL`    | Present when Neon Auth is enabled on the branch.                                         |
 | `NEON_DATA_API_URL`     | Present when the Data API is enabled on the branch.                                      |
 
-Object storage (`AWS_*`) and AI Gateway (`OPENAI_*`, `NEON_AI_GATEWAY_*`) vars are also injected when those services are declared — see the `neon-object-storage` and `neon-ai-gateway` skills.
+Object storage (`AWS_*`) and AI Gateway (`NEON_AI_GATEWAY_*`) vars are also injected when those services are declared — see the `neon-object-storage` and `neon-ai-gateway` skills.
 
 `neon env pull` / `neon-env run` / `neon dev` emit `NEON_BRANCH` (and the connection strings) into your local dev environment too, so local runs mirror the deployed runtime.
 
-**Your own secrets** are per-deployment. Set them with `--env KEY=VALUE` on `neon functions deploy` (repeatable; `--env KEY=` deletes a key, unmentioned keys carry over), or declare them in `neon.ts` under the function's `env` (resolved at deploy time, so read from `process.env` to avoid hardcoding):
+Declare application secrets under the function’s `env` using the deployment environment. Never pass secret values in command arguments or commit them. Review overrides carefully because a custom value can replace an injected one.
 
 ```typescript
-functions: {
+const configFragment = { functions: {
   todos: {
     name: "todo api",
     source: "src/index.ts",
     env: { OPENAI_API_KEY: process.env.OPENAI_API_KEY! },
   },
-}
+} };
 ```
 
-Load a `.env` before deploy with `neon deploy --env .env.production`. Pull the branch's Neon-managed vars onto disk for local dev with `neon env pull` (`link`/`checkout` do this automatically; pass `--no-env-pull` to skip and use `neon-env run -- <cmd>` for runtime injection). Limits: ≤1,000 vars, ≤64 KiB total, and the `NEON_` prefix is reserved.
+Use a private, ignored, branch-specific environment file. Keep credentials out of build output, previews, logs and shell history. Pull the branch's Neon-managed vars onto disk for local dev with `neon env pull` (`link`/`checkout` do this automatically; pass `--no-env-pull` to skip and use `neon-env run -- <cmd>` for runtime injection). Limits: ≤1,000 vars, ≤64 KiB total, and the `NEON_` prefix is reserved.
 
 ## Connecting to Postgres
 
@@ -209,7 +212,7 @@ export default {
 };
 ```
 
-**Simple example** — raw `ws`, no framework, with auth. Browsers can't set headers on a WebSocket, so authenticate with a `?token=` query param (verify it the same way as the [agent backend](#functions-as-an-agent-backend-nextjs-and-similar-frameworks): `jwtVerify` against your JWKS) before accepting the connection:
+**Browser example** with a same-site, Secure, HttpOnly session cookie over WSS. Implement `verifySession` and an exact HTTPS origin allowlist. Reject unexpected paths, expired sessions and users without access to this room. Close connections on session expiry or revocation and check permissions for each message. Never put credentials in the URL.
 
 ```typescript
 // src/index.ts
@@ -218,16 +221,20 @@ import type { Duplex } from "node:stream";
 import { WebSocketServer, type WebSocket } from "ws";
 
 const clients = new Set<WebSocket>();
-const wss = new WebSocketServer({ noServer: true });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
 
 export default {
   // Plain HTTP (health checks, REST) is handled by fetch.
-  fetch: () => new Response("WebSocket endpoint — connect with ?token=<jwt>"),
+  fetch: () => new Response("WebSocket endpoint"),
 
   // The runtime hands the WebSocket handshake to upgrade().
   async upgrade(req: IncomingMessage, socket: Duplex, head: Buffer) {
-    const url = new URL(req.url ?? "/", "http://localhost");
-    const identity = await verifyToken(url.searchParams.get("token")); // reject if invalid
+    socket.on("error", () => socket.destroy());
+    if (req.url !== "/ws" || req.headers.origin !== "https://app.example.org") {
+      socket.destroy();
+      return;
+    }
+    const identity = await verifySession(req.headers.cookie, "chat:read").catch(() => null);
     if (!identity) {
       socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
       socket.destroy();
@@ -236,7 +243,9 @@ export default {
     wss.handleUpgrade(req, socket, head, (ws) => {
       clients.add(ws);
       ws.on("close", () => clients.delete(ws));
-      ws.on("message", (data) => broadcast(data.toString())); // see fan-out below
+      ws.on("error", () => ws.terminate());
+      ws.on("message", () => ws.close(1008, "Read-only feed"));
+      closeOnExpiryOrRevocation(ws, identity); // application helper
     });
   },
 };
@@ -257,7 +266,8 @@ const { upgradeWebSocket, handler } = createNeonWebSocket(app);
 app.get(
   "/ws",
   async (c, next) => {
-    if (!(await verifyToken(c.req.query("token")))) return c.text("Unauthorized", 401);
+    if (c.req.header("origin") !== "https://app.example.org") return c.text("Forbidden", 403);
+    if (!(await verifySession(c.req.header("cookie"), "chat:read"))) return c.text("Unauthorized", 401);
     await next();
   },
   upgradeWebSocket(() => ({
@@ -302,40 +312,47 @@ const CHANNEL = "chat_events";
 // One dedicated DIRECT connection per isolate, just to receive events.
 // Use DATABASE_URL_UNPOOLED — LISTEN needs a real session, not a pooled one.
 const listener = new Client({ connectionString: process.env.DATABASE_URL_UNPOOLED });
-listener.connect().then(() => listener.query(`LISTEN ${CHANNEL}`));
+listener.on("error", recoverListener);
+listener.connect().then(() => listener.query(`LISTEN ${CHANNEL}`)).catch(recoverListener);
 listener.on("notification", (msg) => {
-  if (!msg.payload) return;
-  for (const ws of clients) if (ws.readyState === ws.OPEN) ws.send(msg.payload);
+  if (msg.channel !== CHANNEL || msg.payload !== "refresh") return;
+  for (const ws of clients) {
+    if (ws.readyState !== ws.OPEN) continue;
+    if (ws.bufferedAmount > 64_000) ws.terminate();
+    else ws.send("refresh"); // no private data, re-fetch through an authorized route
+  }
 });
 
 // Broadcast by NOTIFYing through the pool — every isolate's listener fires.
-function broadcast(event: unknown) {
-  return pool.query("SELECT pg_notify($1, $2)", [CHANNEL, JSON.stringify(event)]);
+function invalidateFeed() {
+  return pool.query("SELECT pg_notify($1, $2)", [CHANNEL, "refresh"]);
 }
 ```
 
+Use this shared signal only for a public refresh event. For private rooms, authorize every subscriber and partition events by room. Implement `recoverListener` to reconnect with backoff, re-subscribe and resynchronize from durable storage.
+
 ### Client must reconnect
 
-Idle functions are evicted (and isolates restart for operational reasons), so a client's socket **will** drop — treat reconnection as normal, not exceptional. Reconnect with exponential backoff, capped, and **re-mint a fresh token on every attempt** (tokens are short-lived, so a stale one fails the `upgrade` auth check):
+Reconnect with capped exponential backoff and jitter. Check that the session is still valid first. Stop on sign-out or access denial.
 
 ```typescript
 let closed = false, retry = 0, timer: ReturnType<typeof setTimeout>;
 
 async function connect() {
   if (closed) return;
-  const token = await getToken(); // re-mint each attempt; short-lived
-  const ws = new WebSocket(`${WS_URL}?token=${encodeURIComponent(token)}`);
+  if (!(await hasValidSession().catch(() => false)) || closed) return;
+  const ws = new WebSocket("wss://api.example.org/ws");
   ws.onopen = () => { retry = 0; };          // reset backoff on success
   ws.onmessage = (e) => { /* apply the event */ };
-  ws.onclose = () => {
-    if (!closed) timer = setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000));
+  ws.onclose = (event) => {
+    if (!closed && event.code !== 1008) timer = setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000) * (0.5 + Math.random() / 2));
   };
   ws.onerror = () => ws.close();             // let onclose drive the retry
 }
 connect();
 ```
 
-Together — Hono `fetch` + `ws` `upgrade`, JWT auth over `?token=`, `LISTEN`/`NOTIFY` fan-out, and client backoff — these compose into a complete realtime chat backend on a single function.
+Test connection loss, idle eviction, rejected origins, authorization and cross-isolate refreshes on a test branch.
 
 ## Server-sent events (SSE)
 
@@ -360,21 +377,21 @@ export default {
 };
 ```
 
-The same rules as WebSockets apply. **Heartbeat:** a stream stays open only while bytes flow — Neon's window is 15 minutes ([Timeouts and runtime limits](#timeouts-and-runtime-limits)) but proxies are usually far stricter, so emit a `: ping\n\n` comment every ~25–30s (shown above) to keep idle streams from being dropped. Keep state in Postgres, and fan out across isolates with [`LISTEN`/`NOTIFY`](#fan-out-across-isolates-do-not-skip-this) (hold a `Set` of stream controllers and `enqueue` to each). `EventSource` is GET-only and can't set headers, so authenticate with a `?token=` query param or cookie, exactly like the WebSocket case. [references/sse.md](references/sse.md) has the full pattern — Hono variant, cross-isolate fan-out, wire format, client, and caveats.
+The same rules as WebSockets apply. **Heartbeat:** a stream stays open only while bytes flow — Neon's window is 15 minutes ([Timeouts and runtime limits](#timeouts-and-runtime-limits)) but proxies are usually far stricter, so emit a `: ping\n\n` comment every ~25–30s (shown above) to keep idle streams from being dropped. Keep state in Postgres, and fan out across isolates with [`LISTEN`/`NOTIFY`](#fan-out-across-isolates-do-not-skip-this) (hold a `Set` of stream controllers and `enqueue` to each). `EventSource` is GET-only and can't set headers, so authenticate private streams with a secure session cookie and an explicit origin policy, exactly like the WebSocket case. [references/sse.md](references/sse.md) has the full pattern — Hono variant, cross-isolate fan-out, wire format, client, and caveats.
 
 ## MCP servers
 
-An [MCP](https://modelcontextprotocol.io) server is a natural Functions workload: a long-running HTTP handler that exposes tools to AI clients (Cursor, Claude, ChatGPT, agents), with those tools reading and writing the branch's Postgres right next to the compute. MCP's **streamable HTTP transport** is a plain `POST`/`GET` on a single endpoint (conventionally `/mcp`), so it maps onto a function's `fetch` handler with no `upgrade` method or extra protocol — a Hono app using the official [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk) plus [`@hono/mcp`](https://github.com/honojs/middleware/tree/main/packages/mcp) (which bridges the transport to a route) is the simplest host. Build the server, register its tools, and create the transport once at module scope, then hand every `/mcp` request to it:
+An [MCP](https://modelcontextprotocol.io) server is a natural Functions workload: a long-running HTTP handler that exposes tools to AI clients (Cursor, Claude, ChatGPT, agents), with those tools reading and writing the branch's Postgres right next to the compute. MCP's **streamable HTTP transport** is a plain `POST`/`GET` on a single endpoint (conventionally `/mcp`), so it maps onto a function's `fetch` handler with no `upgrade` method or extra protocol — a Hono app using the official [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk) plus [`@hono/mcp`](https://github.com/honojs/middleware/tree/main/packages/mcp) (which bridges the transport to a route) is the simplest host. Use a new stateless server and transport per request. In this sketch the application helpers check origins and access tokens, bind permissions to tools and handle cleanup on completion or disconnection.
 
 ```typescript
-const transport = new StreamableHTTPTransport();
 app.all("/mcp", async (c) => {
-  if (!mcpServer.isConnected()) await mcpServer.connect(transport);
-  return transport.handleRequest(c);
+  const caller = await authenticateRequest(c.req.raw);
+  if (!caller) return c.text("Unauthorized", 401);
+  return handleIsolatedRequest(c, caller);
 });
 ```
 
-Because the function's URL is public, **authenticate before connecting the transport** — [Better Auth](https://better-auth.com) covers both OAuth (its MCP plugin makes your app the authorization server so third-party clients self-authorize per the MCP spec) and a simpler API-key / session-JWT check for your own callers. [references/mcp.md](references/mcp.md) has the full pattern — server with Postgres-backed tools via Drizzle, both Better Auth auth options, and testing with `mcporter` / `add-mcp`.
+Because the function's URL is public, **authenticate before connecting the transport** — verify the audience, scopes and user on each request. [references/mcp.md](references/mcp.md) has the full pattern — server with Postgres-backed tools via Drizzle, authentication options and testing with a local client.
 
 ## Integrations and observability
 
@@ -415,7 +432,8 @@ Browser ──▶ your app backend ──▶ Neon Function                      
 // src/index.ts — verify the caller before doing any work
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-const jwks = createRemoteJWKSet(new URL(`${process.env.AUTH_BASE_URL}/api/auth/jwks`));
+const { issuer, audience, jwksUrl } = requireTrustedAuthConfig(); // fail at startup on missing or untrusted values
+const jwks = createRemoteJWKSet(new URL(jwksUrl));
 
 export default {
   async fetch(request: Request) {
@@ -427,10 +445,10 @@ export default {
     }
     try {
       const { payload } = await jwtVerify(auth.slice(7), jwks, {
-        issuer: process.env.AUTH_BASE_URL,
-        audience: process.env.AUTH_BASE_URL,
+        issuer, audience, requiredClaims: ["sub", "exp"],
       });
-      const userId = payload.sub; // scope the agent to this user
+      if (!payload.sub || !canRunAgent(payload)) return new Response("Forbidden", { status: 403 });
+      const userId = payload.sub;
       // ... run the agent, return result.toUIMessageStreamResponse({ headers: cors(request) })
     } catch {
       return new Response("Unauthorized", { status: 401, headers: cors(request) });
@@ -443,7 +461,7 @@ Pass the JWKS/issuer URL to the function via its `env` (see Environment variable
 
 ## Availability
 
-Neon Functions is a preview (early access) feature available only on new projects in the `us-east-2` region. Confirm the user's Neon project is a new project in `us-east-2`; it can't be enabled on existing projects. Preview access and billing can change; verify the current project/account terms before provisioning. If the user does not yet have access, point them to the private beta sign-up: https://neon.com/blog/were-building-backends#access
+Confirm project eligibility, region, pricing and quotas before provisioning. Check the [supported regions](https://neon.com/docs/get-started/backend-overview.md) for the linked project. Check Postgres connectivity if IP Allow or a public connection block applies. Leave network restrictions in place and report any conflict.
 
 ## Neon Documentation
 
@@ -467,4 +485,4 @@ The Neon documentation is the source of truth and Functions is evolving rapidly,
 
 ## Example deployment boundary
 
-The snippets are integration sketches, not production-complete servers. Before public deployment, implement the JWT/auth helpers, bounded validated request bodies, tenant-scoped database filters, allowed origins and rate limits. Confirm exact branch/project and plan effects before deploy/apply/delete; installation or CLI execution can load project code. Query tokens can leak through logs: use short-lived connection tickets, redact URLs, and prefer secure session cookies where feasible. LISTEN/NOTIFY is transient with payload limits, not durable delivery; add reconnect/re-LISTEN handling and persistent event IDs/replay when loss matters.
+The snippets are integration sketches, not production-complete servers. Before public deployment, implement the JWT/auth helpers, bounded validated request bodies, tenant-scoped database filters, allowed origins and rate limits. Confirm exact branch/project and plan effects before deploy/apply/delete; installation or CLI execution can load project code. Redact URLs and exclude tokens from query strings. LISTEN/NOTIFY is transient with payload limits, not durable delivery; add reconnect/re-LISTEN handling and persistent event IDs/replay when loss matters.

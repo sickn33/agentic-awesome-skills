@@ -12,7 +12,7 @@ The percentages and vendor-attributed findings below are imported historical cla
 - By 4th follow-up, response rates drop **55%** and spam complaints **triple**.
 - Resolution: longer sequences catch different timing windows. Cap at 4 follow-ups (5 total emails). Each must add genuinely new value.
 
-## Optimal Cadence
+## Illustrative cadence for eligible contacts
 
 Increase the gap between each touch:
 
@@ -38,32 +38,24 @@ Each follow-up must stand alone while building toward the goal. Never just "bump
 | Follow-up 1 | Different angle, new value piece (stat, insight, resource) | Show additional benefit    |
 | Follow-up 2 | Social proof / case study from similar company             | Build credibility          |
 | Follow-up 3 | New insight, industry trend, or relevant resource          | Demonstrate expertise      |
-| Follow-up 4 | Breakup — acknowledge silence, leave door open             | Trigger loss aversion      |
+| Follow-up 4 | Breakup — acknowledge silence, leave door open             | Close respectfully      |
 
 Add only **one new value proposition per email** (SalesBread). This naturally forces different angles.
 
 ## The Breakup Email
 
-Leverages loss aversion — removing pressure while creating scarcity through withdrawal. Close.com reports **10–15% response rates** from breakup emails with cold prospects.
+Use only as a final draft for a still-eligible contact. Avoid pressure or artificial scarcity. Never send another message after a refusal, complaint, bounce or opt-out.
 
 **Structure:**
 
 1. Acknowledge you've reached out multiple times
 2. Validate their potential lack of interest
-3. State this is your final email for now
+3. State this is your final outreach
 4. Leave the door open
 
 **Example:**
 
 > I haven't heard back, so I'll assume now isn't the right time. Before I close the loop: [1-sentence insight or resource]. If that changes things, feel free to reply. Otherwise, no hard feelings — good luck with [their goal].
-
-**1-2-3 Format** (reduces friction to near zero):
-
-> Since I haven't heard back, I'll keep it simple. Reply with a number:
->
-> 1 — Interested, let's talk
-> 2 — Not now, check back in 3 months
-> 3 — Not interested, please stop
 
 **Critical rule:** If you send a breakup email, honor it. Do not contact the prospect again.
 

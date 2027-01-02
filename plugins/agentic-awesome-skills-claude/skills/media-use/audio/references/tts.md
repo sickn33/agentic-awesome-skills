@@ -8,41 +8,6 @@ bundled `heygen-tts.mjs` script below.
 
 > Confirm the selected voice and provider. Use the approved account for hosted speech. Local synthesis requires no HeyGen login. If a provider is unavailable, stop and present the alternatives without changing providers.
 
-## Narrating a HyperFrames docs video
-
-Use Elowen for new narration on hyperframes.heygen.com. Earlier videos may use River.
-
-|                |                                                |
-| -------------- | ---------------------------------------------- |
-| Voice          | **Elowen** (replaces River) — "Upbeat Modern Narrator" |
-| Provider       | ElevenLabs                                     |
-| `voice_id`     | `dvbL7qkNGZY1IqPGZAjM`                         |
-| Model          | `eleven_multilingual_v2`                       |
-| Pace           | 145–155 words per minute, with room to breathe |
-| Music under it | about −31 LUFS, never masking the voice        |
-
-```bash
-# Run in Bash with curl 7.76+ in the approved output directory.
-(
-  set -eo pipefail
-  set +x
-  [[ ${ELEVENLABS_API_KEY:-} =~ ^[[:graph:]]+$ ]] || exit 1
-  [[ ! -e take.mp3 && ! -L take.mp3 ]] || { echo "Choose a fresh filename" >&2; exit 1; }
-  tmp=$(mktemp ./take.mp3.XXXXXXXX)
-  trap 'rm -f "$tmp"' EXIT
-  builtin printf 'xi-api-key: %s\n' "${ELEVENLABS_API_KEY:?missing API key}" |
-  curl -q -fsS --max-time 120 -X POST "https://api.elevenlabs.io/v1/text-to-speech/dvbL7qkNGZY1IqPGZAjM" \
-  -H @- -H "Content-Type: application/json" \
-  -d '{"text":"...","model_id":"eleven_multilingual_v2"}' -o "$tmp"
-  test -s "$tmp"
-  ln "$tmp" take.mp3
-)
-```
-
-If ElevenLabs is unavailable, stop and report the issue without switching voices.
-
-Use another voice only for a documented reason, and write the reason down.
-
 ## Available routes
 
 Gemini is an explicit alternative to the local default below. A
@@ -53,10 +18,10 @@ to HeyGen sign-in. Read the Gemini section for its credential requirement.
 | ----- | ----------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------- |
 | 1     | Kokoro-82M        | default local when `provider` is omitted (preinstalled CLI)               | `am_michael`, `af_heart`, … (54 voices)                                                    | No                                        | wav direct           |
 | 2     | HeyGen (Starfish) | explicit `--provider heygen`; `$HEYGEN_ACCESS_TOKEN` / `$HEYGEN_API_KEY` / `~/.hyperframes/credentials` | UUIDs from `GET /v3/voices?engine=starfish`, or your cloned voice ids (`heygen-voice.mjs`) | **Yes** (`word_timestamps[]` in response) | mp3 → wav via ffmpeg |
-| 3     | ElevenLabs        | explicit `--provider elevenlabs`; `$ELEVENLABS_API_KEY`                  | UUIDs from elevenlabs.io dashboard                                                         | No                                        | mp3 → wav via ffmpeg |
+| 3     | ElevenLabs        | explicit `--provider elevenlabs`; `$ELEVENLABS_API_KEY`                  | Voice IDs from the approved account                                                         | No                                        | PCM 24 kHz → WAV |
 | 4     | Gemini            | explicit `--provider gemini` (see Gemini section)                        | prebuilt/custom per model                                                                  | No                                        | wav direct           |
 
-Paid remote providers are selected only explicitly — a key/credential in the environment never switches TTS away from local Kokoro on its own. Script helpers call `npx --no-install`; set `MEDIA_USE_ALLOW_NPX_FETCH=1` to allow package fetch, and `MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1` to allow model downloads (otherwise a cached model is expected).
+Paid remote providers are selected only explicitly — a key/credential in the environment never switches TTS away from local Kokoro on its own. Script helpers call `npx --no-install`; set `MEDIA_USE_ALLOW_NPX_FETCH=1` to allow package fetch, and `MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1` to allow model downloads (the Kokoro wrapper and Whisper CLI path require the model flag even with a cache).
 
 ```bash
 # Local Kokoro CLI
@@ -66,26 +31,21 @@ hyperframes tts "Welcome to HyperFrames" -o narration.wav
 ## Self-contained HeyGen (no CLI) — `scripts/heygen-tts.mjs`
 
 The published `hyperframes tts` CLI synthesizes locally with Kokoro only. When you
-want HeyGen specifically — best quality **plus** word timestamps in one call — use
-the skill's bundled script, which calls the HeyGen v3 REST API directly and needs
-no CLI provider plumbing:
+want HeyGen with word timing, use the bundled REST adapter after confirming
+upload, provider, consent, voice ID, budget and account. Use a private approved
+project with a single writer. Treat the following calls as alternatives and
+choose a fresh path for each output.
 
-The script resolves a HeyGen credential the same way the CLI does — first source
-wins: a host-injected OAuth `$HEYGEN_ACCESS_TOKEN` → an unexpired login in
-`~/.hyperframes/credentials` → `$HEYGEN_API_KEY` → `$HYPERFRAMES_API_KEY` → a
-project `.env` (auto-loaded, walks up ≤5 dirs) → an API key saved in
-`~/.hyperframes/credentials` (isolated from heygen-cli;
-`$HYPERFRAMES_CONFIG_DIR` overrides the root; `HYPERFRAMES_ENV=dev` uses `dev/`). An OAuth login is sent as
-`Authorization: Bearer`; an API key as `X-Api-Key`; only OAuth includes
-`X-HeyGen-Source: cli`. The server decides HyperFrames eligibility and charges;
-explicit API keys use API billing. An expired or foreign OAuth session gives way
-to an env key; without one it stops rather than selecting a saved API key, with
-a hint to run `hyperframes auth refresh`.
+The adapter ignores project dotenv files. With the default HeyGen HTTPS
+endpoint it checks `HEYGEN_ACCESS_TOKEN`, saved OAuth in
+`~/.hyperframes/credentials`, `HEYGEN_API_KEY`, `HYPERFRAMES_API_KEY`
+and a saved API key in that order. Unreadable credentials or a mismatched or
+expired saved OAuth session block fallback to another key. Use a clean,
+separate configuration for each payer. Check the trusted host configuration
+including endpoint and gateway overrides before sending any data. Only a
+gateway-specific `HEYGEN_API_KEY` can be used with a separately approved gateway.
 
 ```bash
-# Only needed if you haven't run `hyperframes auth login`:
-export HEYGEN_API_KEY=...   # or put it in a project .env
-
 # Synthesize + capture word timestamps in one call (skips a Whisper pass)
 node skills/media-use/audio/scripts/heygen-tts.mjs \
   "Welcome to HyperFrames." -o narration.wav --words narration.words.json
@@ -94,32 +54,30 @@ node skills/media-use/audio/scripts/heygen-tts.mjs ./script.txt -o narration.wav
 node skills/media-use/audio/scripts/heygen-tts.mjs --list   # public starfish voices
 ```
 
-- **Voice:** `--voice <id>` must be a **starfish** voice_id (`--list`, or `GET /v3/voices?engine=starfish`) or one of your cloned voice ids (below). v2-catalog ids are rejected with HTTP 400. Omit `--voice` (English) and it defaults to **Marcia** (`05f19352e8f74b0392a8f411eba40de1`, a fixed default so the choice is deterministic). Non-English with no `--voice` falls back to the first matching catalog voice.
+- **Voice:** `--voice <id>` must be a **starfish** voice_id (`--list`, or `GET /v3/voices?engine=starfish`) or one of your cloned voice ids (below). v2-catalog ids are rejected with HTTP 400. Omit `--voice` (English) and it defaults to **Marcia** (`05f19352e8f74b0392a8f411eba40de1`, a fixed default so the choice is deterministic). Non-English speech requires an approved explicit `--voice`.
 - **Output:** `.wav` → transcoded to 44.1k mono via ffmpeg; `.mp3` → raw bytes (no ffmpeg needed).
 - **Words:** `--words <path>` writes the flat `[{id,text,start,end}]` shape below, drop-in for the captions pipeline. HeyGen's `<start>`/`<end>` boundary sentinels are filtered out and ids are re-contiguous.
 - **Non-English:** `--lang <code>` (anything but `en`) is sent as the request `language`.
 
 ## Cloned voices — `scripts/heygen-voice.mjs`
 
-Clone a voice from an mp3 or wav recording, then pass the printed id to
-`heygen-tts.mjs --voice`. Same credential resolution as above. Any API refusal
-(clone limit reached, plan upgrade required, voice not found) prints HeyGen's own
-message to stderr and exits 1.
+Voice recordings are sensitive. Only use an adult speaker's own authorized
+sample with informed, documented consent for this upload, replication and
+specific use. Confirm rights, retention, cost and disclosure to the audience.
+Use the exact account the speaker approved. Stop if anything is uncertain.
 
-```bash
-node skills/media-use/audio/scripts/heygen-voice.mjs clone take.mp3 --name "My voice"  # → {"voice_id":"..."}
-node skills/media-use/audio/scripts/heygen-voice.mjs list --prefix "My"   # → [{"voice_id","name","created_at"}]
-node skills/media-use/audio/scripts/heygen-voice.mjs delete <voice_id>
-```
-
-`clone` waits up to 120 s for the clone to finish. `list` reads
-`GET /v3/voices?type=private`.
+- `clone` needs a local MP3 or WAV, `--name` and explicit `--consent`. It polls
+  for up to about 120 seconds. Check remote state before retrying any timeout.
+- `list --prefix` reads private names and IDs. Keep this output private.
+- `delete` is destructive. Require separate approval after checking the exact
+  account and voice ID, then supply the same ID as the argument and with
+  `--confirm`. Verify the outcome. A remote deletion cannot recall shared copies.
 
 ## When to use which provider
 
 | Goal                                                      | Use                                                       |
 | --------------------------------------------------------- | --------------------------------------------------------- |
-| Best voice quality + word timestamps in one call          | **HeyGen**                                                |
+| Audio + word timestamps in one call          | **HeyGen**                                                |
 | Drop-in cloud TTS, big voice catalog                      | **ElevenLabs**                                            |
 | Offline, no API key, fast iteration                       | **Kokoro**                                                |
 | Directed delivery with Gemini prebuilt or custom voices   | **Gemini** (explicit selection; transcription for timing) |
@@ -162,11 +120,14 @@ Save this as `audio_request.json` in the project:
 
 ```bash
 node <SKILL_DIR>/audio/scripts/audio.mjs \
-  --request ./audio_request.json --hyperframes . --out ./audio_meta.json --only tts
+  --request ./audio_request.json --hyperframes . --out ./audio_meta.json --only tts --provider gemini
 ```
 
-The engine saves `assets/voice/intro.wav` (or `intro-2.wav` when a file of yours already has that name; `voices[].path` says which), measures its duration, and transcribes
-it into `voices[].words` in `audio_meta.json`. Check that every requested line
+The engine saves `assets/voice/intro.wav` (or `intro-2.wav` when a file of yours already has that name; `voices[].path` says which), measures its duration and stores metadata.
+Optional alignment with a separately authorized Whisper installation needs
+`--allow-model-download` on that same invocation. Without it, expect empty
+`voices[].words` and a diagnostic. Do not repeat paid synthesis to obtain
+missing timings. Align the existing WAV locally instead. Check that every requested line
 has audio and nonempty word timings before building a captioned video. Review
 the timings against the actual audio; transcription is estimated alignment,
 not native TTS timestamps. Do not distribute words evenly across a clip.
@@ -197,15 +158,14 @@ API contract: [Google's speech generation guide](https://ai.google.dev/gemini-ap
 
 ## ffmpeg requirement
 
-HeyGen + ElevenLabs return mp3. The bundled HeyGen helper transcodes to wav
-when `--output` ends in `.wav` (the default and what downstream `ffprobe` +
-Whisper expect). If you'd rather skip the transcode, pass `-o file.mp3`.
-Without `ffmpeg` on PATH, wav output from cloud providers fails; the local
-Kokoro CLI writes wav directly.
+HeyGen returns MP3. The helper uses ffmpeg for WAV output. For MP3
+choose `-o file.mp3`. ElevenLabs returns mono PCM at 24 kHz, which the
+adapter wraps in WAV. Leave speed at 1 for ElevenLabs and Gemini. The
+audio engine requires ffprobe to verify output duration.
 
 ## Voice selection (Kokoro)
 
-Default `af_heart`. Curated picks:
+The engine defaults to `am_michael` for English. Other languages need an explicit voice. Curated picks:
 
 | Content type      | Voice                  |
 | ----------------- | ---------------------- |
@@ -240,7 +200,7 @@ hyperframes tts "Today is a nice day" --voice af_heart
 
 Valid `--lang` codes (only needed to override the voice's auto-detected language): `en-us`, `en-gb`, `es`, `fr-fr`, `hi`, `it`, `pt-br`, `ja`, `zh`.
 
-Non-English phonemization requires `espeak-ng` system-wide (`brew install espeak-ng` / `apt-get install espeak-ng`).
+Check `espeak-ng` availability for non-English phonemization. Review any installation separately.
 
 ## Speed
 
@@ -267,4 +227,4 @@ When `--words <path>` is passed to a HeyGen call, the file is written in the sam
 ]
 ```
 
-For ElevenLabs / Kokoro, run `hyperframes transcribe narration.wav --model small.en` to get the same shape.
+For other engines, see [Transcription](transcribe.md). Compare the output with the original audio, including names and pauses.

@@ -38,7 +38,7 @@ Guide for collecting complete environment information and generating `harness/co
     "env": {
       "PORT": "${PORT:-8080}",
       "ENV": "development",
-      "LOG_LEVEL": "${LOG_LEVEL:-debug}"
+      "LOG_LEVEL": "${LOG_LEVEL:-info}"
     },
     "readiness": {
       "type": "http",
@@ -66,7 +66,7 @@ Guide for collecting complete environment information and generating `harness/co
       "health_check": "pg_isready -U ${DB_USER:-postgres}",
       "connection": {
         "url_env": "DATABASE_URL",
-        "default_url": "postgres://${DB_USER:-postgres}:${DB_PASSWORD}@localhost:5432/${DB_NAME:-app}?sslmode=disable"
+        "default_url": "${DATABASE_URL}"
       },
       "setup": {
         "migration_command": "go run ./cmd/migrate up",
@@ -79,13 +79,16 @@ Guide for collecting complete environment information and generating `harness/co
       "DATABASE_URL": {
         "purpose": "PostgreSQL connection string",
         "sensitive": true,
-        "example": "postgres://user:pass@localhost:5432/dbname"
+        "example": "${DATABASE_URL}"
+      },
+      "DB_PASSWORD": {
+        "purpose": "Isolated database password supplied privately",
+        "sensitive": true
       },
       "JWT_SECRET": {
         "purpose": "JWT token signing key",
         "sensitive": true,
-        "test_value_ok": true,
-        "test_value": "test-secret-do-not-use-in-production"
+        "test_value_ok": false
       }
     },
     "optional": {
@@ -114,7 +117,7 @@ Guide for collecting complete environment information and generating `harness/co
     "generated_by": "ecl-harness-engineer",
     "generated_at": "2026-03-30T10:00:00Z",
     "schema_version": "2.0",
-    "requires_user_input": ["DATABASE_URL", "JWT_SECRET"],
+    "requires_user_input": ["DATABASE_URL", "DB_PASSWORD", "JWT_SECRET"],
     "todos": [
       "Confirm Redis connection if caching is needed"
     ]
@@ -152,8 +155,10 @@ grep -q '"commander"\|"yargs"\|"oclif"' package.json 2>/dev/null && echo "cli"
 # Frontend indicators
 grep -q '"react"\|"vue"\|"svelte"\|"next"\|"nuxt"' package.json 2>/dev/null && echo "frontend"
 
-# Library indicators (no entry point, exports only)
-grep -q '"main"\|"bin"' package.json 2>/dev/null || echo "library"
+# Library candidates require an actual package export, then manual confirmation
+if test -f package.json && jq -e '(.exports or .main) and (.bin == null)' package.json >/dev/null; then
+    echo "possible library"
+fi
 ```
 
 ### Step 2: Detect Startup Command
@@ -162,7 +167,7 @@ grep -q '"main"\|"bin"' package.json 2>/dev/null || echo "library"
 
 | Priority | Source | Command |
 |----------|--------|---------|
-| 1 | Existing `harness/config/environment.json` | `jq .startup.command environment.json` |
+| 1 | Existing `harness/config/environment.json` | `jq .startup.command harness/config/environment.json` |
 | 2 | Dockerfile CMD/ENTRYPOINT | `grep -E "^(CMD|ENTRYPOINT)" Dockerfile` |
 | 3 | docker-compose.yml command | `grep "command:" docker-compose.yml` |
 | 4 | Makefile targets | `grep -E "^(run|start|serve|dev):" Makefile` |
@@ -199,14 +204,14 @@ if test -f package.json; then
     # Detect package manager
     test -f pnpm-lock.yaml && PKG_MGR="pnpm"
     test -f yarn.lock && PKG_MGR="yarn"
-    test -f bun.lockb && PKG_MGR="bun"
+    { test -f bun.lockb || test -f bun.lock; } && PKG_MGR="bun"
     PKG_MGR="${PKG_MGR:-npm}"
 fi
 
 # Python: Check for framework
 if grep -q "FastAPI\|Flask" requirements.txt pyproject.toml 2>/dev/null; then
     # Look for uvicorn/gunicorn patterns
-    grep -rn "uvicorn\|gunicorn" --include="*.py" . | head -1
+    grep -rl "uvicorn\|gunicorn" --include="*.py" . | head -1
 fi
 ```
 
@@ -217,9 +222,9 @@ fi
 ```bash
 # Docker Compose (highest confidence)
 if test -f docker-compose.yml; then
-    # Extract service names and images
-    grep -E "^\s+\w+:" docker-compose.yml | grep -v "version\|services"
-    grep "image:" docker-compose.yml
+    # Inspect unexpanded service names with a reviewed YAML parser.
+    # Avoid dumping inline environment values or private image URLs.
+    echo "Compose file present"
 fi
 
 # Code imports (medium confidence)
@@ -243,25 +248,15 @@ grep -rq "rabbitmq\|amqp" . 2>/dev/null && echo "rabbitmq detected"
 ### Step 4: Detect Environment Variables
 
 ```bash
-# Scan .env.example or .env.sample
-if test -f .env.example; then
-    cat .env.example
-elif test -f .env.sample; then
-    cat .env.sample
-fi
-
-# Scan code for env var references
-# Go
-grep -rn "os.Getenv\|os.LookupEnv\|viper.Get" --include="*.go" . 2>/dev/null | head -30
-
-# Node.js
-grep -rn "process.env\." --include="*.ts" --include="*.js" . 2>/dev/null | head -30
-
-# Python
-grep -rn "os.environ\|os.getenv\|settings\." --include="*.py" . 2>/dev/null | head -30
-
-# Detect sensitive variables
-grep -rEi "(PASSWORD|SECRET|KEY|TOKEN|CREDENTIAL|AUTH)" --include="*.go" --include="*.ts" --include="*.py" . 2>/dev/null | grep -i "getenv\|environ\|process\.env\|viper" | head -20
+# In a reviewed local checkout, collect variable names only.
+# Do not display values, credential files or matching source lines.
+for sample in .env.example .env.sample; do
+    if test -f "$sample" && ! test -L "$sample"; then
+        awk -F= '/^[A-Za-z_][A-Za-z0-9_]*=/ { print $1 }' "$sample"
+    fi
+done
+# Restrict code inspection to approved tracked source and extract only
+# variable identifiers using the language parser. Omit dynamic keys.
 ```
 
 ---
@@ -351,7 +346,7 @@ tool with its actual current schema (the conceptual JSON questions below are not
   "options": [
     {
       "label": "Environment variables (recommended)",
-      "description": "Reference via ${VAR_NAME} — you set them in your shell profile"
+      "description": "Reference via ${VAR_NAME} — inject only into the isolated process through a secret manager"
     },
     {
       "label": "Safe test values available",
@@ -384,7 +379,7 @@ Follow the runtime script generation contract in `agents/creator-config.md`. Ins
 | `http` | Web API with health endpoint | `{ "endpoint": "/health", "port": 8080, "expected_status": 200 }` |
 | `tcp` | Service that listens on a port but no HTTP | `{ "host": "localhost", "port": 5432 }` |
 | `log_pattern` | Service that logs a "ready" message | `{ "pattern": "Server listening on", "timeout_seconds": 30 }` |
-| `process` | Just check the process is running | `{ "command": "pgrep -f 'my-app'" }` |
+| `process` | Just check the process is running | Track the exact owned PID and start time. Liveness alone cannot establish service readiness. |
 | `none` | Library or no startup needed | (omit readiness section) |
 
 ---

@@ -30,11 +30,6 @@ import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 
 // Default (reads ANTHROPIC_API_KEY from environment)
 AnthropicClient client = AnthropicOkHttpClient.fromEnv();
-
-// Explicit API key
-AnthropicClient client = AnthropicOkHttpClient.builder()
-    .apiKey("your-api-key")
-    .build();
 ```
 
 ---
@@ -53,6 +48,9 @@ MessageCreateParams params = MessageCreateParams.builder()
     .build();
 
 Message response = client.messages().create(params);
+if (!response.stopReason().map(reason -> "end_turn".equals(reason.asString())).orElse(false)) {
+    throw new IllegalStateException("Incomplete response");
+}
 response.content().stream()
     .flatMap(block -> block.text().stream())
     .forEach(textBlock -> System.out.println(textBlock.text()));
@@ -116,8 +114,10 @@ BetaToolRunner toolRunner = client.beta().messages().toolRunner(
         .addUserMessage("What's the weather in San Francisco?")
         .build());
 
+int steps = 0;
 for (BetaMessage message : toolRunner) {
-    System.out.println(message);
+    if (++steps > 5) throw new IllegalStateException("Iteration budget exhausted");
+    System.out.println("Tool turn completed");
 }
 ```
 

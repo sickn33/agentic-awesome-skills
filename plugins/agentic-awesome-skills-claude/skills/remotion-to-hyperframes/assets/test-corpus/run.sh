@@ -4,7 +4,7 @@
 #
 # Tiers 1-3: render Remotion baseline + HF translation, run SSIM diff,
 #            assert mean >= ssim_threshold from each fixture's expected.json.
-# Tier 4:    runs cases/validate.sh which lints each case and asserts against
+# Tier 4:    runs validate.sh which lints each case and asserts against
 #            expected.json.
 #
 # Usage:
@@ -14,9 +14,8 @@
 # Requirements:
 #   - ffmpeg, ffprobe, python3 on PATH
 #   - node 22 (for the HF CLI)
-#   - npm (for Remotion installs)
-#   - HF CLI built at packages/cli/dist/cli.js (run `bun run --filter @hyperframes/cli build`
-#     in the repo root if missing)
+#   - Reviewed, preinstalled Remotion dependencies in each selected fixture
+#   - HF_CLI pointing to a reviewed local HyperFrames CLI JavaScript entry
 #
 # Output:
 #   <fixture>/diff/summary.json   per-fixture SSIM summary
@@ -24,14 +23,26 @@
 #   ./run-report.json             aggregate report
 
 set -euo pipefail
+# AAS: require an explicit render toolchain, a complete inventory and fresh outputs.
+umask 077
+export HYPERFRAMES_NO_TELEMETRY=1 HYPERFRAMES_SKIP_SKILLS=1 HYPERFRAMES_NO_UPDATE_CHECK=1
+if (( $# > 1 )); then echo "select at most one tier" >&2; exit 2; fi
+case "${1-all}" in
+  all|tier-1-title-card|tier-2-multi-scene|tier-3-data-driven|tier-4-escape-hatch) ;;
+  *) echo "unknown tier" >&2; exit 2 ;;
+esac
+selected="${1-all}"
 
 THIS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_DIR="$(cd "$THIS_DIR/../.." && pwd)"
-REPO_ROOT="$(cd "$SKILL_DIR/../.." && pwd)"
 
 LINT="$SKILL_DIR/scripts/lint_source.py"
-HF_CLI="$REPO_ROOT/packages/cli/dist/cli.js"
+HF_CLI="${HF_CLI:-}"
 REPORT="$THIS_DIR/run-report.json"
+if [[ -e "$REPORT" || -L "$REPORT" ]]; then
+  echo "Use a fresh disposable copy without an existing report" >&2
+  exit 2
+fi
 
 # Per-fixture results land here as one JSON file each, then the aggregator
 # globs them. This is safer than building JSON via bash string concatenation
@@ -43,13 +54,12 @@ trap 'rm -rf "$RESULTS_DIR"' EXIT
 # toolchain checks until run_render_tier() actually runs, so
 # `bash run.sh tier-4-escape-hatch` works on a clean checkout.
 require_render_tier_tools() {
-  if [[ ! -f "$HF_CLI" ]]; then
-    echo "error: HF CLI not built at $HF_CLI" >&2
-    echo "       Run 'bun run --filter @hyperframes/cli build' in $REPO_ROOT" >&2
+  if [[ "$HF_CLI" != /* || ! -f "$HF_CLI" || -L "$HF_CLI" ]]; then
+    echo "error: set HF_CLI to the absolute path of a reviewed HyperFrames CLI JavaScript entry" >&2
     return 2
   fi
-  if ! command -v ffmpeg >/dev/null 2>&1; then
-    echo "error: ffmpeg not on PATH" >&2
+  if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+    echo "error: ffmpeg and ffprobe required" >&2
     return 2
   fi
   return 0
@@ -61,7 +71,7 @@ write_result() {
   local fixture_name="$1"
   local status="$2"
   shift 2
-  python3 - "$RESULTS_DIR/$fixture_name.json" "$fixture_name" "$status" "$@" <<'PY'
+  python3 -I - "$RESULTS_DIR/$fixture_name.json" "$fixture_name" "$status" "$@" <<'PY'
 import json
 import sys
 
@@ -84,7 +94,7 @@ read_json_value() {
   local file="$1"
   local key="$2"
   local default="${3:-}"
-  python3 - "$file" "$key" "$default" <<'PY'
+  python3 -I - "$file" "$key" "$default" <<'PY'
 import json
 import sys
 
@@ -114,24 +124,34 @@ run_render_tier() {
 
   echo "  ▶ $fixture_name (threshold $threshold, composition $composition_id)"
 
+  if [[ ! -x "$fixture_dir/remotion-src/node_modules/.bin/remotion" ]]; then
+    write_result "$fixture_name" "skipped" reason "reviewed local Remotion required"
+    return 0
+  fi
+  local output
+  for output in hf.mp4 diff remotion-src/out; do
+    if [[ -e "$fixture_dir/$output" || -L "$fixture_dir/$output" ]]; then
+      write_result "$fixture_name" "fail" stage "fresh-copy-required"
+      return 0
+    fi
+  done
+  if [[ -L "$fixture_dir/remotion-src" || -L "$fixture_dir/hf-src" || -L "$fixture_dir/setup.sh" ]]; then
+    write_result "$fixture_name" "fail" stage "linked-input"
+    return 0
+  fi
   if [[ -f "$fixture_dir/setup.sh" ]]; then
     bash "$fixture_dir/setup.sh" >/dev/null
   fi
 
-  if ! python3 "$LINT" "$fixture_dir/remotion-src/src/" >/dev/null; then
+  if ! python3 -I "$LINT" "$fixture_dir/remotion-src/src/" >/dev/null; then
     echo "    ✗ lint failed (blockers in Remotion source)"
     write_result "$fixture_name" "fail" stage "lint"
     return 0
   fi
 
-  if [[ ! -d "$fixture_dir/remotion-src/node_modules" ]]; then
-    echo "    ⏳ npm install (first run)"
-    (cd "$fixture_dir/remotion-src" && npm install --silent --no-progress >/dev/null 2>&1)
-  fi
-
   echo "    ⏳ render Remotion baseline"
   if ! (cd "$fixture_dir/remotion-src" && \
-        npx --no-install remotion render "$composition_id" out/baseline.mp4 >/dev/null 2>&1); then
+        ./node_modules/.bin/remotion render "$composition_id" out/baseline.mp4 >/dev/null 2>&1); then
     echo "    ✗ Remotion render failed"
     write_result "$fixture_name" "fail" stage "remotion-render"
     return 0
@@ -147,18 +167,30 @@ run_render_tier() {
 
   # Gate on the tier's mean threshold only, as the calibration runs did; the
   # worst-moment sheet lands in diff/worst.jpg either way.
-  mkdir -p "$fixture_dir/diff"
+  mkdir "$fixture_dir/diff"
   local mean
   if node "$HF_CLI" diff \
       "$fixture_dir/remotion-src/out/baseline.mp4" \
       "$fixture_dir/hf.mp4" \
       --min-mean "$threshold" --min-p05 0 --min-cell 0 \
       --out "$fixture_dir/diff" --json >"$fixture_dir/diff/summary.json" 2>/dev/null; then
-    mean=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['ssim']['mean'])" "$fixture_dir/diff/summary.json")
+    mean=$(python3 -I - "$fixture_dir/diff/summary.json" "$threshold" <<'PY'
+import json, math, sys
+with open(sys.argv[1], encoding="utf-8") as file:
+    report = json.load(file)
+mean = report["ssim"]["mean"]
+threshold = float(sys.argv[2])
+if (report.get("pass") is not True or type(mean) not in (int, float)
+        or not math.isfinite(mean) or not 0 < threshold <= mean <= 1
+        or type(report["ssim"]["frames"]) is not int or report["ssim"]["frames"] < 1):
+    sys.exit("invalid or failing comparison")
+print(mean)
+PY
+)
     echo "    ✓ pass (mean SSIM $mean, threshold $threshold)"
     write_result "$fixture_name" "pass" mean_ssim "$mean" threshold "$threshold"
   else
-    mean=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('ssim', {}).get('mean', ''))" "$fixture_dir/diff/summary.json")
+    mean=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('ssim', {}).get('mean', ''))" "$fixture_dir/diff/summary.json")
     echo "    ✗ fail (mean SSIM $mean, threshold $threshold; sheet $fixture_dir/diff/worst.jpg)"
     write_result "$fixture_name" "fail" stage "ssim" mean_ssim "$mean" threshold "$threshold"
   fi
@@ -182,20 +214,18 @@ run_lint_tier() {
 echo "remotion-to-hyperframes corpus run"
 echo "=================================="
 
-for tier in tier-1-title-card tier-2-multi-scene tier-3-data-driven; do
-  if [[ -n "${1:-}" && "$1" != "$tier" ]]; then
+for tier in tier-1-title-card tier-2-multi-scene tier-3-data-driven tier-4-escape-hatch; do
+  if [[ "$selected" != all && "$selected" != "$tier" ]]; then
     continue
   fi
-  if [[ -d "$THIS_DIR/$tier" ]]; then
+  if [[ ! -d "$THIS_DIR/$tier" || -L "$THIS_DIR/$tier" ]]; then
+    write_result "$tier" "fail" stage "missing-or-linked-fixture"
+  elif [[ "$tier" == tier-4-escape-hatch ]]; then
+    run_lint_tier "$THIS_DIR/$tier"
+  else
     run_render_tier "$THIS_DIR/$tier"
   fi
 done
-
-if [[ -z "${1:-}" || "$1" == "tier-4-escape-hatch" ]]; then
-  if [[ -d "$THIS_DIR/tier-4-escape-hatch" ]]; then
-    run_lint_tier "$THIS_DIR/tier-4-escape-hatch"
-  fi
-fi
 
 # Aggregate the per-fixture JSON files into one report.
 #
@@ -206,7 +236,7 @@ fi
 #
 # Single-tier mode (`bash run.sh tier-N`) only writes a result file for the
 # selected tier; tiers that weren't run aren't counted as skips.
-python3 - "$RESULTS_DIR" "$REPORT" <<'PY'
+python3 -I - "$RESULTS_DIR" "$REPORT" "$selected" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -228,7 +258,8 @@ report = {
     "skipped": skipped,
     "results": results,
 }
-out_path.write_text(json.dumps(report, indent=2))
+with out_path.open("x", encoding="utf-8") as output:
+    json.dump(report, output, indent=2)
 
 print()
 print("=" * 50)
@@ -243,5 +274,6 @@ if skipped > 0:
         print(f"    reason: {reason}")
     print("  Skipped fixtures count as failures for the aggregate.")
 print("=" * 50)
-sys.exit(0 if failed == 0 and skipped == 0 else 1)
+expected = 4 if sys.argv[3] == "all" else 1
+sys.exit(0 if passed == total == expected else 1)
 PY

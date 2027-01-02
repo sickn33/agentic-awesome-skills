@@ -2,565 +2,157 @@
 
 > This file contains the detailed procedure and reference material extracted from `SKILL.md` for focused loading. The root skill defines activation, examples, safety constraints, and limitations.
 
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+
 ## Quick Start
 
 ```javascript
 import * as THREE from "three";
 
-// Simple procedural animation with Timer (recommended in r183)
-const timer = new THREE.Timer();
-timer.connect(document); // visibility handling; dispose during teardown
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
 
-renderer.setAnimationLoop(() => {
-  timer.update();
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0.5, 3);
+
+const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshNormalMaterial());
+scene.add(mesh);
+
+const timer = new THREE.Timer();
+timer.connect(document); // also keeps deltas small after the tab was hidden
+
+function animate() {
+  timer.update(); // first thing each frame: fixes getDelta()/getElapsed() for this frame
   const delta = timer.getDelta();
   const elapsed = timer.getElapsed();
 
-  mesh.rotation.y += delta;
-  mesh.position.y = Math.sin(elapsed) * 0.5;
+  mesh.rotation.y += delta; // frame-rate-independent spin
+  mesh.position.y = Math.sin(elapsed * 2) * 0.25; // bob on absolute time
 
   renderer.render(scene, camera);
-});
+}
+
+renderer.setAnimationLoop(animate);
 ```
 
-**Note:** `THREE.Timer` is recommended over `THREE.Clock` as of r183. Timer uses page visibility when connected to document and has a cleaner API. `THREE.Clock` still works but is considered legacy.
+## How the System Fits Together
 
+- **AnimationClip**: keyframe data — tracks of times and values, no playback state.
+- **AnimationMixer**: plays clips on one root object and all its descendants.
+- **AnimationAction**: playback control for one clip on one mixer.
 
-Examples are independent fragments requiring scene, renderer, model and clock setup; do not concatenate every animate function. Stop loops/listeners, stop mixer actions and uncache disposed roots during teardown. Cap or substep physics delta after suspension; honor reduced-motion preferences in interactive UI.
+Each frame, `mixer.update(delta)` samples the active clips and writes the values into ordinary object properties. The system runs on the CPU and never touches the renderer, so it drives models the same way under either renderer.
 
-## Animation System Overview
+## AnimationClip and Keyframe Tracks
 
-Three.js animation system has three main components:
+Track names follow `nodeName.objectName[objectIndex].propertyName[propertyIndex]`; all parts except the property are optional. `.position` binds the root's position, `.material.opacity` a material property (visible only with `transparent: true`), `.position[y]` one component, `.morphTargetInfluences[smile]` one morph target, `Hips.position` a named descendant — that is how bones are addressed in a skinned model. Object names may be `material`, `materials`, `bones` or `map`.
 
-1. **AnimationClip** - Container for keyframe data
-2. **AnimationMixer** - Plays animations on a root object
-3. **AnimationAction** - Controls playback of a clip
-
-
-## AnimationClip
-
-Stores keyframe animation data.
+### Interpolation
 
 ```javascript
-// Create animation clip
-const times = [0, 1, 2]; // Keyframe times (seconds)
-const values = [0, 1, 0]; // Values at each keyframe
-
-const track = new THREE.NumberKeyframeTrack(
-  ".position[y]", // Property path
-  times,
-  values,
-);
-
-const clip = new THREE.AnimationClip("bounce", 2, [track]);
-```
-
-### KeyframeTrack Types
-
-```javascript
-// Number track (single value)
-new THREE.NumberKeyframeTrack(".opacity", [0, 1], [1, 0]);
-new THREE.NumberKeyframeTrack(".material.opacity", [0, 1], [1, 0]);
-
-// Vector track (position, scale)
-new THREE.VectorKeyframeTrack(".position", times, [
-  0,
-  0,
-  0, // t=0
-  1,
-  2,
-  0, // t=1
-  0,
-  0,
-  0, // t=2
-]);
-
-// Quaternion track (rotation)
-const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0));
-const q2 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0));
-new THREE.QuaternionKeyframeTrack(
-  ".quaternion",
-  [0, 1],
-  [q1.x, q1.y, q1.z, q1.w, q2.x, q2.y, q2.z, q2.w],
-);
-
-// Color track
-new THREE.ColorKeyframeTrack(".material.color", times, [
-  1,
-  0,
-  0, // red
-  0,
-  1,
-  0, // green
-  0,
-  0,
-  1, // blue
-]);
-
-// Boolean track
-new THREE.BooleanKeyframeTrack(".visible", [0, 0.5, 1], [true, false, true]);
-
-// Numeric track (morph influence weights are numbers)
-new THREE.NumberKeyframeTrack(
+// Bezier takes absolute (time, value) control points, two numbers per keyframe per
+// component: a stride-1 two-keyframe track needs four entries per array
+const morphTrack = new THREE.NumberKeyframeTrack(
   ".morphTargetInfluences[smile]",
   [0, 1],
   [0, 1],
 );
+morphTrack.setInterpolation(THREE.InterpolateBezier);
+morphTrack.settings = { inTangents: [0, 0, 1, 1], outTangents: [0, 1, 1, 0] };
 ```
 
-### Interpolation Modes
+## Clip Utilities
 
 ```javascript
-const track = new THREE.VectorKeyframeTrack(".position", times, values);
+const clip = new THREE.AnimationClip("walk", 2, [
+  new THREE.NumberKeyframeTrack(".rotation[y]", [0, 1, 2], [0, Math.PI, Math.PI * 2]),
+]);
 
-// Interpolation
-track.setInterpolation(THREE.InterpolateLinear); // Default
-track.setInterpolation(THREE.InterpolateSmooth); // Cubic spline
-track.setInterpolation(THREE.InterpolateDiscrete); // Step function
+const walk = THREE.AnimationClip.findByName([clip], "walk"); // name lookup
+// Keeps the existing keyframes in frames [0, 31) at 30 fps (times 0 and 1); it never resamples
+const cut = THREE.AnimationUtils.subclip(clip, "half", 0, 31, 30);
+const copy = clip.clone(); // independent deep copy
+
+clip.optimize(); // drops duplicate-time keys, and keys equal to both neighbours on any non-smooth track (Bezier tangents are not compacted)
+clip.resetDuration(); // recomputes duration from the longest track — it does not seek
+console.log(clip.validate()); // false for a fractional values-to-times ratio, an empty track, unsorted times or NaN
 ```
 
-### BezierInterpolant (r183)
+## Performance
 
-Three.js r183 adds `THREE.BezierInterpolant` for bezier curve interpolation in keyframe tracks, enabling smoother animation curves with tangent control.
+- The same AnimationClip can feed any number of mixers — share one clip set across characters instead of copying it.
+- A SkinnedMesh computes its bounding sphere once, the first time culling or raycasting needs it, so a clip that moves it far from that pose can get it culled at the screen edge: after `mixer.update()` call `mixer.getRoot().updateMatrixWorld()` then `skinnedMesh.computeBoundingSphere()` (a CPU pass over every vertex) or set `skinnedMesh.frustumCulled = false`.
 
+## WebGPU and TSL
 
-## AnimationMixer
-
-Plays animations on an object and its descendants.
-
-```javascript
-const mixer = new THREE.AnimationMixer(model);
-
-// Create action from clip
-const action = mixer.clipAction(clip);
-action.play();
-
-// Update in animation loop
-function animate() {
-  const delta = clock.getDelta();
-  mixer.update(delta); // Required!
-
-  requestAnimationFrame(animate);
-  renderer.render(scene, camera);
-}
-```
-
-### Mixer Events
+Everything above — mixer, actions, bone transforms, morph weights — is computed on the CPU and drives a model under WebGPURenderer unchanged. TSL adds animation on the GPU: `time` (elapsed seconds) and `deltaTime` (seconds since the previous frame) are float uniforms the renderer refreshes every frame, and the oscillators `oscSine`, `oscSquare`, `oscTriangle` and `oscSawtooth` return 0-to-1 waves with a one-second period from a time node, defaulting to `time` (`oscSine(time.mul(0.5))` takes two seconds). Per-vertex motion needs a node material and a subdivided mesh.
 
 ```javascript
-mixer.addEventListener("finished", (e) => {
-  console.log("Animation finished:", e.action.getClip().name);
-});
+import * as THREE from "three/webgpu";
+import { positionLocal, time, vec3 } from "three/tsl";
 
-mixer.addEventListener("loop", (e) => {
-  console.log("Animation looped:", e.action.getClip().name);
-});
-```
+const renderer = new THREE.WebGPURenderer({ antialias: true });
+await renderer.init(); // before any other use of the renderer
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
 
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111418); // the WebGPU canvas is transparent by default
 
-## AnimationAction
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 2, 3);
+camera.lookAt(0, 0, 0);
 
-Controls playback of an animation clip.
-
-```javascript
-const action = mixer.clipAction(clip);
-
-// Playback control
-action.play();
-action.stop();
-action.reset();
-action.halt(fadeOutDuration);
-
-// Playback state
-action.isRunning();
-action.isScheduled();
-
-// Time control
-action.time = 0.5; // Current time
-action.timeScale = 1; // Playback speed (negative = reverse)
-action.paused = false;
-
-// Weight (for blending)
-action.weight = 1; // 0-1, contribution to final pose
-action.setEffectiveWeight(1);
-
-// Loop modes
-action.loop = THREE.LoopRepeat; // Default: loop forever
-action.loop = THREE.LoopOnce; // Play once and stop
-action.loop = THREE.LoopPingPong; // Alternate forward/backward
-action.repetitions = 3; // Number of loops (Infinity default)
-
-// Clamping
-action.clampWhenFinished = true; // Hold last frame when done
-
-// Blending
-action.blendMode = THREE.NormalAnimationBlendMode;
-action.blendMode = THREE.AdditiveAnimationBlendMode;
-```
-
-### Fade In/Out
-
-```javascript
-// Fade in
-action.reset().fadeIn(0.5).play();
-
-// Fade out
-action.fadeOut(0.5);
-
-// Crossfade between animations
-const action1 = mixer.clipAction(clip1);
-const action2 = mixer.clipAction(clip2);
-
-action1.play();
-
-// Later, crossfade to action2
-action1.crossFadeTo(action2, 0.5, true);
-action2.play();
-```
-
-
-## Loading GLTF Animations
-
-Most common source of skeletal animations.
-
-```javascript
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-
-const loader = new GLTFLoader();
-loader.load("model.glb", (gltf) => {
-  const model = gltf.scene;
-  scene.add(model);
-
-  // Create mixer
-  const mixer = new THREE.AnimationMixer(model);
-
-  // Get all clips
-  const clips = gltf.animations;
-  console.log(
-    "Available animations:",
-    clips.map((c) => c.name),
-  );
-
-  // Play first animation
-  if (clips.length > 0) {
-    const action = mixer.clipAction(clips[0]);
-    action.play();
-  }
-
-  // Play specific animation by name
-  const walkClip = THREE.AnimationClip.findByName(clips, "Walk");
-  if (walkClip) {
-    mixer.clipAction(walkClip).play();
-  }
-
-  // Store mixer for update loop
-  window.mixer = mixer;
-});
-
-// Animation loop
-function animate() {
-  const delta = clock.getDelta();
-  if (window.mixer) window.mixer.update(delta);
-
-  requestAnimationFrame(animate);
-  renderer.render(scene, camera);
-}
-```
-
-
-## Skeletal Animation
-
-### Skeleton and Bones
-
-```javascript
-// Access skeleton from skinned mesh
-const skinnedMesh = model.getObjectByProperty("type", "SkinnedMesh");
-if (!skinnedMesh) throw new Error("Model has no skinned mesh");
-const skeleton = skinnedMesh.skeleton;
-
-// Access bones
-skeleton.bones.forEach((bone) => {
-  console.log(bone.name, bone.position, bone.rotation);
-});
-
-// Find specific bone by name
-const headBone = skeleton.bones.find((b) => b.name === "Head");
-if (headBone) headBone.rotation.y = Math.PI / 4; // Turn head
-
-// Skeleton helper
-const helper = new THREE.SkeletonHelper(model);
-scene.add(helper);
-```
-
-### Programmatic Bone Animation
-
-```javascript
-function animate() {
-  const delta = clock.getDelta(); // sample once per frame
-  const time = clock.elapsedTime;
-  mixer.update(delta); // apply animation clips before manual bone overrides
-
-  // Animate bone
-  const headBone = skeleton.bones.find((b) => b.name === "Head");
-  if (headBone) {
-    headBone.rotation.y = Math.sin(time) * 0.3;
-  }
-
-  // Manual bone override above remains after mixer update.
-}
-```
-
-### Bone Attachments
-
-```javascript
-// Attach object to bone
-const weapon = new THREE.Mesh(weaponGeometry, weaponMaterial);
-const handBone = skeleton.bones.find((b) => b.name === "RightHand");
-if (handBone) handBone.add(weapon);
-
-// Offset attachment
-weapon.position.set(0, 0, 0.5);
-weapon.rotation.set(0, Math.PI / 2, 0);
-```
-
-
-## Morph Targets
-
-Blend between different mesh shapes.
-
-```javascript
-// Morph targets are stored in geometry
-const geometry = mesh.geometry;
-console.log("Morph attributes:", Object.keys(geometry.morphAttributes));
-
-// Access morph target influences
-mesh.morphTargetInfluences; // Array of weights
-mesh.morphTargetDictionary; // Name -> index mapping
-
-// Set morph target by index
-mesh.morphTargetInfluences[0] = 0.5;
-
-// Set by name
-const smileIndex = mesh.morphTargetDictionary["smile"];
-mesh.morphTargetInfluences[smileIndex] = 1;
-```
-
-### Animating Morph Targets
-
-```javascript
-// Procedural
-function animate() {
-  const t = clock.getElapsedTime();
-  mesh.morphTargetInfluences[0] = (Math.sin(t) + 1) / 2;
-}
-
-// With keyframe animation
-const track = new THREE.NumberKeyframeTrack(
-  ".morphTargetInfluences[smile]",
-  [0, 0.5, 1],
-  [0, 1, 0],
+// Ripple a subdivided plane along its normal (local z) on the GPU; time drives it, no per-frame JS
+const material = new THREE.MeshBasicNodeMaterial({ wireframe: true });
+material.positionNode = positionLocal.add(
+  vec3(0, 0, positionLocal.x.mul(2).sin().mul(time.mul(2).cos()).mul(0.2)),
 );
-const clip = new THREE.AnimationClip("smile", 1, [track]);
-mixer.clipAction(clip).play();
-```
-
-
-## Animation Blending
-
-Mix multiple animations together.
-
-```javascript
-// Setup actions
-const idleAction = mixer.clipAction(idleClip);
-const walkAction = mixer.clipAction(walkClip);
-const runAction = mixer.clipAction(runClip);
-
-// Play all with different weights
-idleAction.play();
-walkAction.play();
-runAction.play();
-
-// Set initial weights
-idleAction.setEffectiveWeight(1);
-walkAction.setEffectiveWeight(0);
-runAction.setEffectiveWeight(0);
-
-// Blend based on speed
-function updateAnimations(speed) {
-  if (speed < 0.1) {
-    idleAction.setEffectiveWeight(1);
-    walkAction.setEffectiveWeight(0);
-    runAction.setEffectiveWeight(0);
-  } else if (speed < 5) {
-    const t = speed / 5;
-    idleAction.setEffectiveWeight(1 - t);
-    walkAction.setEffectiveWeight(t);
-    runAction.setEffectiveWeight(0);
-  } else {
-    const t = Math.min((speed - 5) / 5, 1);
-    idleAction.setEffectiveWeight(0);
-    walkAction.setEffectiveWeight(1 - t);
-    runAction.setEffectiveWeight(t);
-  }
-}
-```
-
-### Additive Blending
-
-```javascript
-// Base pose
-const baseAction = mixer.clipAction(baseClip);
-baseAction.play();
-
-// Additive layer (e.g., breathing)
-const additiveAction = mixer.clipAction(additiveClip);
-additiveAction.blendMode = THREE.AdditiveAnimationBlendMode;
-additiveAction.play();
-
-// Convert clip to additive
-THREE.AnimationUtils.makeClipAdditive(additiveClip);
-```
-
-
-## Animation Utilities
-
-```javascript
-import * as THREE from "three";
-
-// Find clip by name
-const clip = THREE.AnimationClip.findByName(clips, "Walk");
-
-// Create subclip
-const subclip = THREE.AnimationUtils.subclip(clip, "subclip", 0, 30, 30);
-
-// Convert to additive
-THREE.AnimationUtils.makeClipAdditive(clip);
-THREE.AnimationUtils.makeClipAdditive(clip, 0, referenceClip);
-
-// Clone clip
-const clone = clip.clone();
-
-// Get clip duration
-clip.duration;
-
-// Optimize clip (remove redundant keyframes)
-clip.optimize();
-
-// Recompute duration from tracks (does not rewind playback)
-clip.resetDuration();
-// To rewind an action: action.reset().play();
-```
-
-
-## Procedural Animation Patterns
-
-### Smooth Damping
-
-```javascript
-// Smooth follow/lerp
-const target = new THREE.Vector3();
-const current = new THREE.Vector3();
-const velocity = new THREE.Vector3();
-
-function smoothDamp(current, target, velocity, smoothTime, deltaTime) {
-  const omega = 2 / smoothTime;
-  const x = omega * deltaTime;
-  const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-  const change = current.clone().sub(target);
-  const temp = velocity
-    .clone()
-    .add(change.clone().multiplyScalar(omega))
-    .multiplyScalar(deltaTime);
-  velocity.sub(temp.clone().multiplyScalar(omega)).multiplyScalar(exp);
-  return target.clone().add(change.add(temp).multiplyScalar(exp));
-}
+const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3, 3, 32, 32), material);
+mesh.rotation.x = -Math.PI / 2;
+scene.add(mesh);
 
 function animate() {
-  current.copy(smoothDamp(current, target, velocity, 0.3, delta));
-  mesh.position.copy(current);
+  renderer.render(scene, camera);
 }
+
+renderer.setAnimationLoop(animate);
 ```
 
-### Spring Physics
+On a skinned mesh, build displacement on `positionLocal`: skinning, morph targets, batching and instancing are applied to it before `positionNode` runs, so the mixer-driven pose survives. `positionGeometry` is the raw rest-pose attribute — never the base for displacement on an animated mesh.
 
 ```javascript
-class Spring {
-  constructor(stiffness = 100, damping = 10) {
-    this.stiffness = stiffness;
-    this.damping = damping;
-    this.position = 0;
-    this.velocity = 0;
-    this.target = 0;
-  }
+import * as THREE from "three/webgpu";
+import { color, mix, oscSine, positionLocal, vec3 } from "three/tsl";
 
-  update(dt) {
-    const force = -this.stiffness * (this.position - this.target);
-    const dampingForce = -this.damping * this.velocity;
-    this.velocity += (force + dampingForce) * dt;
-    this.position += this.velocity * dt;
-    return this.position;
-  }
-}
+// The pulse rides on top of the skinned pose: positionLocal already carries it
+const material = new THREE.MeshBasicNodeMaterial();
+material.positionNode = positionLocal.add(vec3(0, oscSine().mul(0.05), 0));
 
-const spring = new Spring(100, 10);
-spring.target = 1;
+// Oscillators animate any node slot, not just positions
+material.colorNode = mix(color(0x202030), color(0xffd24a), oscSine());
 
-function animate() {
-  mesh.position.y = spring.update(delta);
-}
+const skinnedMesh = scene.getObjectByProperty("type", "SkinnedMesh"); // a loaded animated model
+if (skinnedMesh) skinnedMesh.material = material;
 ```
 
-### Oscillation
+## Common Mistakes
 
-```javascript
-function animate() {
-  const t = clock.getElapsedTime();
-
-  // Sine wave
-  mesh.position.y = Math.sin(t * 2) * 0.5;
-
-  // Bouncing
-  mesh.position.y = Math.abs(Math.sin(t * 3)) * 2;
-
-  // Circular motion
-  mesh.position.x = Math.cos(t) * 2;
-  mesh.position.z = Math.sin(t) * 2;
-
-  // Figure 8
-  mesh.position.x = Math.sin(t) * 2;
-  mesh.position.z = Math.sin(t * 2) * 1;
-}
-```
-
-
-## Performance Tips
-
-1. **Share clips**: Same AnimationClip can be used on multiple mixers
-2. **Optimize clips**: Call `clip.optimize()` to remove redundant keyframes
-3. **Disable when off-screen**: Stop mixer updates for invisible objects
-4. **Use LOD for animations**: Simpler rigs for distant characters
-5. **Limit active mixers**: Each mixer.update() has a cost
-
-```javascript
-// Evaluate visibility from the application frame loop, even while culled.
-function updateVisibleAnimation(delta) {
-  action.paused = !isInFrustum(mesh); // application-owned frustum test
-  mixer.update(delta);
-}
-
-// Cache clips
-const clipCache = new Map();
-function getClip(name) {
-  if (!clipCache.has(name)) {
-    clipCache.set(name, loadClip(name));
-  }
-  return clipCache.get(name);
-}
-```
-
+- `const elapsed = clock.getElapsedTime(); const delta = clock.getDelta();` → `timer.update(); const delta = timer.getDelta(); const elapsed = timer.getElapsed();`: getElapsedTime() calls getDelta() internally, so the following delta read is about zero and the mixer stalls.
+- `requestAnimationFrame(animate);` → `renderer.setAnimationLoop(animate);`: both renderers' docs advise it over a manual loop, and it hands frames to the WebXR session when one starts.
+- `import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";` → `import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";`: the examples/jsm specifier does not resolve under the standard import map.
+- `new THREE.NumberKeyframeTrack(".material.opacity", [0, 1, 2], [1, 0])` → `new THREE.NumberKeyframeTrack(".material.opacity", [0, 1], [1, 0])`: values must hold times.length × valueSize entries; with a fractional ratio play() never returns, and any other mismatch samples wrong values.
+- `headBone.rotation.y = Math.sin(t) * 0.3; mixer.update(delta);` → `mixer.update(delta); headBone.rotation.y = Math.sin(t) * 0.3;`: update() writes the clip's pose over any value set before it.
+- `clip.resetDuration()` → `action.reset()`: resetDuration() only recomputes the clip's duration from its longest track, while reset() rewinds the action to time 0 and re-enables it after a one-shot finished.
+- `const model2 = model.clone();` → `const model2 = SkeletonUtils.clone(model);`: cloning a skinned model shares its skeleton between the copies; each copy needs its own.
 
 ## See Also
 
-- `threejs-loaders` - Loading animated GLTF models
-- `threejs-fundamentals` - Clock and animation loop
-- `threejs-shaders` - Vertex animation in shaders
+- `threejs-fundamentals` — render loop, Timer, renderer and scene setup
+- `threejs-loaders` — loading glTF models and their animation clips
+- `threejs-shaders` — GPU vertex displacement with TSL or ShaderMaterial

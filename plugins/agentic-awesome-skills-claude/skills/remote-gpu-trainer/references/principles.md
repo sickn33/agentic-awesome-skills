@@ -13,8 +13,7 @@ To jump: `grep -n '^## ' references/principles.md`.
 
 The meter runs the *entire* time the box is up, not just while the GPU computes. Three consequences:
 smoke-test correctness **locally on CPU before renting** (principle #2); **launch detached and hand
-control back** rather than babysitting a blocking `sleep`; and **release the instant verification
-passes** (principle #9 governs the *who-decides*). Every idle paid minute — a stuck download, a forgotten
+control back** rather than babysitting a blocking `sleep`; and **apply the approved stop plan after verification** (principle #9 governs the *who-decides*). Every idle paid minute — a stuck download, a forgotten
 box overnight, a human-in-the-loop pause on a live instance — is money.
 
 *Universal.* Even on Slurm where the "meter" is walltime/fairshare quota rather than dollars, the same
@@ -46,10 +45,8 @@ dies on context reset while the job runs on. Reconcile watchers against the job'
 artifacts (`tmux ls` / `squeue` / `pgrep`, output `mtime`, a load-test), tear a watcher down when you
 supersede its job, and match a watcher's lifetime to the wait's duration.
 
-> **Monitoring physics this rests on:** foreground Bash hard-caps at 600 s (a long foreground wait is
-> killed at 10 min); `run_in_background` has **no** cap and notifies on exit; a never-*exiting* watcher
-> never notifies; an unquoted `|` inside a poll regex splits into piped commands and the first reads
-> stdin → hangs forever. See `references/monitoring_patterns.md`.
+> Check actual host timeouts, notification behavior and persistence.
+> Quote shell patterns so alternation stays inside the expression.
 
 *Universal — the load-bearing spine.* It is the platform instance of
 `superpowers:verification-before-completion`'s Iron Law ("no completion claim without fresh verification
@@ -64,7 +61,7 @@ habit is "just 关机, my data's fine." That assumption is **false almost everyw
 
 - **RunPod** wipes the *container disk* on stop; only the *volume disk* (`/workspace`) survives a stop,
   and only a **Network Volume** survives a terminate.
-- **vast.ai** keeps disk across a stop but **bills it forever**; a destroy loses everything.
+- **vast.ai** keeps disk across a stop but charges for retained instance storage. Check separate volume lifecycles too.
 - **K8s** wipes the pod filesystem on every reschedule unless a PVC is mounted.
 - **Colab** loses `/content` and RAM on disconnect.
 
@@ -78,7 +75,7 @@ you intend to use. The data you need most often lives on the *volatile* tier by 
 
 ## 5. Storage fails on the dimension — and the location — you're not watching
 
-Disk dies on **inodes before bytes** (`df -h` shows 34% while `cp` fails "No space left" because `df -i`
+Disk can run out of **inodes before bytes** (`df -h` shows 34% while `cp` fails "No space left" because `df -i`
 is at 100% — classic on a shared FS full of many-small-files eval output). The real space hog often
 lives where you didn't look — a **symlinked cache** (`~/.cache/huggingface` mapped onto the data disk)
 can outweigh the `runs/` you created. **Audit with `du` on the actual mount, not assumptions.** Clean by
@@ -95,12 +92,9 @@ The general form of the many-small-files trap is **shard into tar** (WebDataset)
 
 ## 6. Never mutate inputs under a live run
 
-A running job holds its scripts **in memory by byte-offset**. tmux keeps `run_queue.sh` as-loaded; bash
-reads a script by seeking to a saved offset, so `scp`-ing a new version mid-run makes bash land in the
-middle of a *different* file and re-execute blocks (duplicate runs, stalled queues). Version filenames;
-edit only when nothing is reading them (`pgrep -af <script>` empty).
-
-*Universal — pure bash/tmux physics.* Identical across every SSH backend.
+A shell may read a script incrementally. In-place updates can change which
+instructions run next. Keep both scripts and their inputs immutable and
+versioned until the scheduler confirms every consumer has finished.
 
 ---
 
@@ -131,7 +125,7 @@ mode — SSH drop, Slurm walltime kill, K8s pod reschedule, spot preemption, Col
 1. **Checkpoint full state to the platform's durable location** on a periodic timer (model + optimizer +
    LR-scheduler + epoch/step + RNG + dataloader position), written **atomically** (`tmp`→`fsync`→
    `os.rename`) so a mid-write kill never corrupts the latest good checkpoint.
-2. **Load-latest-on-startup unconditionally**, so the *identical launch command* resumes instead of
+2. **Restore the latest verified, complete and compatible state for this job**, so the *identical launch command* resumes instead of
    restarting. This is what makes principle #7's "retry the identical config" actually resume progress.
 
 The **detach primitive is the swappable plug** — tmux on a bare box, `sbatch --requeue` on Slurm, a Job
@@ -170,7 +164,7 @@ them*. On first contact with a platform, proactively surface:
   non-interactively), GPU-availability notifications, the built-in panels (JupyterLab / the TensorBoard tile).
 - **Danger clocks that cost data or money:** auto-release / auto-delete timers on *stopped* instances
   (AutoDL releases a 关机 box after **15 days** → the data disk is gone; several CN platforms in ~10), a
-  stop that keeps billing (vast.ai forever, RunPod 2×), low-balance / arrears purge.
+  stop that keeps billing (Vast.ai and RunPod retained storage), low-balance / arrears purge.
 
 The per-platform list lives in each profile's **Surface to the user** block. This pairs with #9: #9 stops
 the agent from *doing* the dangerous thing; #10 makes the agent *warn the human* about the danger clock

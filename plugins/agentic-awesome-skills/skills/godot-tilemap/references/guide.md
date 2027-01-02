@@ -8,6 +8,10 @@
 extends SceneTree
 
 func _initialize() -> void:
+    if FileAccess.file_exists("res://tiles/world_tileset.tres"):
+        push_error("Choose a new output path to preserve the existing TileSet")
+        quit(1)
+        return
     var tile_set := TileSet.new()
     tile_set.tile_size = Vector2i(16, 16)
     tile_set.add_physics_layer()
@@ -18,6 +22,10 @@ func _initialize() -> void:
 
     var atlas := TileSetAtlasSource.new()
     atlas.texture = load("res://art/tiles.png")
+    if atlas.texture == null or atlas.texture.get_width() < 48 or atlas.texture.get_height() < 32:
+        push_error("Import an atlas at least 48 by 32 pixels before generating tiles")
+        quit(1)
+        return
     atlas.texture_region_size = Vector2i(16, 16)
     tile_set.add_source(atlas, 0)                  # add before creating tiles
     atlas.create_tile(Vector2i(2, 1))              # column 2, row 1 of the texture
@@ -83,6 +91,9 @@ func _initialize() -> void:
     elif data.get_collision_polygons_count(0) == 0:
         failed += 1
         push_error("wall tile has no collision polygon on physics layer 0")
+    elif not data.has_custom_data("damage") or data.get_custom_data("damage") != 0:
+        failed += 1
+        push_error("Expected a wall with damage set to zero")
     print("Results: %d failed" % failed)
     quit(1 if failed > 0 else 0)
 ```
@@ -111,7 +122,7 @@ func _initialize() -> void:
 
 ## References
 
-- Read [`references/tileset-and-terrains.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-tilemap/references/tileset-and-terrains.md) when you need atlas vs scene-collection
+- Read `references/tileset-and-terrains.md` when you need atlas vs scene-collection
   sources, the per-tile data layer types, terrain set modes and painting, coordinate
   helpers, Y-sorting, runtime tile-data overrides, or the TileMap-to-TileMapLayer
   migration steps.
@@ -126,13 +137,15 @@ func _initialize() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
+reference, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the 4.8 class reference).
 
 - `TileMap` has been deprecated in favor of `TileMapLayer` since 4.3.
 - `TileMapLayer.tile_map_data` is stored as a `PackedByteArray` in scenes.
 
-Sources: [TileMapLayer @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/TileMapLayer.xml),
-[TileSet @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/TileSet.xml),
-[TileSetAtlasSource @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/TileSetAtlasSource.xml),
-[tile_map_layer.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/scene/2d/tile_map_layer.cpp),
+Sources: [TileMapLayer @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileMapLayer.xml),
+[TileSet @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileSet.xml),
+[TileSetAtlasSource @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileSetAtlasSource.xml),
+[tile_map_layer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/tile_map_layer.cpp),
 [Using TileMaps](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html).

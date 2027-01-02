@@ -111,7 +111,7 @@ test("music and sound effects are marked by where they came from", () => {
   );
 });
 
-test("a rerun of an Openverse sound effect writes over its own file, not a numbered copy", (t) => {
+test("each Openverse rerun preserves existing files even with manifest entries", (t) => {
   const dir = project(t);
   mkdirSync(join(dir, "assets/sfx"), { recursive: true });
   const anomalies = [];
@@ -125,9 +125,9 @@ test("a rerun of an Openverse sound effect writes over its own file, not a numbe
     );
   }
 
-  assert.deepEqual(readdirSync(join(dir, "assets/sfx")), ["door-knock.mp3"]);
-  assert.deepEqual(anomalies, []);
-  assert.equal(readManifest(dir).length, 1);
+  assert.deepEqual(readdirSync(join(dir, "assets/sfx")).sort(), ["door-knock-2.mp3", "door-knock-3.mp3", "door-knock.mp3"]);
+  assert.equal(anomalies.length, 2);
+  assert.equal(readManifest(dir).length, 3);
 });
 
 test("music made locally is marked generated once it is ready, not while pending", () => {
@@ -157,7 +157,7 @@ test("a file that cannot be recorded becomes an anomaly, not a failure", (t) => 
   assert.match(anomalies[0], /^assets\/voice\/01\.wav: not recorded in the media manifest/);
 });
 
-test("the engine writes over only its own files, else the next free name", (t) => {
+test("only byte-verified reuse avoids the next free name", (t) => {
   const dir = project(t);
   mkdirSync(join(dir, "assets/sfx"), { recursive: true });
   const names = ["mine", "made", "adopted", "twice", "twice-2", "kept", "kept-2"];
@@ -170,7 +170,7 @@ test("the engine writes over only its own files, else the next free name", (t) =
     agentWritePath(dir, `assets/sfx/${name}.mp3`, { anomalies, reusable });
 
   assert.equal(at("new"), "assets/sfx/new.mp3");
-  assert.equal(at("made"), "assets/sfx/made.mp3");
+
   assert.equal(
     at("mine", (path) => path === "assets/sfx/mine.mp3"),
     "assets/sfx/mine.mp3",
@@ -179,8 +179,9 @@ test("the engine writes over only its own files, else the next free name", (t) =
   assert.equal(at("mine"), "assets/sfx/mine-2.mp3");
   assert.equal(at("adopted"), "assets/sfx/adopted-2.mp3");
   assert.equal(at("twice"), "assets/sfx/twice-3.mp3");
-  assert.equal(at("kept"), "assets/sfx/kept-2.mp3");
-  assert.equal(anomalies.length, 4);
+  assert.equal(at("kept"), "assets/sfx/kept-3.mp3");
+  assert.equal(at("made"), "assets/sfx/made-2.mp3");
+  assert.equal(anomalies.length, 5);
   assert.match(
     anomalies[0],
     /^assets\/sfx\/mine\.mp3: kept, .* writing assets\/sfx\/mine-2\.mp3 instead/,

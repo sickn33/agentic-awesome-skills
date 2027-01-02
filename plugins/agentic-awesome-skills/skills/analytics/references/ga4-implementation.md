@@ -1,6 +1,6 @@
 # GA4 Implementation Reference
 
-Detailed implementation guide for Google Analytics 4.
+These examples assume an authorized test property with consent handled before loading tags. Choose one delivery path for each event. Use synthetic values and verify that consent denial or withdrawal has the intended effect before enabling collection.
 
 ## Contents
 - Configuration (data streams, enhanced measurement events, recommended events)
@@ -17,9 +17,9 @@ Detailed implementation guide for Google Analytics 4.
 ### Data Streams
 
 - One stream per platform (web, iOS, Android)
-- Enable enhanced measurement for automatic tracking
-- Configure data retention (2 months default, 14 months max)
-- Enable Google Signals (for cross-device, if consented)
+- Review enhanced measurement for duplicate events and unintended search or URL collection
+- Set the shortest approved retention available for the property and data type
+- Keep advertising and audience exports off until separately approved
 
 ### Enhanced Measurement Events (Automatic)
 
@@ -62,7 +62,7 @@ Reference: https://support.google.com/analytics/answer/9267735
 
 ```javascript
 // Basic event
-gtag('event', 'signup_completed', {
+gtag('event', 'sign_up', {
   'method': 'email',
   'plan': 'free'
 });
@@ -85,16 +85,13 @@ gtag('set', 'user_properties', {
   'plan_name': 'pro'
 });
 
-// User ID (for logged-in users)
-gtag('config', 'GA_MEASUREMENT_ID', {
-  'user_id': 'USER_ID'
-});
+// Omit identifiers unless separately approved and reviewed for login, logout and account switching.
 ```
 
 ### Google Tag Manager (dataLayer)
 
 ```javascript
-// Custom event
+// Map signup_completed to the GA4 event sign_up in GTM.
 dataLayer.push({
   'event': 'signup_completed',
   'method': 'email',
@@ -103,11 +100,11 @@ dataLayer.push({
 
 // Set user properties
 dataLayer.push({
-  'user_id': '12345',
   'user_type': 'premium'
 });
 
 // E-commerce purchase
+dataLayer.push({ ecommerce: null });
 dataLayer.push({
   'event': 'purchase',
   'ecommerce': {
@@ -128,7 +125,7 @@ dataLayer.push({ ecommerce: null });
 dataLayer.push({
   'event': 'view_item',
   'ecommerce': {
-    // ...
+    'items': [{ 'item_id': 'SKU123', 'price': 99.99, 'quantity': 1 }]
   }
 });
 ```
@@ -144,7 +141,7 @@ dataLayer.push({
 3. **Set counting method**:
    - Once per session or once per event, selected to match the business question
    - Once per event (purchases)
-4. **Import to Google Ads** - For conversion-optimized bidding
+4. **Optional Google Ads conversion**. Configure separately only with ads authorization.
 
 ### Conversion Values
 
@@ -214,7 +211,7 @@ Admin > Data display > Audiences
 
 **Purchasers:**
 - Purchase event
-- For exclusion or lookalike
+- For approved aggregate analysis
 
 ---
 
@@ -227,7 +224,7 @@ Enable with:
 - Chrome extension: GA Debugger
 - gtag: `'debug_mode': true` in config
 
-View at: Reports > Configure > DebugView
+View at: [Admin > Data display > DebugView](https://support.google.com/analytics/answer/7201382)
 
 ### Real-Time Reports
 

@@ -48,7 +48,7 @@ gate and diff review.
 
 ## Commit boundary
 
-When the gates pass and the diff holds, **the orchestrator commits**. Qoder must never run `git add` or
+Only the orchestrator may commit, after authorization, review and successful gates. Qoder must never run `git add` or
 `git commit` for this workflow.
 
 Until then, the working tree is the authoritative copy of the implementer's work. Before any cleanup

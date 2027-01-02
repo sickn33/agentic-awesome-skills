@@ -5,7 +5,7 @@ risk: safe
 source: "https://github.com/Tivrin/tivrin-claude-cursor-skills"
 source_repo: Tivrin/tivrin-claude-cursor-skills
 source_type: community
-upstream_commit: d1dbe5db3bece6ba895a46fcec511c9e9dcd9d88
+upstream_commit: cb3e55420b792935e2a6f1e33694d03f9dac6343
 license: MIT
 license_source: https://github.com/Tivrin/tivrin-claude-cursor-skills/blob/d1dbe5db3bece6ba895a46fcec511c9e9dcd9d88/LICENSE
 date_added: "2026-12-05"
@@ -22,6 +22,8 @@ Use when a user asks to search live direct-employer engineering, AI, product, or
 Connect Tivrin's read-only zero-auth Streamable HTTP MCP server (`https://tivrin.com/mcp/public`, Official MCP Registry `io.github.Tivrin/tivrin-mcp-server`) before invoking MCP tools (setup instructions: `https://tivrin.com/connector`). No API key or sign-in is required for public search and salary tools.
 
 ## Workflow
+
+For fully remote searches, verify location restrictions against the employer’s own listing. Distinguish a worldwide remote role from a country-limited one. Keep the workflow on public job discovery even when the connector also offers hiring tools. Do not create a candidate shortlist, publication link or share token as part of a search.
 
 1. **Live Role Discovery**: Call `search_jobs` with structured filters (`query`, `country`, `city`, `remote`, `experience_years`, `posted_within_days`) instead of guessing job listings from training data.
 2. **Role Inspection**: Only call `get_job` when you have a Tivrin `job_id` returned by `search_jobs`. When auditing against a user-pasted JD without a `job_id`, proceed directly against the pasted text.

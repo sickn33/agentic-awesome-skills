@@ -6,7 +6,7 @@ The timing principle, on any stack where the code deploys and the schema migrate
 
 Find out, write the answer in the environments doc with the date it was read, and never assume either way.
 
-- **The host's deploy does not.** It builds and ships code; the production database is untouched, and nothing warns you. Code that calls a function production does not have is a `500` on every affected page.
+- **Inspect build hooks and CI.** The example host only builds and ships code. In that case the production database is untouched, and nothing warns you. Code that calls a function production does not have is a `500` on every affected page.
 - **A database provider's git integration may.** Supabase's GitHub integration applies new migrations on a push to the git branch production tracks when its *Deploy to production* option is on, and nothing orders that run against the host's build (`supabase-production`, which says how to read the setting). A push then hands the provider every file in the migrations directory, which is one more reason a migration you do not intend to run must not sit there.
 
 **In both cases, production's migration ledger is read before every promotion, and pending migrations are applied by CLI after the owner's go and before the push** (`release-gate`, checklist § 3). The push then finds nothing pending, so the build and a migration run cannot race. (`2026-10-24`, a monitoring product found the integration attached to production with branching on; all five promotions that day found nothing pending, because each had applied by hand first.)

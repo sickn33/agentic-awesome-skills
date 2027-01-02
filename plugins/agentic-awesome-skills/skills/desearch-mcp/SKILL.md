@@ -57,6 +57,8 @@ is billed against Desearch account credits; check [current pricing](https://dese
 
 ## How It Works
 
+Check the active server’s tool list before routing. The 0.15.0 stdio catalog includes legacy tools that may be absent from newer installations. The hosted `/mcp/web` subset exposes `search-api`, `search`, `fetch` and `extract`. If a tool is missing, report the limitation. Do not change server flags, credentials or endpoints to restore it.
+
 ### 1. Establish the inputs
 
 Identify whether the request needs pages, posts, people, companies, or existing

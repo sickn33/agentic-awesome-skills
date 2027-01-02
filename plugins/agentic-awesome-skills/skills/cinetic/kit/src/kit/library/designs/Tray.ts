@@ -11,7 +11,7 @@ import type { Design } from './_shared';
 export const Tray: Design = {
   name: 'Tray',
   look: 'tactile product objects on light',
-  palette: { ground: '#DADADD', surface: '#F6F6F7', ink: '#111111', muted: '#77777C', accent: '#FF5A36', accentInk: '#FFFFFF', line: '#C9C9CE' },
+  palette: { ground: '#DADADD', surface: '#F6F6F7', ink: '#111111', muted: '#6D6D72', accent: '#FF5A36', accentInk: '#111111', line: '#C9C9CE' },
   accents: ['#151515'],
   grounds: ['light grey void #DADADD', 'white #FFFFFF stage for a ring of cards'],
   type: { sizes: { long: 0.09, mid: 0.14, short: 0.19 }, font: fonts.inter, scale: { statement: 150, heading: 32, body: 24, label: 20 }, weights: { statement: 700, heading: 600, body: 400 }, tracking: '-0.045em', display: 210, second: { font: fonts.serif, role: 'the light lead line over the heavy word' }, case: 'lower', lineHeight: 0.95 },

@@ -1,5 +1,9 @@
 # Agentic navigation results (Tier 2)
 
+Historical results from the original author. The AAS version changes the
+profiles, helper contracts and expected answers. Historical PASS entries in
+`cases.jsonl` do not attest to the revised content.
+
 Each row: a **fresh agent** was given the skill and one scenario `prompt` from
 [`cases.jsonl`](cases.jsonl), told to navigate **from SKILL.md only** (follow the documented
 routing, no blind grep), and graded on whether it reached a correct, specific answer covering the
@@ -15,6 +19,8 @@ scenario's `must_cover` points within ~2 hops.
 - Single run per scenario; no adversarial/perturbed phrasings yet.
 
 ## Results — 2026-06
+
+These historical results describe upstream cases. They predate the AAS changes to worker seeding, provider billing and mirror checks. No new agentic run is claimed.
 
 | Scenario | Verdict | Hops | Navigation path observed |
 |---|---|---|---|

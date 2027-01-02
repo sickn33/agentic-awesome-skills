@@ -7,8 +7,8 @@
 // contact shadow. One voice: Inter, statements at 510, the figures and the wordmark at 600.
 //
 // Concept: a conversation, because the model's whole job is to answer a question, and the film is one question and its
-// answer (asked in a solid input bar, answered as a live simulation that explains itself); rejected: the number (the
-// three benchmarks are proof inside the answer, not a story the brief can carry alone), one task, start to finish (the
+// answer (asked in a solid input bar, answered as a keyframed illustration that explains itself); rejected: the number (the
+// three numbers are placeholders inside the answer, not a story the brief can carry alone), one task, start to finish (the
 // concept of every other worked film)
 //
 // Devices (Lumen 2, a model; the claim: it understands, and shows you why)
@@ -19,27 +19,27 @@
 // - text arrivals: cut-on (the typed question, the wordmark's letters); a rise per word (every statement)
 // - type treatment: type said by the object: each claim of the answer sits beside the thing it names (the L vector's
 //   name at its tip, "precession." over the ring being drawn, "wins." on the impact)
-// - the light changes: the beam strikes (flash, HIT 38) | the fan pulls back | the camera rides each ray to its figure |
+// - the light changes: the beam strikes (HIT 38) | the fan pulls back | the camera rides each ray to its figure |
 //   the context ray widens into the answer (a band of light, the seam) | the camera tilts up off the fallen top, the ring stays
 // - spectacle: hero object in light, the beam splitting in the prism and the camera riding three rays, 2.9 s
 // - output-big: the three figures born at 250 px at each ray's impact, one at a time, whole, the name under each
 // - ending: the ring the stem drew stays as the world falls away, turns to the light, slides into place and closes
-//   round the version: "Lumen" cut on beside it, "Available today" under it (no URL, no separate glyph)
+//   round the version: "Lumen" cut on beside it, "Concept demo" under it (no URL, no separate glyph)
 //
 // BEATS (frames, composition tag, what the viewer sees; how it hands off)
 //  1   0-24  full-ui      the solid input bar, centred on the stage, the prism defocused far behind it; the question
 //                         types ("Why does a spinning top stay upright?"), the send button presses
 //  2  24-38  macro        the letters squash left to right into a line of light, the bar drops away; the line swings
 //                         onto the beam's path and becomes the beam                                  (HIT 38)
-//  3  38-62  object       the beam strikes the frosted prism: a flash, the fan of rose rays opens, the camera pulls back
+//  3  38-62  object       the beam strikes the frosted prism: the fan of rose rays opens, the camera pulls back
 //  4  62-130 output-big   the spray goes out; the camera rides one solid ray at a time to its impact, where a figure is
 //                         born and counts on twos: 92.4 % Math, 81.0 % Code, 1M tokens Context; each figure is cut
 //                         away on the camera's move to the next ray                                  (spectacle)
 //  5 130-146 ground       the context ray widens into a band of light; inside it the answer is already running
 //  6 146-170 statement    the glass top spinning with its L vector; "Angular momentum." under it
-//  7 170-214 macro        a whip to the stem: its tip draws a clean ring; "Gravity becomes precession." above it
+//  7 170-214 macro        a whip to the stem: its tip draws a clean ring; "Torque causes precession." above it
 //  8 214-240 object       the top tips and falls out of its ring, the camera follows; "Friction" as it tips, "wins."
-//                         on the impact (a low cut, a short shake)
+//                         on the impact (a low cut)
 //  9 240-286 lockup       the camera tilts up off the fallen top, the ring stays; the ring turns rose, slides into place and shrinks round
 //                         the "2" while "Lumen" cuts on beside it, the tip riding the ring as a dot
 //
@@ -54,7 +54,6 @@ import {
   creep,
   Cues,
   ease,
-  Flash,
   fonts,
   GLView,
   Ground,
@@ -64,7 +63,6 @@ import {
   mix,
   mixColor,
   Music,
-  shake,
   softShadow,
   softStudio,
   typingTimes,
@@ -98,8 +96,8 @@ const T = {
   hit: 38, // the beam strikes the prism (the music's main hit)
   fan: 54, // pulled back: the whole fan of rays
   nums: [66, 93, 120], // the camera, riding ray i, arrives with it at its impact: the figure is born
-  flood: 130, // the context ray widens into the page; the simulation is already running inside it
-  claims: [138, 176, 214], // "Angular momentum." / "Gravity becomes precession." / "Friction" (+ "wins." on impact)
+  flood: 130, // the context ray widens into the page; the animation is already running inside it
+  claims: [138, 176, 214], // "Angular momentum." / "Torque causes precession." / "Friction" (+ "wins." on impact)
   shotB: 170, // whip from the orbit to the macro on the stem
   widen: 196, // spin drops, the circle widens
   fall: 214,
@@ -635,10 +633,10 @@ const BandGlow: React.FC<{ c: { x: number; y: number }; ang: number; hw: number 
   );
 };
 
-// ================================================================ the answer: a live simulation, one claim per shot (three.js)
+// ================================================================ the answer: a keyframed illustration, one claim per shot (three.js)
 const L = 1.42; // the top's height (tip to stem)
 const ARROW = 1.55; // the L vector's length above the tip
-type TopWorld = { scene: THREE.Scene; prec: THREE.Group; tilt: THREE.Group; spin: THREE.Group; shaft: THREE.Mesh; head: THREE.Mesh; ring: THREE.Mesh; bloom: THREE.Mesh; shadow: (x: number, z: number, size?: number, op?: number) => void };
+type TopWorld = { profile: THREE.Vector2[]; scene: THREE.Scene; prec: THREE.Group; tilt: THREE.Group; spin: THREE.Group; shaft: THREE.Mesh; head: THREE.Mesh; ring: THREE.Mesh; bloom: THREE.Mesh; shadow: (x: number, z: number, size?: number, op?: number) => void };
 
 const topPose = (g: number) => {
   const gg = Math.min(g, T.impact);
@@ -744,7 +742,7 @@ const buildTop = (r: THREE.WebGLRenderer): TopWorld => {
   bloom.renderOrder = -2;
   scene.add(bloom);
   const shadow = studio.shadow(0, 0, 1.9);
-  return { scene, prec, tilt, spin, shaft, head, ring, bloom, shadow };
+  return { profile: pts, scene, prec, tilt, spin, shaft, head, ring, bloom, shadow };
 };
 
 const drawTop = (w: TopWorld, s: { g: number; cam: Cam }, r: THREE.WebGLRenderer, pw: number, ph: number) => {
@@ -754,6 +752,9 @@ const drawTop = (w: TopWorld, s: { g: number; cam: Cam }, r: THREE.WebGLRenderer
   const g = s.g;
   const p = topPose(g);
   w.prec.rotation.y = p.phi;
+  // Raise the tilted lathe until its lowest point meets the floor.
+  const sin = Math.sin(p.theta), cos = Math.cos(p.theta);
+  w.prec.position.y = Math.max(0, ...w.profile.map(({ x, y }) => Math.abs(x * sin) - y * cos));
   w.tilt.rotation.z = p.theta;
   w.spin.rotation.y = p.psi;
   const len = ARROW * p.arrow;
@@ -812,7 +813,7 @@ const Answer: React.FC = () => {
   const inC = f >= T.fall - 2;
   return (
     <AbsoluteFill style={{ background: PAGE }}>
-      <AbsoluteFill style={{ transform: shake(f, T.impact, 6, 8) }}>
+      <AbsoluteFill>
         <GLView id="lumen-top" build={buildTop} draw={drawTop} state={{ g: f, cam: c }} width={W} height={H} ss={1} />
         {/* the vector's name at its tip */}
         {pose.arrow > 0.3 && (
@@ -829,7 +830,7 @@ const Answer: React.FC = () => {
         {inB && (
           <Masked out={accel(f, T.fall - 9, 5, 1.6)} style={{ top: 120 }}>
             <div style={{ ...display, fontSize: 108, lineHeight: 1 }}>
-              <Words text="Gravity becomes precession." start={T.claims[1]} arrive="rise" gap={4} accent={['precession']} accentStyle={{ color: EMPH }} style={{ color: PAGE_INK }} />
+              <Words text="Torque causes precession." start={T.claims[1]} arrive="rise" gap={4} accent={['precession']} accentStyle={{ color: EMPH }} style={{ color: PAGE_INK }} />
             </div>
           </Masked>
         )}
@@ -882,7 +883,7 @@ const Lockup: React.FC = () => {
             <span style={{ transform: 'translateY(-4px)' }}>2</span>
           </div>
         )}
-        <div style={{ position: 'absolute', left: 0, width: W, top: cy + 150, textAlign: 'center', ...label, fontSize: 64, color: MUTED, opacity: f >= T.word + 14 ? 1 : 0 }}>Available today</div>
+        <div style={{ position: 'absolute', left: 0, width: W, top: cy + 150, textAlign: 'center', ...label, fontSize: 64, color: MUTED, opacity: f >= T.word + 14 ? 1 : 0 }}>Concept demo</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -925,7 +926,9 @@ export const LumenFilm: React.FC = () => {
         <Answer />
       )}
       {f >= T.iris && <Lockup />}
-      <Flash start={T.hit - 2} dur={8} color="#FFE6EA" strength={0.4} />
+      <div style={{ position: 'absolute', top: 44, left: 64, fontFamily: fonts.inter, fontSize: 34, color: PALE, padding: '10px 24px', background: OX }}>
+        {f < T.flood ? 'Fictional model · Sample data' : 'Illustration · Concept demo'}
+      </div>
       <Music src="music/wheres-hope.mp3" startFrom={7.46} volume={1} breaths={[T.hit]} breathLen={8} duck={[T.hit, T.word]} fadeOut={36} />
       <Cues cues={cues} />
     </AbsoluteFill>

@@ -260,7 +260,7 @@ loading ring around it, an avatar inside it, finally the logo built from it. Kee
 ### 3.5 One invented product carried through every feature (verb ladder)
 For a tool (an editor, a generator, a builder), invent one plausible artefact (a campaign, a store, a report) and run every
 feature on it: select it, change it, annotate it, ship it, see it in the world. Each verb section re-uses the previous
-result, so the demo is one production story with a beginning and an end. Use the client's real domain; never reuse an
+result, so the demo is one production story with a beginning and an end. Use a public domain approved for display or `example.com`; never reuse an
 artefact from someone else's film.
 
 ### 3.6 Recurring word or shape (the rhyme)
@@ -470,7 +470,7 @@ a spinner) as a hand-made accent.
 
 ## 6. Four worked structures
 
-Frames are at 30 fps. Device names refer to recipes in `motion/*.md`. These are skeletons for four of the concepts
+Frame ranges below start at the first number and exclude the second, at 30 fps. These are fictional examples. Use approved public assets or invented data. Accessibility requirements override pacing and hold rules. Device names refer to recipes in `motion/*.md`. These are skeletons for four of the concepts
 (A: map and dive, B: one sentence, C: one task, D: one object, many worlds): swap in the client's product, nouns and
 world; keep the jobs, the proportions and the joins.
 
@@ -489,12 +489,12 @@ Best for: an infrastructure or platform product with three pillars. Worlds: bloc
 | 8 | 600-700 | one-line claim; the three pillars appear along a camera move | feature map | pan reveal |
 | 9 | 700-760 | the story moves from the problem to the platform: a dive into the first pillar covers the frame | transition | dive |
 | 10 | 760-860 | **the hub**: three objects with labels, drifting | map | hub |
-| 11 | 860-1250 | dive into object 1: its interior is the chapter; real UI, flat and large, with state changes | feature 1 | hub dive |
-| 12 | 1250-1500 | snap back to the hub; dive into object 2 | feature 2 | snap zoom-out, hub dive |
-| 13 | 1500-1780 | object 3 in macro; live events stream into it | feature 3, proof | push into macro |
-| 14 | 1780-1880 | the hub reassembles; the product connects to all three; they fly to the frame edges | climax | fly to edges |
-| 15 | 1880-1940 | lockup framed by the flattened objects | lockup | cut-on letters |
-| 16 | 1940-2040 | the opening device returns as the end transition; URL decodes; music decays to silence | CTA, bookend | rhyme |
+| 11 | 860-1120 | dive into object 1: its interior is the chapter; real UI, flat and large, with state changes | feature 1 | hub dive |
+| 12 | 1120-1360 | snap back to the hub; dive into object 2 | feature 2 | snap zoom-out, hub dive |
+| 13 | 1360-1620 | object 3 in macro; live events stream into it | feature 3, proof | push into macro |
+| 14 | 1620-1725 | the hub reassembles; the product connects to all three; they fly to the frame edges | climax | fly to edges |
+| 15 | 1725-1760 | lockup framed by the flattened objects | lockup | cut-on letters |
+| 16 | 1760-1800 | the opening device returns as the end transition; URL decodes; music decays to silence | CTA, bookend | rhyme |
 
 ### B. Sentence relay (consumer spot, 15 s)
 Best for: a product whose content is pictures, places or people. Worlds: ink on white, editorial paper.
@@ -507,8 +507,8 @@ Best for: a product whose content is pictures, places or people. Worlds: ink on 
 | 4 | 75-120 | a full-bleed plate breathes out; the mark arrives mid-motion and settles | brand moment | carried entry |
 | 5 | 120-200 | the scale claim: a layout passes through the frame and leaves accelerating | feature: scale | direction carry |
 | 6 | 200-270 | the variety claim: a stream of content decelerates, cruises, then accelerates into streaks | feature: variety | speed carry |
-| 7 | 270-360 | a calm plate; three 2-word benefits, one per second | benefit | counter-zoom phrase |
-| 8 | 360-450 | lockup; it keeps growing ~5 % to the last frame | lockup | creep |
+| 7 | 270-375 | a calm plate with three two-word benefits, 35 frames each | benefit | counter-zoom phrase |
+| 8 | 375-450 | lockup; it keeps growing ~5 % to the last frame | lockup | creep |
 
 ### C. UI chain (feature launch, 45 s, with voice-over)
 Best for: an AI product with a real flow: input, processing, result, action. Worlds: product colour / dark stage / white.
@@ -517,7 +517,7 @@ Best for: an AI product with a real flow: input, processing, result, action. Wor
 |---|---|---|---|---|
 | 1 | 0-16 | a 2-3 word title snaps to full size on one frame | hook | cut inside text |
 | 2 | 16-47 | the user's starting thing, big and in perspective, rises; pulls back accelerating | setup | perspective rise, carried cut |
-| 3 | 47-150 | the same thing, flat and smaller, rewrites itself into the product; checklist rows tick | reveal | one container many identities, punch-in |
+| 3 | 47-136 | the same thing, flat and smaller, rewrites itself into the product; checklist rows tick | reveal | one container many identities, punch-in |
 | 4 | 136-182 | proof stacks up under it | proof | depth ladder |
 | 5 | 182-217 | a panel wipes up carrying the claim | claim | carrier wipe |
 | 6 | 217-320 | input: a value typed with a human cadence; a press | how 1 | realistic typing, press |
@@ -526,9 +526,9 @@ Best for: an AI product with a real flow: input, processing, result, action. Wor
 | 9 | 490-560 | options; one is chosen; it collapses into the progress element | decision | select-focus-collapse |
 | 10 | 560-790 | the result builds; a list accelerates | creation | accelerating cadence |
 | 11 | 790-1000 | the result goes live; a confirmation becomes the next action | features | bloom-morph |
-| 12 | 1000-1300 | more proof; the product proposes the next step on its own | proof, climax | notification expand |
-| 13 | 1300-1440 | tagline in giant type, one key word recoloured | tagline | giant type, colour wave |
-| 14 | 1440-1477 | the tagline's last word travels into the wordmark | lockup | closing line becomes the mark |
+| 12 | 1000-1170 | more proof; the product proposes the next step on its own | proof, climax | notification expand |
+| 13 | 1170-1290 | concise tagline, one key word recoloured | tagline | giant type, colour wave |
+| 14 | 1290-1350 | the tagline's last word travels into the wordmark | lockup | closing line becomes the mark |
 
 ### D. Hero relay (brand or agent film, 35-45 s, very few cuts)
 Best for: a personal, creative or calm product. Worlds: soft air, dark stage with glass.
@@ -543,8 +543,8 @@ Best for: a personal, creative or calm product. Worlds: soft air, dark stage wit
 | 6 | 560-700 | push into the input; the cursor lands; typing with a following camera | interaction | zoom-through, caret follow |
 | 7 | 700-860 | the action: the pressed control becomes the window for the payoff | action -> payoff | button-to-window |
 | 8 | 860-1060 | the window returns to the interface; result; an iris opens under the UI onto the world | proof | iris under UI |
-| 9 | 1060-1160 | the brand promise flies through the lens and settles | promise | type fly-through |
-| 10 | 1160-1260 | the mark draws on during its own entrance, settles, keeps shrinking | lockup | trim-path draw |
+| 9 | 1060-1185 | the brand promise flies through the lens and settles | promise | type fly-through |
+| 10 | 1185-1260 | the mark draws on during its own entrance, settles, keeps shrinking | lockup | trim-path draw |
 
 A verb-ladder film (concept 12) runs: a fast list hook (one word per full-bleed still, 12-18 f each), promise, name,
 3-4 imperative verbs on one invented artefact, a light human beat, the artefact out in the world, lockup. The explainer's
@@ -649,7 +649,7 @@ Devices (Tillroll, a bookkeeping app that matches receipts to bank lines; the cl
   stamping the line | hard cut on the drop into the matched total
 - spectacle: the dive to the detail, down to the one cent it matched, 2 s
 - output-big: the matched pair in macro, the two amounts locking together
-- integrations: one host used for real, the bank's statement in macro
+- integrations: one host used for real, a fictional bank statement in macro
 - lockup: trim-path draw along the torn edge
 ```
 

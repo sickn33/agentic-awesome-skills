@@ -13,7 +13,7 @@ The harness design is `test-harness`: what each harness makes real, the separate
 
 ## Contents
 
-- Two variables, one value to set
+- Two required test variables
 - In the dashboard
 - `globalSetup`, organization shape
 - `globalSetup`, individual shape
@@ -23,32 +23,32 @@ The harness design is `test-harness`: what each harness makes real, the separate
 - Rules that came from bugs
 - Done when
 
-## Two variables, one value to set
+## Two required test variables
 
 - **`TEST_ADMIN_EMAIL`** is a Clerk test address carrying the `+clerk_test` subaddress (`you+clerk_test@example.com`).
 - **`TEST_VERIFICATION_CODE`** is the code a development instance accepts for every such address while **Test mode** is on.
 
-There is no mailbox and no real person's account. Every further account (a second admin, one per additional role) is derived from the first address, so there is one value to set and no way to set it half-way. Neither variable is in the app's env schema; the suite checks them itself (`csp-and-variables.md § Variables`).
+There is no mailbox and no real person's account. Every further account (a second admin, one per additional role) is derived from the first address, but the verification code is a separate secret. Validate both. Neither variable is in the app's env schema; the suite checks them itself (`csp-and-variables.md § Variables`).
 
 ## In the dashboard
 
 On the **development** instance only:
 
 - ***Configure → Instance → Test mode*: on.** This is what lets an agent sign in as somebody. Change the default code (`424242`) while you are there: it is the password to every test account on the instance.
-- **Optionally, create the first `+clerk_test` user by hand** (*Users → Create user*). The suite creates it when missing, but doing it once by hand is the fastest way to see that Test mode is really on.
+- **Optionally, create the first `+clerk_test` user by hand** (*Users → Create user*). The suite creates it when missing, but account creation does not prove the verification flow. Check the setting first.
 - **Use development instances and test accounts only.** Never run an authenticated test or smoke with a real user's credentials, and never against production.
 
 ## `globalSetup`, organization shape
 
-It runs before any browser opens, and does five things:
+Before either setup, verify the approved development instance ID, test key pair, database identity and test-only namespace. Refuse missing values, non-test accounts and shared data. Keep credentials and session state out of logs, artifacts and browser traces. Require authorization for fixture writes and cleanup. Setup runs before any browser opens.
 
 1. **Fetches Clerk's testing token.** Bot protection refuses a headless browser without it.
 2. **Creates the test users** if the instance lacks them.
 3. **Creates an organization for each and lands it past Clerk's `choose-organization` task.** With *Membership required*, a session without an organization is pending, and `auth()` treats it as signed out (`organizations-and-billing.md § Organizations`).
 4. **Gives each secondary role its membership in the first admin's organization**, so the permission matrix is exercised by real members with different powers.
-5. **Deletes everything those accounts own.**
+5. **Records exact fixture IDs created by this run in a private manifest.** Refuse collisions with existing accounts unless independently verified as authorized fixtures.
 
-The teardown deletes it again. A run starts from nothing and leaves nothing, and **running it twice in a row is the check that this is true**.
+Teardown checks instance, ownership and run ID again and removes only recorded fixtures in dependency order. Verify an unrelated sentinel row survives two consecutive runs.
 
 ## `globalSetup`, individual shape
 
@@ -56,13 +56,13 @@ Proven once, `2026-10-11`, by a product on this stack. It is shorter:
 
 1. **Refuses to start** unless `TEST_ADMIN_EMAIL` carries `+clerk_test` and `TEST_VERIFICATION_CODE` and `CLERK_SECRET_KEY` are set.
 2. **Calls `clerkSetup()`** for the testing token.
-3. **Finds the test user through the Backend API** (`GET /v1/users?email_address=…`). It creates the user when missing, with `POST /v1/users`, `skip_password_requirement` and `skip_legal_checks`.
+3. **Finds the test user through the Backend API** (`GET /v1/users?email_address=…`). It creates only authorized synthetic users under the same test-only constraints, preserving required consent and security checks.
 
 There is no organization, no task to land past and no second-role membership.
 
 **It never creates the workspace row.** The app's session seam creates it on first sight, the path a real user takes.
 
-**The reset is not yet proven in this shape:** nothing the first product's suite asserted depended on rows an earlier run left. A suite whose assertions do depend on them deletes what the test account's workspace owns, in `globalSetup` and in the teardown, as above.
+**The reset is not yet proven in this shape:** nothing the first product's suite asserted depended on rows an earlier run left. Use the same manifest and ownership checks as above.
 
 ## Signing in
 
@@ -77,7 +77,7 @@ There is no organization, no task to land past and no second-role membership.
 
 ## Signing in for screen captures
 
-**A sign-in token gets a capture crawl into a development test account.** With that instance's secret key, call Clerk's Backend API `POST /v1/sign_in_tokens` with the test user's `user_id`, then open the app's sign-in URL with `?__clerk_ticket=<token>` in Playwright. Run it after `globalSetup`, with the testing token `clerkSetup()` fetched (bot protection refuses the headless browser without it), and as a test user `globalSetup` has already landed past `choose-organization` in the organization shape: a headless crawl cannot finish that task, so a session still pending means setup didn't run, and the crawl stops rather than capturing Clerk's screen. Wait for Clerk to load before capturing. The token is a credential: keep it out of the chat, the walkthrough's handoff and commits. This complements the testing token and test accounts above; the authenticated suite still exercises `<SignIn />`. (`2026-11-04`, observed on an evals product: this signed-in capture path enabled the newcomer walkthrough of every route and dialog.)
+Use the suite's normal development UI sign-in and a synthetic user. Finish any pending task first. Capture only approved fixture pages after the sign-in flow has left the URL and the client has loaded. Disable traces and redact screenshots. Never put tokens into URLs or publish authenticated storage state.
 
 ## Locators
 
@@ -100,7 +100,7 @@ There is no organization, no task to land past and no second-role membership.
   - The user is fine (verified, unlocked) and the keys are fine.
   - `clerkSetup()` still returns a testing token. That token is bot protection, not test mode, so forcing it onto the requests changes nothing.
   - (`2026-09-03`, running the app after a key rotation.)
-- **Run the authenticated suite and the visual suite one at a time.** They share one set of test accounts, and each resets what those accounts own, so one wipes the other's fixtures mid-run (`test-harness`).
+- **Run the authenticated suite and the visual suite one at a time.** They share one set of test accounts, and both manipulate overlapping fixtures, so one wipes the other's fixtures mid-run (`test-harness`).
 - **Never create a real charge.** Browser tests use development sessions and seed data directly. A paid tier is checked by hand once, with the test card (`organizations-and-billing.md § Billing`).
 
 ## Done when

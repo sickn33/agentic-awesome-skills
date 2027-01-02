@@ -15,55 +15,38 @@
 //   --voice (starfish id), --speed, --lang, --list.
 // Requires: $HEYGEN_API_KEY / OAuth ~/.hyperframes credentials and ffmpeg for .wav output.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { heygenAuthHeaders, heygenJSON, loadEnvFromDir } from "./lib/heygen.mjs";
+import { parseArgs } from "node:util";
+import { privateFile, storeFile } from "../../scripts/lib/local-path.mjs";
+import { mkdirSync, readFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { heygenAuthHeaders, heygenJSON } from "./lib/heygen.mjs";
 import { ffprobeDuration, resolveVoiceId, synthesizeOne, withWordIds } from "./lib/tts.mjs";
 
-const argv = process.argv.slice(2);
-function flag(name, def) {
-  const i = argv.indexOf(`--${name}`);
-  if (i < 0) return def;
-  if (i + 1 >= argv.length) return true;
-  const v = argv[i + 1];
-  return v.startsWith("--") ? true : v;
-}
-const die = (m) => {
-  console.error(`✗ heygen-tts: ${m}`);
+const { positionals, values, tokens } = parseArgs({
+  allowPositionals: true, tokens: true,
+  options: {
+    output: { type: "string", short: "o" }, words: { type: "string" },
+    voice: { type: "string" }, lang: { type: "string", default: "en" },
+    speed: { type: "string", default: "1" }, list: { type: "boolean" },
+  },
+});
+function die(message) {
+  console.error(message);
   process.exit(1);
-};
-
-// First arg that isn't a flag or the -o value is the text / .txt path.
-const positional = (() => {
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a.startsWith("--")) {
-      const next = argv[i + 1];
-      if (next && !next.startsWith("--")) i++;
-      continue;
-    }
-    if (a === "-o") {
-      i++;
-      continue;
-    }
-    return a;
-  }
-  return null;
-})();
-
-const output = resolve(
-  (typeof flag("output") === "string" && flag("output")) ||
-    (argv.includes("-o") && argv[argv.indexOf("-o") + 1]) ||
-    "narration.wav",
-);
-const wordsPath = typeof flag("words") === "string" ? resolve(flag("words")) : null;
-const userVoice = typeof flag("voice") === "string" ? flag("voice") : null;
-const speedRaw = typeof flag("speed") === "string" ? Number(flag("speed")) : 1.0;
-const speed = isFinite(speedRaw) && speedRaw > 0 ? speedRaw : 1.0;
-const lang = typeof flag("lang") === "string" ? flag("lang") : "en";
-const listOnly = flag("list") === true;
-
-loadEnvFromDir(process.cwd());
+}
+const flags = tokens.filter((token) => token.kind === "option").map((token) => token.name);
+if (new Set(flags).size !== flags.length || positionals.length !== (values.list ? 0 : 1))
+  die("Use one input and no duplicate flags, or --list alone.");
+const [positional] = positionals;
+const { voice: userVoice, lang, list: listOnly } = values;
+const speed = Number(values.speed);
+if (!(speed > 0 && speed <= 3) || !/^[a-z]{2,3}(-[A-Za-z]{2,8})?$/.test(lang))
+  die("Invalid speed or language");
+const output = listOnly ? null : privateFile(values.output ?? "narration.wav", { fresh: true });
+const wordsPath = values.words ? privateFile(values.words, { fresh: true }) : null;
+if (!listOnly && (!/\.(wav|mp3)$/.test(output) || (wordsPath && !/\.json$/.test(wordsPath))))
+  die("Choose a fresh .wav or .mp3 and an optional .json file");
+if (listOnly && flags.length !== 1) die("Use --list alone");
 let authHeaders;
 try {
   authHeaders = heygenAuthHeaders();
@@ -85,10 +68,10 @@ if (listOnly) {
 // ---------- resolve text + voice ----------
 if (!positional) die("no text given. Pass a string or a .txt path, or use --list.");
 const text =
-  positional.endsWith(".txt") && existsSync(resolve(positional))
-    ? readFileSync(resolve(positional), "utf8").trim()
+  /\.txt$/i.test(positional)
+    ? readFileSync(privateFile(positional, { max: 65536 }), "utf8").trim()
     : positional;
-if (!text) die("input text is empty");
+if (!text.trim() || text.length > 5000) die("Expected 1 to 5000 characters");
 
 const voiceId = await resolveVoiceId({ provider: "heygen", userVoice, lang });
 if (!userVoice) console.error(`· using voice ${voiceId}`);
@@ -103,20 +86,22 @@ const { ok, words, error } = await synthesizeOne({
   wavAbs: output,
   hyperframesDir: process.cwd(),
 });
-// HeyGen's own refusal, verbatim: a caller shows it or acts on it (a deleted voice, a limit).
+// Keep provider error bodies out of logs.
 if (!ok) die(error ?? "synthesis failed (HeyGen request/transcode error)");
 
 let wordCount = 0;
 if (wordsPath) {
   if (words && words.length) {
     mkdirSync(dirname(wordsPath), { recursive: true });
-    writeFileSync(wordsPath, JSON.stringify(withWordIds(words), null, 2));
+    storeFile(wordsPath, JSON.stringify(withWordIds(words), null, 2));
     wordCount = words.length;
   } else {
-    console.error("⚠ no word_timestamps in response — run `hyperframes transcribe` instead");
+    process.exitCode = 1;
+    console.error("Audio saved without requested word timings. Check before any retry.");
   }
 }
 
 const dur = ffprobeDuration(output);
-const durStr = isFinite(dur) ? ` (${dur.toFixed(2)}s)` : "";
+if (!Number.isFinite(dur) || dur <= 0) die("Could not verify the saved speech");
+const durStr = ` (${dur.toFixed(2)}s)`;
 console.log(`✓ ${output}${durStr}${wordCount ? ` · ${wordsPath} (${wordCount} words)` : ""}`);

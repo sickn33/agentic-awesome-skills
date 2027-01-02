@@ -8,6 +8,13 @@ the canonical capability catalog.
 
 ## Permission and scope
 
+- Before any registry or model retrieval, confirm provenance, version, rights,
+  cost and separate download approval. Review imported code in isolation.
+- For privacy redaction, opaque masking must survive every frame of a
+  flattened export. Check audio, captions, metadata, thumbnails and frames
+  independently and exclude originals, proxies, layers and reversible filters
+  from delivery. Never promise redaction from blur or pixelation alone.
+
 - An explicit request such as "polish this", "make it look better", or "make it
   fit the topic" delegates a conservative treatment. Apply it, verify it, and
   report what changed.
@@ -164,8 +171,8 @@ drops frames. Do not impose or claim a universal hard cap from one machine.
    ```
    A selector that matches several images or videos patches every match, each
    merged into its own current grading (the JSON reports `count` and each
-   target); run `--clear` first for an identical look, or add
-   `--selector-index` to patch only one.
+   target). Preview a specific `--selector-index` before applying.
+   Never clear existing edits unless their removal is explicitly authorized.
    For a temporal reveal, use the focused capability result's `animation`
    contract. If it is `null`, the capability is static. Author the starting CSS
    property inline on the real media element and return temporary treatment

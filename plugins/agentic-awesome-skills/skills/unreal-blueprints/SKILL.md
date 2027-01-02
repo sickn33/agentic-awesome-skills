@@ -1,23 +1,23 @@
 ---
 name: "unreal-blueprints"
-description: "Unreal Engine 5 (UE 5.8) Blueprint visual scripting: Blueprint Classes vs the Level Blueprint, Event Graph, and Cast, Interfaces and Event Dispatchers."
+description: "Unreal Engine 5 (5.8 examples with 5.9 notes) Blueprint visual scripting: Blueprint Classes vs the Level Blueprint, Event Graph, and Cast, Interfaces and Event Dispatchers."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-blueprints/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-blueprints/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Unreal Blueprints
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-blueprints/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-blueprints). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-blueprints/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-blueprints). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Structure UE5 gameplay in Blueprints: put logic in the right graph, expose data cleanly, and
-connect Blueprints without a web of hard references. Targets **UE 5.8**.
+connect Blueprints without a web of hard references. Targets **UE 5.9**.
 
 ## When to use
 
@@ -34,11 +34,10 @@ connect Blueprints without a web of hard references. Targets **UE 5.8**.
 
 1. **Read the project.** Check `EngineAssociation` in the `.uproject`, and whether a `Source/`
    folder exists (C++ base classes may already provide what the Blueprint needs). Blueprints are
-   binary `.uasset` files: you cannot edit or grep them as text. Default: write the change as an
-   exact node-by-node recipe the user applies, and verify it with the checks below. Escape
-   hatches: Epic's `unreal-mcp` skill can create and edit graphs in a running editor, and the
-   UE 5.9 Preview (not for production projects) adds Python and Editor Utility functions that
-   edit Blueprints from scripts.
+   binary `.uasset` files. Use an available editor connection, such as Epic’s
+   `unreal-mcp`, for operations it supports. Inspect the existing graph, make
+   the smallest change and run Compile and PIE. If no editor tools can apply the
+   change, supply a precise node-by-node recipe and state which checks are pending.
 2. **Pick the container.** Reusable behavior goes in a Blueprint Class (Actor, Pawn, Character
    or Actor Component). The Level Blueprint is only for one-off level scripting, because
    nothing else can reach it.
