@@ -9,6 +9,17 @@ assert.equal(schedule(state, []).next.action, 'verify');
 state.attempts = [{ results: [{ pr: 1, headSha: 'x', reviewAttested: true }] }];
 assert.equal(schedule(state, [p(1, 'clean')]).next.action, 'intake', 'stale review cannot schedule merge');
 const { prepareBatch } = require('../merge_batch.cjs');
+const draftPlan = schedule(state, [p(1, 'dirty', { draft: true })]);
+assert.equal(draftPlan.next.action, 'defer');
+assert.match(draftPlan.next.reason, /Leave the draft untouched/);
+assert.equal(draftPlan.continueIndependentWork, false);
+let approvalAttempted = false;
+const [draft] = prepareBatch('/fixture', 'sickn33/agentic-awesome-skills', [1], {}, {
+  load: () => ({ state: 'OPEN', isDraft: true, headRefOid: '1'.repeat(40) }),
+  approve: () => { approvalAttempted = true; throw Error('policy blocked'); },
+});
+assert.equal(draft.failureCode, 'DRAFT_PR');
+assert.equal(approvalAttempted, false);
 const blocked = prepareBatch('/fixture', 'sickn33/agentic-awesome-skills', [1], {}, {
   load: () => ({ state: 'OPEN', headRefOid: '1'.repeat(40) }),
   approve: () => { throw Error('content repair needed'); },

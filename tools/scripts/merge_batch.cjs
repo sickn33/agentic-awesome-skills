@@ -828,8 +828,12 @@ function assertUnchangedTuple(prDetails, expected, phase, prNumber) {
   return actual;
 }
 
-function assertSubmissionReady(records, details) {
+function assertNotDraft(details) {
   if (details.isDraft) throw failure("DRAFT_PR", "Draft PRs cannot merge. Preserve draft status and continue independent work.");
+}
+
+function assertSubmissionReady(records, details) {
+  assertNotDraft(details);
   const admission = evaluateAdmission(records, details.body);
   if (admission.blocking) throw failure("SUBMISSION_INCOMPLETE", admissionMessage(admission));
   return admission;
@@ -1446,6 +1450,7 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
 
   console.log(`[merge-batch] PR #${prNumber}: ${prDetails.title}`);
 
+  assertNotDraft(prDetails);
   if (mergeableIsConflict(prDetails)) {
     throw new Error(`PR #${prNumber} is in conflict state; resolve conflicts on the PR branch before merging.`);
   }
@@ -1556,7 +1561,7 @@ function continueForkApproval(projectRoot, repoSlug, prNumber, details, options)
       typeof details.body !== "string" || tuple.baseOid !== options.evaluatorOid)
     throw failure("PR_CHANGED", `PR #${prNumber} no longer matches the protected main approval context`);
   assertPendingPullRequest(details, options.expectedApproval || tuple, prNumber);
-  if (details.isDraft) throw failure("DRAFT_PR", "Draft PRs cannot enter approval continuation.");
+  assertNotDraft(details);
 
   const approval = approveActionRequiredRuns(projectRoot, repoSlug, details, {
     ...options,
@@ -1582,6 +1587,7 @@ function prepareBatch(projectRoot, repoSlug, prNumbers, options, dependencies = 
       try {
       details = load(projectRoot, repoSlug, prNumber);
       if(details.state!=="OPEN") throw failure("PR_NOT_OPEN", `PR #${prNumber} is ${details.state || "unknown"}; intake requires an OPEN PR before analysis or review.`);
+      assertNotDraft(details);
       if (mergeableIsConflict(details)) throw new Error(`PR #${prNumber} has conflicts`);
       if (String(details.mergeStateStatus).toUpperCase() === "BEHIND") throw new Error(`PR #${prNumber} is BEHIND main; align the observed head once before checks`);
       const approval = approve(projectRoot, repoSlug, details, {
