@@ -683,8 +683,9 @@ async function runToolRequest(env, runtime, body, profile, catalog, { smoke, aud
   if (result === null) return new Response(null, { status: 202 });
   // Stateless requests without a handle use a fresh runtime on every call.
   // Never suggest that a successful standalone inspection enables export.
-  if (complete && result.result?.structuredContent?.ok &&
-      ["compose_stack", "inspect_stack"].includes(body.params?.name)) {
+  if (product && complete && body.method === "tools/call" && result.result?.structuredContent?.ok &&
+      (body.params.name === "compose_stack" ||
+        (body.params.name === "inspect_stack" && result.result.structuredContent.status === "valid"))) {
     const inspect = body.params.name === "compose_stack"
       ? "Pass the unchanged manifest object to inspect_stack. " : "";
     result.result = withPayload(result.result, {

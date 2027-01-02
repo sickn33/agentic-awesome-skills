@@ -347,6 +347,7 @@ test("remote session reads canonical content, composes and validates with compil
     x.data.result.structuredContent?.manifest ??
     JSON.parse(x.data.result.content[0].text).manifest;
   assert.ok(manifest);
+  assert.doesNotMatch(x.data.result.structuredContent?.nextStep ?? "", /selectionHandle|startSelection/);
   x = await call("tools/call", {
     name: "inspect_stack",
     arguments: { manifest },
@@ -2189,7 +2190,7 @@ test("hosted relevance IDs page independently of catalog order with no extra rea
   }
 });
 
-test("full endpoint recovers from malformed calls and counts only bounded private reasons", { skip: !strictReadIds }, async () => {
+test("full endpoint excludes recognized smoke errors and counts malformed handles", async () => {
   const isolated = bindWorker({ ASSETS: env.ASSETS });
   const options = { path: "/mcp/full", env: isolated };
   const call = (name, args, smoke = false) => modern("tools/call", { name, arguments: args }, {
@@ -2210,15 +2211,27 @@ test("full endpoint recovers from malformed calls and counts only bounded privat
   isolated.ASSETS = env.ASSETS;
   assert.deepEqual(failures(), []);
   assert.equal((await call("get_skill", badHandle)).data.error.code, -32602);
-  const expected = { AAS_T1_F_RPC_32602: 1 };
+  assert.deepEqual(failures().map(row => [row.code, row.calls]), [["AAS_T1_F_RPC_32602", 1]]);
+});
+
+test("full endpoint recovers from malformed calls and counts only bounded private reasons", { skip: !strictReadIds }, async () => {
+  const isolated = bindWorker({ ASSETS: env.ASSETS });
+  const options = { path: "/mcp/full", env: isolated };
+  const call = (name, args) => modern("tools/call", { name, arguments: args }, options);
+  const failures = () => isolated.GUARD.get("quota").sql.exec(
+    "SELECT code, sum(calls) AS calls FROM daily_tools WHERE outcome IN ('error','http-error') GROUP BY code",
+  ).toArray();
+  const expected = {};
   async function rejected(name, args, code, reason) {
     const { data } = await call(name, args);
     assert.equal(data.result.isError, true);
     assert.equal(data.result.structuredContent.code, code);
     assert.doesNotMatch(JSON.stringify(data), /private-canary|AAS_T1_|__/);
-    expected["AAS_T1_F_" + code + "__" + reason] = 1;
+    const key = "AAS_T1_F_" + code + "__" + reason;
+    expected[key] = (expected[key] ?? 0) + 1;
   }
   await rejected("get_skill", { id: "private-canary/" }, "AAS_INPUT_SKILL_ID_INVALID", "FORMAT");
+  await rejected("compare_skills", { ids: ["python-pro", "private-canary/"] }, "AAS_INPUT_SKILL_ID_INVALID", "FORMAT");
   await rejected("get_skill", {}, "AAS_INPUT_SKILL_ID_INVALID", "TYPE");
   await rejected("read_skill_file", { id: "python-pro", path: "../private-canary" }, "AAS_SKILL_FILE_PATH_INVALID", "FORMAT");
   const list = successfulPayload(await call("list_skill_files", { id: "python-pro" }));

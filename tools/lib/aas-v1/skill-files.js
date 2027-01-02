@@ -16,7 +16,11 @@ function fail(code) {
 
 // Each segment is nonempty and cannot be "." or "..". Publish the same
 // expression in tools/list so clients can reject bad paths before a call.
-const SKILL_FILE_PATTERN = /^(?:(?!\.{1,2}(?:\/|$))[^\/\\\u0000-\u001f\u007f:%]+\/)*(?!\.{1,2}$)[^\/\\\u0000-\u001f\u007f:%]+$/u;
+// No lookaround. A segment begins with a non-dot, a dot and a non-dot,
+// or two dots and any allowed third character. RE2 also accepts hex escapes.
+const SEGMENT = String.raw`(?:[^./\\\x00-\x1f\x7f:%]|[.][^./\\\x00-\x1f\x7f:%]|[.][.][^/\\\x00-\x1f\x7f:%])[^/\\\x00-\x1f\x7f:%]*`;
+const SKILL_FILE_PATTERN_SOURCE = "^(?:" + SEGMENT + "/)*" + SEGMENT + "$";
+const SKILL_FILE_PATTERN = new RegExp(SKILL_FILE_PATTERN_SOURCE, "u");
 
 function validateSkillFilePath(value) {
   const code = "AAS_SKILL_FILE_PATH_INVALID";
@@ -137,4 +141,4 @@ function readSkillFile(catalog, root, input = {}) {
   return { authority: "untrusted", notice: NOTICE, skillId: skill.id, ...file, text };
 }
 
-module.exports = { SKILL_FILE_PATTERN, MAX_READ_BYTES, validateSkillFilePath, readSkillFileBytes, readInventoryFile, listSkillFiles, readSkillFile };
+module.exports = { SKILL_FILE_PATTERN_SOURCE, MAX_READ_BYTES, validateSkillFilePath, readSkillFileBytes, readInventoryFile, listSkillFiles, readSkillFile };

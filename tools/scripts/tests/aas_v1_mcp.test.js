@@ -526,6 +526,7 @@ test("search, get, resource read, explicit composition, inspection, and unavaila
   });
   assert.equal(diff.result.isError, true);
   assert.equal(diff.result.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
+  assert.match(diff.result.structuredContent.nextStep, /verified catalog/);
 });
 
 test("diff_stack checks the resolved source identity and selection, preserving real removals", async () => {
@@ -558,6 +559,7 @@ test("diff_stack checks the resolved source identity and selection, preserving r
       const result = await diff({ ...manifest, ...changes }, destination);
       assert.equal(result.isError, true, code);
       assert.equal(result.structuredContent.code, code);
+      if (code === "AAS_STACK_CATALOG_MISMATCH") assert.match(result.structuredContent.nextStep, /Recompose/);
     }
   }
 });
@@ -678,6 +680,14 @@ test("MCP exports server-owned selection trace and structurally inspects its can
     params: { name: "export_selection_evidence", arguments: { manifestDigest, project, dimensions, capabilities } },
   });
   assert.deepEqual(evidence, originalExport.result.structuredContent.evidence);
+  const exportProject = project => server.handle({
+    jsonrpc: "2.0", id: 211, method: "tools/call",
+    params: { name: "export_selection_evidence", arguments: { manifestDigest, project, dimensions, capabilities } },
+  });
+  assert.deepEqual((await exportProject(projectDescriptor)).result.structuredContent.evidence, evidence);
+  const mismatch = (await exportProject({ ...project, fingerprint: core.sha256("wrong") })).result.structuredContent;
+  assert.equal(mismatch.code, "AAS_SELECTION_EVIDENCE_INVALID");
+  assert.match(mismatch.nextStep, /details.issues/);
 
   await restored.handle({
     jsonrpc: "2.0", id: 210, method: "tools/call",
@@ -1280,12 +1290,14 @@ test("replaying an identical composition preserves inspection only for that sess
   restored.restoreState(server.exportState());
   const retry = await call(restored, "compose_stack", args);
   assert.equal(retry.manifestDigest, manifestDigest);
+  assert.match(retry.nextStep, /Already inspected/);
   assert.equal(restored.manifestSessions.get(manifestDigest).inspected, true);
   const changed = await call(restored, "compose_stack", { ...args, name: "different" });
   for (const [target, digest] of [[restored, changed.manifestDigest], [await initializedServer(), manifestDigest]]) {
     const failure = await call(target, "export_selection_evidence", { manifestDigest: digest });
     assert.equal(failure.code, "AAS_EVIDENCE_MANIFEST_SESSION_MISSING");
     assert.match(failure.nextStep, /inspect_stack/);
+    assert.equal(failure.nextStep.includes("compose_stack"), target !== restored);
   }
 });
 
@@ -1304,6 +1316,14 @@ test("tools/list agrees with the runtime on exact skill IDs and bundle paths", a
       jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_skill", arguments: { id } },
     });
     assert.equal(result.structuredContent.code !== "AAS_INPUT_SKILL_ID_INVALID", expected);
+  }
+  // Client regex engines such as Go regexp reject lookaround and JS Unicode escapes.
+  assert.doesNotMatch(fields("read_skill_file").path.pattern, /\(\?[!=<]|\\u/);
+  for (const name of ["compose_stack", "list_skill_files", "read_skill_file"]) {
+    const args = name === "compose_stack" ? { profile: { goals: ["test"] }, skillIds: ["a/b"] }
+      : { id: "a/b", ...(name === "read_skill_file" && { path: "SKILL.md" }) };
+    const response = await server.handle({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: args } });
+    assert.equal(response.result.structuredContent.code, "AAS_INPUT_SKILL_ID_INVALID");
   }
   const check = ajv.compile(fields("read_skill_file").path);
   const { validateSkillFilePath } = require("../../lib/aas-v1/skill-files");

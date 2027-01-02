@@ -5,7 +5,7 @@ const core = require("..");
 const { validateManifest } = require("../stack");
 const { validateManifestCatalog } = require("../stack/catalog");
 const { sanitizeValidationDetails } = require("../schema-validator");
-const { SKILL_FILE_PATTERN, MAX_READ_BYTES, listSkillFiles, readSkillFile, readSkillFileBytes } = require("../skill-files");
+const { SKILL_FILE_PATTERN_SOURCE, MAX_READ_BYTES, listSkillFiles, readSkillFile, readSkillFileBytes } = require("../skill-files");
 const { SKILL_ID_PATTERN, normalizeSearchInput, validateSearchCursor, validationError, skillAvailability } = require("../search");
 
 const TOOL_NAMES = Object.freeze([
@@ -298,7 +298,7 @@ const TOOL_DEFINITIONS = Object.freeze([
       properties: {
         id: SKILL_ID_SCHEMA,
         path: {
-          type: "string", minLength: 1, maxLength: 512, pattern: SKILL_FILE_PATTERN.source,
+          type: "string", minLength: 1, maxLength: 512, pattern: SKILL_FILE_PATTERN_SOURCE,
           description: "Copy path from list_skill_files for this id, relative to the bundle. Use at most 512 UTF-16 code units.",
         },
       },
@@ -1040,7 +1040,9 @@ class McpServer {
           manifest: JSON.parse(core.canonicalJson(payload.manifest)),
           inspected,
         });
-        payload.nextStep = "Pass the unchanged manifest object to inspect_stack in this session. Keep manifestDigest for evidence export.";
+        payload.nextStep = inspected
+          ? "Already inspected in this session. Reuse manifestDigest for evidence export."
+          : "Pass the unchanged manifest object to inspect_stack in this session. Keep manifestDigest for evidence export.";
         while (this.manifestSessions.size > MAX_SESSION_MANIFESTS) {
           this.manifestSessions.delete(this.manifestSessions.keys().next().value);
         }

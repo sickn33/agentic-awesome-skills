@@ -21,12 +21,12 @@ function failureClass(status) {
 
 function utcDate(day, dt) {
   // Early snapshots only carried dt. Reject rollover and conflicting dates.
-  const millis = day === undefined && typeof dt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dt)
+  const millis = day == null && typeof dt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dt)
     ? Date.parse(dt) : Number.isSafeInteger(day) ? day * 86400000 : NaN;
-  if (!Number.isFinite(millis) || Math.abs(millis) > 8640000000000000)
+  if (!Number.isFinite(millis) || millis < Date.parse("0000-01-01") || millis > Date.parse("9999-12-31"))
     throw new Error("Missing or invalid UTC day");
   const date = new Date(millis).toISOString().slice(0, 10);
-  if (dt !== undefined && date !== dt) throw new Error("Inconsistent UTC date");
+  if (dt != null && date !== dt) throw new Error("Inconsistent UTC date");
   return date;
 }
 

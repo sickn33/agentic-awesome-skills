@@ -17,8 +17,8 @@ const topicHashes = [
 ];
 
 const strictReadHashes = [
-  "8b69ccdfbffb93f9a6ee39386d1b95bea98889c0ad150ba296ddab4c7c995658",
-  "0ae7b752adf5c55ae542b8f75d234b2b6724ec4f779d110ec4e4b192575b2278",
+  "38ea04ee9f4134e77d7c3bbb7ee624f3ae716795813ff34c15ebf8640836a6ac",
+  "ff853f85a47e5152e5eef22bfccd5a0a036fea3209ffcec8f2827149d9a4449a",
 ];
 
 function assertToolContract(tools, product = false) {

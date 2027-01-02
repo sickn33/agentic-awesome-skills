@@ -41,5 +41,8 @@ test("UTC date-only snapshots agree with day numbers and reject conflicting date
   assert.deepEqual(summarize([{ ...day, ...date }]), summarize([day]));
   assert.throws(() => summarize([{ ...date, day: 20818 }]), /Inconsistent/);
   assert.throws(() => summarize([{ ...date, dt: "2026-02-30" }]), /Inconsistent/);
+  assert.deepEqual(summarize([{ ...day, dt: null }]), summarize([{ ...date, day: null }]));
+  for (const value of [-719529, 2932897, null])
+    assert.throws(() => summarize([{ ...day, day: value }]), /UTC day/);
   assert.throws(() => summarize([aggregate]), /UTC day/);
 });
