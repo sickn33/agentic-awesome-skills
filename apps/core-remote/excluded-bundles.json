@@ -943,10 +943,6 @@
     "fingerprint": "sha256-b9f7999465ee6b0ec5d7077ce34a0fe448126fa24ca9b182e5faae3d949f47bc",
     "reason": "The platform snapshots include Apple interface documentation excluded by the supplied license."
   },
-  "hig-technologies": {
-    "fingerprint": "sha256-02f51cd9c5dccc63f63fab70b25786c22bb18cae5661f157768559a28f067578",
-    "reason": "VoiceOver, Wallet and other technology references contain Apple HIG material excluded by the supplied MIT license."
-  },
   "honest-link-outreach": {
     "fingerprint": "sha256-0267790142b8cc8b2f5243cb2b83abc5b2ffc9cd4ee44d2cbc2a2f40ab30d488",
     "reason": "The backlink pitches offer fees and indirect link exchanges, collect guessed editor addresses and send low-yield campaigns toward a paid placement checkout despite the opening restrictions."
@@ -1388,7 +1384,7 @@
     "reason": "The quant command uploads indicator scripts, and the pairs and hedge references model positions, futures and option protection. Keep this trading workflow out of public Core for minors."
   },
   "longbridge-research": {
-    "fingerprint": "sha256-540c284faf512127cc03a4a1310545158b2356b1cc05582b8ba9a86c96ffb43d",
+    "fingerprint": "sha256-a6bd1899408dc62c6dc8ab99814ada0b77bd03270d47bcb16b78affd47fdb258",
     "reason": "Optional portfolio and position queries expose private financial data, and the guide covers retirement planning, equity screens and DeFi yield comparisons for adults."
   },
   "loopling": {
