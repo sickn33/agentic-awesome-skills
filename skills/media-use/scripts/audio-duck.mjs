@@ -102,7 +102,7 @@ function run() {
   }
 
   console.log(`<!-- auto-duck: ${target} under narration; add to its <audio> element -->`);
-  console.log(`data-automation='${JSON.stringify(lane)}'`);
+  console.log(`data-automation="${JSON.stringify(lane).replaceAll('"', "&quot;")}"`);
 }
 
 function readTargetAttrs(composition, target) {
