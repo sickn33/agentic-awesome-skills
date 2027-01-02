@@ -65,10 +65,10 @@ external rendezvous server with the *same* job id.
 # single node, 4 GPUs — self-contained, no addr/port to manage
 torchrun --standalone --nnodes=1 --nproc-per-node=4 train.py
 
-# multi-node: IDENTICAL command on every node; only env-derived node-rank differs
+# multi-node: same command on authorized nodes on a private, isolated network
 torchrun --nnodes=2 --nproc-per-node=8 \
-         --rdzv-id=$JOB_ID --rdzv-backend=c10d \
-         --rdzv-endpoint=$HEAD_IP:29400 train.py
+         --rdzv-id="${JOB_ID:?}" --rdzv-backend=c10d \
+         --rdzv-endpoint="${HEAD_IP:?}:29400" train.py
 ```
 `c10d` is the recommended backend (no etcd dependency). `--nnodes=1:4` enables elastic scaling. The
 inter-node wire health (NIC pinning, fabric-manager, timeout) is `references/multinode.md`.
@@ -96,10 +96,11 @@ first job holds ([pytorch#85604](https://github.com/pytorch/pytorch/issues/85604
 
 **Fix**: give each co-located job a unique port **and** disjoint GPUs:
 ```bash
-CUDA_VISIBLE_DEVICES=0,1 torchrun --standalone --nproc-per-node=2 --master-port=29500 train.py &
-CUDA_VISIBLE_DEVICES=2,3 torchrun --standalone --nproc-per-node=2 --master-port=29600 train.py &
+# Separate supervised shells, one per job. Each requests a free port.
+CUDA_VISIBLE_DEVICES=0,1 torchrun --rdzv-backend=c10d --rdzv-endpoint=localhost:0 --nproc-per-node=2 train.py
+CUDA_VISIBLE_DEVICES=2,3 torchrun --rdzv-backend=c10d --rdzv-endpoint=localhost:0 --nproc-per-node=2 train.py
 ```
-Or use `--rdzv-endpoint=localhost:0` to let torchrun pick a free port. Fanning cells across instances
+Fanning cells across instances
 instead of one box → `references/parallel_ablation.md`.
 
 ### D5 — HF Accelerate: `accelerate launch` reads a config, not torchrun flags
@@ -174,13 +175,19 @@ filter, or a `IterableDataset` can leave counts uneven — the short rank stops 
 **Fix**:
 - Use `DistributedSampler` (it equalizes by default) and set the **same** `drop_last` on every rank.
 - Truly uneven inputs (variable-length, can't pad): wrap the loop in the **Join** context manager —
-  `from torch.distributed.algorithms.join import Join; with Join([model]): for batch in loader: ...`
-  — which mirrors the missing ranks' collectives so finished ranks don't deadlock
+  ```python
+  from torch.distributed.algorithms.join import Join
+  with Join([model]):
+      for batch in loader:
+          train_step(model, batch)
+  ```
+  Join shadows collectives from supported participants. With extra collectives
+  such as SyncBatchNorm use `throw_on_early_termination=True` and handle termination together
   ([Join tutorial](https://docs.pytorch.org/tutorials/advanced/generic_join.html)).
 - Always call `sampler.set_epoch(epoch)` each epoch, or every epoch sees the identical shuffle (a
   silent correctness bug — **verifying-dl-experiments** **REQUIRED**).
 
-### D10 — BatchNorm stats diverge across ranks; buffers aren't synced
+### D10 — Broadcasting buffers leaves BatchNorm batch statistics local
 
 **Symptom**: DDP converges worse than single-GPU at the same effective batch, or eval is unstable —
 each rank computed BN statistics on only its local shard.
@@ -198,12 +205,12 @@ BN layer (cost), but BN stats become global. (Whether the metric *needs* SyncBN 
 **Symptom**: moving from 1→8 GPUs makes training diverge or plateau; loss curve is shaped differently
 even with "the same config."
 
-**Root cause**: DDP keeps per-GPU batch size, so **effective batch = per_gpu_batch × world_size**. The
+**Root cause**: DDP keeps per-GPU batch size, so for equal full batches and synchronized steps, **effective batch = per_gpu_batch × world_size × accumulation_steps**. The
 LR tuned for the 1-GPU batch is now mismatched (commonly under-scaled). This is the single most common
 silent multi-GPU regression.
 
-**Fix**: scale LR with effective batch (linear-scaling rule as a baseline, with warmup) and record
-`world_size`, per-GPU batch, and effective batch in the run manifest. **This changes the science** —
+**Fix**: test LR changes only if the effective batch changes (linear-scaling rule as a baseline, with warmup) and record
+`world_size`, per-GPU batch, accumulation, and effective batch in the run manifest. **This changes the science** —
 declare it; comparing a 1-GPU baseline to an 8-GPU run with unscaled LR is not a clean datapoint
 (**verifying-dl-experiments** **REQUIRED**).
 

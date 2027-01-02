@@ -1851,6 +1851,10 @@
     "fingerprint": "sha256-f650377abb0e5123f01faed232ef007e0886fc764d90bc7b36d499973fbb2f1e",
     "reason": "Production migration, rollout, DNS, publishing and rollback steps change shared infrastructure and require release-owner privileges."
   },
+  "remote-gpu-trainer": {
+    "fingerprint": "sha256-5f58d03cfe47156b8c8773143239d8a3b618a3b70479a2e1ec67c8245babb459",
+    "reason": "The training workflow still requires paid GPU rentals, privileged SSH sessions, transfer of datasets and irreversible instance teardown. Keep execution guidance off the public teen endpoint."
+  },
   "remotion-best-practices": {
     "fingerprint": "sha256-e7ba827eaea70da84e501b3b5a6e44c1e622ead65835ddc968a5e00e78b08b5f",
     "reason": "Verified both parts including the 32 files. Redistribution of the Remotion guide and rule files is unresolved under upstream issue 31."

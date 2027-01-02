@@ -2,8 +2,7 @@
 
 Make a job survive being killed at a random instant — the price of riding the 50–90 %-cheaper
 spot/preemptible/interruptible tier. The whole layer reduces to **principle #8**
-(`references/principles.md`): checkpoint full state to durable storage on a Young/Daly timer, load-latest
-unconditionally on startup, write atomically, treat the preemption signal only as an opportunistic
+(`references/principles.md`): checkpoint full state to durable storage on a Young/Daly timer, restore only verified state for the same run on startup, write atomically, treat the preemption signal only as an opportunistic
 last-flush. This file is the deep form: per-platform grace windows, the cadence formula with a worked
 number, the atomic-write resume recipe, and a commented Python skeleton.
 
@@ -29,7 +28,7 @@ gotcha below the table. Concrete per-platform reach/billing detail lives in each
 
 | Platform | Detection signal | Grace window | Implication |
 |---|---|---|---|
-| **AWS EC2 Spot** | IMDS `http://169.254.169.254/latest/meta-data/spot/instance-action` (404 = none, 200 = pending); rebalance-recommendation fires ~10–20 min earlier | **~120 s** | On-signal flush of a *small* checkpoint is viable; still timer-checkpoint for the big one |
+| **AWS EC2 Spot** | IMDS `http://169.254.169.254/latest/meta-data/spot/instance-action` (404 = none, 200 = pending); a rebalance recommendation can arrive at the same time as the interruption notice | best effort, typically two minutes except hibernation | On-signal flush of a *small* checkpoint is viable; still timer-checkpoint for the big one |
 | **GCP Spot** | metadata preemption flag + ACPI G2 Soft Off → shutdown script | **~30 s** default (configurable up to 120 s, Preview) | Timer-primary; on-signal flush only if checkpoint write < window |
 | **GCP Preemptible (legacy)** | same signal, **plus a hard 24 h cap** regardless of capacity | ~30 s **+ guillotined at 24 h** | Prefer Spot for long runs; Preemptible dies at 24 h even idle |
 | **Azure Spot** | IMDS Scheduled Events `/metadata/scheduledevents`, event type `Preempt` | **≥30 s** (Preempt is the short event; others give ≥5 min) | Timer-primary |
@@ -63,8 +62,8 @@ Fix: use **Spot, not Preemptible** for anything past a day (prefer Spot over leg
 
 ## 2. Checkpoint cadence — the Young/Daly formula
 
-Cadence is a **formula, not a guess.** The optimal checkpoint interval that minimizes total wasted
-wall-clock (rollback re-compute after a kill **plus** checkpoint-write overhead) is the Young/Daly result:
+For independent, infrequent interruptions, an approximate interval balancing wasted
+wall-clock (rollback re-compute after a kill **plus** checkpoint-write overhead) uses a first-order Young/Daly estimate:
 
 ```
 W = sqrt(2 * mu * C)
@@ -89,8 +88,10 @@ instant, but real iterative training can only snapshot at a step or epoch bounda
 integer number of iterations and round *down*: at ~2 s/iteration, `805 s → 402 iters → checkpoint every
 400 iters`. Rounding down checkpoints slightly more often than optimal, which is the safe direction.
 
-**Distributed multiplier.** With `N` workers, one preemption wastes `N×` the compute (the whole group rolls
-back), so distributed jobs should checkpoint *more* frequently than the single-GPU `W` suggests.
+**Distributed jobs.** Estimate interruption frequency for the entire job and
+the wall time of a coordinated checkpoint. With independent equal hazards the
+mean time to any worker failure scales as `mu / N`. Correlated interruptions
+need a measured group rate. Do not divide a group-level interval by N again.
 
 URLs: Young/Daly [robustness paper, INRIA](https://people.bordeaux.inria.fr/gaupy/ressources/pub/confs/icpp20_robustness.pdf),
 [Optimal Checkpointing Period, LAWN 281](https://www.netlib.org/lapack/lawnspdf/lawn281.pdf),
@@ -128,11 +129,11 @@ filesystem (and, unlike `os.rename`, overwrites atomically on Windows too), so:
 node is *fresh* — anything not on a cloud bucket / network volume / shared FS is gone. On a marketplace box
 where local disk persists across a pause, still mirror to durable storage at intervals.
 
-**Load-latest UNCONDITIONALLY on startup.** Use the *same code path* for first launch (no checkpoint →
-start fresh) and every restart-after-preemption (checkpoint exists → resume). This is what makes the job
-idempotent: the **identical launch command** run any number of times converges to the same end state, which
-is exactly what makes principle #7's "retry the identical config" actually resume progress instead of
-restarting from zero.
+**Select the latest complete state for this run.** Authenticate the immutable
+manifest, check digests and match the job, model, config, software version and
+data before loading. A missing file on restart can signal a detached mount.
+Fail closed unless this is an explicitly new run. Confirm sample IDs and
+step counters on restart. Reusing the launch command alone cannot ensure this.
 
 URLs: [Check-N-Run, arXiv](https://arxiv.org/pdf/2010.08679),
 [SkyPilot training-guide](https://docs.skypilot.co/en/latest/reference/training-guide.html),
@@ -174,7 +175,7 @@ coordination before using it for a real resumable job. Incrementing the counter 
 previous batches; replaying them changes the experiment.
 
 ```python
-import os, random, signal, time
+import os, random, signal, tempfile
 import numpy as np
 import torch
 
@@ -195,8 +196,8 @@ def save_full_state(model, opt, sched, epoch, step):
         "rng_torch": torch.get_rng_state(),
         "rng_cuda": torch.cuda.get_rng_state_all(),
     }
-    tmp = CKPT + ".tmp"
-    with open(tmp, "wb") as f:
+    with tempfile.NamedTemporaryFile(dir=DURABLE_DIR, delete=False) as f:
+        tmp = f.name
         torch.save(state, f)
         f.flush()
         os.fsync(f.fileno())                 # bytes hit disk BEFORE the rename
@@ -208,10 +209,14 @@ def save_full_state(model, opt, sched, epoch, step):
         finally:
             os.close(dir_fd)
 
-def load_latest_if_any(model, opt, sched):
-    """Unconditional load-latest: identical command resumes OR starts fresh. Returns (epoch, step)."""
-    if not os.path.exists(CKPT):
-        return 0, 0                          # first run, no checkpoint -> start from scratch
+def load_latest_if_any(model, opt, sched, *, new_run, verify_manifest):
+    """The caller supplies a trusted verifier and a private, single-writer run directory."""
+    if new_run:
+        if os.path.lexists(CKPT):
+            raise FileExistsError(CKPT)
+        return 0, 0
+    if not os.path.isfile(CKPT) or os.path.islink(CKPT) or not verify_manifest(CKPT):
+        raise RuntimeError("Missing or unverifiable checkpoint")
     s = torch.load(CKPT, map_location="cpu", weights_only=True)
     model.load_state_dict(s["model"])
     opt.load_state_dict(s["opt"])
@@ -229,8 +234,10 @@ def _on_sigterm(signum, frame):
     _preempted["flag"] = True                # set a flag; flush at the next safe boundary, do not block here
 signal.signal(signal.SIGTERM, _on_sigterm)
 
-def train(model, opt, sched, dataloader, total_epochs):
-    start_epoch, start_step = load_latest_if_any(model, opt, sched)
+def train(model, opt, sched, dataloader, total_epochs, *, new_run, verify_manifest):
+    start_epoch, start_step = load_latest_if_any(
+        model, opt, sched, new_run=new_run, verify_manifest=verify_manifest
+    )
     step = start_step
     for epoch in range(start_epoch, total_epochs):
         for batch in dataloader:             # a resumable sampler should fast-forward to start_step
@@ -239,10 +246,10 @@ def train(model, opt, sched, dataloader, total_epochs):
             if step % CKPT_EVERY_ITERS == 0 or _preempted["flag"]:
                 save_full_state(model, opt, sched, epoch, step)
                 if _preempted["flag"]:
-                    return                   # grace window may be ~0s; exit cleanly after the flush
+                    raise SystemExit(75)     # incomplete, never publish a success marker
 ```
 
-Verify the resume path before trusting it: kill the process mid-epoch, relaunch the *identical* command,
+Test on a disposable, approved fixture. Interrupt its own worker mid-epoch, relaunch the *identical* command,
 and confirm step/epoch/loss continue rather than reset (this is the `verifying-dl-experiments`
 reproducibility check, applied to preemption). Trust the **loaded** checkpoint, not the "resumed" log line
 (principle #3).

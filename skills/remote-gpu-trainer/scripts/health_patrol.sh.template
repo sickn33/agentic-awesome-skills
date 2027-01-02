@@ -13,8 +13,8 @@
 set -u
 
 # ── PROFILE BLOCK — bind from profiles/<platform>.md §8 SCRIPT OVERRIDES ────────────────
-HOST="${HOST:-autodl-1}"                                    # ssh alias (profile §1)
-RUN_GLOB="${RUN_GLOB:-scripts.train}"                       # pgrep -af pattern for the train process
+HOST="${HOST:?set an approved SSH alias}"                                    # ssh alias (profile §1)
+RUN_GLOB="${RUN_GLOB:-src.train}"                       # pgrep -af pattern for the train process
 RESULT_DIR="${RESULT_DIR:-/root/autodl-tmp/runs/results}"  # dir holding one file per finished cell
 RUN_LOG="${RUN_LOG:-/root/autodl-tmp/runs/logs/train.log}" # the PER-RUN log (NOT a tee'd master — see ‡)
 DATA_MOUNT="${DATA_MOUNT:-/root/autodl-tmp}"               # disk to watch (bytes AND inodes)
@@ -28,19 +28,26 @@ case "$HOST" in ""|-*|*[!a-zA-Z0-9_.@-]*) echo "Invalid SSH alias" >&2; exit 1 ;
 for value in "$RUN_GLOB" "$RESULT_DIR" "$RUN_LOG" "$DATA_MOUNT"; do
   case "$value" in ""|*[!a-zA-Z0-9_./:*?+-]*) echo "Unsupported patrol argument; use a simple path/pattern" >&2; exit 1 ;; esac
 done
-OUT="$(ssh -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$HOST" \
+OUT="$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$HOST" \
         "bash -s -- '$RUN_GLOB' '$RESULT_DIR' '$RUN_LOG' '$DATA_MOUNT'" <<'REMOTE'
 set -u
 RUN_GLOB=$1; RESULT_DIR=$2; RUN_LOG=$3; DATA_MOUNT=$4
 [ -d "$RESULT_DIR" ] && [ -r "$RUN_LOG" ] && [ -d "$DATA_MOUNT" ] || exit 1
 RESULT_GLOB='*.json'                                        # CUSTOMIZE: one file per finished cell
 CRASH_RE='Traceback|Error|CUDA out of memory|OutOfMemory|Killed'  # CUSTOMIZE; QUOTED → | is alternation, never a pipe
-echo "ALIVE=$(pgrep -af "$RUN_GLOB" 2>/dev/null | grep -v grep | wc -l)"
-echo "DONE=$(ls "$RESULT_DIR"/$RESULT_GLOB 2>/dev/null | wc -l)"
-echo "EPOCH=$(grep -hoE 'Epoch[ =:]*[0-9]+(/[0-9]+)?' "$RUN_LOG" 2>/dev/null | tail -1)"
-echo "CRASH=$(grep -hE "$CRASH_RE" "$RUN_LOG" 2>/dev/null | wc -l)"   # ‡ scope to per-run log, never run_all.out (§2)
-echo "DISK=$(df -h "$DATA_MOUNT" 2>/dev/null | awk 'NR==2{print $5}')"
-echo "INODE=$(df -i "$DATA_MOUNT" 2>/dev/null | awk 'NR==2{print $5}')"
+# procps-ng -A excludes this shell and its ancestors, which also contain
+# the search term. Any unsupported option or unreadable source fails closed.
+set -o pipefail
+pids=$(pgrep -A -u "$(id -u)" -f -- "$RUN_GLOB") || [[ $? == 1 ]] || exit 1
+[[ -r "$RESULT_DIR" && -x "$RESULT_DIR" && -f "$RUN_LOG" ]] || exit 1
+done_count=$(find "$RESULT_DIR" -mindepth 1 -maxdepth 1 -type f -name "$RESULT_GLOB" -size +0c -printf x | wc -c) || exit 1
+crashes=$(grep -acE "$CRASH_RE" -- "$RUN_LOG") || [[ $? == 1 ]] || exit 1
+echo "ALIVE=$(printf '%s\n' "$pids" | awk 'NF{n++}END{print n+0}')"
+echo "DONE=$done_count"
+echo "EPOCH=$(grep -ahoE 'Epoch[ =:]*[0-9]+(/[0-9]+)?' -- "$RUN_LOG" | tail -1)"
+echo "CRASH=$crashes"
+echo "DISK=$(df -P -- "$DATA_MOUNT" | awk 'NR==2{print $5}')"
+echo "INODE=$(df -Pi -- "$DATA_MOUNT" | awk 'NR==2{print $5}')"
 REMOTE
 )" || { echo "PATROL $HOST: ssh FAILED — only YOU can see the console (balance / power / preemption). Check it."; exit 1; }
 
@@ -52,6 +59,9 @@ for number in "$ALIVE" "$DONE" "$CRASH" "$dp" "$ip" "$N_TOTAL" "$DISK_PCT_MAX"; 
   case "$number" in ""|*[!0-9]*) echo "PATROL: incomplete or invalid measurements; inspect manually" >&2; exit 1 ;; esac
 done
 
+[[ "$DISK_PCT_MAX" =~ ^([1-9][0-9]?|100)$ && "$N_TOTAL" =~ ^(0|[1-9][0-9]{0,7})$ ]] || exit 1
+[[ -z "$EPOCH" || "$EPOCH" =~ ^Epoch[=:[:space:]]*[0-9]+(/[0-9]+)?$ ]] || exit 1
+if (( N_TOTAL > 0 && DONE > N_TOTAL )); then echo 'Excess result files. Verify roster.' >&2; exit 1; fi
 # ── always report, even if nothing changed (§3-L2) ──
 echo "PATROL $HOST: proc=${ALIVE:-?} done=${DONE:-?}/${N_TOTAL} epoch=${EPOCH:-n/a} disk=${DISK:-?} inode=${INODE:-?}"
 
@@ -69,9 +79,9 @@ if [ "$esc" -eq 1 ]; then
   exit 1
 fi
 if [ "${N_TOTAL:-0}" -gt 0 ] && [ "${DONE:-0}" -ge "$N_TOTAL" ] 2>/dev/null && [ "${ALIVE:-0}" -eq 0 ] 2>/dev/null; then
-  echo "PATROL: all ${N_TOTAL} done, process exited → load-verify + pull, THEN teardown (SKILL.md Phase 5 Iron Law)."; exit 0
+  echo "PATROL: $N_TOTAL result files, process exited. Reconcile roster, pull and verify separately. No teardown approval."; exit 0
 fi
 if [ "${ALIVE:-0}" -eq 0 ] 2>/dev/null && [ "${N_TOTAL:-0}" -eq 0 ]; then
-  echo "PATROL: process not running and completion-grading off — set N_TOTAL to auto-classify, or verify by hand."; exit 0
+  echo "PATROL: process not running and completion-grading off — set N_TOTAL to auto-classify, or verify by hand."; exit 1
 fi
 echo "PATROL: healthy / in progress — nothing to do."; exit 0

@@ -7,11 +7,12 @@
 #   3. throttle scan     — SM clock crushed below base while hot, or nvidia-smi throttle reasons
 #
 # Exit codes (so a launch wrapper can react before it pays for GPU-hours):
-#   0  PASS or WARN  — safe to launch (WARN = degraded but usable; see stderr notes)
-#   2  HARD FAIL     — dead/throttling GPU; re-rent a DIFFERENT box, do not launch here
+#   0  PASS          — no warning detected in this sample
+#   1  WARN          — incomplete information or potential degradation, inspect first
+#   2  HARD FAIL     — stop the launch and investigate with the provider
 #
 # Usage:  bash gpu_health.sh [GPU_INDEX]      # default 0
-# On a rental there is no "reseat the card" — a HARD fail means stop + re-rent (see references/gotchas_universal.md U21-U23).
+# No probe authorizes a restart, termination or rental.
 # NEVER an unquoted pipe inside a grep regex (it reads stdin and hangs).
 
 set -u
@@ -20,14 +21,11 @@ set -u
 # Tunable constants — every magic number is documented here, no voodoo.
 # ---------------------------------------------------------------------------
 GPU="${1:-0}"            # which GPU to probe (nvidia-smi index)
+[[ "$GPU" =~ ^[0-9]+$ && $# -le 1 ]] || exit 2
 SAMPLE_COUNT=5          # dmon sample COUNT (-c N = N one-second samples); 5 samples ~= 5 s,
                         # enough to catch a clock dip without burning metered time on a no-op probe.
-TEMP_HOT_C=83           # H100/A100-class throttle onset ~83 °C (U23). At/above this the
-                        # board down-clocks itself; sustained >83 °C while SM clock is low
-                        # is the thermal-throttle signature.
-SM_CLOCK_FLOOR_FRAC=70  # treat SM clock < 70% of the board's *base* clock as "crushed".
-                        # 70% chosen as a conservative gap: boost variance is normal,
-                        # but a 30%+ drop below BASE under load is throttling, not jitter.
+TEMP_HOT_C=83           # illustrative threshold only, check the exact model
+SM_CLOCK_FLOOR_FRAC=70  # heuristic percentage of the maximum SM clock
 
 # ---------------------------------------------------------------------------
 # Result accumulators. status escalates PASS -> WARN -> FAIL, never downgrades.
@@ -54,19 +52,17 @@ if ! command -v nvidia-smi >/dev/null 2>&1; then
     echo "FAIL: nvidia-smi not found — no NVIDIA driver on this box." >&2
     exit 2
 fi
-if ! nvidia-smi -i "$GPU" -L >/dev/null 2>&1; then
-    echo "FAIL: GPU index $GPU does not exist (nvidia-smi -L)." >&2
+if ! GPU_NAME="$(nvidia-smi -i "$GPU" --query-gpu=name --format=csv,noheader 2>/dev/null)" || [ -z "$GPU_NAME" ]; then
+    echo "FAIL: cannot resolve GPU index $GPU." >&2
     exit 2
 fi
-
-GPU_NAME="$(nvidia-smi -i "$GPU" --query-gpu=name --format=csv,noheader 2>/dev/null)"
 echo "== gpu_health: GPU $GPU ($GPU_NAME), sampling ${SAMPLE_COUNT}s =="
 
 # ---------------------------------------------------------------------------
 # CHECK 1 — live sampling with nvidia-smi dmon.
 #   -s pucvmet selects: p=power, u=util(sm/mem), c=clocks(sm/mem), v=power/thermal
-#   violations, m=mem usage, e=ECC errors, t=temp. -c N takes N one-second samples.
-# We capture the raw table; later checks parse the peak temp / current SM clock out
+#   violations, m=mem usage, e=ECC errors, t=PCIe throughput. -c N takes N one-second samples.
+# We capture the raw table; later checks parse a point temperature / current SM clock out
 # of the per-GPU query API (more robust than column-slicing dmon across driver versions).
 # ---------------------------------------------------------------------------
 DMON_OUT="$(nvidia-smi dmon -i "$GPU" -s pucvmet -c "$SAMPLE_COUNT" 2>/dev/null || true)"
@@ -76,24 +72,24 @@ else
     escalate WARN "dmon produced no samples (old driver?); falling back to point queries."
 fi
 
-# Point-in-time query: temperature, current SM clock, and BASE-equivalent reference.
+# Point-in-time query: temperature, current SM clock, and maximum SM clock.
 # query-gpu fields are stable across drivers, unlike dmon column order.
-read -r TEMP_C SM_CUR SM_MAX <<EOF
-$(nvidia-smi -i "$GPU" \
-    --query-gpu=temperature.gpu,clocks.current.sm,clocks.max.sm \
-    --format=csv,noheader,nounits 2>/dev/null | tr ',' ' ')
-EOF
-TEMP_C="${TEMP_C:-0}"
-SM_CUR="${SM_CUR:-0}"
-SM_MAX="${SM_MAX:-0}"
+if ! point=$(nvidia-smi -i "$GPU" --query-gpu=temperature.gpu,clocks.current.sm,clocks.max.sm \
+    --format=csv,noheader,nounits 2>/dev/null) ||
+    ! [[ "$point" =~ ^[0-9]+,[[:blank:]]*[0-9]+,[[:blank:]]*[1-9][0-9]*$ ]]; then
+    escalate WARN "Missing temperature or SM clock measurements."
+    TEMP_C=unknown SM_CUR=unknown SM_MAX=unknown
+else
+    read -r TEMP_C SM_CUR SM_MAX <<< "${point//,/ }"
+fi
 echo "   temp=${TEMP_C}C  sm_clock=${SM_CUR}MHz  sm_max=${SM_MAX}MHz"
 
 # ---------------------------------------------------------------------------
 # CHECK 2 — Xid hardware-error scan (see references/gotchas_universal.md U21-U23).
 #   Xid is the canonical NVIDIA hardware-failure channel in the kernel ring buffer.
-#   Xid 48 = double-bit (uncorrectable) ECC  -> the GPU is effectively DEAD.
+#   Xid 48 = double-bit (uncorrectable) ECC  -> investigate before launch.
 #   Xid 79 = "GPU has fallen off the bus"     -> PCIe link lost; board is gone.
-#   Other Xids (e.g. 13, 31, 43, 45) are usually app faults, not hardware death -> WARN.
+#   Other Xids also require review.
 # dmesg may need root; if it is unreadable we cannot clear the GPU, so WARN (not silent PASS).
 # IMPORTANT: grep alternation is fully quoted — an unquoted '|' would fork a pipe that
 # reads stdin and hangs the probe forever.
@@ -103,11 +99,11 @@ if DMESG_OUT="$(dmesg 2>/dev/null)" && [ -n "$DMESG_OUT" ]; then
     XID_LINES="$(printf '%s\n' "$DMESG_OUT" | grep -iE 'NVRM: Xid' || true)"
     if [ -n "$XID_LINES" ]; then
         # HARD-failure Xid codes. Match "Xid (...): 48," / "Xid 79" robustly by code.
-        HARD_XID="$(printf '%s\n' "$XID_LINES" | grep -iE 'Xid[^0-9]*[0-9:() ]*[^0-9](48|79)([,. ]|$)' || true)"
+        HARD_XID="$(printf '%s\n' "$XID_LINES" | grep -iE 'Xid[[:space:]]*(\([^)]*\))?[[:space:]:]*(48|79)([,. ]|$)' || true)"
         if [ -n "$HARD_XID" ]; then
-            escalate FAIL "Xid 48/79 detected (dead GPU / off-the-bus): $(printf '%s' "$HARD_XID" | tail -n1)"
+            escalate FAIL "Host Xid 48/79 found. Check time and PCI address with the provider before attributing it to this GPU."
         else
-            escalate WARN "Non-fatal Xid present (likely app fault): $(printf '%s' "$XID_LINES" | tail -n1)"
+            escalate WARN "Host Xid reported. Inspect its time, GPU and code."
         fi
     fi
 else
@@ -116,20 +112,20 @@ fi
 
 # ---------------------------------------------------------------------------
 # CHECK 3 — thermal / power throttling (see references/gotchas_universal.md U21-U23).
-# Two independent signatures, either one trips a HARD fail:
+# Active throttling blocks launch. The clock heuristic alone gives a warning.
 #   (a) the kernel-reported clocks-throttle reasons via nvidia-smi -q -d PERFORMANCE
 #       (HW thermal slowdown / HW power brake / SW thermal slowdown active = throttling now);
 #   (b) heuristic: SM clock crushed below SM_CLOCK_FLOOR_FRAC% of sm_max WHILE temp >= 83 °C
 #       — the classic "same code slower than yesterday" silent 25–40% loss.
-# On a shared rental the cooling cannot be fixed, so confirmed throttling => re-rent.
+# Check the model-specific thermal limits and provider diagnostics.
 # ---------------------------------------------------------------------------
 PERF_OUT="$(nvidia-smi -i "$GPU" -q -d PERFORMANCE 2>/dev/null || true)"
+[[ -n "$PERF_OUT" ]] || escalate WARN "Missing performance data."
 # Look ONLY for reasons reported "Active" — the static list is always present.
 # Quoted alternation again: never an unquoted pipe in the regex.
 THROTTLE_ACTIVE="$(printf '%s\n' "$PERF_OUT" \
     | grep -iE 'slowdown|power brake|hw thermal|sw thermal' \
-    | grep -i 'active' \
-    | grep -iv ': not active' || true)"
+    | grep -iE ':[[:space:]]*Active[[:space:]]*$' || true)"
 if [ -n "$THROTTLE_ACTIVE" ]; then
     escalate FAIL "nvidia-smi reports active throttling: $(printf '%s' "$THROTTLE_ACTIVE" | tr -s ' ' | tail -n1)"
 fi
@@ -139,7 +135,7 @@ fi
 if [ "$SM_MAX" -gt 0 ] 2>/dev/null; then
     SM_FLOOR=$(( SM_MAX * SM_CLOCK_FLOOR_FRAC / 100 ))   # 70% of max = "crushed" threshold
     if [ "$SM_CUR" -lt "$SM_FLOOR" ] && [ "$TEMP_C" -ge "$TEMP_HOT_C" ] 2>/dev/null; then
-        escalate FAIL "thermal throttle: sm_clock ${SM_CUR}MHz < ${SM_FLOOR}MHz (70% of max) while temp ${TEMP_C}C >= ${TEMP_HOT_C}C"
+        escalate WARN "possible thermal throttle: sm_clock ${SM_CUR}MHz < ${SM_FLOOR}MHz (70% of max) while temp ${TEMP_C}C >= ${TEMP_HOT_C}C"
     elif [ "$TEMP_C" -ge "$TEMP_HOT_C" ] 2>/dev/null; then
         # Hot but clock still high: borderline, warn so the caller watches it.
         escalate WARN "running hot (${TEMP_C}C >= ${TEMP_HOT_C}C) but SM clock not yet crushed — watch for throttling."
@@ -155,15 +151,15 @@ if [ -n "$NOTES" ]; then
 fi
 case "$STATUS" in
     FAIL)
-        echo "RESULT: FAIL — GPU $GPU is unhealthy. Stop this instance and re-rent a different box."
+        echo "RESULT: FAIL — GPU $GPU requires investigation. Preserve state before any authorized change."
         exit 2
         ;;
     WARN)
-        echo "RESULT: WARN — GPU $GPU usable but degraded; review findings above before a long run."
-        exit 0
+        echo "RESULT: WARN — GPU $GPU needs review before a long run."
+        exit 1
         ;;
     *)
-        echo "RESULT: PASS — GPU $GPU healthy (no Xid, no throttling, clocks nominal)."
+        echo "RESULT: PASS — GPU $GPU showed no warnings in the available sample."
         exit 0
         ;;
 esac

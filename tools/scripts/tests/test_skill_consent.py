@@ -81,6 +81,53 @@ class HelperConsentTests(unittest.TestCase):
         self.assertFalse((self.root / "unexpected").exists(), "unexpected installer or network client")
         return result.stdout + result.stderr
 
+    @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "Bash is required")
+    def test_gpu_queue_validates_before_starting_any_cell(self):
+        queue = self.root / "queue.txt"
+        self.stub("cell", 'echo "$@" >> "$HOME/cells"\n')
+        self.env["RUN_ONE"] = str(self.bin / "cell")
+        script = SKILLS / "remote-gpu-trainer/scripts/run_queue.sh.template"
+        record = self.root / "cells"
+        for text in ("", "# no jobs", "../bad.yaml train", "a.yaml x\nother/a.yaml y",
+                     "a.yaml x\nb.yaml y 0", "a.yaml x 1 extra"):
+            with self.subTest(queue=text):
+                queue.write_text(text, encoding="utf-8")
+                self.invoke("bash", script, queue, status=1)
+                self.assertFalse(record.exists())
+        queue.write_text("a.yaml train\nb.yaml test 2", encoding="utf-8")
+        self.env["PROXY_HOOK"] = 'touch "$HOME/unexpected"'
+        self.invoke("bash", script, queue, status=1)
+        self.assertFalse(record.exists())
+        del self.env["PROXY_HOOK"]
+        self.invoke("bash", script, queue)
+        self.assertEqual(record.read_text().splitlines(), ["a.yaml train 20", "b.yaml test 2"])
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "Bash is required")
+    def test_gpu_missing_or_conflicting_checkpoint_pair_blocks_success(self):
+        data = self.root / "data"
+        durable = self.root / "durable"
+        checkpoints = data / "checkpoints"
+        checkpoints.mkdir(parents=True)
+        durable.mkdir()
+        self.env.update(DATA_DIR=str(data), DURABLE_DIR=str(durable))
+        script = SKILLS / "remote-gpu-trainer/scripts/aggregate_to_fs.sh"
+        self.invoke("bash", script, status=1)
+        src = checkpoints / "trial"
+        src.mkdir()
+        (src / "best.pth").write_bytes(b"fixture")
+        self.invoke("bash", script, status=1)
+        dst = durable / "final_ckpts/trial"
+        self.assertFalse(dst.exists())
+        dst.mkdir()
+        (src / "best_metrics.json").write_bytes(b'{"loss":1}')
+        (dst / "best.pth").write_bytes(b"fixture")
+        old = dst / "best_metrics.json"
+        old.write_bytes(b'{"loss":2}')
+        self.invoke("bash", script, status=1)
+        self.assertEqual(old.read_bytes(), b'{"loss":2}')
+        old.write_bytes((src / "best_metrics.json").read_bytes())
+        self.invoke("bash", script)
+
     @unittest.skipUnless(NODE, "Node is required")
     def test_taste_rejects_bad_inputs_before_browser_or_overwrite(self):
         helper = SKILLS / "extract-taste/measure.mjs"
