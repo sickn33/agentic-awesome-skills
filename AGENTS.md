@@ -43,7 +43,7 @@ Every command, script, reviewer, or gate described as mandatory must exist on th
 
 During an authorized maintenance sweep, repair verifiable defects yourself. Do not request author edits or wait for replies to earlier requests. If the original PR cannot pass admission, use a maintainer replacement PR for eligible work with original credits and your own evidence. Follow the contribution intake guide for limits and blockers.
 
-When a release is requested, keep working through the verified tag, public GitHub release and required finalization. Pending Core reviews are work to do. Report progress without ending the turn, then take the next safe action. Stop early only on user direction or when no authorized step remains.
+When a release is requested, keep working through the verified tag, public GitHub release and required finalization. Pending Core reviews are work to do. Report progress without ending the turn, then take the next safe action. Stop early only on user direction or when no authorized step remains. Keep release work focused. Fix release blockers and in-scope defects. Record optional improvements for later without delaying publication.
 
 For every repository maintenance sweep, PR merge batch, maintainer-side PR repair, canonical synchronization, combined Security/Quality cleanup and merge, or tag/release request, **always invoke and follow the `antigravity-maintainer-batch-release` skill before triage or mutation**. If the client has not installed or discovered that skill, read and follow the repository-canonical copy at `skills/antigravity-maintainer-batch-release/SKILL.md`. This is a hard gate, including when the user asks for direct merges or a direct update to `main`; do not substitute a generic Git or GitHub workflow.
 

@@ -63,3 +63,8 @@ assert.match(cycle,/merge-only request.*without starting a release/);
 assert.match(cycle,/Never bulk-approve/);
 assert.match(cycle,/reconcile uncertain writes before any further write/);
 assert.match(read(canonical+'/agents/openai.yaml'),/send interim updates without ending the turn/);
+
+for(const file of [...entryPoints,...guides.map(dir=>dir+'/maintenance-cycle.md')]) {
+ assert.match(read(file),/Record optional improvements for later without delaying publication/,file);
+}
+assert.match(cycle,/Never exclude an unreviewed item to clear the queue/);

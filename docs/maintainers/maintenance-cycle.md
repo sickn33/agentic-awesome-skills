@@ -481,6 +481,7 @@ When a release is requested, keep working through the verified tag, public GitHu
 
 - Preserve the original endpoint across progress updates and context changes. For a merge-only request, verify the merge and its required checks without starting a release.
 - If Core reports pending reviews, inspect the next individual bundle, record its evidence and decision, then continue. Keep unresolved cases visible and continue the others. Never bulk-approve to reach zero.
+- Keep release work focused. Fix release blockers and in-scope defects. Record optional improvements for later without delaying publication. A Core review decides whether a bundle is suitable for the public endpoint. After full individual review, record a justified discovery-only decision when appropriate. Do not expand a review into unrelated rewrites, visual polish or new features. Never exclude an unreviewed item to clear the queue.
 - A command budget limits one invocation. Read the journal and next action, check for drift and resume eligible work in the same cycle. Monitor running checks. Diagnose failures, reconcile uncertain writes before any further write and respect every protection. Do not retry failed CI automatically.
 - Before a final response, compare the actual outcome with the requested endpoint. For a release, verify the tag target, public release and finalization results. If a genuine external blocker leaves no safe action, report the exact constraint, last verified state and what would allow resumption. Never present an incomplete release as finished.
 
