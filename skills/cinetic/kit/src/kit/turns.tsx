@@ -24,22 +24,25 @@ export const Iris: React.FC<TurnProps & { x?: number; y?: number; shape?: 'circl
   start,
   dur = 22,
   curve = ease.inOut,
-  x = 960,
-  y = 540,
+  x: centerX,
+  y: centerY,
   shape = 'circle',
   ring,
 }) => {
+  const { width, height } = useVideoConfig();
+  const x = centerX ?? width / 2;
+  const y = centerY ?? height / 2;
   const frame = useCurrentFrame();
   const uid = `iris${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const p = at(frame, start, dur, curve);
   if (p <= 0) return <AbsoluteFill>{from}</AbsoluteFill>;
   if (p >= 1) return <AbsoluteFill>{to}</AbsoluteFill>;
-  const maxR = Math.hypot(Math.max(x, 1920 - x), Math.max(y, 1080 - y));
+  const maxR = Math.hypot(Math.max(x, width - x), Math.max(y, height - y) / (shape === 'rounded' ? 0.62 : 1));
   // Log-space growth so the opening feels even at every size.
   const r = logScale(4, maxR * 1.05, p);
   let clip: string;
   if (shape === 'circle') clip = `circle(${r}px at ${x}px ${y}px)`;
-  else if (shape === 'rounded') clip = `inset(${Math.max(0, y - r * 0.62)}px ${Math.max(0, 1920 - x - r)}px ${Math.max(0, 1080 - y - r * 0.62)}px ${Math.max(0, x - r)}px round ${r * 0.18}px)`;
+  else if (shape === 'rounded') clip = `inset(${Math.max(0, y - r * 0.62)}px ${Math.max(0, width - x - r)}px ${Math.max(0, height - y - r * 0.62)}px ${Math.max(0, x - r)}px round ${r * 0.18}px)`;
   else clip = 'none';
   return (
     <AbsoluteFill>
@@ -83,6 +86,7 @@ export const Tiles: React.FC<TurnProps & { cols?: number; rows?: number; order?:
   const { width: FW, height: FH } = useVideoConfig();
   if (frame < start) return <AbsoluteFill>{from}</AbsoluteFill>;
   if (frame >= start + dur + 8) return <AbsoluteFill>{to}</AbsoluteFill>;
+  if (!(Number.isInteger(cols) && Number.isInteger(rows) && cols > 0 && rows > 0 && cols * rows <= 4096)) throw new RangeError('Invalid grid dimensions');
   const tw = FW / cols;
   const th = FH / rows;
   // one clip path holds every tile of the new scene (the scene is mounted once, so measured text and 3D stay intact);
@@ -123,13 +127,13 @@ export const Tiles: React.FC<TurnProps & { cols?: number; rows?: number; order?:
 /** Mosaic transition: the old shot pixelates up, swaps at peak, the new shot resolves. Uses an SVG filter (cheap). */
 export const Pixelate: React.FC<TurnProps & { max?: number }> = ({ from, to, start, dur = 16, max = 64 }) => {
   const frame = useCurrentFrame();
+  const id = `px${React.useId().replace(/[^a-zA-Z0-9]/g, '')}${frame}`;
   const p = at(frame, start, dur, ease.linear);
   if (frame < start) return <AbsoluteFill>{from}</AbsoluteFill>;
   if (p >= 1) return <AbsoluteFill>{to}</AbsoluteFill>;
   const tri = p < 0.5 ? p * 2 : (1 - p) * 2;
   // stepped block sizes read as digital: 4, 8, 16, 32, 64
   const step = Math.pow(2, Math.round(mix(ease.in(tri), 1, Math.log2(max))));
-  const id = `px${React.useId().replace(/[^a-zA-Z0-9]/g, '')}${frame}`;
   return (
     <AbsoluteFill>
       <svg width="0" height="0" style={{ position: 'absolute' }}>
@@ -148,6 +152,7 @@ export const Pixelate: React.FC<TurnProps & { max?: number }> = ({ from, to, sta
 
 /** Both shots travel as one strip. dir: where the old shot goes. Smear (blur along the move) on the fastest frames. */
 export const Push: React.FC<TurnProps & { dir?: 'left' | 'right' | 'up' | 'down'; smear?: number }> = ({ from, to, start, dur = 16, curve = ease.inOut, dir = 'left', smear = 18 }) => {
+  const { width, height } = useVideoConfig();
   const frame = useCurrentFrame();
   const p = at(frame, start, dur, curve);
   if (p <= 0) return <AbsoluteFill>{from}</AbsoluteFill>;
@@ -156,7 +161,7 @@ export const Push: React.FC<TurnProps & { dir?: 'left' | 'right' | 'up' | 'down'
   const blur = Math.min(smear, v * smear * dur * 0.5);
   const horiz = dir === 'left' || dir === 'right';
   const sign = dir === 'left' || dir === 'up' ? -1 : 1;
-  const size = horiz ? 1920 : 1080;
+  const size = horiz ? width : height;
   const off = sign * p * size;
   const t = (o: number) => (horiz ? `translateX(${o}px)` : `translateY(${o}px)`);
   // directional blur: scale-stretch trick (cheap) along the axis plus a light blur
@@ -197,13 +202,7 @@ export const ZoomThrough: React.FC<TurnProps & { x: number; y: number; depth?: n
  * @deprecated A screen flash is never used to hide a cut: carry the subject across the join or cut hard on a musical event
  * (references/motion/turns.md). Kept only so older films compile.
  */
-export const Flash: React.FC<{ start: number; dur?: number; color?: string; strength?: number }> = ({ start, dur = 10, color = '#ffffff', strength = 1 }) => {
-  const frame = useCurrentFrame();
-  const p = (frame - start) / dur;
-  if (p < 0 || p > 1) return null;
-  const v = p < 0.4 ? ease.in(p / 0.4) : 1 - ease.out((p - 0.4) / 0.6);
-  return <AbsoluteFill style={{ background: color, opacity: v * strength, mixBlendMode: 'screen', pointerEvents: 'none' }} />;
-};
+export const Flash: React.FC<{ start: number; dur?: number; color?: string; strength?: number }> = () => null;
 
 /** Progress helpers when you build a turn by hand (most of the best ones are hand-built per film). */
 export const turn = { at, ease, logScale, mix };
@@ -272,6 +271,7 @@ export const TileFlip: React.FC<{ front: React.ReactNode; back: React.ReactNode;
   bg,
 }) => {
   const frame = useCurrentFrame();
+  if (!(Number.isInteger(cols) && Number.isInteger(rows) && cols > 0 && rows > 0 && cols * rows <= 4096)) throw new RangeError('Invalid grid dimensions');
   const tw = w / cols;
   const th = h / rows;
   const tiles: React.ReactNode[] = [];

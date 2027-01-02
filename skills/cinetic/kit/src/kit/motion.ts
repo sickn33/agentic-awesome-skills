@@ -267,6 +267,8 @@ export const accel = (frame: number, start: number, dur: number, r = 1.45) => {
   const t = frame - start;
   if (t <= 0) return 0;
   if (t >= dur) return 1;
+  if (r === 1) return t / dur;
+  if (r > 1) return Math.pow(r, t - dur) * (1 - Math.pow(r, -t)) / (1 - Math.pow(r, -dur));
   return (Math.pow(r, t) - 1) / (Math.pow(r, dur) - 1);
 };
 

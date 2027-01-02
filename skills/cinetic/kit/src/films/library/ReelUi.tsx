@@ -1,7 +1,8 @@
 // The reel of the motion library's product UI pieces: each piece in catalogue order (src/kit/library/catalog/), at its
 // catalogue frames, with its name in the corner. A new UI piece: one segment appended to SEGMENTS.
 import React from 'react';
-import { AbsoluteFill, staticFile } from 'remotion';
+import { localMedia } from '../../kit/media';
+import { AbsoluteFill, Img } from 'remotion';
 import { Brand, Ground, fonts } from '../../kit';
 import { Icon } from '../../kit/icons';
 import { mixColor } from '../../kit/type';
@@ -65,7 +66,7 @@ const AMBER: [string, string] = ['#FFCB5C', '#F29A1E'];
 const SKY: [string, string] = ['#6FD0FF', '#1F90E2'];
 
 const Label: React.FC<{ n: number; name: string; dark?: boolean }> = ({ n, name, dark }) => (
-  <div style={{ position: 'absolute', left: 56, bottom: 34, fontFamily: fonts.inter, fontSize: 26, fontWeight: 500, color: dark ? 'rgba(255,255,255,0.5)' : 'rgba(17,19,24,0.42)', letterSpacing: '-0.005em', zIndex: 500 }}>
+  <div style={{ position: 'absolute', left: 56, bottom: 34, fontFamily: fonts.inter, fontSize: 26, fontWeight: 500, color: dark ? '#FFFFFF' : '#111318', background: dark ? '#111318' : '#FFFFFF', padding: '6px 12px', borderRadius: 10, letterSpacing: '-0.005em', zIndex: 500 }}>
     <span style={{ fontVariantNumeric: 'tabular-nums', marginRight: 12, opacity: 0.7 }}>{n}</span>
     {name}
   </div>
@@ -312,7 +313,7 @@ const S9: React.FC<DemoProps> = ({ n, name }) => {
           <MarkSlot icon="Rocket" colors={BLUE} size={s * 1.8} />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: s * 1.05, fontWeight: 650, color: L.ink, letterSpacing: '-0.015em' }}>Publish changes</div>
-            <div style={{ fontSize: s * 0.78, color: L.muted, marginTop: 4 }}>3 files · to field.studio</div>
+            <div style={{ fontSize: s * 0.78, color: L.muted, marginTop: 4 }}>3 files · to field.example</div>
           </div>
           <Pill L={L} label="Approved" icon="Check" color={L.accent} size={s * 0.74} />
         </div>
@@ -336,7 +337,7 @@ const S9: React.FC<DemoProps> = ({ n, name }) => {
           </div>
         </div>
       </div>
-      <ActionMorph L={L} label="Publish" working="Publishing" doneLabel="Live on field.studio" at={8} pressAt={pressAt} hoverAt={pressAt - 9} dur={44} x={bx} y={by} size={40} w={400} trackW={W - s * 2.4} />
+      <ActionMorph L={L} label="Publish" working="Publishing" doneLabel="Live on field.example" at={8} pressAt={pressAt} hoverAt={pressAt - 9} dur={44} x={bx} y={by} size={40} w={400} trackW={W - s * 2.4} />
       <Pointer keys={[{ f: 8 + pressAt - 34, x: bx + 520, y: by + 300 }, { f: 8 + pressAt - 4, x: bx + 30, y: by + 10 }, { f: 8 + pressAt + 30, x: bx + 260, y: by + 150 }]} clicks={[8 + pressAt]} size={78} ring="#9DB6FF" exitAt={8 + pressAt + 34} />
     </Shot>
   );
@@ -504,7 +505,7 @@ const S17: React.FC<DemoProps> = ({ n, name }) => {
 const feed: FeedRow[] = [
   ['Nora Field', '#3D6BFF', '2 hours ago', 'Finally a routine I can do in a small flat'],
   ['Tomas Reyes', '#E8892A', '3 hours ago', 'How long before I should add weight?'],
-  ['Mila Novak', '#D9534A', '5 hours ago', 'Day 12 and my back feels so much better'],
+  ['Mila Novak', '#D9534A', '5 hours ago', 'I bookmarked the day 12 routine'],
   ['Arjun Mehta', '#2C9BE8', '6 hours ago', 'Could you make a version for mornings?'],
   ['Ellie Brandt', '#4D5666', '8 hours ago', 'The breathing cue at 4:10 changed everything'],
   ['Sven Olsen', '#C8692E', '9 hours ago', 'Shared this with my whole running club'],
@@ -512,7 +513,7 @@ const feed: FeedRow[] = [
   ['Luca Bianchi', '#E8892A', '12 hours ago', 'Three weeks in, zero missed sessions'],
   ['Ines Duarte', '#2C9BE8', '1 day ago', 'Please do one on mobility for desk workers'],
   ['Owen Price', '#D9534A', '1 day ago', 'Been doing this for a month. When do I go heavier?'],
-  ['Zoe Laurent', '#4D5666', '1 day ago', 'My physio approved, which says a lot'],
+  ['Zoe Laurent', '#4D5666', '1 day ago', 'Can I save the warm-up separately?'],
   ['Kofi Mensah', '#C8692E', '2 days ago', 'The pacing is perfect for beginners'],
   ['Rita Gomes', '#3D6BFF', '2 days ago', 'Is there a printable plan somewhere?'],
 ].map(([name, color, time, text]) => ({ name, color, time, text }));
@@ -594,7 +595,7 @@ const S22: React.FC<DemoProps> = ({ n, name }) => {
 // connectors draw from the sources into a panel, pulses run along them, rows land lit and settle, totals count
 const S23: React.FC<DemoProps> = ({ n, name }) => {
   const L = lookDark('#3D8BFF', '#08090C');
-  const thumb = (src: string) => <img src={staticFile(`img/${src}`)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
+  const thumb = (src: string) => <Img src={localMedia(`reels/${src}`)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
   return (
     <Shot L={{ ...L, surface: '#16181D' }} n={n} name={name}>
       <LinkPanel
@@ -611,9 +612,9 @@ const S23: React.FC<DemoProps> = ({ n, name }) => {
           { title: 'Run warm-up', thumb: thumb(IMG.cloud), chip: '567 clicks', row: { label: 'Run warm-up', meta: '28 sales', value: '$1,018' } },
         ]}
         totals={[
-          { label: 'Revenue', from: 3330, step: 37, steps: 9, prefix: '$' },
+          { label: 'Revenue', from: 2997, step: 37, steps: 9, prefix: '$' },
           { label: 'Sales', from: 121, step: 1, steps: 9 },
-          { label: 'Conversion', from: 4.82, step: 0.03, steps: 9, suffix: ' %', decimals: 2 },
+          { label: 'Conversion', from: 4.81, step: 0.03, steps: 9, suffix: ' %', decimals: 2 },
         ]}
       />
     </Shot>
@@ -623,7 +624,7 @@ const S23: React.FC<DemoProps> = ({ n, name }) => {
 // tiles fly in from every side and brake into a bento grid
 const S24: React.FC<DemoProps> = ({ n, name }) => {
   const L = lookLight('#1E3A5F', '#F4F1EA');
-  const im = (k: keyof typeof IMG) => `img/${IMG[k]}`;
+  const im = (k: keyof typeof IMG) => `reels/${IMG[k]}`;
   return (
     <Shot L={L} n={n} name={name}>
       <BentoFly
@@ -665,7 +666,7 @@ const S25: React.FC<DemoProps> = ({ n, name }) => {
   const Lw = { ...L, surface: '#18181A' };
   const code = [
     ['1', 'import', ' { Calendar, Pass } ', 'from', " './ui'"],
-    ['2', 'import', ' { useSlots } ', 'from', " './booking'"],
+    ['2', 'import', ' { useSlots, usePasses } ', 'from', " './booking'"],
     ['3', '', '', '', ''],
     ['4', 'export', ' function ', 'Wall', '() {'],
     ['5', '  const', ' slots = ', 'useSlots', "('bouldering')"],
@@ -745,7 +746,7 @@ const S27: React.FC<DemoProps> = ({ n, name }) => {
         <div style={{ marginTop: 18, fontSize: 28, color: L.muted, lineHeight: 1.4 }}>Hourly readings from eleven stations since 2019, cleaned and labelled. Access on request.</div>
         <div style={{ marginTop: 26, display: 'flex', gap: 12 }}>
           <Pill L={L} label="Oceanography" color="#2C9BE8" size={22} />
-          <Pill L={L} label="Open data" size={22} />
+          <Pill L={L} label="By request" size={22} />
         </div>
       </div>
       <div style={{ position: 'absolute', left: bx - 150, top: by - 6, width: 300, height: 76, borderRadius: 20, background: done ? mixColor(L.surface, L.accent, 0.12) : L.accent, color: done ? L.accent : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: L.font, fontSize: 28, fontWeight: 600, transform: `scale(${1 - p * 0.04})`, boxShadow: done ? 'none' : '0 6px 16px rgba(47,75,216,0.3)' }}>
@@ -756,18 +757,18 @@ const S27: React.FC<DemoProps> = ({ n, name }) => {
   );
 };
 
-// the phone holds still while the pictures behind it cut every five frames
+// the phone holds still while the pictures behind it change every twelve frames
 const S28: React.FC<DemoProps> = ({ n, name }) => {
-  const im = (k: keyof typeof IMG) => `img/${IMG[k]}`;
+  const im = (k: keyof typeof IMG) => `reels/${IMG[k]}`;
   return (
     <AbsoluteFill>
       <BackdropSwap
         at={4}
-        every={5}
+        every={12}
         end
         h={0.82}
         ground="#E7E8EA"
-        backdrops={[{ src: im('waves') }, { src: im('tide') }, { color: '#1E4E8C' }, { src: im('shore') }, { src: im('cloud') }, { color: '#0F2F57' }, { src: im('farms') }]}
+        backdrops={[{ src: im('waves') }, { color: '#1E4E8C' }, { src: im('shore') }]}
       >
         <div style={{ position: 'absolute', inset: 0, background: '#F5F6F8', fontFamily: fonts.inter, padding: '70px 22px 0' }}>
           <div style={{ fontSize: 34, fontWeight: 650, color: '#111318' }}>Cards</div>
@@ -829,7 +830,7 @@ const S30: React.FC<DemoProps> = ({ n, name }) => {
         <div style={{ marginTop: 18, fontSize: 64, fontWeight: 660, letterSpacing: '-0.03em', color: L.ink, lineHeight: 1.04 }}>Wild garlic and new potatoes</div>
         <div style={{ marginTop: 24, fontSize: 30, color: L.muted, lineHeight: 1.4 }}>Served with brown butter, capers and a soft egg. Available from Thursday.</div>
         <div style={{ marginTop: 40, width: '100%', height: 190, borderRadius: 14, overflow: 'hidden' }}>
-          <img src={staticFile(`img/${IMG.farms}`)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <Img src={localMedia(`reels/${IMG.farms}`)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         </div>
       </div>
       <StickyType L={L} text="Make the title shorter" at={10} x={1160} y={150} to={{ x: 1200, y: 335 }} color="#FFD8BC" ink="#4A2A14" line="#4A2A14" size={30} />

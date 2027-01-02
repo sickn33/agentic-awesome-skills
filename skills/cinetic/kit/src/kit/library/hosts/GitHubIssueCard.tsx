@@ -46,7 +46,7 @@ export const GitHubIssueCard: React.FC<{ issue: GHIssue; w?: number; scale?: num
         </div>
         <div style={{ fontSize: 14, lineHeight: '20px', marginTop: 4, paddingRight: thumbW, whiteSpace: 'nowrap', overflow: 'hidden' }}>{issue.title}</div>
         {issue.labels && issue.labels.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8, paddingRight: thumbW }}>
+          <div style={{ display: 'flex', height: 20, whiteSpace: 'nowrap', overflow: 'hidden', gap: 4, marginTop: 8, paddingRight: thumbW }}>
             {issue.labels.map((l) => (
               <GHLabelPill key={l.name} l={l} />
             ))}

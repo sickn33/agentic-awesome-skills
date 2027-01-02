@@ -385,6 +385,49 @@ class HelperConsentTests(unittest.TestCase):
                 self.assertIn(reason, self.invoke(NODE, script, research, *args, status=1))
                 self.assertFalse(list(research.iterdir()))
 
+    @unittest.skipUnless(NODE, "requires Node")
+    def test_cinetic_timing_metadata_is_read_as_data(self):
+        module = SKILLS / "cinetic/kit/scripts/data-constants.mjs"
+        script = """
+import { strict as assert } from 'node:assert';
+const {readConstant} = await import(process.argv[1]);
+const source = 'const T = { start: 5 * 6 };\\nexport const JOINS = [{ at: T.start + 4, len: 12 }];';
+assert.equal(readConstant([source], 'JOINS')[0].at, 34);
+for (const value of ['process.exit(91)', '({ get secret() { return 7 } })',
+                     '{ __proto__: 1 }', '[...other]', 'JOINS', '1 / 0', '(1).toString()']) {
+  assert.throws(() => readConstant(['export const JOINS = ' + value + ';'], 'JOINS'));
+}
+"""
+        self.invoke(NODE, "--input-type=module", "-e", script, module.as_uri())
+
+    @unittest.skipUnless(os.name == "posix" and NODE, "requires Node and links")
+    def test_cinetic_outputs_require_private_fresh_paths(self):
+        module = SKILLS / "cinetic/kit/scripts/scope.mjs"
+        original = self.root / "source.txt"
+        original.write_text("unchanged", encoding="utf-8")
+        (self.root / "folder").symlink_to(self.bin, target_is_directory=True)
+        os.link(original, self.root / "alias.txt")
+        script = """
+import { strict as assert } from 'node:assert';
+const {fresh, input} = await import(process.argv[1]);
+assert.throws(() => input('alias.txt'), /linked/);
+assert.throws(() => fresh('folder/output.png'), /linked/);
+assert.throws(() => fresh('../escape'), /outside/);
+assert.throws(() => fresh('bin/npm'), /already exists/);
+assert.match(fresh('out/shot.png'), /shot[.]png$/);
+"""
+        self.invoke(NODE, "--input-type=module", "-e", script, module.as_uri())
+        self.assertEqual(original.read_text(encoding="utf-8"), "unchanged")
+        self.assertFalse((self.bin / "output.png").exists())
+
+    @unittest.skipUnless(NODE, "requires Node")
+    def test_cinetic_bad_media_and_unapproved_inputs_fail(self):
+        scripts = SKILLS / "cinetic/kit/scripts"
+        self.invoke(NODE, scripts / "frames.mjs", "check", "../outside.mp4", status=1)
+        self.invoke(NODE, scripts / "frames.mjs", "joins", "--film", "../private", status=1)
+        self.invoke(NODE, scripts / "sfx.mjs", "get", "kenney-interface-click_001", status=1)
+        self.assertFalse((self.root / "public").exists())
+
     @unittest.skipUnless(NODE and os.name == "posix", "requires Node and isolated shell stubs")
     def test_cinetic_scaffold_copies_a_consistent_lock_and_requires_install_flag(self):
         helper = SKILLS / "cinetic/kit/scripts/new-film.mjs"

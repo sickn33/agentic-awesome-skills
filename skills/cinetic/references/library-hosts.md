@@ -1,16 +1,8 @@
 # Library: host screens
 
-**What it is for:** another company's product shown as its real screen, or the product's own design canvas. Reach first
-for `GitHubPullRequest` (code reviewed and merged), `VSCodeWindow` (code written), `GitHubIssueColumn` (work tracked)
-and `CanvasChrome` with `DotCanvas` (the product's own canvas). Not here: the product's own interface
-([ui](library-ui.md)), integrations said as marks (`HubPill`, `ChipRoll`, `GhostFill` in [ui](library-ui.md)),
-look-alike screens of any kind. It has no near neighbours in other categories.
+Use these illustrative screens for a labelled demo with fictional or cleared content. They do not connect to GitHub or VS Code. Mark the scene as a simulation even when cropped. Never present it as proof of approval, deployment, tests or a working integration. Review current UI and brand permissions before using any mark. Avoid private repositories, actual logins, customer names and secrets.
 
-Faithful rebuilds of the third-party screens a film shows most, and a design-canvas app chrome for the product's own
-canvas. A film shows another company's product in one of two ways only: its real mark alone (`<Brand>`), or a faithful,
-detailed rebuild of its real screen with the film's content in it. These pieces are the second way, built once so a film
-never hand-rolls a rough mock. Import them from the kit (`import { GitHubPullRequest, VSCodeWindow } from '../../kit';`).
-The reel `library-hosts` plays each one with its name.
+Import the pieces from the kit (`import { GitHubPullRequest, VSCodeWindow } from '../../kit';`). Use `CanvasChrome` with `DotCanvas` for the product's own design canvas. See [UI](library-ui.md) for other product interactions.
 
 ## At a glance
 
@@ -20,8 +12,8 @@ The reel `library-hosts` plays each one with its name.
 |---|---|---|---|---|
 | [GitHubIssueColumn](#githubissuecolumn-githubissuecard) | build | 30 f | a GitHub Projects status column: cards rise in, one can be taken out and the cards below close the gap | work tracked on GitHub: issues arriving, one picked up |
 | [GitHubIssueCard](#githubissuecolumn-githubissuecard) | build | 6 f | one GitHub Projects card (state glyph, repo and number, title, labels, assignees) that can lift and ride a pointer | a card carried out of its column |
-| [GitHubPullRequest](#githubpullrequest) | build | 120 f | a pull request's Conversation page as GitHub draws it: checks finish one by one, the merge button turns it purple | code reviewed, checked and merged |
-| [VSCodeWindow](#vscodewindow-vscodenotice) | build | 60 f | a VS Code window as it looks today, Dark Modern or Light Modern, the code written line by line and highlighted | code being written or read in an editor |
+| [GitHubPullRequest](#githubpullrequest) | build | 120 f | a mock GitHub pull request: checks finish one by one, the merge button turns it purple | code reviewed, checked and merged |
+| [VSCodeWindow](#vscodewindow-vscodenotice) | build | 60 f | an illustrative VS Code window, Dark Modern or Light Modern, the code written line by line and highlighted | code being written or read in an editor |
 | [VSCodeNotice](#vscodewindow-vscodenotice) | enter | 10 f | VS Code's notification toast for the product's message, with its source and buttons | the product speaking inside the editor |
 | [CanvasChrome](#canvaschrome-dotcanvas) | idle | 60 f | the fixed floating chrome of a design-canvas app (file pill, people, tool rail, zoom) over its moving canvas | the product's own canvas: a design tool, a whiteboard, an editor |
 | [DotCanvas](#canvaschrome-dotcanvas) | idle | 60 f | a design canvas's dot grid, moved under the chrome with the camera | the ground of a design-canvas scene |
@@ -30,8 +22,7 @@ The reel `library-hosts` plays each one with its name.
 
 ## How they are built
 
-- **The host's chrome stays the host's.** Layout, spacing, colours, icons and wording follow the real product's current
-  screen (GitHub's Primer light colours, VS Code's Dark Modern and Light Modern themes with their syntax colours and
+- **The host's chrome stays the host's.** Layout, spacing, colours, icons and wording follow a sample layout (GitHub's Primer light colours, VS Code's Dark Modern and Light Modern themes with their syntax colours and
   coloured bracket pairs). Change the content through the props, not the chrome. GitHub and VS Code draw their UI in the
   system face (Segoe UI, San Francisco): `HOST_FONT` (Inter) stands in, `HOST_MONO` (Geist Mono) for code.
 - **The host's pixels, drawn larger.** Each screen is laid out in the real product's own pixel sizes (GitHub's 14 px
@@ -41,8 +32,7 @@ The reel `library-hosts` plays each one with its name.
 - **The film's content is the product's.** Repo, title, people, labels, files, code lines, checks: real-sounding, specific,
   different in every row. The product's own mark can sit where the host allows one (an extension in VS Code, a bot or an
   app in a check row, an attachment on a card), never as a fake host feature.
-- **Marks:** each piece draws the host's real mark with `<Brand>` (`github`, `vscode`); `sfx.mjs credits` lists them
-  when the film uses the piece.
+- **Marks:** each piece draws the host's real mark with `<Brand>` (`github`, `vscode`); check each use and add missing marks and notices to the `sfx.mjs credits` draft.
 - Everything is deterministic from the frame; times are film frames (pass `T` values).
 
 ## GitHub
@@ -54,8 +44,10 @@ card in (a rise of 8 px over 7 f; the cards below glide down to make room); `gon
 being dragged: draw it yourself with `GitHubIssueCard` riding a `Pointer`) and the cards below close the gap over 12 f,
 the count following.
 ```tsx
+<>
 <GitHubIssueColumn name="To do" items={issues} times={[4, 10, 15, 19]} gone={{ index: 0, at: T.grab }} w={340} h={480} />
 <GitHubIssueCard issue={issues[0]} w={322} lift={at(f, T.grab, 6, ease.out)} />
+</>
 ```
 - Props: `name`, `items` (`{ repo, number, title, labels: [{ name, color }], state: 'open' | 'closed' | 'pr' | 'draft' |
   'merged', assignees: [{ login, color }], thumb }`), `color` (the status circle), `count`, `times`, `gone`, `w`, `h`
@@ -68,28 +60,30 @@ the count following.
 A pull request's Conversation page as GitHub draws it: the header (menu, the mark, `owner / repo`, search, the repo tabs
 with the Pull requests tab underlined), the title with its number and the Edit and Code buttons, the Open badge and
 "wants to merge n commits into main from branch", the PR tabs with counters and the diff stat, the opening comment, a
-commit with Verified and its sha, the merge box (Changes reviewed, the checks finishing one by one, No conflicts, the
-green Merge pull request button with its split arrow) and the sidebar. On `mergeAt` the badge, the box and its badge
+sample commit with its short ID, the merge box (Changes reviewed, the checks finishing one by one, No conflicts, the
+green Merge pull request button with its split arrow) and the sidebar. Once the simulated checks finish and `mergeAt` is reached, the badge, the box and its badge
 turn purple: "Pull request successfully merged and closed".
 ```tsx
-const pr = { owner: 'ledger', repo: 'web', number: 482, title: 'Add PlanPicker with a yearly toggle', author: { login: 'maya-okafor', color: '#7B5CC4' },
+const pr = { owner: 'demo-workspace', repo: 'web', number: 482, title: 'Add PlanPicker with a yearly toggle', author: { login: 'maya-okafor', color: '#7B5CC4' },
   branch: 'plan-picker', body: ['Builds the plan picker from the design file.', 'Closes #481'], commit: { message: 'Add PlanPicker', sha: '4e1c9a2' },
   checks: [{ name: 'ci / typecheck', time: '14s' }, { name: 'ci / test', time: '38s' }], checksAt: [T.c1, T.c2], mergeAt: T.merge };
 const g = gitHubPRGeometry(pr);           // g.merge = the Merge button's centre, g.checks[i], g.height
+<>
 <GitHubPullRequest {...pr} />
 <Pointer keys={[{ f: T.c2, x: g.merge.x + 500, y: g.merge.y + 260 }, { f: T.merge - 4, x: g.merge.x, y: g.merge.y }]} clicks={[T.merge - 3]} />
+</>
 ```
 - Props: `owner`, `repo`, `number`, `title`, `author` (`{ login, color, avatar }`), `branch`, `base` (main), `commits`,
   `body` (one string per line), `commit`, `checks`, `checksAt`, `mergeAt`, `pressAt` (default 3 f before `mergeAt`),
   `counts`, `diff`, `sidebar`, `repoCounts`, `header`, `w` (GitHub px, 960), `scale` (2), `start`.
-- Numbers: the page is about 1300 px tall at scale 2: ride the camera down to the merge box (or crop with `header={false}`)
+- Numbers: measure the page via `g.height` at the chosen scale: ride the camera down to the merge box (or crop with `header={false}`)
   while the checks finish; the press dips the button 4 % over 3 f.
 - Caution: each body line fits the comment's width; the title fits beside the two buttons.
 
 ## VS Code
 
 ### VSCodeWindow, VSCodeNotice
-A VS Code window as it looks today: the title bar (the mark, the menus, folding into "..." in a narrow window, the
+An illustrative VS Code window: the title bar (the mark, the menus, folding into "..." in a narrow window, the
 command centre with the workspace's name, the layout controls, the window buttons), the activity bar (Explorer, Search,
 Source Control, Run and Debug, Extensions, the account and the gear), the explorer with its tree, the tabs (the active
 one with its top accent line, a dot for unsaved), the breadcrumb, the editor (line numbers, the active line, syntax
@@ -124,9 +118,11 @@ path, the file), the people and an action (Synced, Share) at the top right, the 
 the bottom centre (`toolbar="bottom"`), the zoom at the bottom right. `DotCanvas` is the canvas's dot grid. Pass the
 product's colours (`colours`), its mark, and move the canvas under the chrome with the camera; the chrome stays.
 ```tsx
+<>
 <DotCanvas w={4000} h={3000} style={{ left: -2000, top: -1500 }} />
 <CanvasChrome mark={<Mark size={30} />} product="Ledger" path={['web']} file="pricing.fig" people={[{ initials: 'MO', color: '#5B6B8C' }]}
   action={{ label: 'Synced', icon: <Brand name="vscode" size={22} /> }} activeTool={1} zoom={z} />
+</>
 ```
 - Props: `mark`, `product`, `path`, `file`, `people`, `action` (`{ label, icon, dark }`), `tools` (Lucide names),
   `activeTool`, `toolbar`, `zoom`, `colours` (`{ ground, surface, ink, muted, line, accent, accentPale, font }`), `size`

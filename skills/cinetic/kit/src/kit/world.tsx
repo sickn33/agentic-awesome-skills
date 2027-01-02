@@ -145,6 +145,7 @@ export const Field: React.FC<{
   const { width: FW, height: FH } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null);
   const n = colors.length;
+  if (!n || n > 64 || points?.some(point => point.r !== undefined && !(point.r > 0))) throw new RangeError('Invalid field colors or radius');
   const layout: Record<number, Array<[number, number]>> = {
     1: [[0.5, 0.5]],
     2: [[0.22, 0.28], [0.8, 0.78]],
@@ -166,7 +167,7 @@ export const Field: React.FC<{
     };
   });
   const lumAvg = colors.reduce((s, c) => s + luminance(c), 0) / Math.max(1, n);
-  const key = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(';') + colors.join();
+  const key = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)},${p.r}`).join(';') + colors.join();
   useLayoutEffect(() => {
     const c = ref.current;
     if (!c) return;

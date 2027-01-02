@@ -428,8 +428,8 @@
     "reason": "The dunning playbook configures recurring payment retries, billing notices and subscription access changes. These require an authorized billing operator and verified customer terms."
   },
   "cinetic": {
-    "fingerprint": "sha256-80daefeb1f7a6edf940729e6c65cf0035767fe1ac1be189713f723f55893b033",
-    "reason": "The Remotion dependency update retains a large executable rendering kit with external asset retrieval, subprocesses and file writes."
+    "fingerprint": "sha256-fd0255e8b316d73360f5d4a9c5cb5cf06228433959f0acf006a843beb8d1e145",
+    "reason": "Keep discovery only for ages 13–17. Film rendering executes project code in a browser and writes local files. Media clearance requires rights to the exact assets, and the Mixkit workflow requires an adult account holder."
   },
   "claude-api": {
     "fingerprint": "sha256-916fe8676e83a3ac96d180833686a9e75758c900be3e8010951b4403d3fb8a25",

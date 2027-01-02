@@ -11,7 +11,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stampKit } from './kit-version.mjs';
+import { local, input, source } from './scope.mjs';
+import { stampKit, scripts } from './kit-version.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -33,32 +34,47 @@ if (!dest) {
   console.log('usage: node new-film.mjs <folder> [--name "Product"] [--install] [--no-install]');
   process.exit(64);
 }
-const out = path.resolve(dest);
-if (fs.lstatSync(out, { throwIfNoEntry: false })?.isSymbolicLink() || (fs.existsSync(out) && fs.readdirSync(out).length)) {
-  console.error(`${out} is not empty`);
-  process.exit(1);
-}
-const copy = (rel, filter = () => true) => {
-  const from = path.join(kit, rel);
-  if (!fs.existsSync(from)) return;
-  fs.cpSync(from, path.join(out, rel), { recursive: true, filter: (p) => !/node_modules|[\\/]out[\\/]?|[\\/]public[\\/](sfx|music)/.test(p.slice(kit.length)) && filter(p) });
+const out = local(path.resolve(dest), path.parse(path.resolve(dest)).root);
+const skill = path.dirname(kit);
+const rel = path.relative(skill, out);
+if (!rel || (!path.isAbsolute(rel) && rel.split(path.sep)[0] !== '..')) throw new Error('Choose a project outside the skill');
+if (fs.existsSync(out) && fs.readdirSync(out).length) throw new Error('Choose a new or empty project folder');
+
+const plan = new Map();
+const copy = (from, to = from) => {
+  const dst = local(to, out);
+  if (plan.has(dst)) throw new Error('Duplicate kit file');
+  plan.set(dst, input(path.join(kit, from), skill, 2 ** 21));
 };
-fs.mkdirSync(out, { recursive: true });
+const copySource = (dir) => {
+  for (const e of fs.readdirSync(local(dir, kit), { withFileTypes: true })) {
+    const child = path.join(dir, e.name);
+    if (e.isSymbolicLink()) throw new Error('Refusing linked source');
+    if (e.isDirectory() && /^[A-Za-z0-9_-]+$/.test(e.name)) copySource(child);
+    else if (/^[A-Za-z0-9_-]+\.tsx?$/.test(e.name)) copy(child);
+  }
+};
+copy('../LICENSE', 'LICENSE');
+for (const name of ['cloud', 'delta', 'shore', 'tide', 'farms', 'waves']) copy(`public/reels/${name}.svg`);
 for (const f of ['package.json', 'package-lock.json', 'tsconfig.json', 'remotion.config.ts', '.gitignore']) copy(f);
-// library-docs.mjs writes the skill's own reference docs: a kit tool, not a film project's
-copy('scripts', (p) => !p.endsWith('new-film.mjs') && !p.endsWith('library-docs.mjs'));
-copy('src/kit');
-// the real marks the kit ships (public/logos, its record and CREDITS.md) and their index, which <Brand> reads
-copy('public/logos');
+for (const f of scripts) copy(`scripts/${f}`);
+copySource('src/kit');
+copySource('src/films/library');
 for (const f of ['index.ts', 'Root.tsx', 'Sheet.tsx', 'logos.ts']) copy(`src/${f}`);
-copy('starter', () => true);
-// the motion library's reels, so the project can render and sheet them (frames.mjs render --film library-ui); the
-// turns reel shows licensed photographs from public/img when the kit has them
-copy('src/films/library');
-const imgDir = path.join(kit, 'public', 'img');
-if (fs.existsSync(imgDir)) fs.cpSync(imgDir, path.join(out, 'public', 'img'), { recursive: true });
-// the blank film and the registry that points at it
-fs.mkdirSync(path.join(out, 'src', 'films', 'main'), { recursive: true });
+// Copy only catalogued marks and their notices. Never copy a previous film's pictures, footage or sound.
+for (const f of ['CREDITS.md', 'LICENSE-svgl.txt', 'logos.json']) copy(`public/logos/${f}`);
+const marks = JSON.parse(source('public/logos/logos.json', kit)).logos;
+const paths = new Set(Object.values(marks).flatMap((mark) => Object.values(mark.files).map((f) => f.path)));
+for (const file of paths) {
+  if (!/^logos\/[a-z0-9_.-]+\.svg$/i.test(file)) throw new Error('Invalid mark file');
+  copy(`public/${file}`);
+}
+copy('starter/Film.tsx', 'src/films/main/Film.tsx');
+fs.mkdirSync(out, { recursive: true, mode: 0o700 });
+for (const [to, from] of plan) {
+  fs.mkdirSync(path.dirname(to), { recursive: true, mode: 0o700 });
+  fs.copyFileSync(from, to, fs.constants.COPYFILE_EXCL);
+}
 // the reels the kit has (an older kit may lack one): registered beside the film
 const REELS = [
   { id: 'library-type', file: 'ReelType', comp: 'ReelType', dur: 'reelTypeDuration' },
@@ -71,8 +87,6 @@ const REELS = [
   { id: 'library-grounds', file: 'ReelGrounds', comp: 'ReelGrounds', dur: 'reelGroundsDuration' },
   { id: 'library-designs', file: 'ReelDesigns', comp: 'ReelDesigns', dur: 'reelDesignsDuration' },
 ].filter((r) => fs.existsSync(path.join(out, 'src', 'films', 'library', `${r.file}.tsx`)));
-fs.copyFileSync(path.join(kit, 'starter', 'Film.tsx'), path.join(out, 'src', 'films', 'main', 'Film.tsx'));
-fs.rmSync(path.join(out, 'starter'), { recursive: true, force: true });
 fs.writeFileSync(
   path.join(out, 'src', 'films.ts'),
   [
@@ -94,7 +108,7 @@ fs.writeFileSync(path.join(out, 'src', 'sfx.ts'), '// Written by scripts/sfx.mjs
 fs.mkdirSync(path.join(out, 'public'), { recursive: true });
 const name = projectName || path.basename(out);
 const pkg = JSON.parse(fs.readFileSync(path.join(out, 'package.json'), 'utf8'));
-pkg.name = name.toLowerCase().replace(/[^a-z0-9-]+/g, '-') + '-film';
+pkg.name = (name.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 180) || 'demo') + '-film';
 fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
 const lockfile = path.join(out, 'package-lock.json');
 if (fs.existsSync(lockfile)) {
@@ -112,7 +126,7 @@ if (install && !noInstall) {
     process.exit(1);
   }
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const r = spawnSync(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
+  const r = spawnSync(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: out, timeout: 600000, stdio: 'inherit', shell: process.platform === 'win32' });
   if (r.status !== 0) process.exit(r.status ?? 1);
 } else {
   console.log('dependencies: not installed by default (review package.json/package-lock.json, then run npm ci --ignore-scripts in the project or pass --install when authorized)');

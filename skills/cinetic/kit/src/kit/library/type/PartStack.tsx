@@ -7,7 +7,8 @@
 // Caution: real pictures of the subject (faces, products, places), four to seven of them; never icons or grey blanks.
 // Catalogue: ../catalog/type.ts; props and recipe: references/library-type.md.
 import React from 'react';
-import { Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { localMedia } from '../../media';
+import { Img, useCurrentFrame, useVideoConfig } from 'remotion';
 import { fonts } from '../../fonts';
 import { ease, mix, at as prog } from '../../motion';
 import { useTextLayout } from '../../type';
@@ -41,9 +42,10 @@ export const PartStack: React.FC<{
   const style = { fontFamily: font, fontWeight: weight, fontSize: size, letterSpacing: '-0.015em', lineHeight: 1.2 } as const;
   const L = useTextLayout(text, style);
   const words = text.split(/\s+/).filter(Boolean);
-  if (!L.ready || L.words.length < words.length || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!L.ready || !text.trim() || L.words.length < words.length || (leaveAt !== undefined && frame >= leaveAt)) return null;
   const cx = x ?? width / 2;
   const cy = y ?? height / 2;
+  if (!words[after] || !words[after + 1]) return null;
   const n = pictures.length;
   const fullAt = at + 2 + Math.round((n - 1) * every);
   const open = frame < at ? 0 : mix(prog(frame, at, 9, ease.out), 0, gap * size) - prog(frame, fullAt + 2, 10, ease.inOut) * 0.2 * size;
@@ -75,7 +77,7 @@ export const PartStack: React.FC<{
         const Y = midY + fy * th - th / 2;
         return (
           <div key={i} style={{ position: 'absolute', left: X, top: Y, width: tw, height: th, overflow: 'hidden', border: `${Math.max(1, size * 0.03)}px solid ${edge}`, background: '#9a9a9a', boxSizing: 'border-box' }}>
-            {typeof p === 'string' ? <Img src={staticFile(p)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : p}
+            {typeof p === 'string' ? <Img src={localMedia(p)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : p}
           </div>
         );
       })}

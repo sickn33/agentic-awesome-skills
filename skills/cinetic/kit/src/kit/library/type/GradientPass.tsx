@@ -48,7 +48,7 @@ export const GradientPass: React.FC<{
   const { width, height } = useVideoConfig();
   const style = { fontFamily: font, fontWeight: weight, fontSize: size, letterSpacing: '-0.02em', lineHeight: 1.2 } as const;
   const L = useTextLayout(text, style);
-  if (!L.ready || frame < at || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!L.ready || !text.trim() || frame < at || (leaveAt !== undefined && frame >= leaveAt)) return null;
   const W = L.width;
   const per = W / Math.max(1, Array.from(text).length); // px a letter
   const f = frame - at;

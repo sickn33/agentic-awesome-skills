@@ -11,7 +11,7 @@ import type { Design } from './_shared';
 export const Ember: Design = {
   name: 'Ember',
   look: 'black stage, one warm light, dark glass',
-  palette: { ground: '#000000', surface: '#141414', ink: '#FFFFFF', muted: '#9A9A9A', accent: '#F07A32', accentInk: '#FFFFFF', line: 'rgba(255,255,255,0.12)' },
+  palette: { ground: '#000000', surface: '#141414', ink: '#FFFFFF', muted: '#9A9A9A', accent: '#F07A32', accentInk: '#141414', line: 'rgba(255,255,255,0.12)' },
   accents: ['#F2B46E'],
   grounds: ['black #000000', 'a planet rising from the foot with a peach rim (PlanetRim)'],
   groundPiece: 'PlanetRim',

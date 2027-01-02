@@ -26,7 +26,7 @@ import {
 import { Reel, reelDuration, type DemoProps, type Segment } from './reel';
 
 const Label: React.FC<{ n: number; name: string; dark?: boolean }> = ({ n, name, dark }) => (
-  <div style={{ position: 'absolute', left: 56, bottom: 24, fontFamily: fonts.inter, fontSize: 26, fontWeight: 500, color: dark ? 'rgba(255,255,255,0.55)' : 'rgba(17,19,24,0.45)', zIndex: 500 }}>
+  <div style={{ position: 'absolute', left: 56, bottom: 24, fontFamily: fonts.inter, fontSize: 26, fontWeight: 500, color: dark ? '#FFFFFF' : '#111318', background: dark ? '#111318' : '#FFFFFF', padding: '6px 12px', borderRadius: 10, zIndex: 500 }}>
     <span style={{ fontVariantNumeric: 'tabular-nums', marginRight: 12, opacity: 0.7 }}>{n}</span>
     {name}
   </div>
@@ -88,7 +88,7 @@ const S1: React.FC<DemoProps> = ({ n, name }) => {
 // ---------------------------------------------------------------------------------------------------------------------
 // 2. A pull request: the checks finish, the camera rides down to the merge box, the pointer merges it
 const PR: GitHubPRProps = {
-  owner: 'ledger',
+  owner: 'demo-workspace',
   repo: 'web',
   number: 482,
   title: 'Add PlanPicker with a yearly toggle',
@@ -140,9 +140,9 @@ const CODE = [
   "  const [period, setPeriod] = useState('monthly');",
   '  return (',
   '    <Card padding="lg" elevated>',
-  '      <Card.Header title={plan.name} badge="Most popular" />',
+  '      <Card.Header title={plan.name} badge="Example" />',
   '      <SegmentedControl value={period} onChange={setPeriod} />',
-  '      <Price amount={plan.price[period]} unit="/month" />',
+  '      <Price amount={plan.price[period]} unit={period === \'monthly\' ? \'/mo\' : \'/yr\'} />',
   '      <Button size="lg" loading={state === \'loading\'}>',
   '        Start free trial',
   '      </Button>',

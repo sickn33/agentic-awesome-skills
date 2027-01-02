@@ -7,7 +7,7 @@
 //   <Odometer>  a number whose digits roll like a counter
 //   <Marker>    a highlight that sweeps behind a word
 import React from 'react';
-import { continueRender, delayRender, useCurrentFrame, useVideoConfig } from 'remotion';
+import { cancelRender, continueRender, delayRender, useCurrentFrame, useVideoConfig } from 'remotion';
 import { at, clamp, ease, mix, rand, springAt, springs, stagger, type Ease } from './motion';
 
 export type Arrive =
@@ -295,19 +295,21 @@ export const Swap: React.FC<{
  */
 /** The frame each character of `text` appears on, typed from `start` at about `cps` characters a second (useTyped's cadence). */
 export const typingTimes = (text: string, start: number, fps = 30, cps = 17, seed = 3, burst?: number | string) => {
+  if (!(Number.isFinite(fps) && fps > 0 && Number.isFinite(cps) && cps > 0)) throw new RangeError('Invalid typing cadence');
+  const codepoints = Array.from(text);
   // burst: a number of words, or the text typed before the rest lands at once (an email, a path: 'maya@')
-  const burstChars = typeof burst === 'string' && text.startsWith(burst) && burst.length > 0 ? burst.length : -1;
+  const burstChars = typeof burst === 'string' && text.startsWith(burst) && burst.length > 0 ? Array.from(burst).length : -1;
   const per = fps / cps;
   const out: number[] = [];
   let t = start;
   let words = 0;
   let burstAt = -1;
   let burstIdx = 0;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
+  for (let i = 0; i < codepoints.length; i++) {
+    const c = codepoints[i];
     if (burstAt >= 0) {
       // after the burst point the rest lands over 2 frames (first half, then second half), in order
-      const rest = text.length - burstIdx;
+      const rest = codepoints.length - burstIdx;
       out.push(Math.ceil(burstAt) + (i - burstIdx < rest / 2 ? 1 : 2));
       continue;
     }
@@ -325,41 +327,9 @@ export const typingTimes = (text: string, start: number, fps = 30, cps = 17, see
 export const useTyped = (text: string, start: number, cps = 17, seed = 3, burst?: number | string) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  if (burst !== undefined) {
-    const keyFrames = typingTimes(text, start, fps, cps, seed, burst);
-    const shownN = keyFrames.filter((k) => frame >= k).length;
-    return { shown: text.slice(0, shownN), done: shownN >= text.length, doneAt: keyFrames[keyFrames.length - 1] ?? start, keyFrames };
-  }
-  const per = fps / cps;
-  let t = start;
-  let shown = 0;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    const jitter = (rand(i * 7.3 + seed) - 0.5) * per * 0.9;
-    const pause = c === ' ' ? per * 0.6 : c === ',' || c === '.' ? per * 2.5 : 0;
-    t += per + jitter + pause;
-    if (frame >= t) shown = i + 1;
-    else break;
-  }
-  const doneAt = (() => {
-    let tt = start;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      tt += per + (rand(i * 7.3 + seed) - 0.5) * per * 0.9 + (c === ' ' ? per * 0.6 : c === ',' || c === '.' ? per * 2.5 : 0);
-    }
-    return tt;
-  })();
-  // the frame each character appears on: drive key sounds and caret-following cameras from it
-  const keyFrames: number[] = [];
-  {
-    let tt = start;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      tt += per + (rand(i * 7.3 + seed) - 0.5) * per * 0.9 + (c === ' ' ? per * 0.6 : c === ',' || c === '.' ? per * 2.5 : 0);
-      keyFrames.push(Math.ceil(tt));
-    }
-  }
-  return { shown: text.slice(0, shown), done: shown >= text.length, doneAt, keyFrames };
+  const keyFrames = typingTimes(text, start, fps, cps, seed, burst);
+  const shown = keyFrames.filter((k) => frame >= k).length;
+  return { shown: Array.from(text).slice(0, shown).join(''), done: shown >= keyFrames.length, doneAt: keyFrames.at(-1) ?? start, keyFrames };
 };
 
 export const Typing: React.FC<{
@@ -458,6 +428,7 @@ export const Odometer: React.FC<{
   roll?: 'step' | 'smooth';
 }> = ({ value, from = 0, start = 0, dur = 40, prefix = '', suffix = '', sep = ',', decimals = 0, style, curve = ease.out, blur: blurMax = 0, roll = 'step' }) => {
   const frame = useCurrentFrame();
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 15 || ![value, from].every(v => Number.isSafeInteger(Math.round(Math.abs(v) * 10 ** decimals)))) throw new RangeError('Invalid odometer value or precision');
   const k10 = Math.pow(10, decimals);
   // snap float noise (0.94 * 100 = 93.99999...) so a number at rest shows exactly its digits
   const snap = (v: number) => (Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : v);
@@ -471,11 +442,11 @@ export const Odometer: React.FC<{
     const scale = Math.pow(10, k);
     // A reel only shows once the number is big enough to need it (no leading zeros).
     const needed = Math.abs(cur) >= scale || k <= decimals;
-    const pos = ((cur / scale) % 10 + 10) % 10;
+    const pos = (Math.abs(cur) / scale) % 10;
     // A real odometer: the lowest reel moves continuously; a higher reel rolls only while every reel below it shows 9
     // and the lowest is rolling over (so a number at rest never shows a half-rolled digit).
     const whole = Math.floor(pos);
-    const lower = ((cur % scale) + scale) % scale;
+    const lower = Math.abs(cur) % scale;
     const frac = k === 0 ? pos - whole : lower > scale - 1 ? lower - (scale - 1) : 0;
     const y = (whole + frac) % 10;
     const speed = Math.abs(cur - prev) / scale;
@@ -497,6 +468,7 @@ export const Odometer: React.FC<{
   }
   return (
     <span style={{ display: 'inline-flex', fontVariantNumeric: 'tabular-nums', lineHeight: `${H}em`, ...style }}>
+      {cur < 0 && <span>−</span>}
       {prefix && <span>{prefix}</span>}
       {cols}
       {suffix && <span>{suffix}</span>}
@@ -559,8 +531,9 @@ export const Build: React.FC<{
   const frame = useCurrentFrame();
   const ref = React.useRef<HTMLDivElement>(null);
   const [widths, setWidths] = React.useState<number[] | null>(null);
-  const [handle] = React.useState(() => delayRender('measure Build words'));
+  const measurement = JSON.stringify([words, swaps, style, words.map((_, i) => wordStyle?.(i))]);
   React.useLayoutEffect(() => {
+    const handle = delayRender('measure Build words');
     let alive = true;
     // measure once the web fonts have loaded, so the widths are the real face's, not the fallback's
     document.fonts.ready.then(() => {
@@ -568,12 +541,15 @@ export const Build: React.FC<{
       const spans = Array.from(ref.current.querySelectorAll<HTMLSpanElement>('[data-w]'));
       // offsetWidth: layout px, unaffected by any scale on a parent (the Sheet, a camera, a half-size render)
       setWidths(spans.map((s) => s.offsetWidth));
-      continueRender(handle);
+    }).finally(() => {
+      if (alive) continueRender(handle);
+      alive = false;
     });
     return () => {
+      if (alive) continueRender(handle);
       alive = false;
     };
-  }, [handle]);
+  }, [measurement]);
   const n = words.length;
   const fontSize = typeof style?.fontSize === 'number' ? style.fontSize : 100;
   const gap = space * fontSize;
@@ -744,35 +720,39 @@ const whenFace = (style: React.CSSProperties, text: string): Promise<unknown> =>
   return load.catch(() => null).then(() => document.fonts.ready);
 };
 
-export const useTextWidth = (text: string, style: React.CSSProperties) => {
-  const [w, setW] = React.useState(0);
-  const [first] = React.useState(() => delayRender('measure text'));
-  const started = React.useRef(false);
-  const key = JSON.stringify([text, style.fontFamily, style.fontSize, style.fontWeight, style.letterSpacing, style.fontStyle]);
+// One hook per list, even when chips, words or lines are added between frames.
+export const useTextWidths = (entries: { text: string; style: React.CSSProperties }[], timeout?: number) => {
+  const [widths, setWidths] = React.useState<number[]>([]);
+  const key = JSON.stringify(entries);
   React.useLayoutEffect(() => {
     let alive = true;
-    // every new text or style holds the frame until it is measured, so a line that is re-used never shows a stale width
-    const handle = started.current ? delayRender('measure text') : first;
-    started.current = true;
-    whenFace(style, text).then(() => {
-      if (alive) {
-        const el = document.createElement('span');
-        Object.assign(el.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre', left: '-9999px', top: '0' });
-        for (const [k, v] of Object.entries(style)) (el.style as unknown as Record<string, string>)[k] = typeof v === 'number' && k !== 'fontWeight' && k !== 'lineHeight' ? `${v}px` : String(v);
-        el.textContent = text;
-        document.body.appendChild(el);
-        setW(el.offsetWidth);
-        el.remove();
-      }
-      continueRender(handle);
+    const handle = delayRender('measure text', { timeoutInMilliseconds: timeout });
+    Promise.all(entries.map(async ({ text, style }) => {
+      await whenFace(style, text);
+      if (!alive) return 0;
+      const el = document.createElement('span');
+      for (const [k, v] of Object.entries(style)) (el.style as unknown as Record<string, string>)[k] = typeof v === 'number' && k !== 'fontWeight' && k !== 'lineHeight' ? `${v}px` : String(v);
+      Object.assign(el.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre', left: '-9999px', top: '0' });
+      el.textContent = text;
+      document.body.appendChild(el);
+      try { return el.offsetWidth; } finally { el.remove(); }
+    })).then((result) => {
+      if (alive) setWidths(result);
+    }).catch((error) => { if (alive) cancelRender(error); }).finally(() => {
+      if (alive) continueRender(handle);
+      alive = false;
     });
     return () => {
+      if (alive) continueRender(handle);
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, first]);
-  return w;
+  }, [key, timeout]);
+  return entries.map((_, i) => widths[i] ?? 0);
 };
+
+export const useTextWidth = (text: string, style: React.CSSProperties, timeout?: number) =>
+  useTextWidths([{ text, style }], timeout)[0];
 
 /** A box inside a set line, in px from the line box's top-left corner. */
 export type TextRect = { x: number; y: number; width: number; height: number; cx: number; cy: number };
@@ -807,10 +787,9 @@ const EMPTY_BOX: GlyphBox = { ...rect(0, 0, 0, 0), ink: rect(0, 0, 0, 0), baseli
  */
 export const useTextLayout = (text: string, style: React.CSSProperties): TextLayout => {
   const [layout, setLayout] = React.useState<TextLayout>({ ready: false, width: 0, height: 0, baseline: 0, xHeight: 0, xMid: 0, chars: [], words: [] });
-  const [handle] = React.useState(() => delayRender('measure text layout'));
-  const done = React.useRef(false);
   const key = JSON.stringify([text, style.fontFamily, style.fontSize, style.fontWeight, style.letterSpacing, style.fontStyle, style.lineHeight, style.fontVariationSettings, style.fontFeatureSettings]);
   React.useLayoutEffect(() => {
+    const handle = delayRender('measure text layout');
     let alive = true;
     whenFace(style, text).then(() => {
       if (!alive) return;
@@ -862,16 +841,16 @@ export const useTextLayout = (text: string, style: React.CSSProperties): TextLay
       }
       el.remove();
       setLayout({ ready: true, width: box.width, height: box.height, baseline, xHeight, xMid, chars, words });
-      if (!done.current) {
-        done.current = true;
-        continueRender(handle);
-      }
+    }).finally(() => {
+      if (alive) continueRender(handle);
+      alive = false;
     });
     return () => {
+      if (alive) continueRender(handle);
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, handle]);
+  }, [key]);
   return layout;
 };
 

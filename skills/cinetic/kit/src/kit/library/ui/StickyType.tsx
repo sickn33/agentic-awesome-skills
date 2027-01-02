@@ -33,10 +33,11 @@ export const StickyType: React.FC<{
   const frame = useUiFrame();
   const size = sizeIn ?? Math.min(W, H) * 0.03;
   const style: React.CSSProperties = { fontFamily: L.font, fontSize: size, fontWeight: 560, letterSpacing: '-0.01em' };
-  const shownAt = (f: number) => clamp(Math.floor((f - (start + 3) + 1) * 1.3), 0, text.length);
+  const chars = Array.from(text);
+  const shownAt = (f: number) => clamp(Math.floor((f - (start + 3) + 1) * 1.3), 0, chars.length);
   const n = shownAt(frame);
-  const twNow = useTextWidth(text.slice(0, n) || ' ', style);
-  const twLag = useTextWidth(text.slice(0, shownAt(frame - 2)) || ' ', style);
+  const twNow = useTextWidth(chars.slice(0, n).join('') || ' ', style);
+  const twLag = useTextWidth(chars.slice(0, shownAt(frame - 2)).join('') || ' ', style);
   if (frame < start) return null;
   const h = size * 1.9;
   const pad = size * 0.55;
@@ -55,7 +56,7 @@ export const StickyType: React.FC<{
         </svg>
       )}
       <div style={{ position: 'absolute', left: x, top: y - h / 2, width: w, height: h, borderRadius: h * 0.18, background: color, transform: `scale(${mix(pop, 0.6, 1)})`, transformOrigin: 'left center', opacity: clamp(pop * 2), boxShadow: '0 1px 1px rgba(0,0,0,0.06), 0 4px 10px rgba(0,0,0,0.08)', overflow: 'hidden', display: 'flex', alignItems: 'center', paddingLeft: pad, boxSizing: 'border-box', whiteSpace: 'pre', color: ink ?? L.ink, ...style }}>
-        {text.slice(0, n)}
+        {chars.slice(0, n).join('')}
       </div>
     </>
   );

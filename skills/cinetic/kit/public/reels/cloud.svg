@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Reel illustration, cloud</title>
+  <rect width="1600" height="900" fill="#78B1D7"/>
+  <circle cx="400" cy="304" r="136" fill="#FFC56E"/>
+  <path d="M0 290 Q480 700 860 405 T1600 350 V900 H0Z" fill="#E5FAFF"/>
+  <path d="M0 510 Q530 330 935 605 T1600 540 V900 H0Z" fill="#548CAD"/>
+  <path d="M0 835 Q420 510 970 760 T1600 740 V900 H0Z" fill="#78B1D7"/>
+</svg>

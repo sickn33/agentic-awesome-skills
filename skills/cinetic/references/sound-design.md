@@ -6,15 +6,18 @@ air. They answer a picture event on its exact frame and die within a fifth of a 
 else, the ending included. This file pairs with the kit's `Sfx`, `Cues` and `Music` (`sound.tsx`). Frames at 30 fps.
 
 ```tsx
-import { Cues, Music, db, type Cue } from './kit';
+import { Cues, Music, db, type Cue } from '../../kit';
+import { sfx } from '../../sfx';
 // one array beside the timeline, so picture and sound move together
 export const cues: Cue[] = [
   { at: T.send, ...sfx['kenney-interface-click_001'], volume: db(-14) },
   { at: T.land, ...sfx['mixkit-2384'], volume: db(-14) },
   { at: T.reveal, ...sfx['kenney-interface-bong_001'], volume: db(-12) },
 ];
+<>
 <Music src="music/bed.mp3" startFrom={12.4} volume={0.5} fadeIn={4} fadeOut={40} breaths={[T.reveal]} />
 <Cues cues={cues} />
+</>
 ```
 
 ---
@@ -80,7 +83,7 @@ more pitched events than its music explains, and every hand-checked one was musi
 - **Clicks sit under the big moments:** every interface click, tick and key peaks at least 6 dB under the film's
   loudest moment (the music's lift, the main hit). The loudest event of a film is never a click.
 - **A double click never plays under a single press;** one press, one click.
-- `scripts/sfx.mjs` only offers sounds that pass these rules; the rest sit in the catalogue's `rejected` list with the
+- `scripts/sfx.mjs` lists candidates for listening; the rest sit in the catalogue's `rejected` list with the
   measure that failed. Never fetch a rejected sound by URL.
 
 ---
@@ -120,7 +123,7 @@ before a dock or a hard cut. These are drops, not fades (in 1-2 f, out on the hi
 ```tsx
 <Music src="music/bed.mp3" startFrom={12.4} volume={0.5} enterAt={T.firstWord} breaths={[T.reveal]} breathLen={10} />
 const g = beats(120, 6);           // 120 BPM, first downbeat at frame 6
-<Cues cues={[{ at: g.snap(T.dock), ...sfx['kenney-interface-click_001'], volume: db(-6) }]} />
+<Cues cues={[{ at: g.snap(T.dock), ...sfx['kenney-interface-click_001'], volume: db(-14) }]} />
 ```
 
 ### 5.3 The breakdown
@@ -140,7 +143,7 @@ few seconds before the end and the card holds in silence; or a quiet tail. The l
 
 | Element | Level |
 |---|---|
-| integrated loudness, web delivery | -14 to -19 LUFS; quiet, premium mixes sit at -19 to -22 |
+| integrated loudness, web delivery | -14 to -19 LUFS, with quieter masters down to -20 |
 | true peak | ≤ -1 dBTP |
 | bed under a voice | 8-12 dB under the voice |
 | UI effects (clicks, ticks, paper, taps) | +3 to +9 dB over the bed at their attack, and at least 6 dB under the film's loudest moment (start a click at `db(-14)`, a key at `db(-18)`) |
@@ -190,7 +193,7 @@ A small, consistent palette per film (4-8 files), all short and dry:
 - **one cloth swish** for a fast exit, or none (`kenney-rpg-cloth1`, `kenney-rpg-clothbelt`); the air whooshes are
   rejected for every role.
 
-`node scripts/sfx.mjs list <role>` shows what is left in each role; `get` fetches into `public/sfx` and writes `src/sfx.ts`.
+`node scripts/sfx.mjs list <role>` shows what is left in each role; `get <id> --file <approved-original>` imports one effect into `public/sfx` and writes `src/sfx.ts`.
 Licences: CC0 or royalty-free with commercial use; never redistribute a pack.
 
 ---

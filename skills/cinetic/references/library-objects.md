@@ -29,7 +29,7 @@ by the checklist in [library.md](library.md#how-to-add-a-piece); the two tables 
 | [LockupType](#lockuptype) | build | 26 f | the mark holds, then slides left in one glide as the name appears beside it a letter about every frame and a half, the lockup ending centred | the lockup after a mark has been built or carried in; the default end card |
 | [CubeSplit](#cubesplit) | build | 58 f | an isometric cube splits into four, the four swing into a ring of eight blocks, and the ring tips over and lands flat as a pixel mark | a mark made of square cells; a product about building blocks, data or infrastructure |
 | [SquareTunnel](#squaretunnel) | build, join | 43 f | a square opens into a ring and new squares are born in its hole, every ring growing outward at one speed, until the last grows solid over the frame | out of a square already on screen (a tile, a cell, a button) into the ground of the next scene: depth, speed, going through |
-| [PixelMark](#pixelmark) | build, enter | 14 f | a mark of square cells assembles by trial, partial sets blinking on and off, then holds as hairline guides run out along its cell edges | the opening or closing mark of a technical product whose mark is drawn in cells |
+| [PixelMark](#pixelmark) | build, enter | 14 f | a mark of square cells assembles in a seeded order, then holds as hairline guides run out along its cell edges | the opening or closing mark of a technical product whose mark is drawn in cells |
 | [TumbleLockup](#tumblelockup) | build | 16 f | the app tile grows from a dot with a tilt and overshoot, its glyph on it from the first frame, while the letters of the name tumble in two frames apart, small and slanted, rising into place in ink | the lockup of a consumer app with a coloured tile; a quick, bright ending |
 | [DotRing](#dotring) | build | 34 f | scattered dots fly on arcs into a turning ring, stretch into dashes that close it, the ring floods with colour segment by segment and a light runs round it | a moment of connection: many inputs becoming one, a sync, a link made |
 | [CurlRing](#curlring) | build, exit | 73 f | a row of picture tiles turns to colour, tips into a diagonal and curls into a ring tile after tile, the ring spinning and imploding into the centre | many things gathered into one before the product appears out of the centre |
@@ -55,7 +55,7 @@ by the checklist in [library.md](library.md#how-to-add-a-piece); the two tables 
 ## Pieces
 
 Every piece takes `at` (its first frame), reads the frame's size from `useVideoConfig()` and is deterministic by frame
-(`seed` for anything scattered). Pictures are public paths (`'img/tide.jpg'`) or URLs. Marks and names in the reel are
+(`seed` for anything scattered). Pictures are local paths under public/ (`'img/tide.jpg'`). Marks and names in the reel are
 invented; a film gives its own (a company's real mark through `<Brand>`, never redrawn).
 
 Pictures:
@@ -87,8 +87,10 @@ blocks, each card stepping up and right with a small turn, so a fanned stack gro
 Two bands of rounded picture cards run along one diagonal above and below a centred word, opposite ways or both up,
 edge cards softened. `develop` starts each card in the two-tone map; `toCentre` fades them into a hub.
 ```tsx
+<>
 <DiagonalStream pics={photos} at={T.feed} angle={35} flow="opposite" />
-<DiagonalStream pics={photos} at={T.feed} flow="same" develop toCentre />   // streams flowing into the icon
+<DiagonalStream pics={photos} at={T.feed} flow="same" develop toCentre />  {/* streams flowing into the icon */}
+</>
 ```
 - Numbers: bands 26 % of H from the centre; cards 21 % of H, radius 12 %, overlapping 30 %; 0.5 % of W a frame; up to
   4 px blur within 15 % of the edge; turns of +-4 degrees.
@@ -108,9 +110,9 @@ stay colour; the group creeps larger. `layout="corners"` puts the pieces round a
 Between two words a picture card cuts to the next picture faster and faster, each a new size and shape, and the words
 hug every card on the same frame; the last picture holds.
 ```tsx
-<SlotSwap pics={work} at={T.proof} before="Every" after="kept" gaps={[7, 6, 6, 5, 5, 4, 4, 4]} />
+<SlotSwap pics={work} at={T.proof} before="Every" after="kept" gaps={[16, 14, 12]} />
 ```
-- Numbers: cuts 7, 6, 6, 5, 5, 4, 4, 4 f apart; cards 30-46 % of H tall, 0.7-1.5 times as wide, radius 4 % of the
+- Numbers: cuts 16, 14, 12 f apart; cards 30-46 % of H tall, 0.7-1.5 times as wide, radius 4 % of the
   height; words 6.2 % of H (weight 560), 0.45 em from the card.
 - Caution: one word each side; cuts only, never a slide or a fade.
 
@@ -118,7 +120,7 @@ hug every card on the same frame; the last picture holds.
 Small cards float round a centred line at several depths, each drifting slowly outward at its own speed (near ones
 larger and sharp, far ones small and soft), while chips pop into the gaps one at a time.
 ```tsx
-<CardDrift at={T.world} items={cards} pops={[<Chip ... />, ...]} clear={{ w: 0.4, h: 0.24 }} />
+<CardDrift at={T.world} items={cards} pops={popNodes} clear={{ w: 0.4, h: 0.24 }} />
 ```
 - Numbers: a clear centre of 40 % of W by 24 % of H; depth gives 60 to 120 % scale, 3 px to 0 blur and 0.05 to 0.25 %
   of W a frame of drift; the first set lands on 0-8 f; pops one every 6 f from 14 f (to 108 %, then 100 %, in 4 f).
@@ -130,7 +132,7 @@ turns left over the top and the others follow its path, so the row bends into a 
 ```tsx
 <CurlRing pics={photos} at={T.gather} count={6} />
 ```
-- Numbers: colour 2.5 f a tile; tilt to 30 degrees on 16-24 f; curl 24-40 f; ring radius 30 % of H; a quarter turn
+- Numbers: colour 2.5 f a tile; tilt to 50 degrees on 16-24 f, curl 24-40 f and ring radius 36 % of the short side, a quarter turn
   by 60 f; implosion 60-73 f (radius to 6 %, tiles to 60 %, a half turn, ease-in). Tiles stay upright.
 - Caution: 5-8 tiles; let something grow out of the centre where it implodes.
 
@@ -172,7 +174,7 @@ it, the colour floods segment by segment and a light runs round while a short wo
 Tool pills burst out from behind a line and settle round it, tilted; on the next line they fall under gravity and land
 in a heap along the bottom, some turning as they land.
 ```tsx
-<PillBurst items={[{ label: 'Notes', icon: 'StickyNote' }, ...]} at={T.tools} fallAt={T.broken} />
+<PillBurst items={[{ label: 'Notes', icon: 'StickyNote' }, { label: 'Mail', icon: 'Mail' }]} at={T.tools} fallAt={T.broken} />
 ```
 - Numbers: the burst settles in 10 f (expo out), the last quarter of the way out and 12 % of H up, from 85 % size,
   0-3 f apart; gravity 1.4 % of H a frame squared, 0-4 f apart; a 3 f landing with a 2.5 % rebound; up to 60 degrees
@@ -224,7 +226,7 @@ spiral arm, the whole cloud spinning clockwise and opening wide round a clear ce
 Tiles (icons, cards, chips) ride a flat ellipse round a centre object: large and sharp as they pass in front left to
 right, small, soft and dimmer behind it.
 ```tsx
-<OrbitRing at={T.world} centre={<Product />} items={apps.map((a) => <AppIcon ... />)} />
+<OrbitRing at={T.world} centre={<Product />} items={apps.map((a) => <AppIcon {...a} />)} />
 ```
 - Numbers: the ellipse 36 % of W wide (half) and 4 % of H tall; a turn in 150 f; tiles 112 % in front, 62 % behind, up
   to 4 px blur and 70 % strength at the back; tiles enter on the first 10 f, 1 f apart.
@@ -256,13 +258,12 @@ with frosted glass and swings close as a warm light blooms inside.
 Marks and lockups:
 
 ### PixelMark
-A mark of square cells assembles by trial (partial sets blink on and off), then holds while hairline guides run out
+A mark of square cells builds in a seeded order, then holds while hairline guides run out
 along its cell edges. `shrinkAt` steps it down.
 ```tsx
 <PixelMark at={T.mark} cells={MARK_CELLS} color="#fff" guides="rgba(255,255,255,0.16)" />
 ```
-- Numbers: six partial sets at 2, 4, 7, 9, 11, 12 f; whole from 13 f; row guides from 6 f, column guides from 13 f,
-  steady from 20 f; `shrinkAt`: 100, 82, 66, 54 % on every second frame.
+- Numbers: cells added from 2 to 13 f, row guides from 6 f and columns from 13 f. `shrinkAt`: 100, 82, 66, 54 % on every second frame.
 - Caution: cells only, one flat ground; `DotWord` spells words.
 
 ### TumbleLockup
@@ -282,8 +283,10 @@ letters tumble in two frames apart, small and slanted, rising into place in ink.
 The mark holds, then slides left in one glide as the name appears beside it a letter about every frame and a half, the
 lockup ending centred. The mark may build while it holds (`mark` as a function of 0..1).
 ```tsx
+<>
 <LockupType at={T.lockup} name="Halden" mark={(p) => <Mark p={p} />} markW={128} hold={16} />
-<LockupType ... per={0} />   // the name on one frame, the lockup sliding to centre in 10 f
+<LockupType at={T.lockup} name="Halden" mark={(p) => <Mark p={p} />} markW={128} hold={16} per={0} />  {/* the name on one frame, the lockup sliding to centre in 10 f */}
+</>
 ```
 - Numbers: the mark glides to its final place once, in 12 f (`glide`; from rest, critically damped, a long tail) from the end of the hold; the letters
   at 1, 2, 3, 5, 6, 8 f after half the glide, then 1.4 f apart, typing beside a mark nearly at rest; nothing moves after
@@ -317,8 +320,10 @@ handles); the real mark condenses inside out of a pale mottled blur that darkens
 An extreme close-up of the mark as an extruded, bevelled solid pulls back and turns until the whole mark stands in the
 frame, then cuts to the flat mark.
 ```tsx
-<MarkDolly at={T.mark} flat={ARCH_SVG(flatSize(H))} />                       // the invented default: an arch on a step
-<MarkDolly at={T.mark} arms={[{ points: [[...]], color: BRAND }, ...]} flat={<Mark size={flatSize(H)} />} />
+<>
+<MarkDolly at={T.mark} flat={ARCH_SVG(flatSize(H))} />  {/* the invented default: an arch on a step */}
+<MarkDolly at={T.mark} arms={customArms} flat={<Mark size={flatSize(H)} />} />
+</>
 ```
 - Numbers: the camera 1.15 to 7 units in 26 f (log scale, expo out), 18 degrees below; yaw 28 to 12 degrees; the cut
   to `flat` at `dur`.

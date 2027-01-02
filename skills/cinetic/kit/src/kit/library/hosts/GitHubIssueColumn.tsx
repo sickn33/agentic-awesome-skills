@@ -30,6 +30,8 @@ export const GitHubIssueColumn: React.FC<{
   style?: React.CSSProperties;
 }> = ({ name, items, color = GH.muted, count, times, gone, w = 340, h = 760, scale = 2, style }) => {
   const frame = useCurrentFrame();
+  if (gone && (!Number.isInteger(gone.index) || !items[gone.index] || gone.at < (times?.[gone.index] ?? -Infinity)))
+    throw new RangeError('Choose an existing, visible issue card to remove');
   const shown = items.map((_, i) => ago(frame, times?.[i]));
   const isGone = !!gone && frame >= gone.at;
   const close = gone ? at(frame, gone.at + 4, 12, ease.out) : 0;
@@ -39,7 +41,7 @@ export const GitHubIssueColumn: React.FC<{
   items.forEach((it, i) => {
     tops.push(y);
     // an arriving card opens its own room: the cards below glide down with it
-    if (shown[i]) y += (gitHubIssueCardHeight(it) + 8) * (times ? at(frame, times[i], 7, ease.out) : 1);
+    if (shown[i]) y += (gitHubIssueCardHeight(it) + 8) * (times?.[i] === undefined ? 1 : at(frame, times[i], 7, ease.out));
   });
   const goneH = gone ? gitHubIssueCardHeight(items[gone.index]) + 8 : 0;
   return (
@@ -55,7 +57,7 @@ export const GitHubIssueColumn: React.FC<{
         <div style={{ position: 'absolute', left: 8, right: 8, top: 48 }}>
           {items.map((it, i) => {
             if (!shown[i] || (isGone && i === gone!.index)) return null;
-            const p = times ? at(frame, times[i], 7, ease.out) : 1;
+            const p = times?.[i] === undefined ? 1 : at(frame, times[i], 7, ease.out);
             const shift = gone && i > gone.index ? close * goneH : 0;
             return (
               <div key={i} style={{ position: 'absolute', left: 0, right: 0, top: tops[i] - shift + mix(p, 8, 0), opacity: clamp(p * 2.5) }}>
@@ -75,6 +77,7 @@ export const GitHubIssueColumn: React.FC<{
 
 /** Where card i of a column sits (its top-left and size in screen px, relative to the column's top-left). */
 export const gitHubColumnCardBox = (items: GHIssue[], i: number, w = 340, scale = 2) => {
+  if (!Number.isInteger(i) || !items[i]) throw new RangeError('Unknown issue card');
   let y = 48;
   for (let k = 0; k < i; k++) y += gitHubIssueCardHeight(items[k]) + 8;
   return { x: 8 * scale, y: y * scale, w: (w - 18) * scale, h: gitHubIssueCardHeight(items[i]) * scale };

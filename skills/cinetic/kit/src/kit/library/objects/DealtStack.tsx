@@ -8,7 +8,7 @@
 // Catalogue: ../catalog/object.ts; props and recipe: references/library-objects.md.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
-import { clamp, mix } from '../../motion';
+import { clamp } from '../../motion';
 import { fonts } from '../../fonts';
 import { softShadow } from '../../world';
 import { PicTile, rnd } from './_shared';
@@ -55,6 +55,8 @@ export const DealtStack: React.FC<{
   const t = f - at;
   const cw = W * card.w;
   const chh = H * card.h;
+  if (!(cw > 0 && chh > 0) || !Number.isFinite(cw + chh) || chh / cw > 24 || !pics.length)
+    throw new RangeError('DealtStack needs pictures and valid card dimensions');
   const grow = 1 + 0.22 * clamp(t / 24);
   const times = [0, ...deals];
   const n = times.filter((d) => t >= d).length;
@@ -84,7 +86,7 @@ export const DealtStack: React.FC<{
     <AbsoluteFill>
       {before && <div style={{ ...word, right: W - cx + halfW + ts * 0.6 }}>{before}</div>}
       {after && <div style={{ ...word, left: cx + halfW + ts * 0.6 }}>{after}</div>}
-      <div style={{ position: 'absolute', left: cx, top: cy, transform: `scale(${mix(1, grow, 1)})` }}>{cards}</div>
+      <div style={{ position: 'absolute', left: cx, top: cy, transform: `scale(${grow})` }}>{cards}</div>
     </AbsoluteFill>
   );
 };

@@ -1,14 +1,15 @@
 // BackdropSwap (ui, emphasis): a phone holds still at the centre of the frame while the world behind it hard-cuts on
 // a fixed grid, picture after picture; the phone shifts only a few pixels and a degree with each backdrop, as if each
 // were its own photograph of the same phone, and its shadow falls on every one.
-// Numbers: a backdrop every 5 f (exactly), seven by default; per backdrop the phone moves at most 0.4 % of the frame,
+// Numbers: one backdrop every 12 f by default; per backdrop the phone moves at most 0.4 % of the frame,
 // turns at most 1.5 degrees and scales 0.98-1.02 (seeded); phone 0.42 of the frame height tall at 1080 x 1920 or
 // 0.62 in a wide frame.
 // Caution: backdrops that share one colour with the screen (the product's colour) so the run reads as one idea; the
 // screen holds one thing, still and readable; at most eight backdrops.
 // Catalogue: ../catalog/ui.ts; props and recipe: references/library-ui.md.
 import React from 'react';
-import { AbsoluteFill, Img, staticFile, useVideoConfig } from 'remotion';
+import { localMedia } from '../../media';
+import { AbsoluteFill, Img, useVideoConfig } from 'remotion';
 import { rand } from '../../motion';
 import { Phone } from '../../ui';
 import { useUiFrame } from './_shared';
@@ -29,9 +30,10 @@ export const BackdropSwap: React.FC<{
   /** Show the ground (no backdrop) after the last one. */
   end?: boolean;
   seed?: number;
-}> = ({ backdrops, at: start, every = 5, children, h, ground = '#E9E9E7', end = false, seed = 4 }) => {
+}> = ({ backdrops, at: start, every = 12, children, h, ground = '#E9E9E7', end = false, seed = 4 }) => {
   const { width: W, height: H } = useVideoConfig();
   const frame = useUiFrame();
+  if (!Number.isInteger(every) || every < 1) throw new Error('Use a positive integer frame interval');
   const k = Math.floor((frame - start) / every);
   const idx = frame < start ? -1 : end && k >= backdrops.length ? -1 : Math.min(k, backdrops.length - 1);
   const b = idx >= 0 ? backdrops[idx] : null;
@@ -45,7 +47,7 @@ export const BackdropSwap: React.FC<{
     <AbsoluteFill style={{ background: ground }}>
       {b && (
         <AbsoluteFill style={{ background: b.color ?? ground }}>
-          {b.src && <Img src={staticFile(b.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: b.position ?? 'center' }} />}
+          {b.src && <Img src={localMedia(b.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: b.position ?? 'center' }} />}
           {b.node}
         </AbsoluteFill>
       )}

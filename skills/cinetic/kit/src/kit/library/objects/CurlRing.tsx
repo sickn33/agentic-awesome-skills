@@ -38,6 +38,8 @@ export const CurlRing: React.FC<{
   const cy = y ?? H / 2;
   const s = tile * Math.min(W, H);
   const R = radius * Math.min(W, H);
+  if (!Number.isInteger(count) || count < 1 || count > 512 || !(R > 0) || !pics.length)
+    throw new RangeError('CurlRing needs pictures and a positive radius and count');
   const d0 = s * 1.18;
   const D = (2 * Math.PI * R) / count;
   const a = (50 * Math.PI) / 180;

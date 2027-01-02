@@ -13,7 +13,7 @@ import { Avatars, COBALT, IMG, INK, NIGHT, ORANGE, Photo, Pic, SKY, SUN, CORAL }
 
 /** The corner label every segment here draws: the piece's number and name. */
 export const Label: React.FC<{ n: number; name: string; dark?: boolean }> = ({ n, name, dark }) => (
-  <div style={{ position: 'absolute', left: 56, bottom: 34, fontFamily: fonts.inter, fontSize: 26, fontWeight: 500, color: dark ? 'rgba(255,255,255,0.55)' : 'rgba(17,19,24,0.45)', zIndex: 500 }}>
+  <div style={{ position: 'absolute', left: 56, bottom: 34, fontFamily: fonts.inter, fontSize: 26, fontWeight: 500, color: dark ? '#FFFFFF' : '#111318', background: dark ? '#111318' : '#FFFFFF', padding: '6px 12px', borderRadius: 10, zIndex: 500 }}>
     <span style={{ fontVariantNumeric: 'tabular-nums', marginRight: 12, opacity: 0.7 }}>{n}</span>
     {name}
   </div>

@@ -60,6 +60,8 @@ export const CubeSplit: React.FC<{
   const s = W * side;
   const n = 8;
   // the mark's cells, centred
+  if (cells.length !== 8 || cells.some((pair) => pair.some((value) => !Number.isInteger(value) || value < 0 || value > 1024)))
+    throw new RangeError('Invalid CubeSplit cells');
   const cols = Math.max(...cells.map((c) => c[0])) + 1;
   const rows = Math.max(...cells.map((c) => c[1])) + 1;
   const markPos = (i: number) => {

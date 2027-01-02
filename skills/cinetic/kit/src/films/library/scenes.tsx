@@ -1,8 +1,9 @@
-// The scenes the library's reels play the turns and effects in: a palette, licensed photographs from public/img, and
+// The scenes the library's reels play the turns and effects in: a palette, local illustrations from public/reels, and
 // detailed panels (a notice, a prompt, avatars, a day planner, a photo board), so a piece is judged the way it would be
 // used. Shared by ReelTurns and ReelFx; a new reel segment takes them from here.
 import React from 'react';
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
+import { localMedia } from '../../kit/media';
+import { AbsoluteFill, Img, useCurrentFrame } from 'remotion';
 import { Ground, fonts, softShadow, ease, mix, clamp, Icon } from '../../kit';
 
 // palette: paper, ink, cobalt, sky, orange, coral, sun, navy
@@ -17,12 +18,12 @@ export const CORAL = '#FF8A6B';
 export const SUN = '#FFC93C';
 
 export const IMG = {
-  cloud: 'cloud-streets-over-the-bering-sea.jpg',
-  delta: 'earth-observations-taken-by-expedition-26.jpg',
-  shore: 'earth-observations-taken-by-the-expedition.jpg',
-  tide: 'hokianga-tide-out.jpg',
-  farms: 'seaweed-farms-in-south-korea.jpg',
-  waves: 'waves-009.jpg',
+  cloud: 'cloud.svg',
+  delta: 'delta.svg',
+  shore: 'shore.svg',
+  tide: 'tide.svg',
+  farms: 'farms.svg',
+  waves: 'waves.svg',
 };
 
 export const say = (size: number, color: string, weight = 520): React.CSSProperties => ({ fontFamily: fonts.inter, fontSize: size, fontWeight: weight, color, letterSpacing: size > 100 ? '-0.03em' : '-0.015em', lineHeight: 1.04 });
@@ -35,14 +36,14 @@ export const Photo: React.FC<{ src: string; zoom?: number; drift?: number; child
   const f = useCurrentFrame() + t0;
   return (
     <AbsoluteFill style={{ overflow: 'hidden', background: NIGHT }}>
-      <Img src={staticFile(`img/${src}`)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom + f * drift})` }} />
+      <Img src={localMedia(`reels/${src}`)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom + f * drift})` }} />
       {dim > 0 && <AbsoluteFill style={{ background: `rgba(8,9,12,${dim})` }} />}
       {children}
     </AbsoluteFill>
   );
 };
 export const Pic: React.FC<{ src: string; style?: React.CSSProperties }> = ({ src, style }) => (
-  <Img src={staticFile(`img/${src}`)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style }} />
+  <Img src={localMedia(`reels/${src}`)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style }} />
 );
 export const Label: React.FC<{ name: string }> = ({ name }) => (
   <div style={{ position: 'absolute', left: 40, bottom: 36, padding: '10px 18px', borderRadius: 999, background: 'rgba(16,17,20,0.62)', color: '#fff', fontFamily: fonts.inter, fontSize: 28, fontWeight: 500, letterSpacing: '-0.01em', backdropFilter: 'blur(8px)' }}>

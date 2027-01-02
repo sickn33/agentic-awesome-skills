@@ -290,8 +290,10 @@ independent of typing, and is solid while typing.
 on spaces and punctuation); a machine's output streams (4.2), it is not typed.
 
 ```tsx
+<>
 <InputBar t={theme} text="Draft the launch email for Friday" start={12} sendAt={80} />
-<Typing text="npm create app@latest" start={6} caretColor={accent} />
+<Typing text="npm run check" start={6} caretColor={accent} />
+</>
 ```
 Upgrades: **delete and retype** (placeholder deleted one char per frame with one multi-char skip, a 1 f beat, then the real
 value typed unevenly, 1 char per 1-3 f); **soft newest characters** (the newest 2 chars at
@@ -330,7 +332,7 @@ locking every ~3 f, left to right.
 **Numbers:** lock_i = start + 2 + floor(i x 0.8) (about one character per frame for short words).
 
 ```tsx
-<Scramble text="acme.dev" start={10} per={1.2} flicker={6} glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+<Scramble text="example.com" start={10} per={1.2} flicker={6} glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
           style={{ fontFamily: fonts.mono, fontSize: 36 }} />
 ```
 The kit's `Scramble` locks left to right from random glyphs; a shifted-cipher mode is a kit gap.

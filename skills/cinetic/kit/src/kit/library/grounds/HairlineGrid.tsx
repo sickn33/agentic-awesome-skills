@@ -18,6 +18,8 @@ const walk = (b: number, k: number, seed: number, nx: number, ny: number, clear:
     x = Math.round((rand(seed + b * 13 + t * 7) * 2 - 1) * nx);
     y = Math.round((rand(seed + b * 29 + t * 11) * 2 - 1) * ny);
   }
+  if (!free(x, y)) return null;
+  if (!Number.isSafeInteger(k) || k > 100000) throw new RangeError('Too many grid steps');
   for (let i = 0; i < k; i++) {
     const order = Math.floor(rand(seed * 3 + b * 101 + i * 17) * 4);
     for (let o = 0; o < 4; o++) {
@@ -75,6 +77,8 @@ export const HairlineGrid: React.FC<{
   const vs = lines.filter((l) => l.kind === 'v');
   const hs = lines.filter((l) => l.kind === 'h');
   const ms = 4 * u;
+  if (!Number.isInteger(step) || step < 1 || !Number.isInteger(blocks) || blocks < 0 || blocks > 256)
+    throw new RangeError('Use positive whole frames and 0-256 blocks');
   const blockStart = at + dur + 4;
   const nx = Math.ceil(W / c / 2);
   const ny = Math.ceil(H / c / 2);
@@ -101,6 +105,7 @@ export const HairlineGrid: React.FC<{
             // each block hops on its own beat, so the hops never all land together
             const k = Math.floor((f - blockStart + Math.floor(rand(seed + b * 7) * step)) / step);
             const p = walk(b, k, seed, nx, ny, { cx: clear[0], cy: clear[1] });
+            if (!p) return null;
             const x = W / 2 + (((ox % c) + c) % c) + p.x * c;
             const y = H / 2 + (((oy % c) + c) % c) + p.y * c;
             return <rect key={b} x={x} y={y} width={c} height={c} fill={accent} shapeRendering="crispEdges" />;

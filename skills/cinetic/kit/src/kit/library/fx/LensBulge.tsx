@@ -33,7 +33,7 @@ const useBarrelMap = (W: number, H: number, a: number) => {
     c.width = mw;
     c.height = mh;
     const g = c.getContext('2d');
-    if (!g) return { url: '', range: 1 };
+    if (!g) throw new Error('LensBulge needs a 2D context');
     const img = g.createImageData(mw, mh);
     // a point at normalised radius r samples the scene at (1 + a r^2) / (1 + a) times its distance from the centre: the
     // centre swells by 1 + a, the edges bow and the corners land exactly on the scene's corners, so the lens never shows
@@ -50,8 +50,8 @@ const useBarrelMap = (W: number, H: number, a: number) => {
         const dx = lim((key * px * (r2 - 1)) / (1 + key));
         const dy = lim((key * py * (r2 - 1)) / (1 + key));
         const k = (j * mw + i) * 4;
-        img.data[k] = Math.round(127.5 + (dx / range) * 255);
-        img.data[k + 1] = Math.round(127.5 + (dy / range) * 255);
+        img.data[k] = Math.round(127.5 + (dx / (range || 1)) * 255);
+        img.data[k + 1] = Math.round(127.5 + (dy / (range || 1)) * 255);
         img.data[k + 2] = 128;
         img.data[k + 3] = 255;
       }

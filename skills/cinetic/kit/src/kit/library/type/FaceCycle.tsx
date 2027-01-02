@@ -52,7 +52,7 @@ export const FaceCycle: React.FC<{
   const L = useTextLayout(text, style);
   const words = text.split(/\s+/).filter(Boolean);
   const T = words.map((_, i) => times?.[i] ?? Math.round(at + i * gap));
-  if (!L.ready || L.words.length < words.length || frame < T[0] || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!L.ready || !text.trim() || L.words.length < words.length || frame < T[0] || (leaveAt !== undefined && frame >= leaveAt)) return null;
   const shown = T.filter((t) => frame >= t).length;
   const w0 = L.words[0].x;
   const span = (n: number) => L.words[n - 1].x + L.words[n - 1].width - w0;

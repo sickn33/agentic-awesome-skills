@@ -4,6 +4,7 @@ import React from 'react';
 import { AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoConfig } from 'remotion';
 import { at, clamp, ease, mix, springAt, springs, type Ease } from './motion';
 import { useTyped } from './type';
+import { localMedia } from './media';
 import { Brand } from './icons';
 import { softShadow } from './world';
 
@@ -501,7 +502,7 @@ export const Avatar: React.FC<{ name: string; color: string; size?: number; src?
       width: size,
       height: size,
       borderRadius: size,
-      background: src ? `url(${src}) center/cover` : color,
+      background: src ? `url(${localMedia(src)}) center/cover` : color,
       color: 'white',
       fontWeight: 600,
       fontSize: size * 0.42,
@@ -618,6 +619,7 @@ export const StatePill: React.FC<{
   const { fps } = useVideoConfig();
   let i = 0;
   for (let k = 0; k < states.length; k++) if (frame >= states[k].f) i = k;
+  if (!states.length) return null;
   const st = states[i];
   const pop = i > 0 ? springAt(frame, fps, st.f, springs.pop) : 1;
   return (
@@ -710,6 +712,7 @@ export const Wall: React.FC<{
   style?: React.CSSProperties;
 }> = ({ cols, rows, w, h, gap = 24, start, wave = 24, from = 'center', event, render, style }) => {
   const frame = useCurrentFrame();
+  if (!(Number.isInteger(cols) && Number.isInteger(rows) && cols > 0 && rows > 0 && cols * rows <= 4096)) throw new RangeError('Invalid grid dimensions');
   const W = cols * w + (cols - 1) * gap;
   const H = rows * h + (rows - 1) * gap;
   const maxD = from === 'center' ? Math.hypot(cols / 2, rows / 2) : from === 'left' ? cols : rows;
@@ -841,18 +844,21 @@ export const Relay: React.FC<{
   // measure the artefact once, in a hidden copy that is always mounted (every render tab gets the same size)
   const probe = React.useRef<HTMLDivElement>(null);
   const [natural, setNatural] = React.useState(0);
-  const [handle] = React.useState(() => delayRender('measure the relay artefact'));
   React.useLayoutEffect(() => {
+    const handle = delayRender('measure the relay artefact');
     let alive = true;
     document.fonts.ready.then(() => {
       if (!alive) return;
       if (probe.current) setNatural(probe.current.offsetWidth);
-      continueRender(handle);
+    }).finally(() => {
+      if (alive) continueRender(handle);
+      alive = false;
     });
     return () => {
+      if (alive) continueRender(handle);
       alive = false;
     };
-  }, [handle]);
+  }, [artefact]);
   const grow = minWidth > 0 && natural > 0 ? Math.max(1, (minWidth * frameW) / natural) : 1;
   const measure = (
     <div ref={probe} style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden', pointerEvents: 'none' }}>
