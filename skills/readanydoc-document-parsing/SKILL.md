@@ -1,6 +1,6 @@
 ---
 name: readanydoc-document-parsing
-description: "Use when the user needs a PDF, scan, photo or Office file read into Markdown, or exact fields extracted as JSON with the page each value came from, via the open-source ReadAnyDoc MCP server."
+description: "Use when the user needs a PDF, scan, photo or Office file read into Markdown, or exact fields extracted as JSON with the page most values came from, via the open-source ReadAnyDoc MCP server."
 category: data
 risk: safe
 source: self
@@ -17,12 +17,12 @@ license_attribution: "Upstream terms identified by the author in PR #3160. Appli
 
 ## Overview
 
-ReadAnyDoc is an open-source (Apache-2.0) Python library with an MCP server. It reads PDFs, scans, photos and Word, Excel or PowerPoint files with a vision model on the user's own API key, and returns Markdown with tables, or values for a JSON Schema where every value carries a citation (text, page, box, confidence). This skill tells an agent how to call its two MCP tools well and how to report the results honestly. Use a plain text-layer tool instead when the PDF is digital, simple and no citations are needed; it is faster and free.
+ReadAnyDoc is an open-source (Apache-2.0) Python library with an MCP server. It reads PDFs, scans, photos and Word, Excel or PowerPoint files with a vision model on the user's own API key, and returns Markdown with tables, or values for a JSON Schema where most values carry a citation (text, page, box, confidence). This skill tells an agent how to call its two MCP tools well and how to report the results honestly. Use a plain text-layer tool instead when the PDF is digital, simple and no citations are needed; it is faster and free.
 
 ## When to Use
 
 - The user wants to read, summarise or question a PDF, scan, photo or Office file on their computer.
-- The user wants specific fields (invoice number, totals, line items, form boxes, contract terms) as JSON, with the place on the page each value came from.
+- The user wants specific fields (invoice number, totals, line items, form boxes, contract terms) as JSON, with the place on the page most values came from.
 - A text-layer extractor returned garbled tables or nothing because the file is a scan.
 
 ## Prerequisites
@@ -46,7 +46,7 @@ Get an absolute path to the file (expand `~` yourself). Decide whether the user 
 ### 3. Verify the result
 
 - Always read `warnings` in the result and pass anything relevant to the user. A missing or wrong key does not raise an error: warnings such as "is not set", "authentication_error", "gave no usable output", "text layer used instead" or "empty read" mean pages were not read by the model.
-- Report values with their citation when it matters ("$162,000, page 1"). Confidence is `high` or `low`; say when a value is `low` and suggest checking it.
+- Report values with their citation when it matters ("$162,000, page 1"). Some values come back without one; say so and do not invent a place. Confidence is `high` or `low`; say when a value is `low` and suggest checking it.
 - `null` means the value was not found or not legible. Never fill it in yourself.
 
 ## Examples
@@ -57,7 +57,7 @@ Illustrative only; not a measured test.
 User request: Pull the invoice number, date, total and line items out of ~/Downloads/invoice.pdf
 Inputs: absolute path /Users/me/Downloads/invoice.pdf; schema with invoice_number, invoice_date, total, line_items[]
 Tool call: extract_fields(path="/Users/me/Downloads/invoice.pdf", schema={...}, array_extract=false)
-Expected result: JSON values, each with a citation (page, box, confidence), plus a warnings list to relay
+Expected result: JSON values, most with a citation (page, box, confidence), plus a warnings list to relay
 ```
 
 ## Limitations
