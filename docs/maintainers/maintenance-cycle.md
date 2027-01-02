@@ -90,6 +90,8 @@ npm run maintenance:cycle -- start --state-dir /absolute/private/state --prs 123
 npm run maintenance:cycle -- intake --state-dir /absolute/private/state
 ```
 
+During an authorized maintenance sweep, repair verifiable defects yourself. Do not request author edits or wait for replies to earlier requests. Treat an incomplete submission as a prompt to investigate. Follow the [replacement PR procedure](contribution-intake.md#authorized-maintenance-sweeps) when the original cannot pass admission. Record the original head, repair, replacement and final disposition. Keep unresolved originals in scope.
+
 Intake returns every PR, including each blocker and the required next action.
 A blocked first PR does not suppress the rest. Intake requires an OPEN PR; closed, already-merged or unknown states stop before analysis or workflow approval and never return `prepared`. Exclude closed PRs; for a merged PR, use merge resume to verify ancestry without another write or repeated content review. Read the complete changed skill
 trees once; `npm run maintainer:dossier -- --prs 123,124 --output /absolute/private/dossier.json`
@@ -384,7 +386,7 @@ Record a separate overall start/end covering source review through final
 
 Write/review the changelog against the actual tag diff before pushing its PR;
 exclude pre-existing behavior and maintainer bookkeeping from skill counts.
-Do not create a second correction PR for a known error in an unmerged first PR.
+Fix errors in your own open release PR on its branch. Do not open a second release PR for the same version.
 `release:prepare` already runs its suite. Do not run `release:preflight` first
 unless diagnosing a specific failure: it is now an isolated diagnostic preview
 and discards expected generated drift without modifying source main.
@@ -472,6 +474,16 @@ Remove any entry for that ID from the opposite file. Leave incomplete reviews
 pending. A changed fingerprint requires a fresh review even for an exclusion.
 Land decisions through a protected source PR and repeat both commands against
 the updated candidate. The release workflow blocks unresolved reviews.
+
+## Continue through the requested endpoint
+
+When a release is requested, keep working through the verified tag, public GitHub release and required finalization. Pending Core reviews are work to do. Report progress without ending the turn, then take the next safe action. Stop early only on user direction or when no authorized step remains.
+
+- Preserve the original endpoint across progress updates and context changes. For a merge-only request, verify the merge and its required checks without starting a release.
+- If Core reports pending reviews, inspect the next individual bundle, record its evidence and decision, then continue. Keep unresolved cases visible and continue the others. Never bulk-approve to reach zero.
+- Keep release work focused. Fix release blockers and in-scope defects. Record optional improvements for later without delaying publication. A Core review decides whether a bundle is suitable for the public endpoint. After full individual review, record a justified discovery-only decision when appropriate. Do not expand a review into unrelated rewrites, visual polish or new features. Never exclude an unreviewed item to clear the queue.
+- A command budget limits one invocation. Read the journal and next action, check for drift and resume eligible work in the same cycle. Monitor running checks. Diagnose failures, reconcile uncertain writes before any further write and respect every protection. Do not retry failed CI automatically.
+- Before a final response, compare the actual outcome with the requested endpoint. For a release, verify the tag target, public release and finalization results. If a genuine external blocker leaves no safe action, report the exact constraint, last verified state and what would allow resumption. Never present an incomplete release as finished.
 
 ## Execute a bounded continuation
 

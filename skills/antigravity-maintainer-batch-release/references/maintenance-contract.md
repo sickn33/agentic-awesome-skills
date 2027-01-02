@@ -210,7 +210,7 @@ The original batch inventory must include every PR in the authorized scope.
 
 Use the [contribution intake guide](contribution-intake.md) for new skills, corrections, upstream updates and restricted bundles. Contributor preflight uses `--contributor` with an explicit fetched upstream base, previews the existing fork policy and evaluates changed-skill evidence before component checks. Local classification or green structural validation does not establish a tested agent workflow. CI summaries distinguish corrections, requested author evidence and maintainer semantic review; no new approval authority is added.
 
-Return substantive author-actionable defects with file, finding and corrective action before semantic review. Small maintainer repairs remain discretionary. Restricted scripts require a reviewed owner-sponsored path with attribution preserved; never widen the fork allowlist or close a valid contribution just to clear a batch. Preserve required checks, exact-head attestation and the existing release cycle. Measure initial evidence, correction rounds, maintainer repair time and policy-only interventions for a real cohort before claiming improvement.
+In ordinary review, contributors address submission defects. Record the path, finding and remedy. During an authorized maintenance sweep, repair verifiable defects yourself. Do not request author edits or wait for replies to earlier requests. For eligible work that cannot land as submitted, follow the [replacement PR procedure](contribution-intake.md#authorized-maintenance-sweeps). Document any blocker that requires rights or facts you cannot establish and continue independent PRs. Restricted scripts require a reviewed owner-sponsored path with attribution preserved; never widen the fork allowlist or close a valid contribution just to clear a batch. Preserve required checks, exact-head attestation and the existing release cycle. Measure initial evidence, correction rounds, maintainer repair time and policy-only interventions for a real cohort before claiming improvement.
 
 ## Mandatory contribution admission
 
@@ -242,8 +242,9 @@ repairs and decide dependency order before full validation; align only the next
 PR selected for merge. Recheck changed content and exact-head evidence after an
 alignment. Do not bulk-align all remaining branches after every merge.
 For an authorized release, include reviewed release notes in the final planned
-source PR instead of opening a separate notes-only PR. A status update is not a
-stop condition when independent authorized work remains.
+source PR instead of opening a separate notes-only PR.
+
+When a release is requested, keep working through the verified tag, public GitHub release and required finalization. Pending Core reviews are work to do. Report progress without ending the turn, then take the next safe action. Stop early only on user direction or when no authorized step remains. Do not publish on a merge-only request. Follow the [continuation procedure](maintenance-cycle.md#continue-through-the-requested-endpoint).
 
 For a reusable local rehearsal, create a new private external directory (0700)
 and run `npm run release:rehearse -- X.Y.Z --state-dir /absolute/private/cycle --candidate-dir /absolute/private/candidate`.

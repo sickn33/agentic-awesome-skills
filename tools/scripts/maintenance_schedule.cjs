@@ -101,8 +101,8 @@ function schedule(state, pulls, options = {}) {
     let action = 'intake';
     let reason = 'Inspect current content and required checks';
     if (pr.draft) {
-      action = 'repair';
-      reason = 'Draft: finish corrections before expensive checks';
+      action = 'defer';
+      reason = 'Leave the draft untouched and continue independent work. Recheck when ready for review.';
     } else if (pr.mergeable_state === 'dirty') {
       action = 'repair';
       reason = 'Resolve conflicts before validation';
@@ -137,7 +137,7 @@ function schedule(state, pulls, options = {}) {
     };
   });
 
-  const rank = { merge: 0, intake: 1, align: 2, repair: 3 };
+  const rank = { merge: 0, intake: 1, align: 2, repair: 3, defer: 4 };
   items.sort((a, b) =>
     (a.waitingOnDependencies.length > 0 ? 1 : 0) - (b.waitingOnDependencies.length > 0 ? 1 : 0)
     || rank[a.action] - rank[b.action]
@@ -151,7 +151,7 @@ function schedule(state, pulls, options = {}) {
     pending: items,
     overlaps,
     dependencyCycles,
-    continueIndependentWork: items.some((i) => i.action !== 'repair' && i.waitingOnDependencies.length === 0),
+    continueIndependentWork: items.some((i) => i.action !== 'defer' && i.action !== 'repair' && i.waitingOnDependencies.length === 0),
     rules: [
       'Complete repairs and dependency ordering before full validation.',
       'Align only the selected next PR; a base change invalidates merge evidence.',
