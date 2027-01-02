@@ -183,8 +183,8 @@ earlier days. A reason describes a failed check, not who triggered it. Malformed
 audit handles now count as RPC errors even when the response uses HTTP 200.
 
 Run `node apps/core-remote/error-report.mjs < snapshot.json` offline on one
-daily_tools array or an object with a tools array. Use numeric UTC day numbers
-and integer calls. Keep snapshots separate to avoid counting the same day twice.
+daily_tools array or an object with a tools array. Use integer calls with a UTC day number
+(`day`) or ISO date (`dt`, YYYY-MM-DD). When present, both must agree. Keep snapshots separate to avoid counting the same day twice.
 The six application columns (protocol, input, session, validation, availability
 and other) sum to application errors. HTTP errors are separate and included in
 completed operations. Throttles are separate and reflect only the supplied

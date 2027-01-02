@@ -1316,3 +1316,19 @@ test("tools/list agrees with the runtime on exact skill IDs and bundle paths", a
     assert.throws(() => validateSkillFilePath(path), { code: "AAS_SKILL_FILE_PATH_INVALID" });
   }
 });
+
+test("every bundled file can be addressed using the advertised read schema", async () => {
+  const { result } = await (await initializedServer()).handle({
+    jsonrpc: "2.0", id: 1, method: "tools/list", params: {},
+  });
+  const schema = result.tools.find(tool => tool.name === "read_skill_file").inputSchema;
+  const validate = new (require("ajv/dist/2020"))().compile(schema);
+  const { validateSkillFilePath } = require("../../lib/aas-v1/skill-files");
+  for (const { id, untrustedFiles } of bundledCatalog.skills) {
+    for (const file of untrustedFiles || []) {
+      if (file.type !== "file") continue;
+      assert.equal(validate({ id, path: file.path }), true, id);
+      assert.equal(validateSkillFilePath(file.path), file.path);
+    }
+  }
+});

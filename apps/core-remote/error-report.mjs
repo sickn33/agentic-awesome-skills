@@ -19,16 +19,27 @@ function failureClass(status) {
   return "other";
 }
 
+function utcDate(day, dt) {
+  // Early snapshots only carried dt. Reject rollover and conflicting dates.
+  const millis = day === undefined && typeof dt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dt)
+    ? Date.parse(dt) : Number.isSafeInteger(day) ? day * 86400000 : NaN;
+  if (!Number.isFinite(millis) || Math.abs(millis) > 8640000000000000)
+    throw new Error("Missing or invalid UTC day");
+  const date = new Date(millis).toISOString().slice(0, 10);
+  if (dt !== undefined && date !== dt) throw new Error("Inconsistent UTC date");
+  return date;
+}
+
 export function summarize(rows) {
   const groups = new Map();
-  for (const { day, outcome, code, calls, tool } of rows) {
+  for (const { day, dt, outcome, code, calls, tool } of rows) {
     if (tool === "__session__") continue;
-    if (!Number.isSafeInteger(day) || !Number.isSafeInteger(calls) || calls < 0 ||
+    if (!Number.isSafeInteger(calls) || calls < 0 ||
         typeof code !== "string" || !["success", "empty", "error", "http-error", "throttled"].includes(outcome))
-      throw new Error("Expected daily_tools aggregates with integer day and calls");
+      throw new Error("Expected daily_tools aggregates with integer calls");
     const route = /^AAS_[ST]1_([RFL])_/.exec(code)?.[1];
     const endpoint = ({ R: "/mcp", F: "/mcp/full", L: "/mcp/v1" })[route] ?? "unclassified";
-    const date = new Date(day * 86400000).toISOString().slice(0, 10);
+    const date = utcDate(day, dt);
     const key = date + " " + endpoint;
     if (!groups.has(key)) groups.set(key, {
       date, endpoint, completed: 0, application: 0, protocol: 0, input: 0, session: 0,

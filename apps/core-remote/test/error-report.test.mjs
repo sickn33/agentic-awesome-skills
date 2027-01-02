@@ -32,3 +32,14 @@ test("diagnostics cannot introduce arbitrary labels or exceed the ledger limit",
     assert.match(toolCode("full", status), /^AAS_[A-Z0-9_]{1,76}$/);
   }
 });
+
+test("UTC date-only snapshots agree with day numbers and reject conflicting dates", () => {
+  const aggregate = { tool: "search_skills", outcome: "success", calls: 1, code: "AAS_S1_F_PAGE_M" };
+  const date = { ...aggregate, dt: "2027-01-01" };
+  const day = { ...aggregate, day: 20819 };
+  assert.deepEqual(summarize([date]), summarize([day]));
+  assert.deepEqual(summarize([{ ...day, ...date }]), summarize([day]));
+  assert.throws(() => summarize([{ ...date, day: 20818 }]), /Inconsistent/);
+  assert.throws(() => summarize([{ ...date, dt: "2026-02-30" }]), /Inconsistent/);
+  assert.throws(() => summarize([aggregate]), /UTC day/);
+});
