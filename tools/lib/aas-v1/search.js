@@ -7,6 +7,7 @@ const { sortedUnique, tokenize, normalizeToken, normalizeCategory, normalizeSear
 const { topicTerms, topicKeys, decodeTopicPosting, formatMatchedFields } = require("./topic-index");
 
 const FORBIDDEN_QUERY_SYNTAX = /[\u0000-\u001f\u007f\\^$*?()[\]{}|]/u;
+const SKILL_ID_PATTERN = /^[a-z0-9](?:[a-z0-9_-]{0,126}[a-z0-9])?$/;
 const NON_ASCII = /[^\x00-\x7f]/u;
 
 function validationError(code, field, keyword, limit, nextStep) {
@@ -367,7 +368,7 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared, visitTopicM
 function getSkill(catalog, id) {
   const idHelp = "Pass an exact lowercase skill ID from search_skills.";
   if (typeof id !== "string") throw validationError("AAS_INPUT_SKILL_ID_INVALID", "id", "type", "string", idHelp);
-  if (!/^[a-z0-9](?:[a-z0-9_-]{0,126}[a-z0-9])?$/.test(id)) {
+  if (!SKILL_ID_PATTERN.test(id)) {
     throw validationError("AAS_INPUT_SKILL_ID_INVALID", "id", "pattern", undefined, idHelp);
   }
   const skill = lookupSkill(catalog.skills, id);
@@ -405,4 +406,4 @@ function diffCatalogs(left, right) {
   };
 }
 
-module.exports = { FORBIDDEN_QUERY_SYNTAX, validationError, validateLimit, validateCursor, validateSearchCursor, normalizeSearchInput, additionalSearchTokens, searchSkills, getSkill, skillAvailability, diffCatalogs };
+module.exports = { SKILL_ID_PATTERN, FORBIDDEN_QUERY_SYNTAX, validationError, validateLimit, validateCursor, validateSearchCursor, normalizeSearchInput, additionalSearchTokens, searchSkills, getSkill, skillAvailability, diffCatalogs };

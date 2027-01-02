@@ -141,6 +141,21 @@ tag's review files after the runtime overlay. Before publication the candidate
 must match the active catalog and review digests, version and counts. Do not
 combine this option with a ledger change. Normal release builds are unchanged.
 
+### Recovering a selection
+
+Use the exact readable result ID from search and the relative path returned by
+`list_skill_files` for that ID. A title, URL or repository path is not a bundle path.
+Send only the returned `manifest` object to `inspect_stack`. For audited work,
+use the same private handle through export. A standalone stateless inspection
+checks the manifest but cannot establish a later export session.
+
+Retrying the same composition preserves a successful inspection by digest within
+the same active session. Changed manifests require inspection. Session expiry,
+eviction from the bounded manifest list and switching endpoints require repeating
+the relevant workflow. For export, omit `project.fingerprint` to let Core calculate
+it from the project descriptor. Supplied fingerprints are checked. Inspect the
+original evidence with its matching manifest.
+
 ### Reading aggregate usage
 
 Group by outcome across all codes, including historical `ok`. One completed
@@ -160,6 +175,24 @@ Other operations, including search errors and quota rejections, use
 L (`/mcp/v1`) markers. The status preserves application codes, maps JSON-RPC
 errors to `RPC_<digits>` and uses `OK` or `UNKNOWN` for the other labels.
 Only private aggregates use these labels. Client errors keep their original codes.
+For invalid skill IDs, bundle paths, stack manifests and selection evidence,
+the private status adds `__<reason>` or `__<section>_<reason>` from the first
+sanitized issue. For example, `AAS_T1_F_AAS_STACK_MANIFEST_INVALID__TARGETS_COUNT`
+records one operation. Split at the first double underscore to compare with
+earlier days. A reason describes a failed check, not who triggered it. Malformed
+audit handles now count as RPC errors even when the response uses HTTP 200.
+
+Run `node apps/core-remote/error-report.mjs < snapshot.json` offline on one
+daily_tools array or an object with a tools array. Use numeric UTC day numbers
+and integer calls. Keep snapshots separate to avoid counting the same day twice.
+The six application columns (protocol, input, session, validation, availability
+and other) sum to application errors. HTTP errors are separate and included in
+completed operations. Throttles are separate and reflect only the supplied
+ledger. Compare complete days with the same coverage. For partial days, check
+the capture time separately. Recognized deployment smoke calls are excluded
+at dispatch. Unidentified automated traffic cannot be separated from other
+calls using these aggregates.
+
 Traffic to an endpoint does not identify a particular app, directory, installation or person.
 
 - BROWSE, ANY, ALL, TOPIC, MULTI and BATCH distinguish blank literal queries,

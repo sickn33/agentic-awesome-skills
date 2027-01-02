@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import metadata from "../operational-metadata.cjs";
 import { parseDocument } from "yaml";
 import localCore from "../../../tools/lib/aas-v1/index.js";
-const { topicSearch, durableSessions } = JSON.parse(fs.readFileSync(new URL("../dist/build-receipt.json", import.meta.url), "utf8"));
+const { topicSearch, durableSessions, strictReadIds } = JSON.parse(fs.readFileSync(new URL("../dist/build-receipt.json", import.meta.url), "utf8"));
 let source = fs
   .readFileSync(new URL("../dist/worker.mjs", import.meta.url), "utf8")
   .replace('"./catalog.bin"', JSON.stringify(new URL("./runtime.mjs", import.meta.url).href))
@@ -2187,4 +2187,67 @@ test("hosted relevance IDs page independently of catalog order with no extra rea
     assert.equal((await search({ availableOnly: false })).relevanceOrder, undefined);
     assert.equal(reads, 0);
   }
+});
+
+test("full endpoint recovers from malformed calls and counts only bounded private reasons", { skip: !strictReadIds }, async () => {
+  const isolated = bindWorker({ ASSETS: env.ASSETS });
+  const options = { path: "/mcp/full", env: isolated };
+  const call = (name, args, smoke = false) => modern("tools/call", { name, arguments: args }, {
+    ...options,
+    edit(headers, body) {
+      // Public headers are not the trusted signal from the inner dispatch.
+      headers.set("x-smoke", "1");
+      if (smoke) body.params._meta["io.modelcontextprotocol/clientInfo"] = { name: "AAS deployed smoke", version: "1" };
+    },
+  });
+  const failures = () => isolated.GUARD.get("quota").sql.exec(
+    "SELECT code, sum(calls) AS calls FROM daily_tools WHERE outcome IN ('error','http-error') GROUP BY code",
+  ).toArray();
+  const badHandle = { id: "python-pro", selectionHandle: "private-canary" };
+  assert.equal((await call("get_skill", badHandle, true)).data.error.code, -32602);
+  isolated.ASSETS = { fetch: async () => new Response(null, { status: 404 }) };
+  assert.equal((await call("get_skill", { id: "python-pro", includeContent: true }, true)).response.status, 503);
+  isolated.ASSETS = env.ASSETS;
+  assert.deepEqual(failures(), []);
+  assert.equal((await call("get_skill", badHandle)).data.error.code, -32602);
+  const expected = { AAS_T1_F_RPC_32602: 1 };
+  async function rejected(name, args, code, reason) {
+    const { data } = await call(name, args);
+    assert.equal(data.result.isError, true);
+    assert.equal(data.result.structuredContent.code, code);
+    assert.doesNotMatch(JSON.stringify(data), /private-canary|AAS_T1_|__/);
+    expected["AAS_T1_F_" + code + "__" + reason] = 1;
+  }
+  await rejected("get_skill", { id: "private-canary/" }, "AAS_INPUT_SKILL_ID_INVALID", "FORMAT");
+  await rejected("get_skill", {}, "AAS_INPUT_SKILL_ID_INVALID", "TYPE");
+  await rejected("read_skill_file", { id: "python-pro", path: "../private-canary" }, "AAS_SKILL_FILE_PATH_INVALID", "FORMAT");
+  const list = successfulPayload(await call("list_skill_files", { id: "python-pro" }));
+  const path = list.files.find(file => file.path === "SKILL.md").path;
+  assert.equal(successfulPayload(await call("read_skill_file", { id: list.skillId, path })).path, path);
+  const args = { profile: { goals: ["Build a Python API"] }, skillIds: ["python-pro"] };
+  const standalone = successfulPayload(await call("compose_stack", args));
+  assert.match(standalone.nextStep, /startSelection/);
+  const { selectionHandle } = successfulPayload(await call("search_skills", { query: "python", startSelection: true }));
+  const audit = async (name, args) => successfulPayload(await call(name, { ...args, selectionHandle }));
+  await audit("get_skill", { id: "python-pro" });
+  const { manifest, manifestDigest } = await audit("compose_stack", args);
+  await rejected("inspect_stack", { selectionHandle, manifest: { ...manifest, targets: [] } },
+    "AAS_STACK_MANIFEST_INVALID", "TARGETS_COUNT");
+  const input = pythonEvidence(manifestDigest);
+  const premature = await call("export_selection_evidence", { selectionHandle, ...input });
+  assert.equal(premature.data.result.structuredContent.code, "AAS_EVIDENCE_MANIFEST_SESSION_MISSING");
+  assert.match(premature.data.result.structuredContent.nextStep, /inspect_stack/);
+  expected.AAS_T1_F_AAS_EVIDENCE_MANIFEST_SESSION_MISSING = 1;
+  await audit("inspect_stack", { manifest });
+  isolated.SESSIONS.evict("full:selection:" + selectionHandle);
+  await audit("compose_stack", args);
+  await rejected("export_selection_evidence", {
+    selectionHandle, ...input, project: { ...input.project, fingerprint: "sha256-" + "0".repeat(64) },
+  }, "AAS_SELECTION_EVIDENCE_INVALID", "PROJECT_MISMATCH");
+  const { fingerprint } = input.project;
+  delete input.project.fingerprint;
+  const { evidence } = await audit("export_selection_evidence", input);
+  assert.equal(evidence.payload.project.fingerprint, fingerprint);
+  assert.equal(successfulPayload(await call("inspect_selection_evidence", { evidence, manifest })).status, "valid");
+  assert.deepEqual(Object.fromEntries(failures().map(row => [row.code, row.calls])), expected);
 });

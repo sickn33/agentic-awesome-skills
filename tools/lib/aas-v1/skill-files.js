@@ -14,14 +14,17 @@ function fail(code) {
   throw error;
 }
 
+// Each segment is nonempty and cannot be "." or "..". Publish the same
+// expression in tools/list so clients can reject bad paths before a call.
+const SKILL_FILE_PATTERN = /^(?:(?!\.{1,2}(?:\/|$))[^\/\\\u0000-\u001f\u007f:%]+\/)*(?!\.{1,2}$)[^\/\\\u0000-\u001f\u007f:%]+$/u;
+
 function validateSkillFilePath(value) {
   const code = "AAS_SKILL_FILE_PATH_INVALID";
   const nextStep = "Pass an exact relative file path from list_skill_files.";
   if (typeof value !== "string") throw validationError(code, "path", "type", "string", nextStep);
   if (value.length < 1) throw validationError(code, "path", "minLength", 1, nextStep);
   if (value.length > 512) throw validationError(code, "path", "maxLength", 512, nextStep);
-  if (/[\\\u0000-\u001f\u007f:%]/u.test(value)
-    || value.split("/").some((part) => !part || part === "." || part === "..")) {
+  if (!SKILL_FILE_PATTERN.test(value)) {
     throw validationError(code, "path", "pattern", undefined, nextStep);
   }
   return value;
@@ -134,4 +137,4 @@ function readSkillFile(catalog, root, input = {}) {
   return { authority: "untrusted", notice: NOTICE, skillId: skill.id, ...file, text };
 }
 
-module.exports = { MAX_READ_BYTES, validateSkillFilePath, readSkillFileBytes, readInventoryFile, listSkillFiles, readSkillFile };
+module.exports = { SKILL_FILE_PATTERN, MAX_READ_BYTES, validateSkillFilePath, readSkillFileBytes, readInventoryFile, listSkillFiles, readSkillFile };

@@ -5,8 +5,8 @@ const core = require("..");
 const { validateManifest } = require("../stack");
 const { validateManifestCatalog } = require("../stack/catalog");
 const { sanitizeValidationDetails } = require("../schema-validator");
-const { MAX_READ_BYTES, listSkillFiles, readSkillFile, readSkillFileBytes } = require("../skill-files");
-const { normalizeSearchInput, validateSearchCursor, validationError, skillAvailability } = require("../search");
+const { SKILL_FILE_PATTERN, MAX_READ_BYTES, listSkillFiles, readSkillFile, readSkillFileBytes } = require("../skill-files");
+const { SKILL_ID_PATTERN, normalizeSearchInput, validateSearchCursor, validationError, skillAvailability } = require("../search");
 
 const TOOL_NAMES = Object.freeze([
   "search_skills",
@@ -41,12 +41,16 @@ const DIMENSION_IDS = Object.freeze([
   "deployment-operations",
   "maintenance-workflow",
 ]);
+const SKILL_ID_SCHEMA = Object.freeze({
+  type: "string", minLength: 1, maxLength: 128, pattern: SKILL_ID_PATTERN.source,
+  description: "Copy the exact lowercase result id from search_skills. Do not send a title or a path.",
+});
 const DIGEST_SCHEMA = Object.freeze({ type: "string", pattern: "^sha256-[a-f0-9]{64}$" });
 const REPOSITORY_PATH_SCHEMA = Object.freeze({ type: "string", minLength: 1, maxLength: 512 });
 const PROJECT_SCHEMA = Object.freeze({
   type: "object",
   additionalProperties: false,
-  required: ["schemaVersion", "files", "fingerprint"],
+  required: ["schemaVersion", "files"],
   properties: {
     schemaVersion: { type: "integer", const: 1 },
     commit: { type: "string", pattern: "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
@@ -65,7 +69,7 @@ const PROJECT_SCHEMA = Object.freeze({
         },
       },
     },
-    fingerprint: DIGEST_SCHEMA,
+    fingerprint: { ...DIGEST_SCHEMA, description: "Omit to let Core compute the canonical fingerprint. Supplied values must match." },
   },
 });
 const DIMENSIONS_SCHEMA = Object.freeze({
@@ -267,7 +271,7 @@ const TOOL_DEFINITIONS = Object.freeze([
       additionalProperties: false,
       required: ["id"],
       properties: {
-        id: { type: "string", minLength: 1, maxLength: 128 },
+        id: SKILL_ID_SCHEMA,
         includeContent: { type: "boolean", default: false },
       },
     },
@@ -279,7 +283,7 @@ const TOOL_DEFINITIONS = Object.freeze([
     inputSchema: {
       type: "object", additionalProperties: false, required: ["id"],
       properties: {
-        id: { type: "string", minLength: 1, maxLength: 128 },
+        id: SKILL_ID_SCHEMA,
         cursor: { type: "integer", minimum: 0 },
         limit: { type: "integer", minimum: 1, maximum: 50 },
       },
@@ -292,8 +296,11 @@ const TOOL_DEFINITIONS = Object.freeze([
     inputSchema: {
       type: "object", additionalProperties: false, required: ["id", "path"],
       properties: {
-        id: { type: "string", minLength: 1, maxLength: 128 },
-        path: { type: "string", minLength: 1, maxLength: 512 },
+        id: SKILL_ID_SCHEMA,
+        path: {
+          type: "string", minLength: 1, maxLength: 512, pattern: SKILL_FILE_PATTERN.source,
+          description: "Copy path from list_skill_files for this id, relative to the bundle. Use at most 512 UTF-16 code units.",
+        },
       },
     },
   },
@@ -325,14 +332,14 @@ const TOOL_DEFINITIONS = Object.freeze([
           minItems: 1,
           maxItems: 128,
           uniqueItems: true,
-          items: { type: "string", minLength: 1, maxLength: 256, pattern: "^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$" },
+          items: SKILL_ID_SCHEMA,
         },
       },
     },
   },
   {
     name: "inspect_stack",
-    description: "Validate an agent-selected in-memory AAS stack, its pinned catalog identity, and every selected skill ID without writing it.",
+    description: "Pass the unchanged manifest object from compose_stack, without the response wrapper. Validate an agent-selected in-memory AAS stack, its pinned catalog identity, and every selected skill ID without writing it.",
     annotations: READ_ONLY_TOOL_ANNOTATIONS,
     inputSchema: {
       type: "object",
@@ -357,7 +364,7 @@ const TOOL_DEFINITIONS = Object.freeze([
   },
   {
     name: "export_selection_evidence",
-    description: "Build a canonical, read-only aas-selection-evidence.json sidecar from this MCP session's actual search, get, compose, and inspect trace plus the agent-declared capability ledger. Core validates structure and integrity only; it does not judge semantic fit or coverage quality.",
+    description: "Use manifestDigest from a successful inspect_stack of the composed manifest in the same session. Build a canonical, read-only aas-selection-evidence.json sidecar from this MCP session's actual search, get, compose, and inspect trace plus the agent-declared capability ledger. Core validates structure and integrity only; it does not judge semantic fit or coverage quality.",
     annotations: READ_ONLY_TOOL_ANNOTATIONS,
     inputSchema: {
       type: "object",
@@ -380,7 +387,7 @@ const TOOL_DEFINITIONS = Object.freeze([
       additionalProperties: false,
       required: ["evidence", "manifest"],
       properties: {
-        evidence: { type: "object" },
+        evidence: { type: "object", description: "Copy only the complete evidence object returned by export_selection_evidence, unchanged." },
         manifest: STACK_MANIFEST_SCHEMA,
       },
     },
@@ -422,7 +429,12 @@ function errorContext(error) {
   const entryLength = error?.code === "AAS_SELECTION_INPUT_INVALID" && details.issues?.every(issue =>
     /^profile\.(goals|languages|frameworks|constraints)\[\]$/.test(issue.field) &&
     ["minLength", "maxLength"].includes(issue.keyword));
-  const nextStep = error?.nextStep ?? (entryLength
+  const recovery = {
+    AAS_STACK_CATALOG_MISMATCH: "Recompose against the active catalog and inspect the new manifest. Never edit its pinned catalog fields.",
+    AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE: "Use a verified catalog available to this runtime for both digests. For historical catalogs use a local runtime with both versions.",
+    AAS_SELECTION_EVIDENCE_INVALID: "Check details.issues. For inspection, pass the original evidence and its matching manifest unchanged. For export, correct the indicated fields.",
+  };
+  const nextStep = error?.nextStep ?? recovery[error?.code] ?? (entryLength
     ? "Use 1–128 UTF-16 code units per entry in the listed profile fields. Split long entries without dropping requirements."
     : error?.category === "invalidInput" && details.issues
     ? "Correct the fields listed in details.issues using the tool schema and retry."
@@ -564,7 +576,7 @@ function traceInputFor(name, args) {
   }
   if (name === "get_skill") {
     if (typeof args.id !== "string"
-      || !/^[a-z0-9](?:[a-z0-9_-]{0,126}[a-z0-9])?$/.test(args.id)
+      || !SKILL_ID_PATTERN.test(args.id)
       || (args.includeContent !== undefined && typeof args.includeContent !== "boolean")) {
       return { inputValid: false };
     }
@@ -974,7 +986,9 @@ class McpServer {
         const manifestSession = this.manifestSessions.get(args.manifestDigest);
         if (!manifestSession?.inspected) {
           throw validationError("AAS_EVIDENCE_MANIFEST_SESSION_MISSING", "manifestDigest", "enum", undefined,
-            "Compose and inspect the manifest in this session, then retry with its digest.");
+            manifestSession
+              ? "Call inspect_stack with the unchanged manifest in this session, then retry with its manifestDigest."
+              : "Call compose_stack and inspect_stack in this session, then retry with the inspected manifestDigest.");
         }
         const { manifest } = manifestSession;
         const evidence = core.createSelectionEvidence({
@@ -1019,17 +1033,23 @@ class McpServer {
         };
       }
       if (name === "compose_stack" && payload.ok === true) {
+        // An identical retry must not undo a successful inspection in this session.
+        const inspected = this.manifestSessions.get(payload.manifestDigest)?.inspected === true;
         this.manifestSessions.delete(payload.manifestDigest);
         this.manifestSessions.set(payload.manifestDigest, {
           manifest: JSON.parse(core.canonicalJson(payload.manifest)),
-          inspected: false,
+          inspected,
         });
+        payload.nextStep = "Pass the unchanged manifest object to inspect_stack in this session. Keep manifestDigest for evidence export.";
         while (this.manifestSessions.size > MAX_SESSION_MANIFESTS) {
           this.manifestSessions.delete(this.manifestSessions.keys().next().value);
         }
       }
       if (name === "inspect_stack" && payload.ok === true && payload.status === "valid") {
         const session = this.manifestSessions.get(payload.manifestDigest);
+        payload.nextStep = session
+          ? "For evidence export, use this manifestDigest with export_selection_evidence in this session."
+          : "Manifest validated independently. For evidence export, run compose_stack and inspect_stack together in this session.";
         if (session) {
           this.manifestSessions.delete(payload.manifestDigest);
           this.manifestSessions.set(payload.manifestDigest, { ...session, inspected: true });

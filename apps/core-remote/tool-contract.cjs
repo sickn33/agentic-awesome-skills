@@ -16,11 +16,16 @@ const topicHashes = [
   "4073da31551d730de58b5f3f2d29034771cdb97326245fb6026f6b350eb2f6b7",
 ];
 
+const strictReadHashes = [
+  "8b69ccdfbffb93f9a6ee39386d1b95bea98889c0ad150ba296ddab4c7c995658",
+  "0ae7b752adf5c55ae542b8f75d234b2b6724ec4f779d110ec4e4b192575b2278",
+];
+
 function assertToolContract(tools, product = false) {
   assert.equal(tools.length, product ? 10 : 9);
   const hash = createHash("sha256").update(canonicalJson(tools)).digest("hex");
-  const { topicSearch, durableSessions } = require("./dist/build-receipt.json");
-  const hashes = durableSessions ? topicHashes : topicSearch ? preSnapshotTopicHashes : legacyHashes;
+  const { topicSearch, durableSessions, strictReadIds } = require("./dist/build-receipt.json");
+  const hashes = strictReadIds ? strictReadHashes : durableSessions ? topicHashes : topicSearch ? preSnapshotTopicHashes : legacyHashes;
   assert.equal(hash, hashes[Number(product)], "Published MCP tool definitions changed");
 }
 
