@@ -98,11 +98,15 @@ AI answers change from run to run, so one answer is one sample.
    `cached` or `coalesced` in its first line, or with the same text word for word, is not a new run.
 4. For each run note two things apart: is the brand in the text, and is its domain in the
    `Sources:` line. The titles of the cited pages stand below that line.
-5. Keep the open cases out of the "no" column. `INCOMPLETE` in the first line means that the answer
-   may be cut short. No `Sources:` line means that the assistant showed no sources. A failed run
-   counts for nothing.
+5. Give each of the two its own total:
+   - Named: count every complete answer, with or without sources.
+   - Cited: count every complete answer that has a `Sources:` line. Without that line the assistant
+     showed no sources, which is not the same as "not cited".
+   - Leave failed runs and answers marked `INCOMPLETE` in the first line out of both, even when the
+     brand shows up in the part you got. Counting only those hits would push the rate up.
 
-Report counts such as "named in 2 of 5 runs", with the question, the assistant and the date. Do not
+Report both totals and what was left out, for example "named in 2 of 4 complete answers, cited in 1 of
+3 answers with sources, 1 answer incomplete", with the question, the assistant and the date. Do not
 turn a handful of runs into a percentage of the market.
 
 ### 4. Answer with sources
