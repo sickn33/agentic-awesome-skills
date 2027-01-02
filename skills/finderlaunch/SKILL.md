@@ -51,8 +51,8 @@ A launch creates a public page. Show the user the exact JSON, the tier and the d
 
 ### 4. Book it
 
-Write the approved JSON to `launch.json`, then send a `POST` to `https://finderlaunch.com/api/v1/launches` with `Content-Type: application/json` and the key as a bearer token in the `Authorization` header.
-Replace every value below with the approved one. The product address must be public: internal names, IP addresses and reserved names such as `.example` are not accepted.
+Write the approved JSON to a new temporary file (never over an existing one) and delete it after the answer. Send it as a `POST` to `https://finderlaunch.com/api/v1/launches` with `Content-Type: application/json` and the key as a bearer token in the `Authorization` header.
+Replace every value below with the approved one. Always include `launch_tier` (`free` or `premium`) and `launch_date`: left out, the API books a free launch on the earliest day. The product address must be public: internal names, IP addresses and reserved names such as `.example` are not accepted.
 
 ```json
 {
@@ -63,14 +63,16 @@ Replace every value below with the approved one. The product address must be pub
   "categories": ["productivity"],
   "platforms": ["web"],
   "pricing": "freemium",
+  "launch_tier": "free",
+  "launch_date": "2027-07-01T09:00:00Z",
   "accept_terms": true
 }
 ```
 
 | Answer | What to do |
 | --- | --- |
-| 201 | Read `status`, `launch_date`, `finderlaunch_url` and `next_step`. |
-| 400 | Fix the fields named in `error.issues`, show the change, then resend. |
+| 201 | Read `status`, `launch_date`, `finderlaunch_url` and `next_step`. A full day moves a free launch to the next open one: if the date differs from the approved one, tell the user. |
+| 400 | Fix the fields named in `error.issues` and show the new JSON. Resend only after the user approves it again. |
 | 401 | The key is missing or wrong. Ask the user to set the variable. |
 | 409 | `already_booked`: the product has a launch. `free_launches_paused`: only paid launches are open. Report it, don't switch to paid without asking. |
 | 422 | The product type isn't accepted. Report the message and stop. |
