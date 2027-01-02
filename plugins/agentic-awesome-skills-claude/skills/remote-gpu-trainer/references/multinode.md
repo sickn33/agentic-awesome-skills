@@ -14,7 +14,7 @@ grace) are **not** restated here — see `references/gotchas_universal.md`.
 
 - **Fabric-manager** — one bad node hangs the WHOLE job at NCCL init (MN1)
 - **NIC selection** — NCCL picks docker0/loopback/slow NIC (MN2)
-- **Timeout masking** — default 1800 s hides a straggler/dead rank (MN3)
+- **Timeout masking** — a long timeout hides a straggler/dead rank (MN3)
 - **MTU mismatch** — jumbo frames silently dropped, small messages fine (MN4)
 - **Elastic restart ≠ state restore** — torchrun `--max-restarts` (MN5)
 - **Elastic Horovod pause-below-min-np** — pauses then errors (MN6)
@@ -43,7 +43,7 @@ the cause is local to one box.
 - Turn the silent hang into a diagnosable one: launch with `NCCL_DEBUG=INFO` (optionally `NCCL_DEBUG_SUBSYS=INIT,NET`).
   The first node whose log **stops** before the others printed their topology is the culprit.
 - On a rental the fix is operational, not a reseat: restart the service (`systemctl restart nvidia-fabricmanager`)
-  if permitted, otherwise **stop that instance and re-rent a different box** — a fabric-manager that won't start is
+  if permitted, otherwise **escalate to the provider and follow the approved stop and replacement plan** — a fabric-manager that won't start is
   usually a sick host (overlaps the Xid hardware-failure logic in `references/gotchas_universal.md`).
 
 URL: https://support.crusoecloud.com/hc/en-us/articles/46061806112155-NCCL-Hangs-and-Multi-Node-Training-Stalls-Caused-by-Failed-nvidia-fabricmanager
@@ -73,13 +73,13 @@ URL: https://github.com/NVIDIA/nccl/issues/1580
 
 ---
 
-## MN3 — Default 1800 s NCCL timeout masks a straggler or a dead rank
+## MN3 — A long process-group timeout masks a straggler or a dead rank
 
 **Symptom.** A run that was progressing freezes at a collective for exactly **30 minutes**, then dies with a
 `Watchdog ... collective ... timed out` / `NCCL timeout` error — or worse, hangs far longer because the watchdog is
 off. The real failure (a rank that OOM'd, crashed, or fell behind) happened 30 min earlier and is buried.
 
-**Root cause.** The process-group timeout depends on backend and PyTorch version (modern NCCL defaults may be 10 minutes, while other configurations use 30). Check the installed version; NCCL does not impose one universal 1800-second default. When one rank dies or stalls, the others sit in the
+**Root cause.** The [process-group timeout](https://docs.pytorch.org/docs/stable/distributed) depends on backend and PyTorch version (modern NCCL defaults may be 10 minutes, while other configurations use 30). Check the installed version; NCCL does not impose one universal 1800-second default. When one rank dies or stalls, the others sit in the
 collective waiting out the full 30-minute window before anything surfaces — so the symptom appears half an hour after
 the cause, and a transient straggler can trip a hard abort it should have survived.
 
@@ -109,7 +109,7 @@ silently dropped at the mismatched hop with no application-level error, so NCCL 
 lands. Classic on containerized rentals where the container MTU and the host bridge MTU were set independently.
 
 **Fix.**
-- Match MTU end to end: set the **host veth/bridge** to the same MTU as the container interface (9000 ↔ 9000, or drop
+- Only the authorized network operator may alter MTU. To match it end to end, set the **host veth/bridge** to the same MTU as the container interface (9000 ↔ 9000, or drop
   both to 1500). Inspect with `ip link show` on both the container and the host side.
 - Quick confirm the path actually carries jumbo frames between nodes:
   `ping -M do -s 8972 <other-node-ip>` (8972 = 9000 − 28 bytes header). If it fails but `-s 1472` succeeds, the large
@@ -135,9 +135,8 @@ load-latest-checkpoint just re-runs `main()` from scratch on every restart.
 **Fix.**
 - The per-epoch (or per-N-step) snapshot is what restores state, exactly per `references/principles.md` #8: write
   full state (model + optimizer + LR scheduler + epoch/step + RNG + dataloader position) **atomically**
-  (`tmp`→`fsync`→`os.rename`), and **load-latest unconditionally at the top of every launch** so a torchrun restart
-  resumes instead of restarting. Cadence formula + atomic-write detail live in `references/spot-resilience.md`.
-- Use the c10d rendezvous backend hosted on a `host:port` (no etcd dependency); set `--max-restarts` to survive the
+  (`tmp`→`fsync`→`os.rename`), and **require authenticated compatible state on every retry**. Missing or invalid state must stop a resume attempt. Cadence formula + atomic-write detail live in `references/spot-resilience.md`.
+- Use the c10d rendezvous backend on an isolated private network limited to authorized nodes at `host:port` (no etcd dependency); set `--max-restarts` to survive the
   expected number of preemptions, not 0.
 - **REQUIRED:** treat the restored run as a *resume of the identical config*, never a hand-patched relaunch — a
   silently-restarted or reshuffled run is the exact contamination `verifying-dl-experiments` guards against; confirm
@@ -176,7 +175,7 @@ URL: https://horovod.readthedocs.io/en/stable/elastic_include.html
 
 Run this order **before** trusting any multi-node throughput number; it isolates MN1–MN4 cheaply (no full job needed):
 
-- [ ] **Every** node: `systemctl status nvidia-fabricmanager` → `active (running)`, version matches driver (MN1).
+- [ ] Every node requiring Fabric Manager: `systemctl status nvidia-fabricmanager` → `active (running)`, version matches driver (MN1).
 - [ ] Identical NCCL env exported on **all** ranks: `NCCL_SOCKET_IFNAME`, `NCCL_IB_HCA` (or `NCCL_IB_DISABLE=1`), and
   the chosen `init_process_group` timeout (MN2, MN3).
 - [ ] MTU path check between nodes: `ping -M do -s 8972 <other-node-ip>` succeeds, or both ends pinned to 1500 (MN4).

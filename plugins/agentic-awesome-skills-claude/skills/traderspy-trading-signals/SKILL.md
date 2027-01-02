@@ -3,7 +3,7 @@ name: traderspy-trading-signals
 description: "Fetch and explain TraderSpy's AI crypto futures signals: entry, take-profit ladder, stop, triggers, status against the live price, and how recent signals resolved. Use for \"latest signals\"."
 category: finance
 risk: safe
-source: "https://github.com/target1m/traderspy-mcp/tree/069aae5a84640d671f92705a2e3bc0b62efca1e0/skills/trading-signals"
+source: "https://github.com/target1m/traderspy-mcp/tree/821420df30f9c4c3b8774323efa2b1ad681807e8/skills/trading-signals"
 source_repo: target1m/traderspy-mcp
 source_type: official
 date_added: "2026-09-25"
@@ -11,7 +11,7 @@ author: target1m
 tags: [traderspy, crypto, trading-signals, futures, mcp]
 tools: [claude, cursor, gemini]
 license: MIT
-license_source: "https://github.com/target1m/traderspy-mcp/blob/069aae5a84640d671f92705a2e3bc0b62efca1e0/LICENSE"
+license_source: "https://github.com/target1m/traderspy-mcp/blob/821420df30f9c4c3b8774323efa2b1ad681807e8/LICENSE"
 ---
 
 # TraderSpy Trading Signals
@@ -69,7 +69,7 @@ Convert target percentages to prices before showing them — users think in pric
 | Status | Meaning |
 | --- | --- |
 | `pending` | Still inside its tracking window, nothing hit yet |
-| `tp1_hit` / `tp2_hit` / `tp3_hit` | Highest take-profit reached (a later stop touch does not downgrade it) |
+| `tp1_hit` / `tp2_hit` / `tp3_hit` | Highest target reached before the stop. A later stop closes tracking without lowering the status. Check `history.resolution.stopAt` and exclude subsequent targets. |
 | `profit_locked` | Trend exhaustion detected before TP1; a partial gain was locked |
 | `stop` | Stop level touched before any take-profit |
 | `expired` | Window ended with neither side touched |

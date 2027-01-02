@@ -197,15 +197,13 @@ If the "simplified" version is harder to understand or review, revert. Not every
 ### TypeScript / JavaScript
 
 ```typescript
-// Conditional simplification: only if findById always returns a Promise and
-// never throws synchronously; otherwise removing async changes thrown errors
-// into synchronous exceptions instead of rejected Promises. Preserve async if uncertain.
+// Remove the redundant await but keep async so a synchronous throw still rejects.
 // Before
 async function getUser(id: string): Promise<User> {
   return await userService.findById(id);
 }
 // After
-function getUser(id: string): Promise<User> {
+async function getUser(id: string): Promise<User> {
   return userService.findById(id);
 }
 

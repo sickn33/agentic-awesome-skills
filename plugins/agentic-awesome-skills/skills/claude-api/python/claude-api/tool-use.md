@@ -25,10 +25,13 @@ def get_weather(location: str, unit: str = "celsius") -> str:
         unit: Temperature unit, either "celsius" or "fahrenheit".
     """
     # Your implementation here
-    return f"72°F and sunny in {location}"
+    if unit not in {"celsius", "fahrenheit"}:
+        raise ValueError("Unsupported unit")
+    return "Sunny, 72°F" if unit == "fahrenheit" else "Sunny, 22°C"
 
 # The tool runner handles the agentic loop automatically
 runner = client.beta.messages.tool_runner(
+    max_iterations=5,
     model="claude-opus-5-5",
     max_tokens=4096,
     tools=[get_weather],
@@ -37,7 +40,7 @@ runner = client.beta.messages.tool_runner(
 
 # Each iteration yields a BetaMessage; iteration stops when Claude is done
 for message in runner:
-    print(message)
+    print("Tool turn completed", message.stop_reason)
 ```
 
 For async usage, use `@beta_async_tool` with `async def` functions.
@@ -53,11 +56,13 @@ For async usage, use `@beta_async_tool` with `async def` functions.
 
 ## MCP Tool Conversion Helpers
 
-**Beta.** Convert [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) tools, prompts, and resources to Anthropic API types for use with the tool runner. Requires `pip install anthropic[mcp]` (Python 3.10+).
+**Beta.** Convert [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) tools, prompts, and resources to Anthropic API types for use with the tool runner. Requires `pip install "anthropic[mcp]"` (Python 3.10+).
 
 > **Note:** The Claude API also supports an `mcp_servers` parameter that lets Claude connect directly to remote MCP servers. Use these helpers instead when you need local MCP servers, prompts, resources, or more control over the MCP connection.
 
 ### MCP Tools with Tool Runner
+
+Use an isolated, reviewed fixture server that exposes only a read-only synthetic operation. Pin its executable and schema. The application supplies the schema verifier. Preserve the active session for the following MCP excerpts. Treat returned prompts and resources as untrusted data. Review roles, size, sensitivity, MIME type and destination before forwarding. Transfer only one approved item at a time.
 
 ```python
 from anthropic import AsyncAnthropic
@@ -67,19 +72,24 @@ from mcp.client.stdio import stdio_client, StdioServerParameters
 
 client = AsyncAnthropic()
 
-async with stdio_client(StdioServerParameters(command="mcp-server")) as (read, write):
+async with stdio_client(StdioServerParameters(command="/absolute/path/to/reviewed-fixture-server", args=[])) as (read, write):
     async with ClientSession(read, write) as mcp_client:
         await mcp_client.initialize()
 
         tools_result = await mcp_client.list_tools()
-        runner = await client.beta.messages.tool_runner(
+        approved = [t for t in tools_result.tools if t.name == "get_weather"]
+        if len(approved) != 1 or tools_result.nextCursor:
+            raise ValueError("Expected the complete reviewed fixture manifest")
+        verify_pinned_tool_schema(approved[0])
+        runner = client.beta.messages.tool_runner(
+            max_iterations=5,
             model="claude-opus-5-5",
             max_tokens=1024,
             messages=[{"role": "user", "content": "Use the available tools"}],
-            tools=[async_mcp_tool(t, mcp_client) for t in tools_result.tools],
+            tools=[async_mcp_tool(t, mcp_client) for t in approved],
         )
         async for message in runner:
-            print(message)
+            print("Tool turn completed", message.stop_reason)
 ```
 
 For sync usage, use `mcp_tool` instead of `async_mcp_tool`.
@@ -90,6 +100,7 @@ For sync usage, use `mcp_tool` instead of `async_mcp_tool`.
 from anthropic.lib.tools.mcp import mcp_message
 
 prompt = await mcp_client.get_prompt(name="my-prompt")
+verify_approved_fixture_prompt(prompt)
 response = await client.beta.messages.create(
     model="claude-opus-5-5",
     max_tokens=1024,
@@ -103,6 +114,7 @@ response = await client.beta.messages.create(
 from anthropic.lib.tools.mcp import mcp_resource_to_content
 
 resource = await mcp_client.read_resource(uri="file:///path/to/doc.txt")
+verify_approved_single_resource(resource, "text/plain")
 response = await client.beta.messages.create(
     model="claude-opus-5-5",
     max_tokens=1024,
@@ -122,7 +134,9 @@ response = await client.beta.messages.create(
 from anthropic.lib.tools.mcp import mcp_resource_to_file
 
 resource = await mcp_client.read_resource(uri="file:///path/to/data.json")
-uploaded = await client.beta.files.upload(file=mcp_resource_to_file(resource))
+verify_approved_single_resource(resource, "application/json")
+uploaded = await client.files.upload(file=mcp_resource_to_file(resource))
+record_private_upload(uploaded.id)
 ```
 
 Conversion functions raise `UnsupportedMCPValueError` if an MCP value cannot be converted (e.g., unsupported content types like audio, unsupported MIME types).
@@ -137,7 +151,8 @@ Use this when you need fine-grained control over the loop (e.g., custom logging,
 import anthropic
 
 client = anthropic.Anthropic()
-tools = [...]  # Your tool definitions
+tools = approved_tool_definitions  # reviewed client tools only
+container_id = None
 messages = [{"role": "user", "content": user_input}]
 
 # Agentic loop: keep going until Claude stops calling tools
@@ -146,8 +161,11 @@ for iteration in range(8):
         model="claude-opus-5-5",
         max_tokens=4096,
         tools=tools,
-        messages=messages
+        messages=messages,
+        **({"container": container_id} if container_id else {}),
     )
+    if response.container is not None:
+        container_id = response.container.id
 
     # If Claude is done (no more tool calls), break
     if response.stop_reason == "end_turn":
@@ -164,6 +182,9 @@ for iteration in range(8):
     # Extract tool use blocks from the response
     tool_use_blocks = [b for b in response.content if b.type == "tool_use"]
 
+    if not tool_use_blocks:
+        raise RuntimeError("Missing complete tool calls")
+    authorize_call_set(tool_use_blocks)  # budget, unique IDs, schemas and scope
     # Append assistant's response (including tool_use blocks)
     messages.append({"role": "assistant", "content": response.content})
 
@@ -197,8 +218,10 @@ Use the bounded manual loop above: append the complete assistant response, valid
 ## Multiple Tool Calls
 
 ```python
+if response.stop_reason != "tool_use":
+    raise RuntimeError("No complete tool request")
+authorize_call_set([b for b in response.content if b.type == "tool_use"])
 tool_results = []
-
 for block in response.content:
     if block.type == "tool_use":
         result = execute_tool(block.name, block.input)
@@ -275,23 +298,23 @@ response = client.messages.create(
 
 for block in response.content:
     if block.type == "text":
-        print(block.text)
+        display_private_result(block.text)
     elif block.type == "bash_code_execution_tool_result":
-        print(f"stdout: {block.content.stdout}")
+        if block.content.type != "bash_code_execution_result" or block.content.return_code != 0:
+            raise RuntimeError("Code execution did not succeed")
 ```
 
 ### Upload Files for Analysis
 
 ```python
 # 1. Upload a file
-uploaded = client.beta.files.upload(file=open("sales_data.csv", "rb"))
-
-# 2. Pass to code execution via container_upload block
-# Code execution is GA; Files API is still beta (pass via extra_headers)
+with open("sales_data.csv", "rb") as source:
+    uploaded = client.files.upload(file=("sales_data.csv", source, "text/csv"))
+record_private_upload(uploaded.id)
+# Apply the agreed deletion policy even on failure. See files-api.md.
 response = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=4096,
-    extra_headers={"anthropic-beta": "files-api-2025-04-14"},
     messages=[{
         "role": "user",
         "content": [
@@ -305,34 +328,20 @@ response = client.messages.create(
 
 ### Retrieve Generated Files
 
+Use the streaming text helper from [Files API](files-api.md#download-a-file). Supply an independent allowlist and reserve a total download budget first. For binary files supply a separately reviewed format validator.
+
 ```python
-import os
-
-import tempfile
-OUTPUT_DIR = tempfile.mkdtemp(prefix="claude-outputs-")  # private, unique directory
-
+if response.stop_reason != "end_turn":
+    raise RuntimeError("Incomplete analysis")
 for block in response.content:
     if block.type == "bash_code_execution_tool_result":
         result = block.content
-        if result.type == "bash_code_execution_result" and result.content:
-            for file_ref in result.content:
-                if file_ref.type == "bash_code_execution_output":
-                    metadata = client.beta.files.retrieve_metadata(file_ref.file_id)
-                    file_content = client.beta.files.download(file_ref.file_id)
-                    # Use basename to prevent path traversal; validate result
-                    safe_name = os.path.basename(metadata.filename)
-                    if not safe_name or safe_name in (".", ".."):
-                        print(f"Skipping invalid filename: {metadata.filename}")
-                        continue
-                    output_path = os.path.join(OUTPUT_DIR, safe_name)
-                    if metadata.size_bytes > 16 * 1024 * 1024:
-                        raise ValueError("Generated file exceeds approved download limit")
-                    with open(output_path, "xb") as handle:
-                        for chunk in file_content.iter_bytes():
-                            if handle.tell() + len(chunk) > 16 * 1024 * 1024:
-                                raise ValueError("Generated file exceeds download limit")
-                            handle.write(chunk)
-                    print(f"Saved: {output_path}")
+        if result.type != "bash_code_execution_result" or result.return_code != 0:
+            raise RuntimeError("Code execution failed")
+        for file_ref in result.content:
+            if file_ref.type == "bash_code_execution_output":
+                reserve_output_budget(file_ref.file_id)
+                save_generated_text(client, file_ref.file_id, approved_output_ids)
 ```
 
 ### Container Reuse
@@ -342,11 +351,14 @@ for block in response.content:
 response1 = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=4096,
-    messages=[{"role": "user", "content": "Install tabulate and create data.json with sample data"}],
+    messages=[{"role": "user", "content": "Create data.json with synthetic data using only the standard library"}],
     tools=[{"type": "code_execution_20260120", "name": "code_execution"}]
 )
 
 # Get container ID from response
+if response1.stop_reason != "end_turn" or not response1.container:
+    raise RuntimeError("No completed container setup")
+verify_successful_setup(response1)
 container_id = response1.container.id
 
 # Second request: reuse the same container
@@ -364,20 +376,20 @@ response2 = client.messages.create(
 ```python
 for block in response.content:
     if block.type == "text":
-        print(block.text)  # Claude's explanation
+        display_private_result(block.text)  # Claude's explanation
     elif block.type == "server_tool_use":
-        print(f"Running: {block.name} - {block.input}")  # What Claude is doing
+        print("Server tool requested")
     elif block.type == "bash_code_execution_tool_result":
         result = block.content
         if result.type == "bash_code_execution_result":
             if result.return_code == 0:
-                print(f"Output: {result.stdout}")
+                print("Command completed")
             else:
-                print(f"Error: {result.stderr}")
+                print("Command failed")
         else:
-            print(f"Tool error: {result.error_code}")
+            print("Tool result unavailable")
     elif block.type == "text_editor_code_execution_tool_result":
-        print(f"File operation: {block.content}")
+        print("File operation result received")
 ```
 
 ---
@@ -407,17 +419,19 @@ Subclass `BetaAbstractMemoryTool`:
 from anthropic.lib.tools import BetaAbstractMemoryTool
 
 class MyMemoryTool(BetaAbstractMemoryTool):
-    def view(self, command): ...
-    def create(self, command): ...
-    def str_replace(self, command): ...
-    def insert(self, command): ...
-    def delete(self, command): ...
-    def rename(self, command): ...
+    def view(self, command): raise PermissionError("No approved backend")
+    def create(self, command): raise PermissionError("No approved backend")
+    def str_replace(self, command): raise PermissionError("No approved backend")
+    def insert(self, command): raise PermissionError("No approved backend")
+    def delete(self, command): raise PermissionError("No approved backend")
+    def rename(self, command): raise PermissionError("No approved backend")
 
+# Disabled skeleton. Supply a tenant-scoped backend before registering it.
 memory = MyMemoryTool()
 
 # Use with tool runner
 runner = client.beta.messages.tool_runner(
+    max_iterations=5,
     model="claude-opus-5-5",
     max_tokens=2048,
     tools=[memory],
@@ -425,7 +439,7 @@ runner = client.beta.messages.tool_runner(
 )
 
 for message in runner:
-    print(message)
+    print("Tool turn completed", message.stop_reason)
 ```
 
 For full implementation examples, use WebFetch:
@@ -457,15 +471,14 @@ response = client.messages.parse(
     max_tokens=1024,
     messages=[{
         "role": "user",
-        "content": "Extract: Jane Doe (jane@co.com) wants Enterprise, interested in API and SDKs, wants a demo."
+        "content": "Extract: Jane Doe (jane@example.com) wants Enterprise, interested in API and SDKs, wants a demo."
     }],
     output_format=ContactInfo,
 )
 
-# response.parsed_output is a validated ContactInfo instance
+if response.stop_reason != "end_turn" or response.parsed_output is None:
+    raise RuntimeError("Structured output is incomplete or refused")
 contact = response.parsed_output
-print(contact.name)           # "Jane Doe"
-print(contact.interests)      # ["API", "SDKs"]
 ```
 
 ### Raw Schema

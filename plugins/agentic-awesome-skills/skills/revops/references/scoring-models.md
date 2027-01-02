@@ -13,14 +13,14 @@ All weights/thresholds are examples. Normalize fit and engagement to comparable 
 | **Company size** | 1-10 employees | +5 |
 | | 11-50 employees | +10 |
 | | 51-200 employees | +15 |
-| | 201-1000 employees | +20 |
+| | 201-999 employees | +20 |
 | | 1000+ employees | +15 (unless enterprise-focused, then +25) |
 | **Industry** | Primary target industry | +20 |
 | | Secondary target industry | +10 |
 | | Non-target industry | 0 |
 | **Revenue** | Under $1M | +5 |
-| | $1M-$10M | +10 |
-| | $10M-$100M | +15 |
+| | $1M to under $10M | +10 |
+| | $10M to under $100M | +15 |
 | | $100M+ | +20 |
 | **Geography** | Primary market | +10 |
 | | Secondary market | +5 |
@@ -111,9 +111,9 @@ All weights/thresholds are examples. Normalize fit and engagement to comparable 
 | **Competitor email domain** | -50 | Auto-flag for review |
 | **Student email (.edu)** | -30 | May still be valid in some cases |
 | **Personal email (gmail, yahoo)** | -10 | Less relevant for B2B; adjust for SMB |
-| **Unsubscribe from emails** | -20 | Reduce engagement score |
-| **Bounce (hard)** | -50 | Remove from scoring |
-| **Spam complaint** | -100 | Remove from all sequences |
+| **Unsubscribe from emails** | Suppress | Exclude the channel before every send, regardless of score |
+| **Bounce (hard)** | Suppress | Block sends to that address |
+| **Spam complaint** | Suppress | Remove from all outreach sequences |
 | **Job title: Student/Intern** | -25 | Low buying authority |
 | **Job title: Consultant** | -10 | May be evaluating for client |
 | **No website visit in 90 days** | -15 | Score decay |
@@ -215,11 +215,11 @@ All weights/thresholds are examples. Normalize fit and engagement to comparable 
 
 ### Setting the Initial Threshold
 
-1. **Pull closed-won data** from the last 6-12 months
-2. **Retroactively score** each deal using your new model
-3. **Find the natural breakpoint** — what score separated wins from losses?
-4. **Set threshold** just below where 80% of closed-won deals would have scored
-5. **Validate** against closed-lost — if many closed-lost score above threshold, tighten criteria
+1. Select all eligible leads from a historical window, including wins, losses and non-converters with sufficient observation time.
+2. Reconstruct only fields known at the original decision timestamp.
+3. Choose separate minimums for fit and engagement plus a combined threshold. A high score alone does not qualify a sale.
+4. Tune against precision, recall and actual follow-up capacity on an earlier cohort.
+5. Freeze the model and compare against a baseline on a later cohort before activation.
 
 ### Calibration Cadence
 
@@ -231,8 +231,8 @@ All weights/thresholds are examples. Normalize fit and engagement to comparable 
 
 ### Calibration Steps
 
-1. **Pull MQL-to-closed data** for the calibration period
-2. **Compare scored MQLs vs. actual outcomes:**
+1. **Pull the full eligible lead cohort and outcomes** for the calibration period
+2. **Compare predictions for all eligible leads with actual outcomes:**
    - High score + closed-won = correctly scored
    - High score + closed-lost = possible false positive (tighten)
    - Low score + closed-won = possible false negative (loosen)

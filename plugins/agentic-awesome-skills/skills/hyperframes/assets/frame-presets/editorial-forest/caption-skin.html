@@ -1,4 +1,7 @@
 <!--
+  AAS adaptation. Reference only. Verify local dependencies and recheck contrast
+  with project colours. Encode caption data as JSON and escape literal less-than
+  characters as \u003c before including it inside a script element.
   Editorial Forest — caption skin (preset-local source).
 
   This is the preset's own lower-third karaoke caption look: a caption skin to read or
@@ -26,7 +29,7 @@
   block) with ink reading on top; spoken words settle to solid ink, panel cleared. The
   per-word emphasis accent is a 2px green hairline underline, never heavy.
 -->
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" integrity="sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2" crossorigin="anonymous"></script>
 
 <!-- the project's :root tokens go here -->
 <style data-brand-tokens></style>
@@ -71,7 +74,7 @@
     max-width: 78%;
     padding: 20px 44px 24px;
     background: var(--cap-canvas, #efe7d4);
-    border: 2px solid var(--cap-accent, #d27e96);
+    border: 2px solid var(--cap-accent-2, #2e4a2a);
     border-radius: 6px;
   }
   .caption-line {
@@ -90,7 +93,7 @@
   .caption-word {
     display: inline-block;
     padding: 0 0.06em;
-    color: color-mix(in srgb, var(--cap-ink, #1a1a17) 42%, var(--cap-canvas, #efe7d4));
+    color: color-mix(in srgb, var(--cap-ink, #1a1a17) 84%, var(--cap-canvas, #efe7d4));
   }
   /* current word — a quiet dusty-rose panel (box-shadow spread = a soft 6px block w/o
      layout shift; no blur — editorial restraint, not a loud block), warm ink on top */
@@ -109,11 +112,11 @@
 
   /* optional per-word accents (dormant until a word-classer tags them) */
   /* brand / key term — heavier serif weight, editorial-forest's only display inflection */
-  .caption-word.cap-brand {
+  .caption-word.cap-brand:not(.is-active) {
     font-weight: 600;
   }
   /* numerals / data — the mono chrome voice, slightly recessed */
-  .caption-word.cap-num {
+  .caption-word.cap-num:not(.is-active) {
     font-family: var(--font-body, "JetBrains Mono"), ui-monospace, monospace;
     color: color-mix(in srgb, var(--cap-ink, #1a1a17) 72%, var(--cap-canvas, #efe7d4));
   }
@@ -121,7 +124,7 @@
   .caption-word.cap-cta {
     text-decoration: underline;
     text-decoration-thickness: 2px;
-    text-decoration-color: var(--cap-accent-2, #e89cb1);
+    text-decoration-color: var(--cap-accent-2, #2e4a2a);
     text-underline-offset: 0.1em;
   }
 
@@ -188,8 +191,10 @@
       var next = GROUPS[g + 1];
       var isLast = g === GROUPS.length - 1;
       var start = Math.max(0, Number(group.start));
-      var end = isLast ? DURATION : Math.min(Number(next.start), Number(group.end) + 0.3);
-      if (end <= start) end = start + 0.01;
+      var end = Math.min(DURATION, isLast ? DURATION : Number(next.start), Number(group.end) + 0.3);
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+        throw new Error("Check caption group timing and order.");
+      }
 
       // group on/off — exactly one group visible at a time
       tl.set(groupEl, { opacity: 1 }, start);
@@ -199,7 +204,11 @@
       // engine's frame-by-frame seek; .call callbacks would NOT fire).
       words.forEach(function (w, i) {
         var el = document.getElementById("caption-word-" + g + "-" + i);
-        var at = Math.max(start, Number(w.start));
+        var at = Number(w.start);
+        if (!Number.isFinite(at) || at < start || at >= end || !Number.isFinite(Number(w.end))
+            || Number(w.end) <= at || Number(w.end) > end || (i && at < Number(words[i - 1].start))) {
+          throw new Error("Check caption word timing.");
+        }
         tl.set(el, { className: "caption-word" }, start); // upcoming (also resets on reverse-seek)
         tl.set(el, { className: "caption-word is-active" }, at); // current
         tl.fromTo(el, { scale: 0.985 }, { scale: 1, duration: 0.18, ease: "power1.out" }, at);

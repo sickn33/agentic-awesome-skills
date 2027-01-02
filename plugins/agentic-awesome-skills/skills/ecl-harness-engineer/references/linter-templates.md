@@ -1,6 +1,6 @@
 # Linter Templates
 
-Go linter patterns for mechanical architecture enforcement.
+Go linter patterns for mechanical architecture enforcement. Review paths first and use a static isolated source tree without links or special files. Require actual input files for each configured check.
 
 ## Dependency Direction Linter
 
@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"go/parser"
 	"go/token"
+	"strconv"
 	"os"
 	"path/filepath"
 	"strings"
@@ -43,10 +44,8 @@ var layers = [][]string{
 	{"cmd"},
 }
 
-// CUSTOMIZE: Packages that must not import each other
-var mutuallyExclusive = [][]string{
-	{"ui", "sdk", "integrations"},
-}
+// Map root entry points and local tooling explicitly. Same-layer imports fail.
+func init() { layers = append(layers, []string{".", "scripts"}) }
 
 type Violation struct {
 	File    string
@@ -77,6 +76,7 @@ func checkDependencies() []Violation {
 
 	filepath.Walk(".", func(path string, info os.FileInfo, err error) error {
 		if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
+		if !info.IsDir() && !info.Mode().IsRegular() { fmt.Fprintln(os.Stderr, "unsupported entry:", path); os.Exit(1) }
 		if info.IsDir() {
 			if info != nil && info.IsDir() {
 				name := info.Name()
@@ -121,11 +121,16 @@ func checkFile(path string, layerMap map[string]int) []Violation {
 	dir = strings.TrimPrefix(dir, "./")
 	pkgLayer := findLayer(dir, layerMap)
 	if pkgLayer < 0 {
-		return violations
+		return []Violation{{File: path, Message: "unmapped package, review the layer map"}}
 	}
 
 	for _, imp := range node.Imports {
-		importPath := strings.Trim(imp.Path.Value, `"`)
+		importPath, err := strconv.Unquote(imp.Path.Value)
+		if err != nil { return []Violation{{File: path, Message: "invalid import"}} }
+		if importPath == modulePath {
+			violations = append(violations, Violation{File: path, Message: "root import requires explicit review"})
+			continue
+		}
 		if !strings.HasPrefix(importPath, modulePath+"/") {
 			continue
 		}
@@ -133,6 +138,7 @@ func checkFile(path string, layerMap map[string]int) []Violation {
 		relImport := strings.TrimPrefix(importPath, modulePath+"/")
 		importLayer := findLayer(relImport, layerMap)
 		if importLayer < 0 {
+			violations = append(violations, Violation{File: path, Imports: relImport, Message: "unmapped internal import"})
 			continue
 		}
 
@@ -172,7 +178,7 @@ func getBase(pkg string) string {
 
 ## Quality Linter
 
-Validates golden principles like structured logging, file sizes, and naming.
+Checks file size and selected logging patterns. Add separate checks for project naming conventions.
 
 ```go
 // scripts/lint-quality/main.go
@@ -180,7 +186,7 @@ Validates golden principles like structured logging, file sizes, and naming.
 // Validates golden principles:
 // - No raw log.Printf (use structured logging)
 // - File size limits (max 1000 lines)
-// - No hardcoded brand strings
+// - Pattern checks require manual review of false positives
 //
 // Usage: go run scripts/lint-quality/main.go
 package main
@@ -271,6 +277,7 @@ func main() {
 func walkGoFiles(fn func(path string, content []byte)) {
 	filepath.Walk(".", func(path string, info os.FileInfo, err error) error {
 		if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
+		if !info.IsDir() && !info.Mode().IsRegular() { fmt.Fprintln(os.Stderr, "unsupported entry:", path); os.Exit(1) }
 		if info.IsDir() {
 			if info != nil && info.IsDir() && skipDirs[filepath.Base(path)] {
 				return filepath.SkipDir
@@ -290,7 +297,7 @@ func walkGoFiles(fn func(path string, content []byte)) {
 
 ## Template Linter
 
-Validates template files (.tpl) are valid and referenced.
+Parse .tpl files in the configured directories. Treat the single-path embed check as advisory. Globs, embedded directories and dynamic lookups need separate review.
 
 ```go
 // scripts/lint-prompts/main.go
@@ -317,7 +324,9 @@ func main() {
 
 	for _, dir := range templateDirs {
 		filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
-			if err != nil || info == nil || info.IsDir() || !strings.HasSuffix(path, ".tpl") {
+			if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
+			if !info.IsDir() && !info.Mode().IsRegular() { fmt.Fprintln(os.Stderr, "unsupported entry:", path); os.Exit(1) }
+			if info.IsDir() || !strings.HasSuffix(path, ".tpl") {
 				return nil
 			}
 
@@ -346,23 +355,24 @@ func main() {
 
 	for _, dir := range templateDirs {
 		filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
-			if err != nil || info == nil {
-				return nil
-			}
+			if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
 			if !info.IsDir() && strings.HasSuffix(path, ".tpl") {
-				tplFiles[filepath.Base(path)] = false
+				tplFiles[filepath.Clean(path)] = false
 			}
 			return nil
 		})
 	}
 
 	filepath.Walk(".", func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") {
+		if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
+		if !info.IsDir() && !info.Mode().IsRegular() { fmt.Fprintln(os.Stderr, "unsupported entry:", path); os.Exit(1) }
+		if info.IsDir() || !strings.HasSuffix(path, ".go") {
 			return nil
 		}
-		content, _ := os.ReadFile(path)
+		content, err := os.ReadFile(path)
+		if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
 		for _, match := range embedPattern.FindAllSubmatch(content, -1) {
-			tplFiles[string(match[1])] = true
+			tplFiles[filepath.Join(filepath.Dir(path), string(match[1]))] = true
 		}
 		return nil
 	})

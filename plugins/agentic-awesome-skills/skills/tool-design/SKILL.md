@@ -9,11 +9,6 @@ license_source: "https://github.com/muratcankoylan/agent-skills-for-context-engi
 license_attribution: "Adapted for AAS from muratcankoylan/agent-skills-for-context-engineering (skills/tool-design/SKILL.md)."
 ---
 
-## When to Use This Skill
-
-Build tools that agents can use effectively, including architectural reduction patterns
-
-Use this skill when working with build tools that agents can use effectively, including architectural reduction patterns.
 # Tool Design for Agents
 
 Tools are the primary mechanism through which agents interact with the world. They define the contract between deterministic systems and non-deterministic agents. Unlike traditional software APIs designed for developers, tool APIs must be designed for language models that reason about intent, infer parameter values, and generate calls from natural language requests. Poor tool design creates failure modes that no amount of prompt engineering can fix. Effective tool design follows specific principles that account for how agents perceive and use tools.
@@ -101,7 +96,7 @@ The question to ask: are your tools enabling new capabilities, or are they const
 **Build for Future Models**
 Models improve faster than tooling can keep up. An architecture optimized for today's model may be over-constrained for tomorrow's. Build minimal architectures that can benefit from model improvements rather than sophisticated architectures that lock in current limitations.
 
-See Architectural Reduction Case Study for production evidence.
+See References for limits on the available evidence.
 
 ### Tool Description Engineering
 
@@ -147,24 +142,11 @@ Implement mechanisms to help agents select the right tool: tool grouping, exampl
 
 ### MCP Tool Naming Requirements
 
-When using MCP (Model Context Protocol) tools, always use fully qualified tool names to avoid "tool not found" errors.
-
-Client display names may use `ServerName:tool_name`, but MCP itself identifies tools by the `name` returned by `tools/list` on that server connection. Use the exact client-exposed callable name/schema; never invent a colon prefix.
-
-```python
-# Correct: Fully qualified names
-"Use the BigQuery:bigquery_schema tool to retrieve table schemas."
-"Use the GitHub:create_issue tool to create issues."
-
-# Incorrect: Unqualified names
-"Use the bigquery_schema tool..."  # May fail with multiple servers
-```
-
-Without the server prefix, agents may fail to locate tools, especially when multiple MCP servers are available. Establish naming conventions that include server context in all tool references.
+Use the exact callable name and schema exposed by the current client. Check the server connection when two servers offer the same tool. If the client lists `BigQuery:bigquery_schema`, use that full name. If it lists `bigquery_schema`, preserve that spelling. Never invent a prefix from a display label.
 
 ### Using Agents to Optimize Tools
 
-Claude can optimize its own tools. When given a tool and observed failure modes, it diagnoses issues and suggests improvements. Measure this approach on a held-out task suite; no reproducible evidence for a universal40% time reduction is bundled here.
+Claude can optimize its own tools. When given a tool and observed failure modes, it diagnoses issues and suggests improvements. Measure this approach on a held-out task suite; no reproducible evidence for a universal 40% time reduction is bundled here.
 
 **The Tool-Testing Agent Pattern**:
 
@@ -205,6 +187,10 @@ This creates a feedback loop: agents using tools generate failure data, which ag
 Evaluate tool designs against criteria: unambiguity, completeness, recoverability, efficiency, and consistency. Test tools by presenting representative agent requests and evaluating the resulting tool calls.
 
 ## Practical Guidance
+
+### Specify recovery after a missing reply
+
+For a booking tool, separate request acceptance from confirmed completion. Give callers a way to reconcile an uncertain write before retrying. Test cancellation before and after the destination commits, plus a lost response. If cancellation only stops polling, say so explicitly and return the operation ID needed to check the booking.
 
 ### Anti-Patterns to Avoid
 

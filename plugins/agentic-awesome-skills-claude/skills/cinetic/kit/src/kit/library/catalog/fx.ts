@@ -253,7 +253,7 @@ export const FX: LibraryEntry[] = [
     frames: 40,
     summary: 'white hairlines slide in from the top and bottom in mirrored pairs and cut a picture into bands that slip down by their own amounts',
     use: 'a photograph with one clear subject that should break or sink',
-    caution: 'photographs and footage only, with a shape in every band (a horizon, a subject, rocks): over flat sky only the hairlines show and read as a fault; on UI or type it reads as a fault; the default sink is gentle: 0.2 for a slip one can follow',
+    caution: 'photographs and footage only, with a shape in every band (a horizon, a subject, rocks): over flat sky only the hairlines show and read as a fault; on UI or type it reads as a fault; the default sink is 0.09, try 0.2 for a stronger slip',
     reel: { film: 'library-fx', from: 1420, to: 1479 },
   },
 ];

@@ -90,8 +90,9 @@ children; Invoke Unity Events and Invoke C# Events need no naming convention.
   press (for example `Space`) through the Input System into the running app, if
   `unity command --query simulate` lists it for your target. Read the effect back with
   `unity command script eval`, and check the flags with `--help`.
-- **Hardware:** ask the user to press the control and report what the Input Debugger
-  (Window > Analysis > Input Debugger) shows for the device and action.
+- **Hardware.** Use Window > Analysis > Input Debugger on a connected device to check
+  that the physical control reaches the expected action. Exercise a press, hold, release
+  and reconnect where relevant. Identify bindings verified only by simulation.
 
 ## Gotchas
 
@@ -114,10 +115,13 @@ children; Invoke Unity Events and Invoke C# Events need no naming convention.
 - **Handlers run twice.** `OnEnable` subscribed again without an `OnDisable` unsubscribe.
 - **Touch or gamepad not detected.** The device is not in any control scheme the
   `PlayerInput` allows, or a 2D Vector composite is missing a part.
+- **No Input System in a new 6.7 project.** Projects made from a template include it; an
+  empty project does not, so add it with the Package Manager. On 6.7 its version follows
+  the Editor; the 1.20.x registry versions are for Unity 6.6 and earlier.
 
 ## References
 
-- Read [`references/rebinding.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-input-system/references/rebinding.md) when adding "press a key to rebind", saving and loading
+- Read `references/rebinding.md` when adding "press a key to rebind", saving and loading
   binding overrides, or split-screen local multiplayer with `PlayerInputManager`.
 
 ## Related skills
@@ -128,9 +132,15 @@ children; Invoke Unity Events and Invoke C# Events need no naming convention.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Last verified: 2026-12-16 against the Unity 6.7 package docs and release notes. The package
+source checks below are from 2026-11-30. No Unity Editor was run.
 
-- `com.unity.inputsystem` 1.20.1 (released 2026-10-05, minimum Unity 6000.0) is the latest
+- Unity 6.7 makes the Input System a core package, released with the Editor; the 1.20.x
+  package is the version for Unity 6.6 and earlier (6000.7.0f1 release notes, Input changes).
+  Its manual for 6.7 (https://docs.unity3d.com/Packages/com.unity.inputsystem@6.7/manual/index.html)
+  says template projects include it and empty projects do not, and its Installation and
+  Testing pages still describe Active Input Handling and `InputTestFixture`.
+- `com.unity.inputsystem` 1.20.2 (released 2026-12-03, minimum Unity 6000.0) is the latest
   version in the Unity package registry (https://packages.unity.com/com.unity.inputsystem).
   The project-wide actions template, `activeInputHandler` values 0/1/2 and `InputTestFixture`
   were checked in the 1.20.1 package source and its `Documentation~` pages (Testing,

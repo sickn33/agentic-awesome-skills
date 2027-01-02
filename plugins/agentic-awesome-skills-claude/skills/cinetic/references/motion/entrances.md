@@ -82,7 +82,7 @@ dead stop), a needle (a pop), a flat line on zero (a dead hold), a saw-tooth (st
 about 7 % of frames still, a median tail of about 9-10 f at 30 fps, settles that keep 84-90 % of their speed a frame
 (a slope that falls gently, not a cliff), no stepping; pops and dead stops are candidates
 to look at, not a score. The chart does not see curve quality: for each strong move also read its consecutive frames
-(`frames.mjs strip out/film.mp4 --at <s> --fps 30`).
+(`frames.mjs strip out/film.mp4 --at <s> --dur 1 --fps 30`).
 
 ---
 

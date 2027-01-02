@@ -1,6 +1,8 @@
-import { interpolate, useCurrentFrame } from "remotion";
+// AAS: the card supplies its own time origin.
+import { interpolate } from "remotion";
 
 interface Props {
+  frame: number;
   from: number;
   to: number;
   durationInFrames: number;
@@ -8,10 +10,9 @@ interface Props {
 
 /**
  * Counts from `from` to `to` over `durationInFrames` with easeOut.
- * Driven entirely by useCurrentFrame — deterministic.
+ * Driven by the card-local frame, even when seeking backwards.
  */
-export const AnimatedNumber: React.FC<Props> = ({ from, to, durationInFrames }) => {
-  const frame = useCurrentFrame();
+export const AnimatedNumber: React.FC<Props> = ({ frame, from, to, durationInFrames }) => {
   const t = interpolate(frame, [0, durationInFrames], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",

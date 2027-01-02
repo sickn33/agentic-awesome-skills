@@ -9,21 +9,21 @@ source_type: community
 date_added: "2026-11-01"
 author: Emil Kowalski
 license: MIT
-license_source: https://github.com/emilkowalski/skills/blob/a81dbca07f2217b7103e510c0f13f8d5b017afc9/LICENSE
+license_source: https://github.com/emilkowalski/skills/blob/3ee2f065beba5b627beba0217d79d17b9c2a8423/LICENSE
 ---
 
 # Write Swift
 
 
-AAS adaptation of [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/a81dbca07f2217b7103e510c0f13f8d5b017afc9/skills/write-swift) at `a81dbca07f2217b7103e510c0f13f8d5b017afc9`. Copyright Emil Kowalski; MIT license retained in LICENSE.
+AAS adaptation of [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/write-swift) at `3ee2f065beba5b627beba0217d79d17b9c2a8423`. Copyright Emil Kowalski; MIT license retained in LICENSE.
 
 ## Initial Response
 
-When this skill is first invoked without a specific question, respond only with:
+If the user runs this skill on its own, with no request attached, reply only with:
 
 > I'm ready to help you write modern Swift, the way the language wants to be written.
 
-Do not provide any other information until the user asks a question.
+Otherwise, start on the request.
 
 How to write Swift the way the language wants to be written, current through Swift 6.4.
 
@@ -50,10 +50,10 @@ Value types are the default in Swift, not a special case.
 
 - **Default to `struct` and `enum`. Use `class` only for identity, shared mutable state, inheritance, or resource lifetime.** A window, a database connection, an entity stored in a rendering engine — those have identity. A `Point`, a `Drink`, a `Material` does not.
 - **`let` by default; `var` only when you mutate.** This is the same discipline as `some` before `any` and value before reference: start narrow, widen with cause.
-- **A struct with a mutable reference-type property is neither a value nor a reference.** Copies share the object; mutations leak across copies. Either keep the referenced type immutable, expose only computed properties that forward to it, or make it a `private` stored property behind copy-on-write.
+- **A struct remains a value type, but a mutable reference inside it can break value semantics.** Copies share the object; mutations leak across copies. Either keep the referenced type immutable, or make it a `private` stored property behind copy-on-write. Computed properties that forward to it don't help on their own: a forwarding setter still mutates the shared object.
 - **Copy-on-write is how you get out-of-line storage _and_ value semantics.** Wrap a final class in a struct and check `isKnownUniquelyReferenced(&storage)` before mutating; copy first if it isn't. This is exactly how `Array`, `String`, and `Dictionary` work.
 - **Enums are the tool for "a fixed set of things" and for mutually exclusive state.** Replacing a pile of optional stored properties (`isSharing`, `selectedRows`, `shareTarget`) with one `enum State` makes invalid combinations unrepresentable and makes state change atomic instead of a sequence of property writes you can forget to finish.
-- **Composing values yields a value.** A struct whose stored properties are all value types has value semantics for free — which is what makes undo, diffing, and state restoration a single code path instead of one per property.
+- **Composing values yields a value.** A struct whose stored properties all have value semantics preserves those semantics — which is what makes undo, diffing, and state restoration a single code path instead of one per property.
 
 ```swift
 struct Material {                       // value semantics preserved
@@ -70,7 +70,7 @@ struct Material {                       // value semantics preserved
 }
 ```
 
-**Noncopyable types** (`~Copyable`) express unique ownership: a file descriptor, a bank transfer, an open resource. Suppressing the copy turns "you must not run this twice" from an assertion into a compile error, and makes `deinit` on a struct meaningful. Mark the finishing method `consuming` so the compiler proves it's the last use. Parameter ownership becomes explicit: `borrowing` (read-only, the default), `consuming` (takes it away), `inout`/`mutating` (temporary write access).
+**Noncopyable types** (`~Copyable`) express unique ownership: a file descriptor, a bank transfer, an open resource. Suppressing the copy turns "you must not run this twice" from an assertion into a compile error, and makes `deinit` on a struct meaningful. Mark the finishing method `consuming` so the compiler proves it's the last use. Parameter ownership becomes explicit: `borrowing` (read-only), `consuming` (takes it away), `inout`/`mutating` (temporary write access). A `~Copyable` parameter has no default and must declare one.
 
 ---
 
@@ -90,30 +90,30 @@ Swift error handling rests on three points: sources of error are marked so they 
 
 This is the section agents get wrong most often, because the model changed in Swift 6.2.
 
-Start every app entirely on the main thread. Single-threaded code goes a long way, and most apps never need to leave it.
+Keep UI updates on the main actor. Plan asynchronous I/O from the start and keep expensive synchronous work off the UI path.
 
-**The progression, in order. Do not skip steps.**
+**Choose isolation to fit the work and the state you need to protect.**
 
 1. **Single-threaded on the main actor.** No concurrency at all. Fine for most apps.
 2. **`async`/`await`** to hide latency (network, disk). Still no concurrency of your own — SDK APIs like `URLSession.data(from:)` offload on your behalf.
 3. **`@concurrent`** to move _your_ expensive work off the main thread — only after Instruments shows a hang.
 4. **`actor`** to move _state_ off the main actor — only when too much main-actor state is forcing tasks to hop back constantly.
 
-**Turn on the right build settings first.** Enable **Approachable Concurrency** in every project. For app modules and UI-facing modules, also set **Default Actor Isolation** to **MainActor** — it's the default for new app projects in Xcode 26, and it deletes most of your `@MainActor` annotations. In a package: `swiftSettings: [.defaultIsolation(MainActor.self)]`. **Do not set main-actor-by-default for a general-purpose library** — libraries should ship `nonisolated` APIs and let clients decide where work runs.
+**Check build settings first.** Evaluate **Approachable Concurrency** per target in a separate migration. For app modules and UI-facing modules, also set **Default Actor Isolation** to **MainActor** — it's the default for new app projects in Xcode 26, and it deletes most of your `@MainActor` annotations. In a package: `swiftSettings: [.defaultIsolation(MainActor.self)]`. **Do not set main-actor-by-default for a general-purpose library** — libraries should ship `nonisolated` APIs and let clients decide where work runs.
 
 ### The rule that changed
 
-**In Swift 6.2, marking a function `async` does _not_ move it off the current actor.** It runs where it was called from. This is what makes "the most natural code to write" data-race free by default.
+**With Approachable Concurrency on (Swift 6.2+, which enables `NonisolatedNonsendingByDefault`), marking a `nonisolated` function `async` does _not_ move it off the caller's actor.** It runs where it was called from. This is what makes "the most natural code to write" data-race free by default.
 
-- **`@concurrent`** — always switches to the concurrent thread pool. Use it on _your_ CPU-heavy work.
+- **`@concurrent`** — runs off the caller’s actor without guaranteeing a particular thread. Use it on _your_ CPU-heavy work.
 - **`nonisolated`** — runs wherever it's called from. **This is the right default for library APIs**, because the caller decides. `nonisolated` on a type makes all its members nonisolated (Swift 6.1+).
-- Neither one — stays on the caller's actor.
+- With neither modifier, check the declaration, inferred isolation and module defaults. An actor-isolated function runs on its own actor.
 
 ```swift
 nonisolated struct PhotoProcessor {          // decoupled from the main actor
-  @concurrent                                // guaranteed to run in the background
+  @concurrent                                // runs off the caller’s actor
   func process(_ data: Data) async -> ProcessedPhoto {
-    async let sticker = extractSticker(data)  // two independent jobs, in parallel
+    async let sticker = extractSticker(data)  // two independent child tasks
     async let colors  = extractColors(data)
     return await ProcessedPhoto(sticker: sticker, colors: colors)
   }
@@ -132,7 +132,7 @@ Actors guarantee mutual exclusion, not transactions. Between two `await`s on the
 - **Mutate actor state in synchronous methods.** Synchronous code on an actor runs to completion uninterrupted — that's your transaction boundary.
 - **Keep async actor methods thin**, composed of synchronous transactional operations, and leave the actor in a consistent state at every `await`.
 - The classic bug: check cache → `await` download → write cache. Two tasks both miss, both download, the second clobbers the first. Re-check after the `await`, or dedupe the in-flight work.
-- **Actors are not FIFO.** They run highest-priority work first, precisely to avoid priority inversion. If you need ordering, use a task (which runs start to finish) or an `AsyncStream`, not an actor.
+- **Actors are not FIFO.** Scheduling may favor higher-priority jobs without guaranteeing their order. If you need ordering, use a task (which runs start to finish) or an `AsyncStream`, not an actor.
 
 ---
 
@@ -142,8 +142,8 @@ Actors guarantee mutual exclusion, not transactions. Between two `await`s on the
 
 - **Value types are `Sendable` when their storage is** — inferred automatically for non-public types. **Public types normally need an explicit concurrency contract** (inference rules include exceptions such as eligible frozen value types): marking a public type `Sendable` is a promise to your clients, so Swift makes you write it.
 - **Actors and `@MainActor` classes are implicitly `Sendable`**, because their state is isolated.
-- **Most model classes should be neither `@MainActor` nor `Sendable`.** Keep them non-`Sendable` on purpose — it prevents half the model being mutated on the main thread while the other half is mutated in the background. If they need to leave the main actor, make them `nonisolated`, not `Sendable`.
-- **You can still _send_ a non-`Sendable` object between domains** as long as the sender stops using it. Make all your mutations _before_ handing it off; touching it afterward is the error.
+- **Most model classes should be neither `@MainActor` nor `Sendable`.** Keep them non-`Sendable` on purpose — it prevents half the model being mutated on the main thread while the other half is mutated in the background. Changing isolation alone does not make an object safe to share. Transfer exclusive ownership or send a value snapshot.
+- **You can still _send_ a non-`Sendable` object between domains** when isolation analysis can prove the transferred region is disconnected and the sender stops using all aliases. Make all your mutations _before_ handing it off; touching it afterward is the error.
 - Closures capture state too. Only mark a function type `@Sendable` if it genuinely crosses domains.
 - **`@unchecked Sendable` is a promise the compiler can't check.** Reserve it for types with real internal synchronization (a `Mutex`, a lock). Same for `nonisolated(unsafe)` on a global — last resort, not a warning silencer.
 
@@ -156,7 +156,7 @@ Actors guarantee mutual exclusion, not transactions. Between two `await`s on the
 
 **Global and static variables are the most common source of errors.** In order of preference: make it a `let`; put it on `@MainActor`; wrap it in a `Mutex`; `nonisolated(unsafe)`. Note globals in Swift are initialized lazily _and_ atomically — unlike C.
 
-**Bridging old callback APIs:** annotate delegate protocols with `@MainActor` if you own them. If you don't, mark the method `nonisolated` and use `MainActor.assumeIsolated { }` — it asserts rather than hopping, so it traps loudly instead of racing silently. `@preconcurrency` on the conformance is the shorthand for the same thing. Use `@preconcurrency import` to temporarily silence sendability warnings from a module that hasn't migrated; the warnings come back — correctly — once it does.
+**Bridging old callback APIs:** annotate delegate protocols with `@MainActor` if you own them. For callbacks on an unknown executor, pass a Sendable snapshot into a main-actor task. Only use `MainActor.assumeIsolated { }` when the API guarantees main-actor execution. Both this assertion and a deferred isolation check on a `@preconcurrency` conformance can trap. Use `@preconcurrency import` to temporarily silence sendability warnings from a module that hasn't migrated; the warnings come back — correctly — once it does.
 
 ---
 
@@ -164,10 +164,10 @@ Actors guarantee mutual exclusion, not transactions. Between two `await`s on the
 
 Always prefer structured tasks.
 
-Structured tasks (`async let`, task groups) are scoped like local variables: they can't outlive the block, they're awaited automatically, and they inherit cancellation, priority, and task-local values through the task tree. Unstructured tasks (`Task { }`, `Task.detached`) give you none of that automatically.
+Structured tasks (`async let`, task groups) are scoped like local variables: they can't outlive the block, they're awaited automatically, and they inherit cancellation, priority, and task-local values through the task tree. Unstructured tasks (`Task { }`, `Task.detached`) require explicit lifetime and cancellation management. In a task context, `Task { }` can still inherit priority, actor isolation and task-local values.
 
 - **`async let`** for a fixed, statically known number of concurrent children.
-- **`withTaskGroup`** when the number is dynamic. Task groups conform to `AsyncSequence` — iterate results as they land. Use **`withDiscardingTaskGroup`** when children return nothing: it frees each child's resources immediately and cancels siblings on the first error.
+- **`withTaskGroup`** when the number is dynamic. Task groups conform to `AsyncSequence` — iterate results as they land. Use **`withDiscardingTaskGroup`** when children return nothing: it frees each child's resources immediately. **`withThrowingDiscardingTaskGroup`** also cancels the siblings on the first error.
 - **`Task { }`** only when the work's lifetime doesn't fit a scope — reacting to a delegate callback, a button tap, a view appearing. It inherits actor isolation and priority; you must manage cancellation yourself.
 - **`Task.detached`** almost never. It inherits nothing — not isolation, not priority, not task-locals. If you need a detached root, put a task group _inside_ it rather than detaching repeatedly.
 
@@ -185,8 +185,8 @@ Structured tasks (`async let`, task groups) are scoped like local variables: the
 
 ## 6. Concurrency in SwiftUI
 
-- **`View` is `@MainActor`-isolated**, and so is everything it contains, including your `@State`. You almost never need to write `@MainActor` on a view or a view model — and with main-actor-by-default you can delete the ones you have.
-- **SwiftUI deliberately runs some of your code off the main thread** to keep frames cheap. The signal is `@Sendable` in the API's signature: `visualEffect`, `Shape.path(in:)`, `Layout` requirements, `onGeometryChange`. When you hit an isolation error inside one of those closures, **don't send `self` — copy the one value you need into the closure's capture list.**
+- **`View` is `@MainActor`-isolated**, but isolation of each requirement, callback and separate view model must be checked independently. Keep explicit annotations where required by clients.
+- **SwiftUI deliberately runs some of your code off the main thread** to keep frames cheap. Check isolation at each call site. A `@Sendable` annotation describes safe transfer and does not specify a thread. Examples include `visualEffect`, `Shape.path(in:)`, `Layout` requirements, `onGeometryChange`. When you hit an isolation error inside one of those closures, **don't send `self` — copy the one value you need into the closure's capture list.**
 
 ```swift
 .visualEffect { [pulse] effect, proxy in    // copy the Bool, don't capture self
@@ -216,7 +216,7 @@ The workflow: **write concrete types → notice repeated code across them → fa
 - **Write `some P` by default. Change to `any P` when you need to store arbitrary types.** Same discipline as `let` before `var`.
 - `some P` — one fixed underlying type per scope. You keep every type relationship, including associated types, and the compiler can specialize.
 - `any P` — type-erased box, dynamic type varies at runtime. Needed for heterogeneous collections, for optionality of the underlying type, and to hide the abstraction entirely. You pay for it: associated-type relationships are erased to their upper bounds, and calls are opaque to the optimizer.
-- **You cannot call a method that takes an associated type on an `any P`.** Erasure works in producing position (the result is erased to its upper bound) but not consuming position. The fix is to pass the existential into a function taking `some P` — the compiler unboxes it, and inside that scope the type is fixed again.
+- **An unconstrained existential may hide an associated type needed for an argument.** A same-type constraint can make that type available. Erasure works in producing position (the result is erased to its upper bound) but not consuming position. The fix is to pass the existential into a function taking `some P` — the compiler unboxes it, and inside that scope the type is fixed again.
 - **Constrained existentials and opaque types** — `some Collection<Element>`, `any Collection<any Animal>` — let you hide `LazyFilterSequence<[Animal]>` while still exposing the element type. Declare primary associated types on your own protocols (`protocol Container<Item>`) for the type callers actually supply, not for implementation details like `Iterator`.
 - **Same-type requirements in `where` clauses** are how you pin down relationships across protocols (`where Self.CropType.FeedType == Self`). Without them, "grow then harvest" doesn't typecheck, and wrong conformances compile.
 
@@ -228,7 +228,7 @@ Clarity at the point of use is the goal that outranks every other one here.
 
 - **No type prefixes in Swift-only APIs.** Modules disambiguate. Keep prefixes only where the API mirrors an Objective-C one. But avoid very general names from specific frameworks — they read badly out of context and force manual disambiguation.
 - **Drop leading `get`** from async alternatives and from anything that returns its result directly. `persistentPosts`, not `getPersistentPosts`.
-- **Access control is documentation.** `private` (file), `internal` (module, and the default), `package`, `public`. Being explicit at the boundary is what forces the sendability and API-evolution decisions above.
+- **Access control is documentation.** `private` (enclosing declaration and its same-file extensions), `fileprivate` (file), `internal` (module, and the default), `package`, `public`. Being explicit at the boundary is what forces the sendability and API-evolution decisions above.
 - **Design the model so illegal states can't be spelled.** Private setters plus a validating mutating method; enums for closed sets; a strongly typed `UUID` instead of a `String`.
 - **Property wrappers** factor out an _access policy_ (`@Argument`, `@Published`, defensive copying, lazy, thread-local) so the declaration site states the policy in one word. Combine with `@dynamicMemberLookup` on a key path to project through a wrapper (that's how `$binding.title` works).
 - **Result builders** for declarative DSLs. **Macros** when the boilerplate is code the compiler could have written (§12).
@@ -272,7 +272,7 @@ Low-level Swift performance is dominated by four costs. Know which one you're pa
 ## 10. ARC and object lifetime
 
 - **An object's guaranteed lifetime ends at its last use, not at the closing brace.** Observed lifetimes are an emergent property of the optimizer and _will_ change. Code that depends on when a `deinit` runs is a latent bug.
-- **`weak`/`unowned` are for breaking reference cycles — nothing else.** Reading a `weak` reference after the strong owner's last use may legitimately give `nil`. Optional binding there is _worse_ than force-unwrap: it turns a loud crash into a silent wrong answer.
+- **Model non-owning references explicitly.** Use optional binding for a `weak` reference that may legitimately be nil. Keep a strong reference for required work. Only use `unowned` with a guaranteed lifetime.
 - **Better than `weak`: don't build the cycle.** Factor the shared data into a third type both sides reference, turning the cycle into a tree.
 - **Next best: redesign the API** so the object is only reachable through a strong reference. `withExtendedLifetime` works but shifts correctness onto you and spreads through a codebase — treat it as a patch, not a design.
 - **Keep `deinit` side effects local.** Publishing metrics or firing a global effect from `deinit` sequences against optimizer decisions. Use `defer` at the call site instead, and leave `deinit` for verification.
@@ -303,7 +303,7 @@ Use **Swift Testing** for new tests. XCTest remains required for exactly three t
 Reach for a macro when you're writing code the compiler could derive — and only then.
 
 - **Macros are type-checked before expansion.** Arguments are checked against the macro's declared signature, so misuse is a clean error at the call site, not a mess inside generated code.
-- **Freestanding (`#foo`)** produce an expression or declaration. **Attached (`@Foo`)** augment a declaration in one of five roles: member, peer, accessor, member-attribute, conformance. Roles compose — `@Observable` is member + member-attribute + conformance.
+- **Freestanding (`#foo`)** produce an expression or declaration. **Attached (`@Foo`)** augment a declaration in one or more roles: member, peer, accessor, member-attribute, extension, body. Roles compose — `@Observable` is member + member-attribute + extension.
 - **Test macros as pure syntax-tree transforms** with `assertMacroExpansion`. It's the fastest loop, and it's how you avoid bugs in code nobody reads. Set a breakpoint in `expansion` and `po` the syntax node to learn its shape.
 - **Emit real diagnostics when the macro doesn't apply.** Throw an error, or use `context.addDiagnostic` for warnings and fix-its at a specific location. Never let a macro silently generate code that won't compile.
 - Expanded code is ordinary Swift: inspectable ("Expand Macro"), debuggable, steppable.
@@ -315,7 +315,7 @@ Reach for a macro when you're writing code the compiler could derive — and onl
 - **`Logger` from `os`, not `print`.** Create one per subsystem and category. Messages are stored in an optimized form and only rendered when displayed, so logging is cheap enough to leave in.
 - **Non-numeric interpolations are redacted by default.** Opt in per value with `privacy: .public` only for data that is genuinely not personal. Use `.private(mask: .hash)` when you need to correlate values without exposing them.
 - **Levels control persistence and cost:** `debug` (never persisted, fastest — the message construction is optimized away entirely when not streaming), `info`, `notice` (default), `error`, `fault` (most persistent, slowest). Log at `error`/`fault` for the things you'll want in a bug report.
-- **Log a correlation ID** (a task or request UUID) and you can filter a whole failure's history out of a device log archive without reproducing it. `log collect --device --start ...`, then filter by subsystem in Console.
+- **Log a correlation ID** (a task or request UUID) and you can filter a whole failure's history out of a device log archive without reproducing it. Collect only authorized diagnostic data on a test device. Filter by subsystem and redact personal data and credentials before sharing any excerpt.
 - `format:` and `align:` are free — use them so logs are readable and column-selectable.
 - LLDB understands Swift tasks: it steps through `await` across threads, `swift task info` shows priority and children, and named tasks show up in both the debugger and Instruments' Swift Concurrency template.
 
@@ -340,7 +340,7 @@ Agents routinely write the older, longer form of all of these.
 | Instead of                                                            | Write                                                                                                    | Since |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----- |
 | Nested ternaries; an immediately-called closure to initialize a `let` | `if`/`switch` **expressions**                                                                            | 5.9   |
-| Overloads for 1, 2, 3… arguments                                      | **parameter packs** (`each T`), and `for` over a pack                                                    | 5.9   |
+| Overloads for 1, 2, 3… arguments                                      | **parameter packs** (`each T`), and `for` over a pack                                                    | 5.9 packs; 6.0 iteration |
 | `ObservableObject` + `@Published` on every property                   | **`@Observable`**                                                                                        | 5.9   |
 | Polling an object for changes                                         | **`Observations { ... }`** — an `AsyncSequence` of transactional updates                                 | 6.2   |
 | `NotificationCenter` with stringly-typed `userInfo`                   | concrete notification types (`MainActorMessage` / `AsyncMessage`)                                        | 6.2   |
@@ -355,7 +355,7 @@ Agents routinely write the older, longer form of all of these.
 | Blanket "warnings as errors"                                          | **`@diagnose`** per declaration / warning group                                                          | 6.4 ⚠ |
 | `@unchecked Sendable` because of a `weak var`                         | `weak let`; or state non-sendability with **`~Sendable`**                                                | 6.4 ⚠ |
 | Manually parsing binary formats with pointers                         | **Swift Binary Parsing** (`ParserSpan`, overflow-checked parsing initializers)                           | 6.2   |
-| Awkward test function names                                           | **raw identifiers**: `` @Test func `fruits have a tropical climate`() ``                                 | 6.0   |
+| Awkward test function names                                           | **raw identifiers**: `` @Test func `fruits have a tropical climate`() ``                                 | 6.2   |
 
 Also worth knowing: **Swift Regex parsers compose with Foundation's real parsers** (`.date(...)`, `.currency(...)`) — never hand-roll date or number parsing inside a regex. Make the locale explicit rather than inheriting the system's. And use `NegativeLookahead` or `Local` (atomic groups) to stop a pattern backtracking across a whole input.
 
@@ -372,7 +372,7 @@ The order matters, and mixing steps is how migrations stall.
 5. **Move to the next target and repeat.**
 6. **Refactor afterwards, separately.** Never combine a significant refactor with enabling data-race safety — you'll have to back out both.
 
-You can turn strict checking back off and ship; every fix you made is a genuine improvement that survives. Enable **Approachable Concurrency** and, for app modules, main-actor-by-default _before_ you start — both dramatically reduce the number of errors you'll see, and Xcode ships migration tooling that applies many of the changes for you (swift.org/migration).
+Retain the project’s required checks. Keep incomplete migrations isolated until the target builds and its tests pass. Enable **Approachable Concurrency** and, for app modules, main-actor-by-default _before_ you start — both dramatically reduce the number of errors you'll see, and Xcode ships migration tooling that applies many of the changes for you (swift.org/migration).
 
 ---
 

@@ -1,6 +1,10 @@
 # pygame-core
 
-## Pattern: a loop that can run headless
+## A loop that can run headless
+
+Save the example as `main.py` in a fresh pygame-ce project. It draws its own sprite.
+Use the arrow keys to move. For an image file, call `pygame.image.load(path).convert_alpha()`
+after opening the display.
 
 ```python
 import argparse
@@ -12,8 +16,12 @@ def main(argv=None):
     ap.add_argument("--shot", help="save the last frame to this PNG")
     args = ap.parse_args(argv)
 
+    if args.frames < 0 or (args.shot and not args.frames):
+        ap.error("use --shot with a positive --frames count")
+
     pygame.init()
-    screen = pygame.display.set_mode((320, 180), pygame.SCALED)  # before any convert()
+    flags = 0 if pygame.display.get_driver() == "dummy" else pygame.SCALED
+    screen = pygame.display.set_mode((320, 180), flags)
     clock = pygame.time.Clock()
     sprites = pygame.sprite.Group(Player((160, 90)))
 
@@ -31,15 +39,17 @@ def main(argv=None):
         if args.frames and frame >= args.frames:
             if args.shot:
                 pygame.image.save(screen, args.shot)
+            print(f"RUN OK frames={frame}")
             running = False
     pygame.quit()
-```
 
-```python
+
 class Player(pygame.sprite.Sprite):
     def __init__(self, pos):
         super().__init__()
-        self.image = pygame.image.load("player.png").convert_alpha()
+        self.image = pygame.Surface((14, 14), pygame.SRCALPHA)
+        pygame.draw.circle(self.image, "#ffbc55", (7, 7), 7)
+        pygame.draw.circle(self.image, "#233041", (9, 5), 2)
         self.rect = self.image.get_frect(center=pos)   # FRect keeps sub-pixel positions
         self.speed = 120                               # pixels per second
 
@@ -48,7 +58,12 @@ class Player(pygame.sprite.Sprite):
                               keys[pygame.K_DOWN] - keys[pygame.K_UP])
         if move.length_squared():                      # zero vectors cannot be scaled
             move.scale_to_length(self.speed * dt)      # same speed on diagonals
-        self.rect.center += move
+        self.rect.move_ip(move)
+        self.rect.clamp_ip(pygame.display.get_surface().get_rect())
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 Use `KEYDOWN` / `MOUSEBUTTONDOWN` events for one-off actions (jump, pause, click) and
@@ -96,13 +111,13 @@ that the loop, loading and drawing work; it cannot show frame pacing or how inpu
 - **`import pygame` gives the wrong version, or `module 'pygame' has no attribute
   'version'`** → `pygame` and `pygame-ce` were both installed into one environment: they
   share the `pygame` folder, the last install wins, and removing either breaks the other.
-  Use a fresh virtual environment with pygame-ce only.
+  Try a clean virtual environment with only the intended package before changing the existing one.
 - **Nothing appears** → no `display.flip()`, or `screen.fill()` runs after the drawing.
   Draw back to front: background, world, sprites, HUD.
 
 ## References
 
-- Read [`references/sprites-and-collision.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/pygame-core/references/sprites-and-collision.md) when the game needs more than one `Group`:
+- Read [`references/sprites-and-collision.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/pygame-core/references/sprites-and-collision.md) when the game needs more than one `Group`:
   `GroupSingle` and `LayeredUpdates` z-order, circle and mask (pixel-perfect) collision,
   spritesheet slicing, frame animation, sound effects and music, and cached text.
 
@@ -114,15 +129,14 @@ that the loop, loading and drawing work; it cannot show frame pacing or how inpu
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Loop and movement tested on 2026-12-14.
 
 - pygame-ce 2.5.8 (released 2026-08-09) is the latest release; it needs Python 3.10+ and
   ships wheels for CPython 3.10 to 3.15 and PyPy 3.11. It bundles SDL 2.32.10.
 - Legacy pygame's latest release is 2.6.1 (2024-09-29). Its wheels stop at CPython 3.13, so
   on Python 3.14 and newer `pip install pygame` falls back to building the source archive.
-- The loop, sprite, test and headless commands above, the error texts in Gotchas and the
-  pygame/pygame-ce install clash were run with pygame-ce 2.5.8 on Python 3.12 and the SDL
-  dummy drivers.
+- The standalone example uses pygame-ce 2.5.8. Tests cover movement, invalid frame counts
+  and a PNG captured with SDL dummy drivers.
 - Sources: [pygame-ce on PyPI](https://pypi.org/project/pygame-ce/),
   [pygame-ce releases](https://github.com/pygame-community/pygame-ce/releases),
   [pygame-ce docs](https://pyga.me/docs/), [pygame on PyPI](https://pypi.org/project/pygame/).

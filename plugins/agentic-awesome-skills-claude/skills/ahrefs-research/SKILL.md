@@ -9,7 +9,7 @@ source_type: "community"
 license: "MIT"
 license_source: "https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license"
 author: "Ilias Ism"
-upstream_commit: "a158c36a1c2c84a44ee7a1ae69c009caf73e1a35"
+upstream_commit: "2a9cbc690e88c286841500484602b854fc593de1"
 date_added: "2026-11-21"
 ---
 
@@ -20,6 +20,8 @@ date_added: "2026-11-21"
 Use for Ahrefs-specific competitor top-page gaps, qualified backlink opportunities, search-led forum topic discovery or editorial placement research.
 
 ## Choose a data source
+
+If no connector is available, the user can run an authorized REST v3 query in their own client and share only the relevant export. Never ask them to paste the key or put a bearer token in a shell argument.
 
 Prefer a user-supplied export when it covers the question. Use an existing authorized Ahrefs MCP connection or REST v3 client for missing data. Discover the current read-only tool schema and confirm the target domains, market, selected fields, row limits, total API-unit budget and outbound data before calling it. Check the provider's current unit estimate and stop before the approved ceiling. Keep credentials in the client's credential store. Keep raw exports outside the tracked repo or in user-approved private storage.
 
@@ -57,4 +59,4 @@ Three peer domains rank for preview deployments and the target already has an un
 
 Ahrefs traffic and link metrics are estimates. Thresholds and scores are prioritization tools, and an apparent anomaly does not prove manipulation. Report missing or stale fields and never fabricate rows to meet a quota.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/ahrefs-research).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/ahrefs-research).

@@ -1,5 +1,5 @@
 // The reel of the motion library's finishing effects: each piece in catalogue order (src/kit/library/catalog/), at its
-// catalogue frames, with its name in the corner, over real content (the licensed photographs in public/img, detailed
+// catalogue frames, with its name in the corner, over real content (the sample illustrations in public/reels, detailed
 // panels). No sound. A new effect: one segment appended to SEGMENTS.
 import React from 'react';
 import { AbsoluteFill, Sequence, useCurrentFrame } from 'remotion';

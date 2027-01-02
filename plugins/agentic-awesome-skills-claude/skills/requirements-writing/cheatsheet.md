@@ -17,9 +17,9 @@ Necessary · Appropriate (what, not how) · Unambiguous · Complete · **Singula
 
 ## Decision rules
 - When you can't state the pass/fail test in one breath → the requirement is unverifiable; fix the requirement.
-- When the response clause contains "and" → it is compound; split it.
+- When the response clause contains "and", check for independently verifiable needs. Split only those needs. Preserve a joint condition such as “between A and B”.
 - When a requirement names a mechanism → ask if the mechanism is the need; if not, state the need and move the mechanism to design.
-- When a number has no tolerance/condition → add value + units + tolerance + the condition it applies under.
+- For measured values, verify units, tolerances and operating conditions with the responsible stakeholder. Mark missing values as unresolved.
 - When a requirement traces to no parent need → it may not be necessary; challenge it.
 
 ## Verification method (assign one at write time)

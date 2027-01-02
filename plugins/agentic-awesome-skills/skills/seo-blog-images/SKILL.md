@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -140,7 +140,7 @@ console.log(`${a.out} ${width}x${height} ${Math.round(buf.length / 1024)} KB`);
 
 Install `sharp` with the repo's package manager: `pnpm add -D sharp` (`pnpm-lock.yaml`), `bun add -d sharp` (`bun.lock`), `yarn add -D sharp` (`yarn.lock`), else `npm i -D sharp`. If the repo has no `package.json` (Hugo, Jekyll), put the script in `/tmp/seo-image/`, run `npm init -y && npm i sharp` there, and pass absolute `--out` paths, so the repo gains no Node tooling it does not use.
 
-If `OPENROUTER_API_KEY` is missing, generate with the agent's built-in image tool, save the PNG to `/tmp/`, and run the script in `--input` mode.
+Keep `OPENROUTER_API_KEY` in the protected environment. Never pass it as a CLI argument. If no approved key is available, use `--input` with a local PNG. Confirm any external image generation, prompt transfer and cost separately.
 
 ### Path A: generate
 
@@ -226,4 +226,4 @@ Done means:
 
 Validate claims against dated project and market evidence. Examples are illustrative and outcomes depend on the audience, site and distribution conditions.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/content/seo-blog-images).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/content/seo-blog-images).

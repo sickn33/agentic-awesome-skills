@@ -55,10 +55,12 @@ evaluation, regression benchmarks, skill scoring, or an eval framework. Do not c
     },
     "max_turns": {
       "type": "integer",
+      "minimum": 1,
       "description": "Maximum conversation turns allowed"
     },
     "max_tokens": {
       "type": "integer",
+      "minimum": 1,
       "description": "Maximum tokens allowed"
     },
     "timeout": {
@@ -128,7 +130,7 @@ evaluation, regression benchmarks, skill scoring, or an eval framework. Do not c
   "expected_files": {
     "json_reader.go": {
       "must_exist": true,
-      "must_contain": ["func ReadJSON", "json.Unmarshal", "error"]
+      "must_contain": ["func ReadJSON", "json\\.Unmarshal", "error"]
     }
   },
   "max_turns": 5,
@@ -152,7 +154,7 @@ evaluation, regression benchmarks, skill scoring, or an eval framework. Do not c
   "expected_files": {
     "buggy.go": {
       "must_exist": true,
-      "must_not_contain": ["println(\\*s)"]
+      "must_not_contain": ["println\\(\\*s\\)"]
     }
   },
   "max_turns": 4,
@@ -240,14 +242,50 @@ type EvalResult struct {
 	Timestamp time.Time     `json:"timestamp"`
 }
 
+// Inspect regular local files in an isolated, immutable workspace only.
+// Before calling these helpers validate the task against the schema.
+func checkLocalFile(path string) error {
+	if !filepath.IsLocal(path) { return fmt.Errorf("invalid local path") }
+	absolute, err := filepath.Abs(path)
+	if err != nil { return err }
+	root, err := filepath.EvalSymlinks(".")
+	if err != nil { return err }
+	resolvedRoot, err := filepath.Abs(root)
+	if err != nil { return err }
+	parent, err := filepath.EvalSymlinks(filepath.Dir(absolute))
+	if err != nil { return err }
+	rel, err := filepath.Rel(resolvedRoot, parent)
+	if err != nil || !filepath.IsLocal(rel) { return fmt.Errorf("outside workspace") }
+	info, err := os.Lstat(absolute)
+	if err != nil { return err }
+	if !info.Mode().IsRegular() || info.Size() > 2<<20 { return fmt.Errorf("invalid file") }
+	return nil
+}
+
 // LoadTask reads an eval task from JSON
 func LoadTask(path string) (*EvalTask, error) {
+	if err := checkLocalFile(path); err != nil { return nil, err }
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
 	var task EvalTask
 	if err := json.Unmarshal(data, &task); err != nil { return nil, err }
+	if task.ID == "" || task.Prompt == "" || task.MaxTokens < 0 || task.MaxTurns < 0 {
+		return nil, fmt.Errorf("invalid task or budget")
+	}
+	for name := range task.InitFiles {
+		if !filepath.IsLocal(name) { return nil, fmt.Errorf("invalid fixture path") }
+	}
+	for name, exp := range task.ExpectedFiles {
+		if !filepath.IsLocal(name) || (exp.MustExist && exp.MustNotExist) {
+			return nil, fmt.Errorf("invalid file expectation")
+		}
+		for _, pattern := range append(exp.MustContain, exp.MustNotContain...) {
+			if _, err := regexp.Compile(pattern); err != nil { return nil, err }
+		}
+	}
+	// Absent budgets require bounded defaults in the executor.
 	if task.Timeout != "" {
 		d, err := time.ParseDuration(task.Timeout)
 		if err != nil || d <= 0 { return nil, fmt.Errorf("invalid positive timeout %q", task.Timeout) }
@@ -274,11 +312,11 @@ func LoadTasksFromDir(dir string) ([]EvalTask, error) {
 func ValidateFile(path string, exp FileExpectation) (bool, []string) {
 	var issues []string
 
-	_, err := os.Stat(path)
+	err := checkLocalFile(path)
 	if err != nil && !os.IsNotExist(err) { return false, []string{err.Error()} }
 	exists := err == nil
 
-	if exp.MustExist && !exists {
+	if (exp.MustExist || len(exp.MustContain) > 0) && !exists {
 		issues = append(issues, "file must exist")
 	}
 	if exp.MustNotExist && exists {
@@ -343,7 +381,7 @@ func newRunCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			tasks, err := evalfw.LoadTasksFromDir("harness/eval/datasets")
 			if err != nil { return err }
-			fmt.Printf("Running %d tasks...\n", len(tasks))
+			fmt.Printf("Loaded %d tasks for inspection only. Filters and export unavailable.\n", len(tasks))
 			// A real isolated executor/scorer is not included.
 			return fmt.Errorf("eval executor not integrated; no tasks executed")
 		},

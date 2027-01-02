@@ -26,6 +26,8 @@ adapter:
         manager: "pnpm"
       - lockfile: "yarn.lock"
         manager: "yarn"
+      - lockfile: "bun.lock"
+        manager: "bun"
       - lockfile: "bun.lockb"
         manager: "bun"
       - lockfile: "package-lock.json"
@@ -144,7 +146,7 @@ adapter:
   dependency_detection:
     manifest_file: "package.json"
     databases:
-      - pattern: '"(pg|postgres|@prisma/client|typeorm|knex|drizzle-orm|sequelize)"'
+      - pattern: '"(pg|postgres)"'
         type: "postgres"
         default_port: 5432
       - pattern: '"(mysql2|mysql)"'
@@ -176,7 +178,7 @@ adapter:
   linter:
     template_section: "typescript-linter"
     script_extension: ".ts"
-    run_command: "npx ts-node scripts/lint-deps.ts"
+    run_command: "{pkg_manager} run lint:arch"
 
   naming:
     file_pattern: "^[a-zA-Z][a-zA-Z0-9.-]*\\.(ts|tsx|js|jsx|mjs|cjs)$"
@@ -188,7 +190,7 @@ adapter:
       image: "node:20"
       setup_steps:
         - "uses: actions/setup-node@v4\n  with:\n    node-version: '20'"
-      cache_paths: ["node_modules", ".next/cache"]
+      cache_paths: []  # Use only isolated, trusted package caches
 ---
 
 # TypeScript / JavaScript Adapter
@@ -201,7 +203,7 @@ TypeScript projects have multiple package managers. Detection priority:
 |-----------|---------|-------------|
 | `pnpm-lock.yaml` | pnpm | `pnpm run <script>` |
 | `yarn.lock` | yarn | `yarn <script>` |
-| `bun.lockb` | bun | `bun run <script>` |
+| `bun.lock` or `bun.lockb` | bun | `bun run <script>` |
 | `package-lock.json` | npm | `npm run <script>` |
 
 All `{pkg_manager}` placeholders in commands are resolved at detection time.
@@ -212,13 +214,13 @@ All `{pkg_manager}` placeholders in commands are resolved at detection time.
 2. `package.json` → `scripts.start` exists → `{pkg_manager} start`
 3. `package.json` → `scripts.dev` exists → `{pkg_manager} run dev`
 4. `dist/index.js` exists → `node dist/index.js`
-5. `src/index.ts` exists → `npx ts-node src/index.ts`
+5. `src/index.ts` exists → inspect the existing local development script and its locked runtime before use
 
 ## Port Detection
 
 1. Existing `harness/config/environment.json` readiness port, if present
 2. `package.json` scripts containing `PORT=(\d+)` → use that port
-3. `.env` containing `PORT=(\d+)` → use that port
+3. Use a documented development port. Do not read private environment files.
 4. Default: 3000 (frontend), 8080 (server)
 
 ## Framework-Specific Notes

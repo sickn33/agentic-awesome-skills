@@ -15,7 +15,7 @@ tags: [communication, prompt-engineering, developer-experience, writing]
 
 # Dopamine Talk
 
-Adapted from [AnnenkovLabs/dopamine-talk](https://github.com/AnnenkovLabs/dopamine-talk/tree/b6bff86d3b55dc535a12cc8ccd5b46ad256a8c6b/skills/dopamine-talk) at `b6bff86d3b55dc535a12cc8ccd5b46ad256a8c6b`. See [LICENSE](LICENSE).
+Adapted from [AnnenkovLabs/dopamine-talk](https://github.com/AnnenkovLabs/dopamine-talk/tree/df62423cb94d63a177ceffc28c72b5621b85d6eb/skills/dopamine-talk) at `df62423cb94d63a177ceffc28c72b5621b85d6eb`. See [LICENSE](LICENSE).
 
 ## Overview
 
@@ -60,6 +60,10 @@ When asked for improvements or ideas, avoid defaulting to "add a critic agent, r
 
 Cut empty corporate filler (*"comprehensive"*, *"robust"*, *"seamless synergy"*, *"delve into"*, *"it's worth noting"*, *"elevate your workflow"*, *"game-changing"*) and fake check-in openers (*"Hope you're doing well!"*, *"Great question!"*). Use plain verbs, concrete nouns, and tight paragraphs.
 
+### 6. Check that the explanation stands on its own
+
+Start with the outcome, then explain the mechanism and why it matters. Group related results by the user’s goal. Give measurements a unit, a baseline and a scope. For a simpler version, use one or two direct sentences. Keep failures, trade-offs and missing checks visible whenever they change the conclusion.
+
 ## Examples
 
 The following interaction is illustrative expected output, not a benchmark measurement.
@@ -85,5 +89,5 @@ In theory: 20+ player firefights shift from 10-20 FPS with GC hitches to 30-40 F
 
 ## Sources and related skills
 
-- Upstream repository (MIT, English and Russian editions, plus `dopamine-changelog` and `dopamine-readme`): [AnnenkovLabs/dopamine-talk](https://github.com/AnnenkovLabs/dopamine-talk/tree/b6bff86d3b55dc535a12cc8ccd5b46ad256a8c6b)
+- Upstream repository (MIT, English and Russian editions, plus `dopamine-changelog` and `dopamine-readme`): [AnnenkovLabs/dopamine-talk](https://github.com/AnnenkovLabs/dopamine-talk/tree/df62423cb94d63a177ceffc28c72b5621b85d6eb)
 - Related catalog skills: `andrej-karpathy` (code-change discipline), `anti-ui-slop` (frontend design quality), `agent-instructions` (authoring `AGENTS.md` / `CLAUDE.md`).

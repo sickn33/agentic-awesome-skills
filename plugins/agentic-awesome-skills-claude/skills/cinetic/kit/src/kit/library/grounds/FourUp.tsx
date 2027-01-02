@@ -1,5 +1,5 @@
 // FourUp (ground, loop): the frame split into four equal panels, each playing its own scene on its own loop length and
-// phase, so the four never cut together and something changes somewhere every few frames.
+// phase, with cuts spaced apart in the default loop and something changes somewhere every few frames.
 // Numbers: four half-size panels, butted (no gutter) or 4 px black gutters with 8 px corners at 1080; loops of
 // 90-150 f, phases spread so no two panel cuts fall within 6 f of each other.
 // Caution: each panel is a full composition with its own subject centred; one panel carries the words, the others
@@ -20,7 +20,7 @@ export const FourUp: React.FC<{
   gutter?: number;
   radius?: number;
   ground?: string;
-}> = ({ panels, loops = [120, 96, 138, 110], phases = [0, 37, 71, 18], gutter = 0, radius = 0, ground = '#000000' }) => {
+}> = ({ panels, loops = [120, 120, 120, 120], phases = [0, 30, 60, 90], gutter = 0, radius = 0, ground = '#000000' }) => {
   const { width: W, height: H } = useVideoConfig();
   const u = H / 1080;
   const g = gutter * u;

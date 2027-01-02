@@ -13,20 +13,20 @@ Choose the pair and horizon requested by the user. Examples such as AUD/JPY or M
 1. Identify the carry pair(s) from the user's prompt; ask for a pair and horizon if unspecified.
 2. Fetch current spot rates for all relevant currencies.
 3. Fetch dated benchmark rates from current primary sources or supported provider data. Label them as proxies; executable deposit/borrowing or forward/swap terms are required for actual carry. Never use embedded knowledge for current rates.
-4. Calculate the same-horizon rate differential with declared units. It is not total return: include financing spreads, forward points, spot FX change and costs for an executable scenario.
-5. Fetch historical FX price data (60 days) to estimate realised volatility.
+4. Calculate the same-horizon rate differential with declared units. Distinguish a financed spot position from a forward contract. Use consistent dated cash flows and costs for the selected instrument. Do not double count rate differentials already priced into forward points.
+5. For 60 one-day returns obtain 61 consecutive session closes, sorted by timestamp. Check currency orientation and flag missing sessions.
 6. If useful, show rate-differential / annualised spot-volatility as a proxy with a declared return convention and sampling method. It is not a strategy Sharpe ratio: that requires excess strategy returns including financing/costs, not a static differential.
 7. Assess tail-risk scenarios (rapid JPY strength / EM stress / risk-off unwind).
 8. Output structured summary.
 
 ## CLI
 
-```bash
+```text
 # Spot exchange rates
 longbridge exchange-rate --format json
 
 # Historical FX price series (if supported by the CLI)
-longbridge kline <FX_PAIR> --period day --count 60 --format json
+longbridge kline <FX_PAIR> --period day --count 61 --format json
 ```
 
 ## Output
@@ -34,7 +34,7 @@ longbridge kline <FX_PAIR> --period day --count 60 --format json
 The following is a fictional formatting example; replace it with dated observations or mark inputs unavailable:
 
 ```
-Pair      Carry Yield   60d Volatility   Carry/spot-vol proxy   Illustration
+Pair      Annual differential   Annualized vol (60 returns)   Carry/spot-vol proxy   Illustration
 ─────────────────────────────────────────────────────────────
 AUD/JPY      3.2%           8.4%            0.38       Moderate
 NZD/USD      2.1%           6.2%            0.34       Moderate

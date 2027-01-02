@@ -22,7 +22,7 @@ VERDICTS = ["continue", "verify", "stop_reframe"]
 def load_artifact(path):
     """Bounded regular UTF-8 JSON; duplicate keys/nonfinite values fail closed."""
     path = Path(path)
-    if not path.is_file():
+    if path.is_symlink() or not path.is_file():
         raise ValueError("Artifact must be a regular file")
     with path.open('rb') as handle:
         raw = handle.read(2 * 1024 * 1024 + 1)
@@ -129,7 +129,21 @@ def check(document):
             "isolated signals support at most a verify"
         )
 
-    boundary = document.get("execution_boundary", {})
+    gates = document["human_approval_gates"]
+    by_id = {gate["gate_id"].strip(): gate for gate in gates}
+    if "" in by_id or len(by_id) != len(gates):
+        problems.append("human approval gate IDs must be nonempty and unique")
+    if gates != document["human_judgment_boundary"]["approval_gates"]:
+        problems.append("human approval gates must match the judgment boundary")
+    for action in document["high_risk_actions"]:
+        gate = action["approval_gate"]
+        if by_id.get(gate["gate_id"]) != gate:
+            problems.append("high-risk action must match an entire named approval gate")
+    boundary = document["execution_boundary"]
+    if any(not entry.strip() for entries in boundary.values() for entry in entries):
+        problems.append("execution boundary entries cannot be blank")
+    if verdict == "verify" and boundary["may_do"] != [document["proof_step"]]:
+        problems.append("verify may_do must contain only the exact proof_step")
     allowed = {entry.strip().casefold() for entry in boundary.get("may_do", [])}
     forbidden = {entry.strip().casefold() for entry in boundary.get("must_not_do", [])}
     contradictions = sorted(allowed & forbidden)

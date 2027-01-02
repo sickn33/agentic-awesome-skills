@@ -1,5 +1,5 @@
 // The reel of the motion library's turns: each piece in catalogue order (src/kit/library/catalog/), at its catalogue
-// frames, with its name in the corner. Every scene carries real content (the licensed photographs in public/img, detailed
+// frames, with its name in the corner. Every scene carries real content (the sample illustrations in public/reels, detailed
 // panels), so a turn is judged the way it would be used. No sound. A new turn: one segment appended to SEGMENTS.
 import React from 'react';
 import { AbsoluteFill, Sequence, useCurrentFrame } from 'remotion';
@@ -222,7 +222,7 @@ const DiveIntoDemo: React.FC = () => {
           <span style={{ textShadow: shadowText }}>Delta, dry season</span>
         </Rise>
         <Rise at={T + D + 10} style={{ ...say(40, '#fff', 500), marginTop: 10 }}>
-          <span style={{ textShadow: shadowText }}>Seen from 400 km, 09:12</span>
+          <span style={{ textShadow: shadowText }}>Illustrative view, 09:12</span>
         </Rise>
       </div>
     </Photo>
@@ -385,7 +385,7 @@ const WindowOpenDemo: React.FC = () => {
             <Pic src={IMG.delta} />
           </div>
           <div style={{ fontSize: 48, fontWeight: 600, letterSpacing: '-0.02em' }}>Delta, dry season</div>
-          <div style={{ fontSize: 30, opacity: 0.6 }}>Seen from 400 km at 09:12. The channels have moved 40 m since March.</div>
+          <div style={{ fontSize: 30, opacity: 0.6 }}>Illustrative channel positions in a sample report.</div>
         </div>
       </div>
     </Ground>

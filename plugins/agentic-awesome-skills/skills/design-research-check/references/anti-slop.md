@@ -1,8 +1,6 @@
 # Anti-slop rules
 
-Read at step 7 (spec) and step 8 (proposals). Applies at every depth, including `quick` and `audit`: it costs no
-research. Check them by eye, in the source and on
-the render, before anyone sees it. The marks **[scan]** (visible in source) and **[render]** (visible on the page) say where to look.
+Read at steps 5–6 and recheck at step 8 or during an audit. Treat style preferences as prompts for critique. Follow the brief and accessibility requirements. Check the source and rendered page. The marks **[scan]** (visible in source) and **[render]** (visible on the page) say where to look.
 
 Sources (read 2026-12-01): Paralect, "Signs of AI slop in design" (21 patterns); Kosta Canatselis, "Spot the Slop"
 (HEY, 2026-07-23); yuki-uix, "I asked AI to fix my UI 20+ times" (DEV); UX Collective, "How to de-slopify your
@@ -59,7 +57,7 @@ Motion, type and craft numbers (easing, durations, line height): `references/cra
 ## Motion
 - No looping decorative motion (pulse, bounce, blink, marquee logo strip). Anything that moves can be paused. **[scan]**
 - No fade-in on every block. One meaningful animation, under 300 ms for UI feedback, with `prefers-reduced-motion`. **[scan]**
-- Motion goes to state feedback first (primary button, inputs), then at most one or two signature moments.
+- Motion goes to state feedback first (primary button, inputs), then at most one signature moment.
   3D and premium motion count as the signature, never as decoration.
 
 ## Process (how the agent works)

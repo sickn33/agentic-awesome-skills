@@ -21,7 +21,7 @@ sections.
 ---
 platform: <name>            # e.g. runpod
 kind: ssh-rental            # ssh-rental | cloud-api | kubernetes | slurm
-meter_stop_verb: terminate  # the action that STOPS billing (stop | terminate | destroy | release | 关机 | manual)
+meter_stop_verb: terminate  # the action that ends instance compute charges (stop | terminate | destroy | release | 关机 | manual)
 meter_stop_irreversible: true
 detach_primitive: tmux      # tmux | sbatch | k8s-job | nohup | kaggle-commit
 spot_available: true
@@ -59,8 +59,8 @@ The interruption model (spot bid? capacity? auto-shutdown clock? auto-release?),
 grace window**, and the resume hook. Link `references/spot-resilience.md` for the cadence formula.
 
 ### 5. TEARDOWN / BILLING  *(principle #9 + the Iron Law)*
-Exactly **what stops the meter** (stop vs terminate vs destroy vs 关机), what each preserves, what is
-**irreversible**, and the cost trap (e.g. "stop still bills storage 2×"). This is the most error-prone
+Identify the actions that end compute and storage charges separately (stop vs terminate vs destroy vs 关机), what each preserves, what is
+**irreversible**, and any separate storage costs. This is the most error-prone
 section — be precise.
 
 ### 6. DAEMON TOOL
@@ -73,12 +73,13 @@ Only the *platform-specific* ones, Symptom → Root cause → Fix. Universal got
 repeated. Give each a stable local id (e.g. `RP1`, `VAST2`).
 
 ### 8. SCRIPT OVERRIDES
-The exact values to parameterize the `scripts/` templates for this platform:
-`DATA_DIR=` (fast scratch) · `DURABLE_DIR=` (survives teardown) · `PROXY_HOOK=` · `CRED_FILE=` (file path; `""` if the key is an env var/secret) · `SCRATCH=` (what to prune) · `HF_HOME=` · `DETACH=`.
-The templates read exactly these env-var names. Two further knobs *derive* rather than being set per
-platform: `RUN_ONE` (the queue runner's path to `run_one.sh`) defaults to `$DURABLE_DIR/run_one.sh`, and
-`PROJECT_REPO_DIR` (where *this run's* code lives) is a per-run value — see "Portable job request" below;
-set either explicitly only if your layout differs.
+Use private absolute paths. Set `PROJECT_REPO_DIR` for the trusted checkout,
+`DATA_DIR` for this run, `DURABLE_DIR` for verified durable output,
+`RUN_ONE` for the reviewed wrapper and `AGGREGATE_SCRIPT` for the publisher.
+Prepare authorized network settings separately. Omit `PROXY_HOOK` and
+`CRED_FILE`. Keep telemetry disabled by default. The publisher copies only
+final pairs. Training code must independently save complete resume state to
+durable storage throughout the job.
 
 ---
 

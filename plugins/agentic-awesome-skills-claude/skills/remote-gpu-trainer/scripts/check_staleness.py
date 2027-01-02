@@ -31,7 +31,11 @@ def main() -> int:
     ap.add_argument("--today", help="override current month as YYYY-MM (default: system clock)")
     a = ap.parse_args()
 
-    if a.today:
+    if a.max_age_months < 0:
+        ap.error("negative age limit")
+    if a.today is not None:
+        if not DATE.fullmatch(a.today):
+            ap.error("--today must be YYYY-MM")
         ty, tm = (int(x) for x in a.today.split("-"))
     else:
         t = date.today()
@@ -42,7 +46,7 @@ def main() -> int:
     stamps = 0
     stale = []
     for f in sorted(root.rglob("*.md")):
-        if ".git" in f.parts:
+        if ".git" in f.parts or f.is_symlink() or not f.is_file():
             continue
         for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if "verified" not in line.lower():
@@ -50,7 +54,7 @@ def main() -> int:
             for m in DATE.finditer(line):
                 stamps += 1
                 age = now - (int(m.group(1)) * 12 + int(m.group(2)))
-                if age > a.max_age_months:
+                if age < 0 or age > a.max_age_months:
                     stale.append((f.as_posix(), n, m.group(0), age))
 
     print(f"Scanned {stamps} `verified <YYYY-MM>` stamp(s); threshold = {a.max_age_months} months.")

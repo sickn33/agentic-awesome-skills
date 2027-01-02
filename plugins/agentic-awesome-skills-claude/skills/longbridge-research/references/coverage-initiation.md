@@ -12,7 +12,7 @@ Five-step coverage initiation process:
 2. **Industry positioning** — sector dynamics, competitive landscape, market share, tailwinds/headwinds
 3. **Financial modelling** — historical P&L, balance sheet health, free cash flow, key ratios
 4. **Valuation analysis** — current multiples vs peers vs historical range, DCF considerations, target price rationale
-5. **Investment conclusion** — rating (Buy / Hold / Sell), 12-month price target, key catalysts, key risks
+5. **Investment conclusion** — dated third-party views, uncertainty, key catalysts and key risks
 
 Run these CLI commands (parallel is fine):
 
@@ -64,7 +64,7 @@ Structure the output as a formatted research report with clearly labelled sectio
 
 **Section 5 — Investment conclusion**:
 
-- Rating, price target, upside/downside
+- Sourced analyst views and scenario ranges, with dates and assumptions
 - Top 3 catalysts (bull case)
 - Top 3 risks (bear case)
 
@@ -75,4 +75,4 @@ Structure the output as a formatted research report with clearly labelled sectio
 | `command not found: longbridge`   | 回退到 MCP；否则提示安装 longbridge-terminal | 回退到 MCP；否則提示安裝 / Fall back to MCP; prompt to install longbridge-terminal |
 | `not logged in` / `unauthorized`  | 请运行 `longbridge auth login`               | 請運行 `longbridge auth login` / Run `longbridge auth login`                       |
 | `company` subcommand missing data | 从其他子命令补充可用信息，标注缺失字段       | 從其他命令補充，標注缺失 / Supplement from other commands, flag missing fields     |
-| Other stderr                      | 原样展示错误，不重试                         | 原樣展示，不重試 / Surface a redacted error summary, no silent retry                               |
+| Other stderr                      | 仅提供脱敏错误摘要，不静默重试。                         | 僅提供脫敏錯誤摘要，不靜默重試。 / Surface a redacted error summary, no silent retry                               |

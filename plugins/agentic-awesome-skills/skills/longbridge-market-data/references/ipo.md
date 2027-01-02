@@ -22,10 +22,7 @@ Commands:
 
 Options:
       --format <FORMAT>
-          Output format: 'pretty' for human-readable, 'json' for AI agents and scripting
-
-          [default: pretty]
-          [possible values: table, json]
+          Use json for structured data. Check --help for human-readable formats and defaults.
 
   -v, --verbose
           Print verbose request info (host, elapsed) to stderr, prefixed with `*` like curl -v

@@ -4,17 +4,21 @@ description: 'Write the project quality bar as enforced CONSTRAINTS.md so agents
   quietly lowering it: coverage, performance, accessibility thresholds watched on
   every diff.'
 category: code-quality
-risk: safe
+risk: critical
 source: https://github.com/addyosmani/agent-skills
 source_repo: addyosmani/agent-skills
 source_type: community
 date_added: '2026-09-20'
 license: MIT
 license_source: https://github.com/addyosmani/agent-skills/blob/main/LICENSE
-compatibility: Portable instruction skill; no CLI, MCP server, or network access required.
+compatibility: Planning is offline. The optional Git example assumes Node.js and POSIX. Other checks require the chosen project tools.
 ---
 
 # Constraint-Driven Development
+
+## Scope
+
+For reviews, report the current rules and proposed changes without editing anything. Implement only authorized changes. Get explicit scope before installing dependencies, editing agent instructions, enabling hooks or CI, running untrusted code or sharing data with an external service. Respect current protected checks and project budgets. Treat the examples as proposals until the owner adopts and tests them.
 
 ## Overview
 
@@ -46,7 +50,7 @@ Apply this skill when:
 
 ## Loading Constraints
 
-The interview needs a live user. **Don't run it in non-interactive contexts** (CI, `/loop`, autonomous runs). If constraints are missing and you're in one of those, apply the Floor below, note that you did, and flag the rest for a human.
+The interview needs a live user. **Don't run it in non-interactive contexts** (CI, `/loop`, autonomous runs). If constraints are missing and you're in one of those, use the Floor below as a read-only review checklist. Report uncovered checks. Never install or impose new gates in unattended mode.
 
 ## The Process
 
@@ -108,9 +112,9 @@ One file at the repo root. Any agent on any harness can read it, and a change to
 ```markdown
 # Constraints
 
-Last reviewed: 2026-08-08 by @addy
+Last reviewed: <YYYY-MM-DD> by @<owner>
 
-## Floor (always enforced, no setup required)
+## Floor (review manually until checks are installed and verified)
 
 - No new suppression comments: `@ts-ignore`, `eslint-disable`, `# noqa`, `# type: ignore`
 - No unimplemented stubs: `throw new Error("Not implemented")`, empty `catch {}`
@@ -127,7 +131,7 @@ Last reviewed: 2026-08-08 by @addy
 | Secrets | No secrets in source | `gitleaks detect --redact` | every edit |
 | Coverage | Changed lines ≥ 80% covered | `vitest run --coverage` + git diff | task end, CI |
 | Security: code | No high findings | `semgrep scan --config p/default` | CI |
-| Security: deps | Nothing at high or above | `osv-scanner scan source -r .` | CI |
+| Security: deps | No unreviewed known vulnerabilities | `osv-scanner scan source -r .` | CI |
 | Accessibility | Zero critical or serious | `axe $PREVIEW_URL --tags wcag2a,wcag2aa,wcag21aa` | preview deploy |
 | Performance | LCP ≤ 2500ms, CLS ≤ 0.1 | `lighthouse $PREVIEW_URL --output=json` | preview deploy |
 
@@ -145,14 +149,14 @@ number and no command in this column is an aspiration, not a constraint.
 
 | ID | Rule | Path | Reason | Owner | Expires |
 |----|------|------|--------|-------|---------|
-| W1 | `no-explicit-any` | `src/legacy/**` | Rewrite tracked in ENG-441 | @addy | 2026-11-01 |
+| W1 | `no-explicit-any` | `src/legacy/**` | Rewrite tracked in ENG-441 | @<owner> | <YYYY-MM-DD> |
 ```
 
-Then add one line to `AGENTS.md` and `CLAUDE.md`: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
+When instruction changes are in scope, propose this line in the existing project guidance: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
 
 ### Step 4: Install what each dimension needs
 
-Picking a dimension means installing something. Don't leave the user with a number and no mechanism, and don't invent your own checker when a de facto one exists — these tools are listed because their rule formats and thresholds are what everything else in the ecosystem targets, so the team's existing config keeps working.
+Check the existing tools, pins and policy before proposing an installation. Don't leave the user with a number and no mechanism, and don't invent your own checker when a de facto one exists — these tools are listed because their rule formats and thresholds are what everything else in the ecosystem targets, so the team's existing config keeps working.
 
 | Dimension | Tool | Install | Run | Gate on |
 |-----------|------|---------|-----|---------|
@@ -163,12 +167,12 @@ Picking a dimension means installing something. Don't leave the user with a numb
 | Coverage (Python) | pytest-cov | `pip install pytest-cov` | `pytest --cov --cov-report=lcov` | same |
 | Security: code | Semgrep | `pipx install semgrep` | `semgrep scan --config p/default --config p/owasp-top-ten` | any high finding |
 | Security: secrets | gitleaks | `brew install gitleaks` | `gitleaks detect --redact --no-banner` | any finding |
-| Security: dependencies | osv-scanner | `brew install osv-scanner` | `osv-scanner scan source -r .` | high or above |
+| Security: dependencies | osv-scanner | `brew install osv-scanner` | `osv-scanner scan source -r .` | any known vulnerability. Document only explicitly reviewed exceptions in `osv-scanner.toml` under `[[IgnoredVulns]]` with a reason and expiry |
 | Performance: page | Lighthouse | `npm i -D lighthouse` | `lighthouse $URL --output=json --quiet` | LCP, CLS, performance score |
-| Performance: bundle | size-limit | `npm i -D size-limit` | `size-limit --json` | per-entry byte budget |
+| Performance: bundle | size-limit | `npm i -D size-limit @size-limit/preset-app` (a library: `@size-limit/preset-small-lib`) | `size-limit --json` | per-entry byte budget |
 | Accessibility | axe-core | `npm i -D @axe-core/cli` | `axe $URL --tags wcag2a,wcag2aa,wcag21aa` | zero critical or serious |
-| Architecture | dependency-cruiser | `npm i -D dependency-cruiser` | `depcruise --validate src` | any violation |
-| Assertion quality | Stryker | `npm i -D @stryker-mutator/core` | `stryker run --mutate <changed files>` | mutation score |
+| Architecture | dependency-cruiser | `npm i -D dependency-cruiser` | `depcruise src` | configure `no-circular` and other blocking rules as `error` |
+| Assertion quality | Stryker | `npm i -D @stryker-mutator/core` | `stryker run --mutate <changed files>` | mutation score with `thresholds.break` set in `stryker.config.json` so a low score fails the run |
 
 Five things that will bite you if you skip them:
 
@@ -192,7 +196,7 @@ Add each one to the project's own script so it's reproducible without an agent:
 
 That mapping matters more than the tools. `check:fast` is what runs after an edit, `check:task` when the agent thinks it's done, `check:full` in CI.
 
-The commands now live in two places — the `Checked by` column in `CONSTRAINTS.md` and these scripts. `CONSTRAINTS.md` is the canonical source: it carries the reason alongside each command and it shows up in review. The scripts are convenience wrappers that must mirror it, not a second source of truth; if they drift, the file wins.
+These example scripts collect evidence. Verify exit codes and configure threshold enforcement before declaring them blocking. The commands now live in two places — the `Checked by` column in `CONSTRAINTS.md` and these scripts. `CONSTRAINTS.md` is the canonical source: it carries the reason alongside each command and it shows up in review. The scripts are convenience wrappers that must mirror it, not a second source of truth; if they drift, report the mismatch and keep stronger protected checks in effect until reviewed.
 
 ### Step 5: Wire it to the lifecycle
 
@@ -217,14 +221,14 @@ Someone will point out that if the agent writes the code and the checks, the che
 Agents don't craft clever loopholes. They hit a red check and take the cheapest road to green. Watch for these five moves in the diff, at review time:
 
 1. **The threshold moved.** A budget lowered, a severity dropped, a check removed from the fast stage. Compare `CONSTRAINTS.md` against its state at the branch point.
-2. **A test got easier.** `.skip` added, a test file deleted, assertions pulled out of tests that stayed.
+2. **A test got easier.** `.skip` added, `.only` added (it skips every other test in the file), a test file deleted, assertions pulled out of tests that stayed.
 3. **A checker got silenced.** New `@ts-ignore` or `eslint-disable`. Four suppressions deserve special attention because they switch off a check you're relying on: `istanbul ignore` drops code from coverage instead of testing it, `Stryker disable` hides a surviving mutant, `nosemgrep` and `gitleaks:allow` do it for security findings.
 4. **Work is unfinished.** A stub that throws, an empty `catch` turning a failure into silence, a `TODO` standing where the implementation should be.
 5. **An exception appeared.** A new row in the Exceptions table nobody discussed.
 
 None of this needs tooling beyond `git diff`. All policy changes need review appropriate to their authority and operational effect; do not silently tighten gates during unrelated work.
 
-Unlike the numbered dimensions, the floor has no de facto tool of its own, so an agent asked to enforce it tends to write a checker from scratch, and two agents write two different ones. A reference implementation of these five checks ships with this skill in [references/floor-guard.md](references/floor-guard.md) (diff-scoped, exit `0`/`1`/`2`, patterns adaptable per ecosystem). Adapt that rather than reinventing it, for the same reason every dimension names a de facto tool: so the mechanism is the same across runs and stacks.
+Unlike the numbered dimensions, the floor has no de facto tool of its own, so an agent asked to enforce it tends to write a checker from scratch, and two agents write two different ones. An illustrative detector for a subset of these changes ships with this skill in [references/floor-guard.md](references/floor-guard.md) (diff-scoped, exit `0`/`1`/`2`, patterns adaptable per ecosystem). Adapt that rather than reinventing it, for the same reason every dimension names a de facto tool: so the mechanism is the same across runs and stacks.
 
 **Not all checks are equally circular.** Rank them by one question: can the agent make this pass by writing code that doesn't work?
 
@@ -270,7 +274,7 @@ Constraints work at three levels of teeth. Start at the first.
 
 Most projects should stop at 2. Move to 3 when you're maintaining more than about thirty lines of check-running shell.
 
-**A first run can be floor-only.** The floor guard is diff-only and needs no installs, so you can enforce the floor on day one and add numbered dimensions as you install each tool, rather than standing up every checker before the first commit is protected. Security tools that install machine-wide (gitleaks, osv-scanner) can also run CI-only if you'd rather keep laptops clean; declare where each dimension runs in the `Runs at` column.
+**A first run can be floor-only.** The optional Git and Node example checks a subset of changes. Review remaining rules manually and add a real secret scanner before claiming coverage. Security tools that install machine-wide (gitleaks, osv-scanner) can also run CI-only if you'd rather keep laptops clean; declare where each dimension runs in the `Runs at` column.
 
 ## Common Rationalizations
 
@@ -303,7 +307,7 @@ Stop and reconsider if you notice:
 The skill was applied correctly when:
 
 - [ ] `CONSTRAINTS.md` exists, and every number in it has a stated reason
-- [ ] The floor is enforced and passes on the current codebase without changes
+- [ ] The implemented checks have passing and failing fixtures, with manual gaps listed
 - [ ] Every dimension the user picked has a tool installed and a command that runs today
 - [ ] Each constraint says where it runs, and the fast stage stays under a few seconds
 - [ ] At least one constraint is external (not judged by this project's own tests)
@@ -329,7 +333,7 @@ The skill was applied correctly when:
 ### Example
 
 ```markdown
-Follow this skill's workflow step by step and report what you did at each gate.
+Review an existing TypeScript project with 62% coverage and no budget for new services. Propose a local coverage floor using the current baseline. Show how a drop to 61% would be detected and which rules still need human review. Keep CI unchanged.
 ```
 
 > Adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT); frontmatter, When to Use/Limitations, and safety boundaries added for upstream compliance.

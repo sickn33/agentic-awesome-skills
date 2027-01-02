@@ -48,7 +48,7 @@ others, so the counter feels learnable rather than random.
 
 ## References
 
-- [`references/balancing.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/genres/tower-defense/references/balancing.md): read when choosing path representations and writing waypoint or
+- [`references/balancing.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/genres/tower-defense/references/balancing.md): read when choosing path representations and writing waypoint or
   maze validation code, targeting mode code, DPS and "can this lane hold" math, HP scaling,
   economy details, lives and wave pacing.
 - `scripts/td_curve_check.py --help`: spec format and the pressure model's limits.

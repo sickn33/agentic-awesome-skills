@@ -7,7 +7,7 @@ the event stream, and writes one result file the orchestrator can read.
 
 ```text
 oz agent run --output-format ndjson --cwd <cd> [--model …] [--profile …] [--name …]
-             [--conversation …] [--skill …] [--mcp … …] [--no-snapshot] --prompt <brief>
+             [--conversation …] [--skill …] --no-snapshot --prompt <brief>
 ```
 
 `--output-format ndjson` makes Warp emit one JSON object per line, so a long run reports progress
@@ -26,13 +26,12 @@ own `--cwd`.
 | `--name <label>` | Labels the run in Warp's own run list. |
 | `--conversation <id>` | Continue an existing Warp conversation. Send a delta brief only. |
 | `--skill <spec>` | Warp skill as the base prompt: `name`, `repo:name`, or `org/repo:name`. |
-| `--mcp <spec>` | MCP config path or inline JSON. Repeatable. |
-| `--no-snapshot` | Forward Warp's `--no-snapshot` so no end-of-run workspace snapshot is uploaded. |
+| `--no-snapshot` | Always requested. Verify CLI support before dispatch. Conversations can still leave the host. |
 | `--timeout <dur>` | Relay watchdog, h/m/s (default `30m`). Warp has no timeout flag of its own. |
-| `--out-dir <dir>` | Artifact directory (default: a fresh dir under the system temp dir). |
+| `--out-dir <dir>` | New, nonexistent directory under a private parent (default: a fresh dir under the system temp dir). |
 
-Values for `--model`, `--profile`, and `--conversation` are token-validated. `--skill`, `--mcp`, and
-`--name` accept freer text but must not start with `-`, which `oz` would read as another flag.
+
+Verify the profile, model, conversation and any referenced skill. No inline MCP configuration is accepted. Keep credentials out of argv and the checkout. The AAS package has no lane resolver.
 
 ## Artifacts
 
@@ -61,7 +60,7 @@ Schema id `delegate-relay.result.v1`. Synthetic example:
   "workdir": "/path/to/repo",
   "model": null,
   "profile": null,
-  "snapshotDisabled": false,
+  "snapshotDisabled": true,
   "resumed": false,
   "runId": "00000000-0000-0000-0000-000000000000",
   "runUrl": "https://oz.warp.dev/runs/00000000-0000-0000-0000-000000000000",
@@ -107,16 +106,13 @@ Two consequences:
 - **`agent_reasoning` must stay excluded.** It carries a `text` field of exactly the same shape, so
   matching on `text` alone splices the model's reasoning into the report.
 
-Past those two rules the extraction stays tolerant — it also accepts `agent_output`, `content`, and
-a nested `message.content` — so a renamed output event still reports rather than yielding an empty
-`finalMessage`. If one ever does come back empty on a successful run, `events.jsonl` holds the raw
-stream and `collectText` is the one place to correct.
+Only nonblank text from agent events is admitted. Missing agent text fails the relay. The raw event log remains private.
 
 ## Exit codes
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Warp exited 0 and reported no stream error. |
+| `0` | Warp exited 0 with agent output and no reported stream error. |
 | `1` | Generic failure, or a stream-reported agent error even when `oz` exited 0. |
 | `2` | Usage error — bad flag, bad `--timeout`, missing or empty brief. **No result file is written.** |
 | `124` | The bounded `oz --version` preflight timed out; Warp was never dispatched. |
@@ -125,12 +121,13 @@ stream and `collectText` is the one place to correct.
 
 ## Polling
 
-The relay blocks until the run ends. Background it and poll for `result.json`:
+Use a fresh private parent and wait for the process. Inspect the result even on failure.
 
 ```bash
+parent=$(mktemp -d) || exit 1
 node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo \
-  --out-dir /tmp/warp-run-1 &
-until [ -f /tmp/warp-run-1/result.json ]; do sleep 5; done
+  --out-dir "$parent/run" || exit $?
+test -f "$parent/run/result.json" || exit 1
 ```
 
 Completion means the process exited **and** `result.json` exists. Do not infer completion from
@@ -156,8 +153,8 @@ than stashing — a bare `git stash` leaves behind every file the run created. S
 | Symptom | What it means | Do |
 | --- | --- | --- |
 | `warp_unavailable`, exit 127 | `oz` is not on PATH | Install the Warp Agent CLI; check `oz --version`. |
-| stderr `subscribe to a Warp plan, or bring your own inference` | Authenticated, but the account has no AI quota. Warp logs it as `QuotaLimit` / "lack of AI quota". `oz` shares the Warp app's account, plan, and credits, so this is a credit condition, not a CLI-only gate | Check `oz whoami` names the account holding the plan - if not, `oz logout && oz login`. Otherwise confirm its AI credits are not spent, or store your own provider key: `warp --set-provider-api-key <openai\|anthropic\|google\|grok>` (or `/api-keys` in the TUI). Bring-your-own-key needs no paid plan. Warp's log is at `~/Library/Logs/oz/warp.log` on macOS. |
+| Account or quota error | Access or budget unavailable | Stop and verify the authorized account. Never switch providers or spend more automatically. |
 | `Device not configured` | The `warp` TUI was launched, not `oz` | Use `oz`; the TUI cannot be relayed. |
 | exit 2, no result file | Usage error | Read the relay's stderr line; fix the flag. |
 | `status: "timeout"` | The watchdog fired | Raise `--timeout`, or split the brief. |
-| Empty `finalMessage`, exit 0 | Text extraction missed the event shape | Read `events.jsonl`; see the caveat above. |
+| Missing agent report, exit 1 | Text extraction missed the event shape | Read `events.jsonl`; see the caveat above. |

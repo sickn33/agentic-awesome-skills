@@ -1,7 +1,8 @@
-// Shared by the objects: a picture tile that covers its box (a path under public/ or a URL), the two-tone gradient map
+// Shared by the objects: a picture tile that covers its box (a local path under public/), the two-tone gradient map
 // pictures are born in before they turn true colour, and a seeded random helper.
 import React from 'react';
-import { Img, staticFile } from 'remotion';
+import { localMedia } from '../../media';
+import { Img } from 'remotion';
 import { parseColor } from '../../world';
 
 /** Deterministic 0..1 for a seed and an index (never Math.random). */
@@ -10,8 +11,8 @@ export const rnd = (seed: number, i: number, k = 0) => {
   return r - Math.floor(r);
 };
 
-/** A public path ('img/x.jpg') or a URL as an <Img> src. */
-export const srcOf = (src: string) => (/^(https?:|data:|blob:)/.test(src) ? src : staticFile(src.replace(/^\//, '')));
+/** A local public path ('img/x.jpg') as an <Img> src. */
+export const srcOf = (src: string) => localMedia(src);
 
 const ch = (hex: string) => {
   const c = parseColor(hex) ?? [0, 0, 0];

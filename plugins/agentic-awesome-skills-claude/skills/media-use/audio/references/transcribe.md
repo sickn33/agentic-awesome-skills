@@ -1,46 +1,45 @@
 # Transcription
 
-Use a reviewed, installed CLI only after approval for possible model downloads and a Whisper build. The media-use wrapper requires `--allow-model-download` for that CLI. Create normalized word-level timestamps. **Always specify `--model` explicitly** — `hyperframes transcribe` uses `small.en` as its default whisper model, which silently translates non-English audio into English.
+Work on a private copy with a trusted, installed CLI. Model downloads,
+runtime builds and npm package fetches need separate approval. Keep the
+package pinned. Avoid uploading any recording by default.
+
+## Language rule
+
+`.en` Whisper checkpoints are English-only. They can misrecognize non-English
+audio. Translation is a separate task. Pick an explicit Whisper model for
+the source language. Use the wrapper in `scripts/transcribe.mjs` under the
+skill root. Examples assume separate approval for possible model downloads
+and runtime setup. Replace the quoted skill path with the approved path.
 
 ```bash
-hyperframes transcribe audio.mp3  --model small.en             # known English
-hyperframes transcribe video.mp4  --model small --language es  # known Spanish
-hyperframes transcribe audio.mp3  --model small                # unknown language (auto-detect)
-hyperframes transcribe subtitles.srt                           # import existing
-hyperframes transcribe subtitles.vtt
-hyperframes transcribe openai-response.json
+node "<SKILL_DIR>/scripts/transcribe.mjs" --input audio.mp3 --engine whisper --model small.en --allow-model-download
+node "<SKILL_DIR>/scripts/transcribe.mjs" --input video.mp4 --engine whisper --model small --language es --allow-model-download
+node "<SKILL_DIR>/scripts/transcribe.mjs" --input unknown.wav --engine whisper --model small --allow-model-download
 ```
 
-## Language Rule (Non-Negotiable)
-
-`scripts/transcribe.mjs` uses `npx --no-install` and offline-by-default models
-(`--allow-model-download` / `--allow-package-fetch`, or the corresponding
-`MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1` / `MEDIA_USE_ALLOW_NPX_FETCH=1` env flags,
-opt in to downloads/fetching).
-
-`.en` models (`tiny.en` / `base.en` / `small.en` / `medium.en`) **translate** non-English audio into English. This silently destroys the original language.
-
-1. **Known English** → `--model small.en` (or `medium.en` for music / noisy audio)
-2. **Known non-English** → `--model small --language <iso-code>` (no `.en` suffix)
-3. **Unknown language** → `--model small` (whisper auto-detects)
-
-**The CLI's default whisper model is `small.en`** — do not rely on it; always pass `--model` to make the choice explicit. `--language` also filters out non-target-language segments from mixed-language audio.
+Omit `--language` for detection with multilingual models. Check mixed-language
+passages by ear. A language hint cannot guarantee filtering or exact timing.
+The `auto` route can use a local Parakeet installation with its own model.
+Always verify the reported engine and output. For existing SRT, VTT or
+timestamp JSON use a supported import in the installed HyperFrames CLI in a
+fresh directory. Preserve the original and inspect the resulting time base.
 
 ## Model Sizes
 
 | Model      | Size   | Speed    | When                                  |
 | ---------- | ------ | -------- | ------------------------------------- |
-| `tiny`     | 75 MB  | Fastest  | Quick previews, smoke tests           |
-| `base`     | 142 MB | Fast     | Short clips, clear audio              |
+| `tiny.en`  | 75 MB  | Fastest  | Quick previews, smoke tests           |
+| `base.en`  | 142 MB | Fast     | Short clips, clear audio              |
 | `small`    | 466 MB | Moderate | Default for most multilingual content |
 | `medium`   | 1.5 GB | Slow     | Music with vocals, noisy audio        |
 | `large-v3` | 3.1 GB | Slowest  | Production quality                    |
 
 ### Picking a model by content type
 
-1. Speech over silence / light background → `small.en`
-2. Speech over music, or music with vocals → start with `medium.en`
-3. Produced music track (vocals + full instrumentation) → start with `medium.en`; expect to need manual lyrics or an external API ([`captions/transcript-handling.md`](captions/transcript-handling.md) → "Using External Transcription APIs")
+1. English speech over silence / light background → `small.en`
+2. English speech over music, or music with vocals → start with `medium.en`
+3. English music track (vocals + full instrumentation) → start with `medium.en`; expect to need manual lyrics or an external API ([`captions/transcript-handling.md`](captions/transcript-handling.md) → "Using External Transcription APIs")
 4. Multilingual → `medium` or `large-v3` (no `.en` suffix), pair with `--language`
 
 ## Output Shape
@@ -54,4 +53,4 @@ Compositions consume a flat array of word objects. The `id` (`w0`, `w1`, …) is
 ]
 ```
 
-For mandatory caption-quality checks, retry rules, and the OpenAI/Groq Whisper API import path, see `captions/transcript-handling.md`.
+For mandatory caption-quality checks, manual recovery and optional hosted imports, see `captions/transcript-handling.md`.

@@ -30,7 +30,7 @@ If the user gives an A-share symbol, translate to the HK side. If the stock is n
 ## Workflow
 
 1. Identify the dual-listed pair; pass the **HK** symbol.
-2. Decide mode:
+2. Decide mode. Counts below approximate trading sessions. For exact calendar windows, fetch enough history and filter by exchange-local timestamp.
    - "近一年 / last year走势" → kline `--kline-type day --count 250`
    - "近一月 / past month" → kline `--kline-type day --count 22`
    - "今天 / 当日 / intraday" → `intraday` subcommand
@@ -43,7 +43,7 @@ If the user gives an A-share symbol, translate to the HK side. If the stock is n
 # Default daily kline (100 days)
 longbridge ah-premium 939.HK                                       --format json
 
-# Last year of daily premium
+# Last 250 daily bars
 longbridge ah-premium 1398.HK --kline-type day --count 250         --format json
 
 # Last 12 weeks
@@ -64,4 +64,4 @@ Each row carries a timestamp and provider-defined premium ratio. Verify numerato
 | Shell `command not found: longbridge` | Fall back to MCP if configured; otherwise tell the user to install longbridge-terminal. |
 | Empty array                           | "No A/H premium data — verify the dual-listing, coverage, date and entitlements before inferring why data is absent."               |
 | stderr `param_error`                  | Verify the symbol is an HK ticker of a dual-listed pair.                                |
-| Other stderr                          | Surface verbatim.                                                                       |
+| Other stderr                          | Summarize after redaction.                                                                       |

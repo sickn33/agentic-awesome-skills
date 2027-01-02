@@ -9,7 +9,7 @@ source_repo: amElnagdy/delegate-skills
 source_type: community
 date_added: '2026-08-26'
 license: MIT
-license_source: https://github.com/amElnagdy/delegate-skills/blob/master/LICENSE
+license_source: https://github.com/amElnagdy/delegate-skills/blob/3aa72d681a79e2a9d09bd9a316353003ae1cb4a7/LICENSE
 compatibility: Requires the `opencode` CLI installed and authenticated, Node 18+,
   and git. The orchestrating agent must be able to run shell commands and read files.
   Shell examples assume bash/zsh (macOS/Linux, or Git Bash/WSL on Windows).
@@ -54,7 +54,7 @@ other orchestrators as designed-for, not yet proven.)
 
 ## Choose the implementer model
 
-OpenCode has **no safe default** — a bare `opencode run` errors — so a fresh run needs a model via
+This relay requires a model on a fresh run. Use
 `--model` or a fleet `--lane` that sets one (a resumed run inherits its session's model). Naming the
 model is the one decision a single-model backend like codex-delegate never had, and it has two owners:
 
@@ -81,29 +81,24 @@ OpenCode sees **only** the text you send plus what it can read from the working 
 no shared context. Everything the task needs goes in the brief: the goal, the current state, what to
 change, what to leave untouched, the project's **actual** gate commands (discover them from the repo's
 AGENTS.md/CLAUDE.md/Makefile — do not assume), and a report contract. Tell OpenCode it will **not**
-commit (you will). Keep one task per brief. Full guidance and a template:
+commit. Keep one task per brief. Full guidance and a template:
 [references/writing-the-brief.md](references/writing-the-brief.md).
 
 ### 2. Dispatch
 
-Send the brief to OpenCode with the bundled helper. It wraps `opencode run`, captures the run, and
-writes a structured `result.json` — so your only job is "run a command, read a file." (`<skill-dir>`
-below is this skill's installed directory — the folder containing this `SKILL.md`. Claude Code prints
-it as "Base directory for this skill" when the skill loads; on other orchestrators use that same
-directory — if unsure where it landed, run `find ~ -name relay.mjs -path '*opencode-delegate*'` and
-substitute the directory above it.)
+Use the reviewed relay at its known installation path. Run only inside an isolated sandbox. For authorized changes, specify `--agent build`.
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --model <provider/model> --cd /path/to/repo
+node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --model "provider/model" --cd /path/to/repo
 # --model (or a --lane that sets model) is required on a fresh run
 # fleet lane from delegate-setup:           add --lane <name>  (dials apply; flags still win)
-# read-only (review/diagnosis, no edits):   add --read-only   (uses the plan agent)
+# require plan mode:                       add --read-only
 # continue the previous OpenCode session:   add --resume-last  (delta brief only; keeps the model)
-# hard time limit (watchdog):               add --timeout 2h  (default: off; implementation runs routinely need 1-2h)
+# hard time limit (watchdog):               add --timeout 2h  (default: 30m)
 # see all options:                          node .../relay.mjs --help
 ```
 
-The helper defaults to the write-capable `build` agent and writes its artifacts to a temp dir, so the
+The helper defaults to the `plan` agent and writes its artifacts to a temp dir, so the
 repo under review stays clean. It **never commits** — see step 5. Mechanics, flags, and the
 `result.json` shape: [references/dispatch-and-poll.md](references/dispatch-and-poll.md).
 
@@ -143,35 +138,17 @@ Full checklist: [references/review-and-land.md](references/review-and-land.md).
 The implementer edits the working tree; **the orchestrator commits.** Committing should be the act of
 the party that verified the work. Only after the gates pass and the diff holds:
 
-- Commit the verified work yourself, with a clear message.
+- Commit only with authorization, with a clear message.
 - If it needs changes, send a delta brief with `--resume-last` (don't restate the whole task) and
   review again.
 
 ## Autonomy model
 
-OpenCode's autonomy is governed by the **agent**, not a sandbox enum:
-
-- **`build`** (the relay default) — write-capable; edits files in the working dir headlessly. The
-  equivalent of "let it implement."
-- **`plan`** (via `--read-only`) — requests the CLI plan agent. Actual tool permissions depend on installed configuration; this flag is not a host sandbox. The
-  equivalent of "let it look but not edit."
-
-Permissions **auto-approve by default**: the relay passes `--auto` so a headless run never blocks on a
-prompt no one can answer. That is the point of unattended delegation — the orchestrator's diff review
-and the implementer sweep (step 4) are the safety net, not a per-action prompt. Pass `--no-auto` to
-honor the agent's own permission config instead (allow/ask/deny per action); pair it with an agent whose
-in-workspace permissions are set to *allow*, or a headless run can hang waiting on an `ask`.
-**Read-only (`plan`) runs never get `--auto`** — auto-approving would let the plan agent's ask-gated
-edit/bash permissions through and defeat "read-only," so this reduces automatic permission approval; verify installed plan permissions and use OS isolation when writes must be impossible.
+The relay requests `plan` by default and rejects a conflicting build request for read-only runs and lanes. [Plan can write plan files and use permission-controlled shell commands](https://opencode.ai/docs/agents/). Enforce actual host restrictions separately. Check configuration, plugins and repository instructions before dispatch. Automatic approval is disabled. AAS delegate-setup lacks the lane resolver, so omit `--lane` unless that component was installed and audited separately.
 
 ## Authorization model
 
-Delegation is something the human opts into. Once they have ("run this queue", "proceed"), committing
-verified, gate-passing work is the agreed contract — that is the whole point. Two limits on that
-mandate: **surface, don't absorb** (report OpenCode's design decisions, defensible-but-unasked turns,
-and non-blocking nitpicks rather than silently keeping them) and **stop for scope changes** (if correct
-completion needs going beyond the brief, ask — don't expand the mandate yourself). The full treatment
-is in [references/review-and-land.md](references/review-and-land.md).
+Verify session identity, provider, data access, budget and tool scope before every run. Remove unrelated credentials and keep logs private. Delegation alone authorizes no commits, push or publication. Report unexpected decisions and stop on scope changes.
 
 ## References
 

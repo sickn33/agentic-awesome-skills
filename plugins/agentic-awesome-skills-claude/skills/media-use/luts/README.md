@@ -14,15 +14,9 @@ Each look has:
 An entry needs at least one of `url` or `params`; prefer both (CDN url with a params
 fallback) so resolution is never blocked on the network.
 
-## Hosting a new look (operators)
+## Adding a local look
 
-1. Generate the `.cube` (e.g. `resolve -t lut --params '{...}'` or a graded export).
-2. Upload it to the public CDN origin bucket:
-
-   ```
-   aws s3 cp <id>.cube s3://heygen-public/luts/<id>.cube
-   ```
-
-   It is then served at `https://static.heygen.ai/luts/<id>.cube` (CloudFront).
-
-3. Add an entry to `index.json` with that `url` (and ideally a `params` fallback).
+Use reviewed `params` to keep a look local. Check range, neutral gray,
+skin tones and highlights on a working copy. Verify rights, trusted HTTPS
+origin and content hash before using any separately approved hosted file.
+Public distribution requires separate approval from the asset owner.

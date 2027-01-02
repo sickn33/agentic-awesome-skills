@@ -9,7 +9,7 @@ source_repo: amElnagdy/delegate-skills
 source_type: community
 date_added: '2026-08-26'
 license: MIT
-license_source: https://github.com/amElnagdy/delegate-skills/blob/master/LICENSE
+license_source: https://github.com/amElnagdy/delegate-skills/blob/3aa72d681a79e2a9d09bd9a316353003ae1cb4a7/LICENSE
 metadata:
   version: 0.5.0
 ---
@@ -38,13 +38,15 @@ The loop needs only shell and file access, so any comparable orchestrator can dr
 
 ## Prerequisites (check once)
 
+This adapter targets a previously reviewed `qodercli` installation. The [current CLI reference](https://docs.qoder.com/cli/cli-reference) documents `qoder`. If only that executable exists, stop before dispatch and report the mismatch. Never substitute an alias or another binary automatically. Use a disposable checkout, a trusted absolute PATH without workspace entries and an independently restricted environment. Verify the provider, data scope, authentication and budget before network calls. Installation, credentials, commits and publication need their own authorization.
+
 ```bash
 command -v qodercli
 qodercli --version
 qodercli --list-models
 ```
 
-If the binary is missing, install it from Qoder's
+For authorized setup only, consult Qoder's
 [official Quick Start](https://docs.qoder.com/en/cli/quick-start). Authenticate with `qodercli login`,
 or set `QODER_PERSONAL_ACCESS_TOKEN` for automation. A successful `--list-models` confirms the current
 account can return its live model catalog.
@@ -84,8 +86,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # see every option:                   node .../relay.mjs --help
 ```
 
-Implementation runs default to Qoder's `auto` permission mode. The relay never bypasses permissions
-unless the caller explicitly requests it, and it never directly commits. The child can still invoke git; the brief is a behavioral constraint, not enforcement. Capture the baseline HEAD and inspect the final commit history as well as staged, unstaged and untracked files. See
+The relay starts in Plan by default. Use a write-capable mode only for explicitly authorized implementation. The relay refuses permission bypass and never directly commits. The child can still invoke git; the brief is a behavioral constraint, not enforcement. Capture the baseline HEAD and inspect the final commit history as well as staged, unstaged and untracked files. See
 [references/dispatch-and-poll.md](references/dispatch-and-poll.md).
 
 ### 3. Wait for completion
@@ -113,29 +114,27 @@ See [references/review-and-land.md](references/review-and-land.md).
 
 ### 5. Land it
 
-The implementer edits; **the orchestrator commits**. Commit only after the gates pass and the diff
+**The orchestrator owns the review.** Commit only within the authorized scope after the gates pass and the diff
 holds. If rework is needed, send a delta brief with `--resume-last` or `--resume <id>`, then review
 again.
 
 ## Permission model
 
-Qoder print mode cannot show approval prompts. The relay defaults to `auto`, which makes
+Qoder print mode cannot show approval prompts. Explicit `auto` mode makes
 non-interactive allow/deny decisions. `default` can deny actions that would require a prompt;
 `accept_edits` permits workspace edits but may deny shell actions; `dont_ask` fails closed; `plan`
-maps to `default` plus Qoder's Plan work state; and `bypass_permissions` is for explicitly trusted
-runs only.
+maps to `default` plus Qoder's Plan work state; and permission bypass is rejected. Verify [Plan support](https://docs.qoder.com/cli/plan-mode) on the installed version. Enforce filesystem limits independently.
 
 Qoder falls back to `default` when a non-default mode is requested outside a trusted directory. Check
 `actualPermissionMode` in `result.json`; no requested mode replaces diff review.
 
 ## Data and execution scope
 
-Delegation sends the brief and accessible workspace context to the configured provider and may incur account charges. Use an isolated checkout and minimal inherited credentials. Avoid sensitive context in briefs, logs and resumed sessions. The optional `--lane` resolver requires the separately installed `delegate-setup` skill and is unavailable without it. Choose a new `--out-dir`; the relay rejects existing paths to preserve evidence. Logs and buffered messages can grow with output; use bounded tasks and monitor disk/memory. A completed status means CLI exit success, not successful gates, an authentic report or an unchanged commit history.
+Delegation sends the brief and accessible workspace context to the configured provider and may incur account charges. Use an isolated checkout and minimal inherited credentials. Avoid sensitive context in briefs, logs and resumed sessions. The AAS delegate-setup bundle contains no lane runtime. Omit `--lane` unless a compatible, independently reviewed resolver is installed beside this skill. A read-only lane requires Plan. Choose a new `--out-dir`; the relay rejects existing paths to preserve evidence. Logs and buffered messages can grow with output; use bounded tasks and monitor disk/memory. Completion requires a successful exit and a terminal event without reported errors or denials. Verify gates and commit history separately.
 
 ## Authorization model
 
-Delegation is something the human opts into. Once they ask for it, landing verified, gate-passing work
-is the contract. Two limits remain: **surface, do not absorb** (report Qoder's design decisions and
+Delegation is something the human opts into. Delegation alone authorizes no commits, push, publication or extra spending. Two limits remain: **surface, do not absorb** (report Qoder's design decisions and
 non-blocking deviations) and **stop for scope changes** (ask before expanding beyond the brief). See
 [references/review-and-land.md](references/review-and-land.md).
 

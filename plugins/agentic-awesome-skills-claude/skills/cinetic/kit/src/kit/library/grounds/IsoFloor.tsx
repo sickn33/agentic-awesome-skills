@@ -61,6 +61,7 @@ export const IsoFloor: React.FC<{
   };
   const proj = (x: number, y: number) => proj3(x, y, 0).p;
   const reach = Math.ceil((Math.max(W, H) * 2.2) / c);
+  if (!Number.isFinite(reach) || c <= 0 || reach > 5000) throw new RangeError('IsoFloor cell size out of range');
   const L = reach * c;
   const lw = Math.max(1, u);
   const lines: string[] = [];

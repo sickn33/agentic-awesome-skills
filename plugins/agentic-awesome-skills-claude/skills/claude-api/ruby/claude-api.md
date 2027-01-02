@@ -17,9 +17,6 @@ require "anthropic"
 
 # Default (uses ANTHROPIC_API_KEY env var)
 client = Anthropic::Client.new
-
-# Explicit API key
-client = Anthropic::Client.new(api_key: "your-api-key")
 ```
 
 ---
@@ -34,7 +31,8 @@ message = client.messages.create(
     { role: "user", content: "What is the capital of France?" }
   ]
 )
-puts message.content.first.text
+raise "Incomplete response" unless message.stop_reason == :end_turn
+puts message.content.select { |block| block.type == :text }.map(&:text).join
 ```
 
 ---
@@ -80,7 +78,7 @@ client.beta.messages.tool_runner(
   tools: [GetWeather.new],
   messages: [{ role: "user", content: "What's the weather in San Francisco?" }]
 ).each_message do |message|
-  puts message.content
+  puts "Tool response received"
 end
 ```
 

@@ -2,23 +2,23 @@
 name: "unity-navmesh"
 description: "Unity 6.3 LTS pathfinding with the AI Navigation package: NavMeshSurface baking, NavMeshAgent, NavMeshLink jumps and runtime rebakes."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-navmesh/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-navmesh/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Unity NavMesh (AI Navigation)
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-navmesh/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-navmesh). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-navmesh/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-navmesh). Match the project’s engine version. Test the smallest playable case before integrating.
 
-Give NPCs pathfinding in Unity 6.3 LTS (6000.3) with the AI Navigation package 2.0: bake
-walkable surfaces, move agents around obstacles, and prove the mesh and paths exist by reading
-them back.
+Give NPCs pathfinding in Unity 6.7 LTS (6000.7) and 6.3 LTS (6000.3) with the AI Navigation
+package 2.0: bake walkable surfaces, move agents around obstacles, and prove the mesh and
+paths exist by reading them back.
 
 > **Version trap:** the old built-in Navigation window (Object and Bake tabs, the "Navigation
 > Static" flag) is gone. Baking is component-based: a `NavMeshSurface`
@@ -52,13 +52,13 @@ agent code and the checks.
    `ProjectSettings/NavMeshAreas.asset` (`m_Settings`, `areas`).
 3. **Bake the surface.** Pick one path:
    - Unity CLI with a ready Editor: no command bakes a `NavMeshSurface` yet.
-     `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0, and
+     `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0 and 1.1, and
      `navmesh bake` is the old built-in bake. Use another path below, then verify with the
      CLI (step 6).
    - Procedural or streamed levels: call `surface.BuildNavMesh()` after the geometry exists
      (pattern 3). Nothing is saved to disk.
-   - Otherwise ask the user to select the GameObject with the `NavMeshSurface` and press
-     **Bake**, then confirm from the file (step 6).
+   - With editor access, select the GameObject with `NavMeshSurface` and use **Bake**,
+     then verify the saved asset (step 6). Flag a pending bake if the editor is offline.
    Re-bake whenever geometry, `NavMeshModifier`s or agent settings change.
 4. **Add a `NavMeshAgent`** whose agent type matches the baked one, spawned on the mesh.
    Drive it with `SetDestination`; detect arrival with `pathPending` and `remainingDistance`.

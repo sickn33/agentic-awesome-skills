@@ -3,14 +3,14 @@ name: lintlang-audit
 description: Lint SKILL.md, AGENTS.md, CLAUDE.md, Cursor rules and Python prompts. Audit agent instructions for direct conflicts and check tool descriptions and schemas in named local files.
 category: development
 risk: safe
-source: https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit
+source: https://github.com/hermes-labs-ai/lintlang/tree/ae37a92399350e66dcc2110d6d97373264a1a151/integrations/claude-code/skills/lintlang-audit
 source_repo: hermes-labs-ai/lintlang
 source_type: official
 date_added: "2026-09-26"
 author: Hermes Labs
 tags: [ai-agents, linting, prompts, static-analysis]
 license: Apache-2.0
-license_source: https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286858f227aaf4b13cc043f718b/LICENSE
+license_source: https://github.com/hermes-labs-ai/lintlang/blob/ae37a92399350e66dcc2110d6d97373264a1a151/LICENSE
 ---
 
 # Audit agent instructions with LintLang
@@ -19,13 +19,13 @@ license_source: https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286
 
 Use this skill to check a named agent instruction file, tool definition, or
 supported Python prompt for ambiguous choices, conflicting requirements, schema
-gaps, and missing bounds before an agent runs. It runs LintLang 0.10.0 locally and
+gaps, and missing bounds before an agent runs. It runs LintLang 1.0.1 locally and
 reports actionable finding codes and locations without editing files or calling
 a model. This adapts the [upstream LintLang audit
-skill](https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit);
+skill](https://github.com/hermes-labs-ai/lintlang/tree/ae37a92399350e66dcc2110d6d97373264a1a151/integrations/claude-code/skills/lintlang-audit);
 the Apache-2.0 notice is retained at the pinned
-[upstream LICENSE](https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286858f227aaf4b13cc043f718b/LICENSE).
-The catalog adaptation pins the [0.10.0 runner](https://github.com/hermes-labs-ai/lintlang/tree/cdc8a88c1fb212a5384728ab0a2f5e4ca74107c9),
+[upstream LICENSE](https://github.com/hermes-labs-ai/lintlang/blob/ae37a92399350e66dcc2110d6d97373264a1a151/LICENSE).
+The catalog adaptation pins the [1.0.1 runner](https://github.com/hermes-labs-ai/lintlang/tree/5bea0a6b6bdf3d51d8a20bc4d8b78c8e7706c888),
 keeps the named-file scope and adds an optional
 [cross-file check](https://github.com/hermes-labs-ai/lintlang/blob/a4ac3721149496aa3cd0fdde9e2a25b0f4083ab5/.agents/skills/lintlang/SKILL.md#check-for-conflicting-instructions-across-files).
 
@@ -47,19 +47,19 @@ those Cursor-specific checks.
 ## How It Works
 
 1. Check the runner with `lintlang --version`. Use it when it reports the
-   released `0.10.0` version. If it is missing or reports any other version
-   and `uvx` exists, use
-   `uvx --from lintlang==0.10.0 lintlang --version`, then keep that exact runner
+   pinned `1.0.1` version. If it is missing or reports any other version
+   and `uvx` exists, first confirm permission for any package download. Then use
+   `uvx --from lintlang==1.0.1 lintlang --version`, then keep that exact runner
    for the scan. `uvx` may fetch the pinned package on first use; the scan
    itself reads local files and makes no network or model call. If neither
-   runner provides version `0.10.0`, report the missing prerequisite. Do not install a package or
+   runner provides version `1.0.1`, report the missing prerequisite. Do not install a package or
    change the user's environment as part of an audit.
 2. Scan only the named paths and request JSON. Pass each path as one quoted
    argument; `--` protects filenames beginning with a hyphen:
 
    ```bash
    lintlang scan --format json -- "path with spaces/agent.yaml"
-   uvx --from lintlang==0.10.0 lintlang scan --format json -- "path with spaces/agent.yaml"
+   uvx --from lintlang==1.0.1 lintlang scan --format json -- "path with spaces/agent.yaml"
    ```
 
    Use only the command matching the runner selected in step 1. Add
@@ -99,7 +99,7 @@ from the scan and stderr. This adapts the
 
 For example, a complete scan with one unbounded retry could yield:
 
-> LintLang 0.10.0 · 1 FAIL · H2 critical × 1. Static checks only.
+> LintLang 1.0.1 · 1 FAIL · H2 critical × 1. Static checks only.
 
 If the user asks for an H2 example, label these as synthetic prompts.
 A reviewer can compare them as separate JSON inputs:
@@ -122,7 +122,7 @@ When the user names both files and asks for a comparison, use the runner from
 step 1. With the pinned fallback, run:
 
 ```bash
-uvx --from lintlang==0.10.0 lintlang scan --format json --orchestration -- "AGENTS.md" "CLAUDE.md"
+uvx --from lintlang==1.0.1 lintlang scan --format json --orchestration -- "AGENTS.md" "CLAUDE.md"
 ```
 
 For example, `Always run tests.` in one file and `Never run tests.` in the
@@ -140,21 +140,21 @@ was detected. The check can miss paraphrases and cannot decide precedence.
 For a named agent config, run a read-only audit and inspect the JSON verdict:
 
 ```bash
-uvx --from lintlang==0.10.0 lintlang scan --format json -- "configs/support agent.yaml"
+uvx --from lintlang==1.0.1 lintlang scan --format json -- "configs/support agent.yaml"
 ```
 
 For a CI-style gate over a named instruction file, request the threshold
 explicitly and still inspect `input_error` in the JSON:
 
 ```bash
-uvx --from lintlang==0.10.0 lintlang scan --format json --fail-on fail -- "AGENTS.md"
+uvx --from lintlang==1.0.1 lintlang scan --format json --fail-on fail -- "AGENTS.md"
 ```
 
 For a named Cursor rule, use the same released runner and inspect the JSON
 `input_error` and `verdict` before reporting findings:
 
 ```bash
-uvx --from lintlang==0.10.0 lintlang scan --format json -- ".cursor/rules/review.mdc"
+uvx --from lintlang==1.0.1 lintlang scan --format json -- ".cursor/rules/review.mdc"
 ```
 
 ## Limitations

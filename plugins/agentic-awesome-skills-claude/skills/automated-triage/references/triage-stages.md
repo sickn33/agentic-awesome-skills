@@ -46,7 +46,7 @@ It returns:
 - **`alert_description`** — plain-language description of what happened in the incident.
 - **`triage_summary`** — the key reasoning behind the incident likelihood and potential impact scores.
 
-**Run `alert_assessment` in parallel**, in batches of up to 10 at a time.
+Limit assessment batches to the approved concurrency or 10, whichever is lower.
 
 ### Customising the scoring
 
@@ -72,9 +72,9 @@ Start with the defaults and tune `user_instructions` once you've seen real outpu
 
 `run_troubleshooting_agent` runs the Monte Carlo Troubleshooting Agent on a single alert. This is substantially more expensive than `alert_assessment` — it tracks the issue upstream through lineage, analyses all queries involved, examines relevant PRs, and samples affected tables to identify root cause.
 
-**Only run `run_troubleshooting_agent` on alerts that warrant it.** A common filter: run troubleshooting only when BOTH `incident_likelihood` AND `alert_impact` are MEDIUM or HIGH. Skip any alert where either is LOW.
+**Only run `run_troubleshooting_agent` on alerts that warrant it.** The default filter is an overall priority of HIGH or MEDIUM: at least one of `incident_likelihood` and `alert_impact` is HIGH, or both are MEDIUM. Skip the rest (MEDIUM with LOW, or both LOW).
 
-You can adjust this threshold based on your environment — for example, also running troubleshooting when either score is HIGH (even if the other is LOW), while still requiring MEDIUM/MEDIUM as the baseline.
+You can adjust this threshold based on your environment — for example, to troubleshoot fewer alerts, only run it when both scores are MEDIUM or higher, which skips an alert with one HIGH and one LOW score.
 
 **Use async mode for parallelism.** `run_troubleshooting_agent` defaults to `async_mode=True`, returning immediately with one of three statuses:
 - `success` — a previous analysis already completed; results are available immediately, no polling needed
@@ -87,7 +87,7 @@ Use a bounded, approved concurrency for eligible alerts, then poll each with `ge
 
 ## Stage 4: Classification
 
-Classify each alert immediately after its troubleshooting result arrives. Use the troubleshooting output to determine which category fits best.
+Require a successful result and corroborating evidence before assigning a final classification. Failed, missing or timed-out jobs remain unresolved. Use the troubleshooting output to determine which category fits best.
 
 | Classification              | Description                                                                                                                    |
 | --------------------------- |--------------------------------------------------------------------------------------------------------------------------------|
@@ -104,11 +104,11 @@ These categories are a starting point. Adapt them to the language your team uses
 
 ## Stage 5: Taking actions
 
-What you do after triage depends on your integrations, your team's workflow, and the maturity of your automation process. Start conservative and expand as you validate results.
+What you do after triage depends on your integrations, your team's workflow, and the maturity of your automation process. Recommendation mode never writes. In action mode, confirm each operation and target, preserve human updates and reconcile uncertain writes. Detector feedback requires distinct approval.
 
 ### Adding comments
 
-`create_or_update_alert_comment` — always a good starting point. Comments provide a record of what the agent found and recommended, as an externally visible write that may notify people. Useful at every stage, regardless of whether you automate anything else.
+`create_or_update_alert_comment` requires authorization for the audience and exact redacted text. Comments provide a record of what the agent found and recommended, as an externally visible write that may notify people. Useful at every stage, regardless of whether you automate anything else.
 
 Suggested comment content:
 - **Scored but not troubleshot**: one sentence describing the anomaly and the incident likelihood/potential impact scores. Do not explain why it wasn't troubleshot. No recommendations.

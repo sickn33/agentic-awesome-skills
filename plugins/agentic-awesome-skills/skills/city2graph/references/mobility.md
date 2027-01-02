@@ -27,6 +27,8 @@ import city2graph as c2g
 
 zones = gpd.read_file("zones.gpkg").to_crs(27700)
 od = pd.read_csv("od.csv")
+if od[["origin", "destination", "flow"]].isna().any().any() or not od["flow"].between(0, float("inf"), inclusive="left").all() or od["flow"].sum() <= 0:
+    raise ValueError("Check zone IDs and flow counts before aggregation")
 
 flow_nodes, flow_edges = c2g.od_matrix_to_graph(
     od,
@@ -71,7 +73,7 @@ top_flows.reset_index().to_file("flows.gpkg", layer="top_flows")
 ## From a square matrix
 
 ```python
-matrix = od.pivot_table(index="origin", columns="destination", values="flow", fill_value=0)
+matrix = od.pivot_table(index="origin", columns="destination", values="flow", aggfunc="sum", fill_value=0)
 matrix = matrix.reindex(index=zones["zone_id"], columns=zones["zone_id"], fill_value=0)
 matrix_nodes, matrix_edges = c2g.od_matrix_to_graph(
     matrix, zones, zone_id_col="zone_id", matrix_type="adjacency"
@@ -115,9 +117,9 @@ members = pd.DataFrame(runs).T.reindex(flow_nodes.index)  # zones in rows, runs 
 print("number of communities per run:", sorted(members.nunique()))
 for label, group in flow_nodes.groupby(
     "community"
-):  # share of runs in which its zones stay together
+):  # largest fraction of members assigned to the same group per run
     same = members.loc[group.index].apply(lambda run: run.value_counts(normalize=True).max())
-    print(f"community {label:.0f}: {len(group)} zones, {same.mean():.0%} stay together")
+    print(f"community {label:.0f}: {len(group)} zones, {same.mean():.0%} mean largest-group share")
 
 # The strongest zone pairs are often short hops, so also add flows up to larger areas
 area_of = flow_nodes["community"]  # or a column with the district of each zone

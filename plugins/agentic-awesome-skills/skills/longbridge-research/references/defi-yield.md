@@ -8,6 +8,8 @@ DeFi yield analysis framework — covers lending rates (AAVE / Compound), liquid
 
 ## Workflow
 
+Use public, timestamped figures only. Never connect wallets, sign requests, move funds, or request credentials. Verify the chain, currency, compounding basis and any temporary token incentives before comparing rates.
+
 1. **Identify asset and protocol** from the prompt (e.g. ETH + AAVE, USDC + Compound).
 2. **Fetch spot price** from Longbridge for the underlying crypto asset (as price reference):
    ```bash
@@ -17,7 +19,7 @@ DeFi yield analysis framework — covers lending rates (AAVE / Compound), liquid
    - DefiLlama (`defillama.com`) for TVL, protocol APY, pool yields.
    - CoinGecko (`coingecko.com`) for staking yields and token data.
    - Protocol-native dashboards (app.aave.com, app.compound.finance) for live rates.
-4. **Compute risk-adjusted yield**:
+4. **Separate yield estimates from risk assessment**:
    - Nominal APY vs. inflation-adjusted real yield.
    - IL (impermanent loss) risk for LP positions.
    - Smart contract risk / audit status (note qualitatively).
@@ -59,4 +61,4 @@ Always include a risk disclaimer: _"DeFi 投资存在智能合约风险、无常
 | `command not found: longbridge` | 请先安装 longbridge-terminal（仅用于现货价格） | 請先安裝 longbridge-terminal（僅用於現貨價格） | Install longbridge-terminal (for spot prices only) |
 | `.HAS` symbol not found         | 提示该加密货币暂不支持，尝试标准格式           | 提示該加密貨幣暫不支援                         | Crypto symbol not supported; check `.HAS` format   |
 | DeFi APY data unavailable       | 提示需通过 WebSearch 获取协议数据              | 提示需透過 WebSearch 取得協議數據              | DeFi APY requires WebSearch (DefiLlama/CoinGecko)  |
-| Other stderr                    | 原样展示，不重试                               | 原樣展示，不重試                               | Surface a redacted error summary, do not retry                     |
+| Other stderr                    | 仅提供脱敏错误摘要，不静默重试。                               | 僅提供脫敏錯誤摘要，不靜默重試。                               | Surface a redacted error summary, do not retry                     |

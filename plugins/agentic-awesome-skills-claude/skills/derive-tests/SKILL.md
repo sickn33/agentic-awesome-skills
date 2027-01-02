@@ -9,7 +9,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -63,7 +63,7 @@ derive-tests check
 - fail-closed defaults: error, timeout, cache-miss, and flag paths that must deny, not allow;
 - side-effect conditions: exactly when an email sends, a write commits, or a paid action fires;
 - public-data-only constraints on public or bot routes;
-- output-contract and tool-surface limits of any agent in `automation.md`.
+- output-contract and tool-surface limits of any agent in `automation.md`, with a test for each line its card marks as enforced in code.
 
 **Skip cosmetic behavior; test rules whose failure harms someone other than the actor.**
 
@@ -184,7 +184,7 @@ Test Coverage: [scope]
 - **Use derived tests to keep an audited gap from reopening.** This is the verification half of "documented == implemented": audits find today's gap, and tests stop tomorrow's edit reopening it.
 - **Never fabricate rules to manufacture coverage.** If docs are silent, the gap is in the docs; fix them first with the `document-app` skill.
 - **Let guarded-live tests gate only where the repo's policy puts them.** A flaky test of any type leaves the gate until fixed; otherwise, people start ignoring the gate.
-- **Use this skill for test derivation only.** Use the `security-audit-static` skill for the gap audit itself. For the full document → audit → test → packet sequence, use the ship check (`ship-check`, or `ship-check` in Codex).
+- **Use this skill for test derivation only.** Apply the security review in `static-audit` for the gap audit itself. For the full document → audit → test → packet sequence, use the ship check (`ship-check`, or `ship-check` in Codex).
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 
@@ -192,8 +192,12 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 Every documented rule has a row, every row marked existing names a test that asserts it today, and the gaps are ranked. Every journey names its end-to-end spec or gap; in check mode, nothing on disk changed.
 
+## Example
+
+If an automation card says the service rejects unapproved tools in code, derive a test that submits a disallowed tool and checks that no work was queued.
+
 ## Limitations
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/derive-tests).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/derive-tests).

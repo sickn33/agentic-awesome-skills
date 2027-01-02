@@ -31,7 +31,7 @@ adapter:
       - lockfile: "pdm.lock"
         manager: "pdm"
     default: "pip"
-    install_command: "{manager} install"
+    install_command: null  # Determine the reviewed lockfile-specific command first
 
   route_detection:
     server_indicators:
@@ -169,7 +169,7 @@ adapter:
       image: "python:3.12"
       setup_steps:
         - "uses: actions/setup-python@v5\n  with:\n    python-version: '3.12'"
-      cache_paths: ["~/.cache/pip", ".venv"]
+      cache_paths: ["~/.cache/pip"]
 ---
 
 # Python Adapter
@@ -186,9 +186,9 @@ adapter:
 ## Virtual Environment Detection
 
 The adapter checks for virtual environments in this order:
-1. `.venv/` directory → `source .venv/bin/activate`
-2. `venv/` directory → `source venv/bin/activate`
-3. `poetry.lock` → `poetry shell` or prefix with `poetry run`
+1. Treat local environment directories as untrusted until their provenance is verified.
+2. Use the approved environment’s interpreter directly. Never source project-provided activation scripts by discovery.
+3. `poetry.lock` → prefix with `poetry run`
 4. `uv.lock` → prefix with `uv run`
 5. `Pipfile.lock` → prefix with `pipenv run`
 

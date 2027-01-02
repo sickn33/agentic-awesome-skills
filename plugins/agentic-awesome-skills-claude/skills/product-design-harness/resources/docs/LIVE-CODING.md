@@ -5,7 +5,7 @@ inside a reviewed boundary.
 
 The rule is simple: review first, code second. A `continue` verdict plus a
 valid context pack records the permitted review scope; actual implementation still requires the user's trusted authorization.
-`verify` authorizes only the proof step. `stop_reframe` blocks coding.
+`verify` recommends only the proof step within existing authorization. `stop_reframe` blocks coding.
 
 ## Golden Chain
 
@@ -21,32 +21,20 @@ For an installed skill, run from its `resources` directory. For repository
 contributors, run the same commands from the repository root. All relative
 example, schema, and script paths below use that working directory.
 
-Prepare the Python environment once:
-
-```text
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt
-```
+Use an existing, approved, isolated Python 3.11+ environment with the
+reviewed dependencies from requirements-dev.txt. Keep installations outside
+the bundle. Any new installation requires separate authorization.
 
 Validate the review and context pack together before coding:
 
 ```text
-.venv/bin/python scripts/check_review.py examples/live-coding-review.json --context-pack examples/live-coding-context-pack.json
+python3 scripts/check_review.py examples/live-coding-review.json --context-pack examples/live-coding-context-pack.json
 ```
 
 This joint check validates the review, context-pack schema, and copied handoff
 fields. A review-only check does not validate a context pack.
 
-### Repository Development Checks
-
-The complete source repository also contains `tests` and `scripts/validate.py`.
-These development checks run from the repository root; they are not installed
-skill commands and are not required to validate an implementation handoff.
-
-```text
-.venv/bin/python -m unittest discover -s tests
-.venv/bin/python scripts/validate.py
-```
+Upstream development tests and scripts/validate.py are absent from this bundle.
 
 ## Copyable Prompts
 
@@ -73,9 +61,11 @@ for human-readable explanations and free-text fields.
 Before coding, convert this request into a Product Design Harness product brief.
 
 Use schema_version 2.1. Include actor_boundary, including
-actor_boundary.target_population, product organization, stakeholder effects,
-unresolved assumptions, human judgment boundaries,
-evidence receipts, and this exact execution_boundary:
+actor_boundary.target_population. Use business_boundary for organization and
+stakeholders. Include unresolved_assumptions, human_judgment_boundary and
+current_evidence. Map organization and stakeholder effects to product_organization
+and stakeholder_effects only in the review. Adapt this execution_boundary to the
+actual scope, without granting new permissions.
 
 may_do: implement the approved bounded change
 must_not_do: expand scope or execute external irreversible actions
@@ -93,10 +83,10 @@ implementation plan unless the verdict is continue.
 Validate the review before using it.
 
 Run:
-.venv/bin/python scripts/check_review.py <path-to-review-result.json>
+python3 scripts/check_review.py <path-to-review-result.json>
 
 If validation fails, fix the review artifact. Do not code from an invalid
-review. If the verdict is verify, run only the proof step. If the verdict is
+review. If the verdict is verify, propose only the authorized proof step. If the verdict is
 stop_reframe, return the reframed product question.
 ```
 
@@ -115,9 +105,9 @@ Set context-pack scope to an exact copy of the approved
 review.execution_boundary.may_do list. Do not summarize or expand it.
 
 Run the joint handoff check:
-.venv/bin/python scripts/check_review.py <path-to-review-result.json> --context-pack <path-to-context-pack.json>
+python3 scripts/check_review.py <path-to-review-result.json> --context-pack <path-to-context-pack.json>
 
-Implementation may begin only after the joint handoff check passes. Implement
+Implementation requires user authorization and a passing joint handoff check. Implement
 only the approved may_do actions. Do not expand scope.
 ```
 
@@ -135,7 +125,7 @@ Summarize:
 - which boundary item was crossed
 - whether the current context pack should continue, verify, or stop_reframe
 
-Do not continue coding until a new valid review and context pack authorize the
+Resume only with user authorization and a valid review and context pack for the
 changed scope.
 ```
 

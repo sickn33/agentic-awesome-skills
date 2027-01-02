@@ -82,6 +82,7 @@ const BoardDragInner: React.FC<{
   const dropped = frame >= D1 + 1;
   const [fc, fi] = from;
   const [tc, ti] = to;
+  if (fc === tc || !columns[fc]?.cards[fi] || !columns[tc] || !(Number.isInteger(ti) && ti >= 0 && ti <= columns[tc].cards.length)) throw new RangeError('Select a card and a destination in another column');
   const dragCard = columns[fc].cards[fi];
   const homeX = colX(fc);
   const homeY = cardsTop + fi * pitch;

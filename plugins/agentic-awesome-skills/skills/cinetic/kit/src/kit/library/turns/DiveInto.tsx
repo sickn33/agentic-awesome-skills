@@ -1,6 +1,6 @@
 // DiveInto (turn, join): the camera dives into a card, a window or a picture, exponentially, and its inside is the
 // next scene.
-// Numbers: 20 f on cubic-bezier(0.4, 0, 0.75, 0.35) in log scale; the plate starts 1.6x the window; up to 8 px blur;
+// Numbers: 20 f on cubic-bezier(0.4, 0, 0.75, 0.35) in log scale; the plate starts 2.2x the window; up to 8 px blur;
 // 3 % carry over 18 f; the scene round the window goes out of focus (up to 36 px) as the window grows, so neighbours the
 // zoom slices at the frame edge or stretches into bands never read.
 // Caution: words in the next scene arrive after the landing; draw the preview as the plate will show it.

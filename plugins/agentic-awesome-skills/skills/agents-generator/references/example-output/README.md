@@ -11,7 +11,7 @@ This is the concrete output the skill should produce for a project with this sta
 | Router type     | App Router (server components default)                                                            |
 | Language        | TypeScript strict (`tsconfig.json`)                                                               |
 | CSS             | Tailwind CSS 4 + shadcn/ui New York                                                               |
-| Testing         | Vitest 4.x (5 test files, 74 tests, all in `lib/`)                                                |
+| Testing         | Vitest 4.x (5 test files, 74 static declarations, all in `lib/`)                                                |
 | Validation      | Plain TypeScript (type guards: `isDownloadError()`, no Zod)                                       |
 | ORM             | None                                                                                              |
 | State           | useState / useCallback only (no Zustand/Redux)                                                    |
@@ -22,6 +22,7 @@ This is the concrete output the skill should produce for a project with this sta
 | Auth            | None                                                                                              |
 | Backend         | None (server actions + btch-downloader)                                                           |
 | Linting         | ESLint 10 + react-doctor 0.9.3                                                                    |
+| SDD             | Project documents the SDD process in its contributor guide |
 | Monorepo        | No (single app)                                                                                   |
 
 ## Files Generated
@@ -32,7 +33,7 @@ AGENTS.md                              ← 85 lines, all placeholders filled
   architecture.md                      ← Stack table, route table, ASCII data flow diagram
   frontend-patterns.md                 ← Component specs, state locations, trust boundaries
   server-actions.md                    ← downloadVideo flow, DownloadResult type, rate limiter
-  testing.md                           ← Vitest commands, test file tree, 74 tests counted
+  testing.md                           ← Vitest commands, test file tree, 74 static declarations
   git-workflow.md                      ← Conventional commits, pre-commit cycle
   sdd-workflow.md                      ← Preflight defaults, post-apply verification
 ```
@@ -41,7 +42,7 @@ AGENTS.md                              ← 85 lines, all placeholders filled
 
 | Rule file             | Reason                                                                     |
 | --------------------- | -------------------------------------------------------------------------- |
-| `backend-patterns.md` | No NestJS backend                                                          |
+| `backend.md` | No NestJS backend                                                          |
 | `styling.md`          | Tailwind covered in frontend-patterns; no CSS Modules or styled-components |
 | `forms.md`            | No form library (manual controlled inputs only)                            |
 | `database.md`         | No ORM                                                                     |
@@ -51,14 +52,14 @@ AGENTS.md                              ← 85 lines, all placeholders filled
 
 Compare your generated AGENTS.md against these criteria:
 
-1. **Commands are exact**: The AGENTS.md says `bun dev`, not `npm run dev` or `pnpm dev`. It reads `package.json` scripts: `"doctor": "npx react-doctor@latest"` → `bun doctor`.
-2. **Verification cycle is real**: `bunx tsc --noEmit → bun run lint → bun run test:run → bun doctor`. Every command exists in `package.json`.
+1. **Commands are exact**. For this Bun example the manifest defines dev, typecheck, lint, test:run and doctor scripts with local tools. Use `bun run dev` for dev.
+2. **Verification cycle is real**: `bun run typecheck → bun run lint → bun run test:run → bun run doctor`. Every command exists in `package.json`.
 3. **Global conventions match the stack**: "Sin librería de validación externa — TypeScript types + guards manuales (`isDownloadError()`)." Not "Zod para validación."
 4. **Architecture diagram is specific**: ASCII art shows actual directories (`app/`, `components/`, `lib/downloader/`), not generic placeholders.
 5. **Data flow names real functions**: `detectPlatform()` → `downloadVideo()` → `downloadFromUrl()` → `ttdl()/igdl()/fbdown()/twitter()`. Not "validation → API call → database."
 6. **Route table is complete**: Every route file listed with its type (client/server) and description in Spanish.
-7. **Test count is accurate**: "74 tests" counted from actual test files, not estimated.
-8. **No placeholder text anywhere**: Search for `{{`, `TODO`, `add here`, `...` in the output — there should be zero matches.
+7. **Test count is accurate**: The 74 static declarations describe the source. Only executed results can establish a test total.
+8. **No placeholder text anywhere**: Flag unresolved template fields and standalone ellipses. Preserve valid rest and spread syntax.
 
 ## Reference Project
 

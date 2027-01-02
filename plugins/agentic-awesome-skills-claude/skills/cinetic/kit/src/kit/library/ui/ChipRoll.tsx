@@ -8,7 +8,7 @@
 import React from 'react';
 import { useVideoConfig } from 'remotion';
 import { at, clamp, ease, mix } from '../../motion';
-import { mixColor, useTextWidth } from '../../type';
+import { mixColor, useTextWidth, useTextWidths } from '../../type';
 import { Glyph, type Look, useUiFrame, withPace } from './_shared';
 
 export type RollChip = { name: string; mark?: React.ReactNode; icon?: string; letter?: string; colors?: [string, string] };
@@ -38,7 +38,8 @@ const ChipRollInner: React.FC<{
   const chipStyle: React.CSSProperties = { ...style, fontSize: size * 0.82 };
   const bw = useTextWidth(before + ' ', style);
   const aw = useTextWidth(after ? ' ' + after : ' ', style);
-  const names = chips.map((c) => useTextWidth(c.name, chipStyle));
+  const names = useTextWidths(chips.map((c) => ({ text: c.name, style: chipStyle })));
+  if (!chips.length) return null;
   const icon = size * 0.82;
   const padX = size * 0.22;
   const chipW = (i: number) => padX + icon + size * 0.2 + names[i] + padX * 1.4;

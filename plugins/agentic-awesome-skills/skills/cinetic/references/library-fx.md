@@ -78,8 +78,10 @@ A target may carry a `name`: with `labels={false}` it shows in a small pill (`pi
 corner and moves and turns with it; with `labels` the name leads the coordinates. Never hand-draw name tags beside the
 overlay: they miss the items as soon as anything moves.
 ```tsx
+<>
 <TrackOverlay at={T.track} track={(f) => glyphs.map((g) => ({ x: g.x(f), y: g.y(f), w: g.w, h: g.h, rot: g.rot(f) }))} color="#FF3B4E" dot="#FFB020" corners={false} guides={false} size={24} />
 <TrackOverlay at={T.scan} corners arcs={false} labels={false} color="#FFFFFF" dot={ACCENT} track={(f) => items.map((it) => ({ ...boxOf(it, f), name: it.name }))} />
+</>
 ```
 - Numbers: 1.8 px boxes, a 10 px dot, labels 24 px set 1.5 lines above the box, arcs 1.6 px dashed 10/8 drawing in over
   10 f; it cuts on.
@@ -102,7 +104,7 @@ On an impact the colour channels split for two frames and snap back. Wrap the th
 ```tsx
 <ChromaHit at={T.land} px={14} frames={2} angle={0}><PhotoCard /></ChromaHit>
 ```
-- Numbers: 2 f at 14 px then 10 px, clean on the third. No push and no shake: the object's own landing (a scale from
+- Numbers: 2 f at 14 px then 10.5 px in the example, clean on the third. No push and no shake: the object's own landing (a scale from
   1.2 to 1 over 6 f) does the moving.
 - Caution: one or two hits a film, on a landing the viewer sees; wrap the object, never the whole frame.
 

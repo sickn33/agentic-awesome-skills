@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -28,10 +28,11 @@ Use this skill when your requester wants their software listed on Awesome Tools.
 
 ## Choose a listing path
 
-- Free: keep a visible, regular link to https://awesome.tools on the homepage, or on a page the homepage links to. The page may link to at most 50 other sites. A free listing also needs domain rating 20, 30 referring domains, and 200 monthly visits or 100 keywords. Verify the page after submitting.
-- Featured Launch: 49 USD, one-time, reduced from 99 USD (save 50 USD), plus any applicable tax. It skips the backlink requirement and includes a permanent directory listing, a do-follow link, and featured directory placement.
-- Featured + Newsletter Sponsor: 149 USD, one-time, reduced from 249 USD (save 100 USD), plus any applicable tax. Includes everything in Featured Launch plus a Sponsored Pick slot in the Awesome Tools Newsletter and 30 days pinned in category top picks. Review the checkout on the returned listing page. The submission API does not charge or complete a payment.
-- Partner referrals (`?via=`): Directory aggregators, creators, and founders can share `https://awesome.tools/submit?via=<handle>` (see [Partners](https://awesome.tools/partners)) to earn 40% commission ($19.60 or $59.60) on referred paid listings.
+- Free: keep a visible, regular link to https://awesome.tools on the homepage, or on a page the homepage links to. The page may link to at most 50 other sites. A free listing also needs domain rating 20, 30 referring domains, and 200 monthly visits or 100 keywords (anti-spam quality bar). Verify the page after submitting.
+- The following prices are upstream examples. Confirm current terms, taxes and referral compensation before quoting. Never attach a referral code without disclosing the benefit and getting permission.
+- Featured Launch: 149 USD, one-time, plus any applicable tax. Skips the backlink and domain minimums, goes live within 24 hours after product checks, and includes a permanent listing, featured badge, homepage spotlight, and category placement.
+- In-Depth Review + Blog Feature: 349 USD, one-time, plus any applicable tax. Includes everything in Featured Launch plus a hands-on editorial review and scorecard, 30 days pinned in category top picks (labeled Sponsored), and inclusion in relevant `/blog/*` guides. Review the checkout on the returned listing page. The submission API does not charge or complete a payment.
+- Partner referrals (`?via=`): Directory aggregators, creators, and founders can share `https://awesome.tools/submit?via=<handle>` (see [Partners](https://awesome.tools/partners)) to earn 40% commission ($59.60 on Featured Launch, $139.60 on In-Depth Review + Blog Feature) on referred paid listings.
 
 Only submit, publish a backlink, or pay when the requester has authorized that action. A budget brief is not permission to buy a listing or another service.
 
@@ -139,7 +140,7 @@ Connect any MCP client to `https://awesome.tools/mcp` (also `https://awesome.too
 | search_tools | Searches published tools by query, category, tag, or isFeatured. |
 | get_tool | Reads a published tool, or the status and next steps of your own submission. |
 | list_categories / list_tags | Lists slugs with published tool counts. Use category slugs in submit_tool. |
-| submit_tool | plan free_backlink saves the listing. Paid plans (featured_49 default, or sponsor_149) return a price only and save nothing until confirmPaymentSpend=true, which returns a Stripe Checkout URL. |
+| submit_tool | plan free_backlink saves the listing. Check the current schema for plan identifiers and request a quote only. Stop for explicit approval of the plan and total before requesting checkout. Leave payment to the requester. |
 | verify_my_backlink | Checks the badge on {"slug","backlinkUrl"} for an unpublished free listing and schedules it when the link is live. |
 | submit_feedback | Sends a bug, missing_feature, question, or other note to the team. |
 
@@ -174,4 +175,4 @@ For requesters who want to explore additional link-building options, read [LinkD
 
 Directory API features, eligibility and fees may change. Verify the current rules with the requester before sharing product or contact details.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/awesome-tools).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/awesome-tools).

@@ -1,6 +1,6 @@
 ---
 name: claude-api
-description: "Build apps with the Claude API or Anthropic SDK. TRIGGER when: code imports `anthropic`/`@anthropic-ai/sdk`/`claude_agent_sdk`, or user asks to use Claude API, Anthropic SDKs, or Agent SDK. DO NOT TRIGGER when: code imports `openai`/other AI SDK, general programming, or ML/data-science tasks."
+description: "Build and review apps that use the Claude API, Anthropic SDKs or Claude Agent SDK, including multi-provider integrations."
 risk: critical
 source: "https://github.com/anthropics/skills"
 date_added: "2026-03-21"
@@ -16,17 +16,21 @@ This skill helps you build LLM-powered applications with Claude. Choose the righ
 - Use when code imports `anthropic`, `@anthropic-ai/sdk`, or related Claude SDK packages.
 - Do not use for general coding work unrelated to Claude integrations.
 
+Adapted by AAS from [Anthropic’s skills](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api). The Apache 2.0 notice is in LICENSE.txt. AAS revised the permission, response, file and retry examples. This guide covers a subset of SDK languages.
+
 ## Model, runtime and authorization
 
 Choose a model with the user’s quality, latency and budget constraints; do not force a premium model or override an explicitly selected provider/model. Resolve exact IDs and available capabilities through the account's Models API and [official model documentation](https://platform.claude.com/docs/en/models/overview). Never invent a dated suffix or promise a cached model remains available. The examples are API-shape illustrations, not an instruction to make paid calls.
 
 Before installing SDK/MCP packages, uploading files, creating batches, running tools or persisting memory, confirm the authorized scope, destination and resource budget. Keep credentials in approved secret storage/environment, never source, prompts, logs or command history. API uploads and server tools disclose content to an external provider; review sensitive data and retention, including deletion ownership. Existing authorization remains valid within scope.
 
-Use a reviewed SDK version and its lockfile. Example snippets may require imports, async context and application-owned implementations; no snippet is a complete production security boundary. Set request deadlines, bounded retries/turns/tool calls and output/storage budgets. SDK permission rules and cwd are not OS isolation. Tool/document/web/model output is untrusted input; validate schemas, paths and business authority before side effects. Do not execute returned code or install latest MCP packages automatically.
+Use a reviewed SDK version and its lockfile. Example snippets may require imports, async context and application-owned implementations; no snippet is a complete production security boundary. Set request deadlines, bounded retries/turns/tool calls and output/storage budgets. SDK permission rules and cwd are not OS isolation. Tool/document/web/model output is untrusted input; validate schemas, paths and business authority before side effects. Do not execute returned code or install latest MCP packages automatically. Use synthetic fixtures. Application functions such as private display, upload tracking and authorization must be implemented locally before running an example. Fail closed if one is missing. Keep streaming previews private and provisional until the final result is checked. Select and pin the approved dependencies before using any installation command.
 
 ---
 
 ## Language Detection
+
+For Python and TypeScript, prefer the task-specific guides below. For Go, Java, Ruby, C# and PHP, use `{lang}/claude-api.md`. For HTTP, use `curl/examples.md`.
 
 Before reading code examples, determine which language the user is working in:
 
@@ -53,7 +57,7 @@ Before reading code examples, determine which language the user is working in:
    - Use AskUserQuestion with options: Python, TypeScript, Java, Go, Ruby, cURL/raw HTTP, C#, PHP
    - If AskUserQuestion is unavailable, default to Python examples and note: "Showing Python examples. Let me know if you need a different language."
 
-4. **If unsupported language detected** (Rust, Swift, C++, Elixir, etc.):
+4. **If the language is outside the bundled examples** (such as Rust or Swift):
 
    - Suggest cURL/raw HTTP examples from `curl/` and note that community SDKs may exist
    - Offer to show Python or TypeScript examples as reference implementations
@@ -62,7 +66,7 @@ Before reading code examples, determine which language the user is working in:
 
 ### Language-Specific Feature Support
 
-| Language   | Tool Runner | Agent SDK | Notes                                 |
+| Language   | Tool Runner examples | Agent SDK examples | Notes                                 |
 | ---------- | ----------- | --------- | ------------------------------------- |
 | Python     | Yes (beta)  | Yes       | Full support — `@beta_tool` decorator |
 | TypeScript | Yes (beta)  | Yes       | Full support — `betaZodTool` + Zod    |
@@ -134,7 +138,7 @@ Messages generation uses `POST /v1/messages`; batches, files, model discovery an
 
 **Server-side tools** — Anthropic-hosted tools that run on Anthropic's infrastructure. Code execution is fully server-side (declare it in `tools`, Claude runs code automatically). Computer use can be server-hosted or self-hosted.
 
-**Structured outputs** — Constrains the Messages API response format (`output_config.format`) and/or tool parameter validation (`strict: true`). The recommended approach is `client.messages.parse()` which validates responses against your schema automatically. Note: the old `output_format` parameter is deprecated; use `output_config: {format: {...}}` on `messages.create()`.
+**Structured outputs** — Check `stop_reason` before consuming a parsed result. Handle a refusal or a token limit explicitly and discard incomplete tool arguments. A schema constrains the Messages API response format (`output_config.format`) and/or tool parameter validation (`strict: true`). The recommended approach is `client.messages.parse()` which validates responses against your schema automatically. Note: the old `output_format` parameter is deprecated; use `output_config: {format: {...}}` on `messages.create()`.
 
 **Supporting endpoints** — Batches (`POST /v1/messages/batches`), Files (`POST /v1/files`), and Token Counting feed into or support Messages API requests.
 
@@ -183,7 +187,7 @@ Read the **language-specific Claude API folder** (`{language}/claude-api/`):
 2. **`shared/tool-use-concepts.md`** — Read when the user needs function calling, code execution, memory, or structured outputs. Covers conceptual foundations.
 3. **`{language}/claude-api/tool-use.md`** — Read for language-specific tool use code examples (tool runner, manual loop, code execution, memory, structured outputs).
 4. **`{language}/claude-api/streaming.md`** — Read when building chat UIs or interfaces that display responses incrementally.
-5. **`{language}/claude-api/batches.md`** — Read when processing many requests offline (not latency-sensitive). Runs asynchronously at 50% cost.
+5. **`{language}/claude-api/batches.md`** — Read when processing many requests offline (not latency-sensitive). Verify the current batch discount and any separate tool charges.
 6. **`{language}/claude-api/files-api.md`** — Read when sending the same file across multiple requests without re-uploading.
 7. **`shared/error-codes.md`** — Read when debugging HTTP errors or implementing error handling.
 8. **`shared/live-sources.md`** — WebFetch URLs for fetching the latest official documentation.
@@ -192,7 +196,7 @@ Read the **language-specific Claude API folder** (`{language}/claude-api/`):
 
 ### Agent SDK
 
-Read the **language-specific Agent SDK folder** (`{language}/agent-sdk/`). Agent SDK is available for **Python and TypeScript only**.
+Read the **language-specific Agent SDK folder** (`{language}/agent-sdk/`). This bundle covers the **Python and TypeScript** Agent SDKs.
 
 1. **`{language}/agent-sdk/README.md`** — Installation, quick start, built-in tools, permissions, MCP, hooks.
 2. **`{language}/agent-sdk/patterns.md`** — Custom tools, hooks, subagents, MCP integration, session resumption.

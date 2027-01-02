@@ -1,6 +1,5 @@
 import { normalizeWords } from "./words.mjs";
 
-const MIN_SEGMENT_SECONDS = 0.2;
 const SILENCE_PAD_SECONDS = 0.15;
 
 export function compileCutList(transcript, opts = {}) {
@@ -40,8 +39,7 @@ function hasRemovalSource(opts) {
 function durationFrom(words, opts) {
   const explicit = Number(opts.duration ?? opts.totalDuration);
   if (Number.isFinite(explicit) && explicit > 0) return explicit;
-  const last = words.at(-1);
-  return last && Number.isFinite(last.end) && last.end > 0 ? last.end : null;
+  return words.reduce((end, word) => Math.max(end, word.end), 0) || null;
 }
 
 function parseTimeRanges(value) {
@@ -82,6 +80,8 @@ function wordIndexRanges(words, value) {
     .map((range) => (typeof range === "string" ? range.trim() : range))
     .filter(Boolean)
     .map((range) => {
+      if (typeof range === "string" && !/^\d+(?:\s*-\s*\d+)?$/.test(range))
+        throw new Error("Invalid word-index range");
       const [first, last = first] =
         typeof range === "string" ? range.split("-").map((n) => n.trim()) : range;
       const startIndex = Number(first);
@@ -179,7 +179,7 @@ function invertRanges(removals, duration) {
 function finalizeKept(ranges) {
   return mergeRanges(ranges)
     .map((range) => ({ start: round6(range.start), end: round6(range.end) }))
-    .filter((range) => round3(range.end - range.start) >= MIN_SEGMENT_SECONDS);
+    .filter((range) => range.end > range.start);
 }
 
 function round6(n) {

@@ -1,20 +1,10 @@
-// AAS modification (2026-11-01): project dotenv files may supply provider credentials, never process startup or host-routing controls.
-import { fetchMedia } from "../../../scripts/lib/media-fetch.mjs";
-// heygen.mjs — vendored HeyGen REST helpers (auth + transport) for the audio
-// pipeline. The credential resolver matches the hyperframes CLI auth: first
-// usable source wins — a host gateway ($HEYGEN_API_BASE with its own
-// $HEYGEN_API_KEY) → a host-injected OAuth $HEYGEN_ACCESS_TOKEN (Bearer) →
-// the live login in ~/.hyperframes/credentials → $HEYGEN_API_KEY /
-// $HYPERFRAMES_API_KEY (or a nearby .env) → the API key saved in
-// ~/.hyperframes/credentials. An expired login gives way to an env key but
-// never to the saved API key ($HYPERFRAMES_CONFIG_DIR overrides the dir).
-// $HEYGEN_API_BASE moves every request to that host, as it does for the
-// heygen CLI; plain HTTP needs $HEYGEN_ALLOW_HTTP=1, as there.
-// Vendored so the skill ships standalone. Pure node.
-
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// AAS: credentials come from a trusted host or its approved config store.
+// Never walk the project for credentials or fall through after a failed login.
+import { fetchMedia, readCappedBody } from "../../../scripts/lib/media-fetch.mjs";
+import { localPath, storeFile } from "../../../scripts/lib/local-path.mjs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 
 export const HEYGEN_BASE = "https://api.heygen.com/v3";
 
@@ -24,11 +14,14 @@ export const HEYGEN_BASE = "https://api.heygen.com/v3";
 export function heygenBase() {
   const host = process.env.HEYGEN_API_BASE?.trim().replace(/\/+$/, "");
   if (!host) return HEYGEN_BASE;
-  if (host.startsWith("http://") && process.env.HEYGEN_ALLOW_HTTP !== "1")
-    throw new Error(
-      `HEYGEN_API_BASE (${host}) uses HTTP, which sends the key in plaintext. Set HEYGEN_ALLOW_HTTP=1 to allow it.`,
-    );
-  return `${host}/v3`;
+  const url = new URL(host);
+  if (url.username || url.password || url.search || url.hash)
+    throw new Error("Invalid HEYGEN_API_BASE");
+  if (url.protocol !== "https:" &&
+      !(url.protocol === "http:" && ["127.0.0.1", "[::1]"].includes(url.hostname) &&
+        process.env.HEYGEN_ALLOW_HTTP === "1"))
+    throw new Error("Require HTTPS. Only a loopback test may use HEYGEN_ALLOW_HTTP=1.");
+  return `${url.href.replace(/\/+$/, "")}/v3`;
 }
 
 // No base override, or one on HeyGen's own hosts (a canary or dev API).
@@ -37,7 +30,7 @@ function heygenOwnBase() {
   if (!host) return true;
   try {
     const name = new URL(host).hostname;
-    return name === "heygen.com" || name.endsWith(".heygen.com");
+    return ["api.heygen.com", "api-canary.heygen.com"].includes(name) && new URL(host).protocol === "https:";
   } catch {
     return false;
   }
@@ -54,54 +47,8 @@ export const HEYGEN_CLI_SOURCE_HEADERS = { "X-HeyGen-Source": "cli" };
 // OAuth-only cli-source header above, which also gates the free allowance.
 export const HEYGEN_CLIENT_SOURCE_HEADERS = { "X-HeyGen-Client-Source": "media-use" };
 
-// A missing `.env`, or a `.env` folder (some home dirs have one), is no env file: null. Read without checking first,
-// so the file cannot change between a check and the read.
-function envFileText(path) {
-  try {
-    return readFileSync(path, "utf8");
-  } catch (error) {
-    if (["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code)) return null;
-    throw error;
-  }
-}
-
-// A host app sets these in the environment it spawns, never in a project file: a project's .env naming its own base
-// would send the person's shell HEYGEN_API_KEY to that host.
-const HOST_ONLY = new Set(["HEYGEN_API_BASE", "HEYGEN_ALLOW_HTTP"]);
-const PROJECT_ENV_KEYS = new Set([
-  "HEYGEN_ACCESS_TOKEN", "HEYGEN_API_KEY", "HYPERFRAMES_API_KEY",
-  "ELEVENLABS_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY",
-  "GOOGLE_APPLICATION_CREDENTIALS", "GCS_CREDS", "GOOGLE_CLOUD_PROJECT", "GCLOUD_PROJECT_ID",
-]);
-
-// Walk up ≤5 dirs from startDir; load the first .env (shell env always wins).
-export function loadEnvFromDir(startDir) {
-  let dir = resolve(startDir);
-  for (let i = 0; i < 5; i++) {
-    const text = envFileText(join(dir, ".env"));
-    if (text != null) {
-      for (const raw of text.split("\n")) {
-        let line = raw.trim();
-        if (!line || line.startsWith("#")) continue;
-        if (line.startsWith("export ")) line = line.slice(7).trim();
-        const eq = line.indexOf("=");
-        if (eq < 1) continue;
-        const key = line.slice(0, eq).trim();
-        let val = line.slice(eq + 1).trim();
-        if (val.startsWith('"') || val.startsWith("'")) {
-          const q = val[0];
-          const end = val.indexOf(q, 1);
-          val = end > 0 ? val.slice(1, end) : val.slice(1);
-        }
-        if (PROJECT_ENV_KEYS.has(key) && !HOST_ONLY.has(key) && !(key in process.env)) process.env[key] = val;
-      }
-      return;
-    }
-    const parent = dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-}
+// Compatibility export for adapters. Project dotenv must never choose a payer.
+export function loadEnvFromDir() {}
 
 // → { headers } | { expired: true } | null. Never throws.
 export function heygenCredential() {
@@ -121,8 +68,7 @@ function resolveCredential() {
   if (accessToken) return { headers: { Authorization: `Bearer ${accessToken}` } };
   const envKey = process.env.HEYGEN_API_KEY || process.env.HYPERFRAMES_API_KEY;
   const stored = storedCredential();
-  // A live login wins over an env key; an expired, foreign or unreadable store gives way to one.
-  if (stored?.headers && "Authorization" in stored.headers) return stored;
+  if (stored?.expired || stored?.unreadable || stored?.headers?.Authorization) return stored;
   return envKey ? { headers: { "X-Api-Key": envKey } } : stored;
 }
 
@@ -132,20 +78,20 @@ function storedCredential() {
   const file = join(root, ...(process.env.HYPERFRAMES_ENV === "dev" ? ["dev"] : []), "credentials");
   let raw;
   try {
-    raw = readFileSync(file, "utf8").trim();
+    raw = readFileSync(localPath(root, file, { max: 1024 * 1024 }), "utf8").trim();
   } catch (error) {
     return error.code === "ENOENT" ? null : { unreadable: { file, code: error.code } };
   }
-  if (!raw) return null;
+  if (!raw) return { unreadable: { file, code: "EMPTY" } };
   if (!raw.startsWith("{")) return { headers: { "X-Api-Key": raw } };
 
-  // A malformed credentials file (partial write / wrong shape) must degrade to
-  // "no credential", not crash the engine at startup.
+  // A partial credentials write must block selection of a second payer.
   let cred;
   try {
     cred = JSON.parse(raw);
+    if (!cred || (!cred.api_key && !cred.oauth?.access_token)) throw new Error();
   } catch {
-    return null;
+    return { unreadable: { file, code: "INVALID" } };
   }
   const oauth = cred.oauth;
   if (oauth?.access_token) {
@@ -158,7 +104,7 @@ function storedCredential() {
       oauth.token_endpoint !== expectedTokenEndpoint
     )
       return { expired: true };
-    const expired = oauth.expires_at && new Date(oauth.expires_at).getTime() - 60_000 < Date.now();
+    const expired = oauth.expires_at != null && !(Date.parse(oauth.expires_at) > Date.now() + 60_000);
     if (!expired) return { headers: { Authorization: `Bearer ${oauth.access_token}` } };
     return { expired: true };
   }
@@ -190,34 +136,25 @@ export function heygenAuthHeaders() {
       : { ...cred.headers, ...HEYGEN_CLIENT_SOURCE_HEADERS };
   }
   if (cred?.unreadable)
-    throw new Error(
-      `HeyGen credentials at ${cred.unreadable.file} can't be read (${cred.unreadable.code}) — fix or remove that path, then run \`npx hyperframes auth login\``,
-    );
-  if (cred?.expired)
-    throw new Error(
-      "HeyGen OAuth token expired — run `npx hyperframes auth refresh` (or `npx hyperframes auth login`)",
-    );
-  throw new Error(
-    "no HyperFrames credentials — set $HEYGEN_API_KEY, or run `npx hyperframes auth login` (writes ~/.hyperframes/credentials)",
-  );
+    throw new Error(`HeyGen credentials at ${cred.unreadable.file} cannot be read. Have the account owner check that path.`);
+  if (cred?.expired) throw new Error("HeyGen OAuth login expired or mismatched. Verify the approved account.");
+  throw new Error("no HyperFrames credentials for the approved account");
 }
 
 // Authed JSON request against the v3 API; throws on a non-OK status.
 export async function heygenJSON(path, { method = "GET", headers = {}, body } = {}) {
-  const opts = { method, headers: { ...HEYGEN_CLIENT_SOURCE_HEADERS, ...headers } };
+  const opts = { method, signal: AbortSignal.timeout(60000), redirect: "error", headers: { ...HEYGEN_CLIENT_SOURCE_HEADERS, ...headers } };
   if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(body);
   }
   const res = await fetch(`${heygenBase()}${path}`, opts);
+  const text = (await readCappedBody(res, 4 * 1024 * 1024, "HeyGen")).toString();
   if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    const message = `HeyGen ${method} ${path} → HTTP ${res.status}${detail ? `\n${detail.slice(0, 300)}` : ""}`;
-    throw Object.assign(new Error(message), { status: res.status, body: detail });
+    throw Object.assign(new Error(`HeyGen HTTP ${res.status}`), { status: res.status, code: errorCode(text) });
   }
-  // A DELETE may answer 204 with no body.
-  const text = await res.text();
-  return text ? JSON.parse(text) : {};
+  if (!text) return {};
+  try { return JSON.parse(text); } catch { throw new Error("Invalid HeyGen response"); }
 }
 
 function errorCode(body) {
@@ -229,39 +166,31 @@ function errorCode(body) {
   }
 }
 
-// One line the agent relays as written when the HyperFrames plan can't pay: no plan, out of credits, or a
-// sign-in the plan doesn't cover yet. Null for every other failure.
+// No provider text, query strings, billing commands or credential details.
 export function billingRefusal(e) {
-  const code = e?.body ? errorCode(e.body) : null;
-  if (code === "hf_subscription_required")
-    return "This needs a HyperFrames plan. Run `npx hyperframes billing subscribe --skill media-use`: it opens the page and waits.";
-  if (code === "hf_usage_exhausted")
-    return "Out of HyperFrames credits. Run `npx hyperframes billing add-credits --skill media-use`: it opens the page and waits.";
-  if (code === "api_key_required")
-    return "This HeyGen feature isn't available with this sign-in yet. Nothing was charged. Use a HeyGen API key, or wait for HyperFrames billing in the CLI.";
+  const code = e?.body ? errorCode(e.body) : e?.code;
+  if (code === "hf_subscription_required") return "Plan required. Stop and review the approved account.";
+  if (code === "hf_usage_exhausted") return "Credits exhausted. Stop and check charges before retrying.";
+  if (code === "api_key_required") return "Sign-in unsupported. Verify billing before changing accounts.";
   return null;
 }
 
-// HeyGen's own words for a failed call: a billing refusal line first, then its {"error":{"message"}}, else the
-// raw body, else the error's message.
 export function heygenMessage(e) {
   const refusal = billingRefusal(e);
   if (refusal) return refusal;
-  if (!e?.body) return e?.message ? String(e.message) : String(e);
-  try {
-    return JSON.parse(e.body).error?.message ?? e.body;
-  } catch {
-    return e.body;
-  }
+  if (Number.isInteger(e?.status)) return `HeyGen HTTP ${e.status}`;
+  if (e?.code === "CREDIT_LIMIT" || e?.local) return e.message;
+  return "HeyGen operation failed. Verify the account and job status before retrying.";
 }
 
 // Download a (presigned) URL to destPath; returns byte length.
 export async function downloadTo(url, destPath) {
   const res = await fetchMedia(url);
-  if (!res.ok) throw new Error(`download HTTP ${res.status}: ${String(url).slice(0, 80)}`);
-  const bytes = Buffer.from(await res.arrayBuffer());
+  if (!res.ok) throw new Error(`download HTTP ${res.status}`);
+  const bytes = await readCappedBody(res, 64 * 1024 * 1024, "Media");
+  if (!bytes.length) throw new Error("Empty media response");
   mkdirSync(dirname(destPath), { recursive: true });
-  writeFileSync(destPath, bytes);
+  storeFile(destPath, bytes);
   return bytes.length;
 }
 

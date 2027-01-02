@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// AAS modification: require an explicit command before passing options to npm.
 // Run from the user's project; locate the release from this installed file.
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
@@ -72,6 +73,9 @@ export function invocation(
       throw new Error("--script requires a bundled HyperFrames helper.");
     }
     return { command: node, args: [helper, ...args.slice(2)], env: childEnv };
+  }
+  if (args.length && !/^[a-z][a-z0-9-]*$/.test(args[0]) && !["--help", "--version"].includes(args[0])) {
+    throw new Error("Expected a HyperFrames command before any flags.");
   }
   const fetchOptions = allowDownload ? ["--yes"] : ["--offline", "--no"];
   const cliArgs = [...fetchOptions, "--ignore-scripts", `hyperframes@${version}`, ...args];

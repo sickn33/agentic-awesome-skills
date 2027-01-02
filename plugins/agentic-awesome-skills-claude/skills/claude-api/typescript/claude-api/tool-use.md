@@ -26,19 +26,20 @@ const getWeather = betaZodTool({
   }),
   run: async (input) => {
     // Your implementation here
-    return `72°F and sunny in ${input.location}`;
+    return input.unit === "fahrenheit" ? "Sunny, 72°F" : "Sunny, 22°C";
   },
 });
 
 // The tool runner handles the agentic loop and returns the final message
 const finalMessage = await client.beta.messages.toolRunner({
+  max_iterations: 5,
   model: "claude-opus-5-5",
   max_tokens: 4096,
   tools: [getWeather],
   messages: [{ role: "user", content: "What's the weather in Paris?" }],
 });
 
-console.log(finalMessage.content);
+if (finalMessage.stop_reason !== "end_turn") throw new Error("Incomplete tool run");
 ```
 
 **Key benefits of the tool runner:**
@@ -58,7 +59,8 @@ Use this when you need fine-grained control (custom logging, conditional tool ex
 import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic();
-const tools: Anthropic.Tool[] = [...]; // Your tool definitions
+const tools: Anthropic.Tool[] = approvedToolDefinitions;
+let containerId: string | undefined; // Your tool definitions
 let messages: Anthropic.MessageParam[] = [{ role: "user", content: userInput }];
 
 let completed = false;
@@ -68,7 +70,9 @@ for (let iteration = 0; iteration < 8; iteration++) {
     max_tokens: 4096,
     tools: tools,
     messages: messages,
+    container: containerId,
   });
+  containerId = response.container?.id ?? containerId;
 
   if (response.stop_reason === "end_turn") { completed = true; break; }
 
@@ -85,6 +89,8 @@ for (let iteration = 0; iteration < 8; iteration++) {
 
   messages.push({ role: "assistant", content: response.content });
 
+  if (!toolUseBlocks.length) throw new Error("Missing complete tool calls");
+  await authorizeCallSet(toolUseBlocks); // budget, unique IDs, schemas and scope
   const toolResults: Anthropic.ToolResultBlockParam[] = [];
   for (const tool of toolUseBlocks) {
     const result = await executeTool(tool.name, tool.input);
@@ -108,7 +114,8 @@ Use `client.messages.stream()` + `finalMessage()` instead of `.create()` when yo
 import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic();
-const tools: Anthropic.Tool[] = [...];
+const tools: Anthropic.Tool[] = approvedToolDefinitions;
+let containerId: string | undefined;
 let messages: Anthropic.MessageParam[] = [{ role: "user", content: userInput }];
 
 let completed = false;
@@ -118,6 +125,7 @@ for (let iteration = 0; iteration < 8; iteration++) {
     max_tokens: 4096,
     tools,
     messages,
+    container: containerId,
   });
 
   // Stream text deltas on each iteration
@@ -128,6 +136,7 @@ for (let iteration = 0; iteration < 8; iteration++) {
   // finalMessage() resolves with the complete Message — no need to
   // manually wire up .on("message") / .on("error") / .on("abort")
   const message = await stream.finalMessage();
+  containerId = message.container?.id ?? containerId;
 
   if (message.stop_reason === "end_turn") { completed = true; break; }
 
@@ -144,6 +153,8 @@ for (let iteration = 0; iteration < 8; iteration++) {
 
   messages.push({ role: "assistant", content: message.content });
 
+  if (!toolUseBlocks.length) throw new Error("Missing complete tool calls");
+  await authorizeCallSet(toolUseBlocks); // budget, unique IDs, schemas and scope
   const toolResults: Anthropic.ToolResultBlockParam[] = [];
   for (const tool of toolUseBlocks) {
     const result = await executeTool(tool.name, tool.input);
@@ -219,15 +230,15 @@ import { createReadStream } from "fs";
 const client = new Anthropic();
 
 // 1. Upload a file
-const uploaded = await client.beta.files.upload({
+const uploaded = await client.files.upload({
   file: await toFile(createReadStream("sales_data.csv"), undefined, {
     type: "text/csv",
   }),
-  betas: ["files-api-2025-04-14"],
+
 });
 
 // 2. Pass to code execution
-// Code execution is GA; Files API is still beta (pass via RequestOptions)
+await recordPrivateUpload(uploaded.id); // apply retention policy even on failure
 const response = await client.messages.create(
   {
     model: "claude-opus-5-5",
@@ -246,43 +257,24 @@ const response = await client.messages.create(
     ],
     tools: [{ type: "code_execution_20260120", name: "code_execution" }],
   },
-  { headers: { "anthropic-beta": "files-api-2025-04-14" } },
 );
 ```
 
 ### Retrieve Generated Files
 
+Use the streaming text helper from [Files API](files-api.md#download-a-file). Supply an independent allowlist and reserve a total download budget first. For binary files supply a separately reviewed format validator.
+
 ```typescript
-import path from "path";
-import fs from "fs";
-
-import os from "os";
-const OUTPUT_DIR = await fs.promises.mkdtemp(path.join(os.tmpdir(), "claude-outputs-"));
-
+if (response.stop_reason !== "end_turn") throw new Error("Incomplete analysis");
 for (const block of response.content) {
-  if (block.type === "bash_code_execution_tool_result") {
-    const result = block.content;
-    if (result.type === "bash_code_execution_result" && result.content) {
-      for (const fileRef of result.content) {
-        if (fileRef.type === "bash_code_execution_output") {
-          const metadata = await client.beta.files.retrieveMetadata(
-            fileRef.file_id,
-          );
-          if (metadata.size_bytes > 16 * 1024 * 1024) throw new Error("Download exceeds approved limit");
-          const download = await client.beta.files.download(fileRef.file_id);
-          const fileBytes = Buffer.from(await download.arrayBuffer());
-          if (fileBytes.length > 16 * 1024 * 1024) throw new Error("Download exceeds limit");
-          const safeName = path.basename(metadata.filename);
-          if (!safeName || safeName === "." || safeName === "..") {
-            console.warn(`Skipping invalid filename: ${metadata.filename}`);
-            continue;
-          }
-          const outputPath = path.join(OUTPUT_DIR, safeName);
-          await fs.promises.writeFile(outputPath, fileBytes, { flag: "wx", mode: 0o600 });
-          console.log(`Saved: ${outputPath}`);
-        }
-      }
-    }
+  if (block.type !== "bash_code_execution_tool_result") continue;
+  const result = block.content;
+  if (result.type !== "bash_code_execution_result" || result.return_code !== 0)
+    throw new Error("Code execution failed");
+  for (const fileRef of result.content) {
+    if (fileRef.type !== "bash_code_execution_output") continue;
+    await reserveOutputBudget(fileRef.file_id);
+    await saveGeneratedText(client, fileRef.file_id, approvedOutputIds);
   }
 }
 ```
@@ -297,13 +289,16 @@ const response1 = await client.messages.create({
   messages: [
     {
       role: "user",
-      content: "Install tabulate and create data.json with sample user data",
+      content: "Create data.json with synthetic data using only the standard library",
     },
   ],
   tools: [{ type: "code_execution_20260120", name: "code_execution" }],
 });
 
 // Reuse container
+if (response1.stop_reason !== "end_turn" || !response1.container)
+  throw new Error("No completed container setup");
+await verifySuccessfulSetup(response1);
 const containerId = response1.container.id;
 
 const response2 = await client.messages.create({
@@ -350,18 +345,20 @@ import {
   type MemoryToolHandlers,
 } from "@anthropic-ai/sdk/helpers/beta/memory";
 
+// Disabled skeleton. Supply a tenant-scoped backend before registering it.
 const handlers: MemoryToolHandlers = {
-  async view(command) { ... },
-  async create(command) { ... },
-  async str_replace(command) { ... },
-  async insert(command) { ... },
-  async delete(command) { ... },
-  async rename(command) { ... },
+  async view(command) { throw new Error("No approved backend"); },
+  async create(command) { throw new Error("No approved backend"); },
+  async str_replace(command) { throw new Error("No approved backend"); },
+  async insert(command) { throw new Error("No approved backend"); },
+  async delete(command) { throw new Error("No approved backend"); },
+  async rename(command) { throw new Error("No approved backend"); },
 };
 
 const memory = betaMemoryTool(handlers);
 
 const runner = client.beta.messages.toolRunner({
+  max_iterations: 5,
   model: "claude-opus-5-5",
   max_tokens: 2048,
   tools: [memory],
@@ -369,7 +366,7 @@ const runner = client.beta.messages.toolRunner({
 });
 
 for await (const message of runner) {
-  console.log(message);
+  console.info("Tool turn completed", message.stop_reason);
 }
 ```
 
@@ -405,7 +402,7 @@ const response = await client.messages.parse({
     {
       role: "user",
       content:
-        "Extract: Jane Doe (jane@co.com) wants Enterprise, interested in API and SDKs, wants a demo.",
+        "Extract: Jane Doe (jane@example.com) wants Enterprise, interested in API and SDKs, wants a demo.",
     },
   ],
   output_config: {
@@ -413,7 +410,9 @@ const response = await client.messages.parse({
   },
 });
 
-console.log(response.parsed_output.name); // "Jane Doe"
+if (response.stop_reason !== "end_turn" || !response.parsed_output)
+  throw new Error("Structured output is incomplete or refused");
+const contact = response.parsed_output;
 ```
 
 ### Strict Tool Use

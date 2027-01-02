@@ -39,6 +39,7 @@ export const GlowBars: React.FC<{
   const rx = mix(rise, 0.18, 0.9);
   // each reed shows the glow behind it stretched down its whole height: a column whose top is the glow's edge at its centre
   const n = Math.ceil((W * 1.6) / pz) + 2;
+  if (!Number.isFinite(n) || pz <= 0 || n > 10000) throw new RangeError('GlowBars pitch out of range');
   const x0 = -W * 0.3;
   const cols = Array.from({ length: n }, (_, i) => {
     const x = x0 + i * pz + pz / 2;

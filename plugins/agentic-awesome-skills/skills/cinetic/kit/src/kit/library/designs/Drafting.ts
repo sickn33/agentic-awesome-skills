@@ -11,7 +11,7 @@ import type { Design } from './_shared';
 export const Drafting: Design = {
   name: 'Drafting',
   look: 'hairline canvas, one acid accent',
-  palette: { ground: '#FFFFFF', surface: '#FFFFFF', ink: '#0E0E0E', muted: '#8C8C8C', accent: '#2A4BF2', accentInk: '#FFFFFF', line: '#E5E5E5' },
+  palette: { ground: '#FFFFFF', surface: '#FFFFFF', ink: '#0E0E0E', muted: '#727272', accent: '#2A4BF2', accentInk: '#FFFFFF', line: '#E5E5E5' },
   accents: ['#FF7A1F', '#F5D90A'],
   grounds: ['white #FFFFFF ruled by 1 px hairlines (HairlineGrid)', 'the accent as one full-frame flood for the claim'],
   groundPiece: 'HairlineGrid',

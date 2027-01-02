@@ -11,7 +11,7 @@ pi --version
 pi --list-models   # optional: pick a model id for --model
 ```
 
-Install with `npm install -g @earendil-works/pi-coding-agent`. Authenticate with `/login` inside
+Verify the trusted installation and support for all flags below with `pi --help`. Authenticate with `/login` inside
 pi (subscription providers) or an API-key environment variable; pi stores credentials in
 `~/.pi/agent/`.
 
@@ -33,7 +33,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 | `--session <id>` | Resume a specific pi session; send only the delta brief. |
 | `--resume-last` | Continue the most recent pi session for this cwd (`pi --continue`); send only the delta brief. |
 | `--read-only` | Restrict pi's callable tools to `--tools read,grep,find,ls`. |
-| `--approve` | Trust project-local `.pi` resources for this run. The default passes `--no-approve`. |
+| `--allow-write` | Explicit opt-in for authorized edits and shell access. Conflicts with read-only requests and lanes. |
 | `--timeout <dur>` | Relay watchdog (default: `30m`; h/m/s strings). Pi has no timeout flag. |
 | `--out-dir <dir>` | A new, nonexistent artifact directory whose parent exists (default: a fresh private directory under the system temp dir). Existing directories are refused. |
 | `-h`, `--help` | Print the relay's header help. |
@@ -41,9 +41,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 `--session` and `--resume-last` are mutually exclusive. The child cwd pins the workspace; pi has
 no add-dir flag and no sandbox, so reachability is simply the filesystem.
 
-Remember: pi has no permission modes. A run without `--read-only` can write and execute anything
-the user account can. `--read-only` removes write/edit/bash from Pi's callable tool surface, but
-installed extension code still runs with the user's host permissions.
+The default is read-only. Use an isolated environment even with limited tools. The AAS delegate-setup package lacks a lane resolver, so omit `--lane` unless installed and reviewed separately. Verify the provider, model, session ID and spending limit before dispatch.
 
 ## Artifacts and result fields
 
@@ -95,7 +93,7 @@ A pre-run usage error exits 2 and writes no result. A missing `pi` exits 127 and
   authenticate, and re-dispatch.
 - **`status: "failed"`:** read `stderrTail`, `stderrPath`, and the tail of `events.jsonl`. Common
   causes: an unknown `--model` (`Model "<x>" not found`), an expired login, or a provider error.
-  A final assistant event with `stopReason: "error"` or `"aborted"` is failed even if Pi exits zero.
+  A zero exit requires a final assistant event with `stopReason: "stop"` and no error. Check outcomes separately.
 - **`status: "failed"` with an `error` mentioning `version preflight`:** the bounded `pi --version`
   probe failed or hung, so pi was never dispatched. Check the install (`pi --version` yourself).
 - **`status: "aborted"`:** the relay itself was killed (its parent's timeout, a stopped task, a
@@ -128,19 +126,19 @@ work, preserve the tree rather than replaying the log.
 
 The launch is equivalent to:
 
-```bash
+```text
 cat brief.txt | pi --mode json [--provider <name>] [--model <pattern>] \
-  [--session <id> | --continue] [--approve | --no-approve] [--tools read,grep,find,ls]
+  [--session <id> | --continue] --no-approve --no-extensions --no-mcp \
+  --no-skills --no-context-files --no-prompt-templates [--tools read,grep,find,ls]
 ```
 
 The brief rides stdin, so it is not visible in the host process list and no argv size cap
 applies. On native Windows `pi` is a `.cmd` shim, so the relay launches it with `shell:true`;
 only the token-validated `--provider`/`--model`/`--session` values ever ride argv. Before dispatch the relay
 runs a bounded `pi --version` preflight (10s cap) so a hung or crashing CLI fails fast and
-explicitly instead of hanging the run. The relay passes `--no-approve` by default, so project
-`.pi` settings, extensions, and skills stay untrusted; `--approve` opts in for a trusted repository.
+explicitly instead of hanging the run. The relay always passes `--no-approve` and disables MCP and extensions. Check your [Pi CLI version and tool restrictions](https://github.com/earendil-works/pi/blob/4df9a1d28cd78964be661cc884185f870082bec8/packages/coding-agent/src/cli/args.ts#L371-L393).
 
 ## The commit boundary
 
 The relay never commits. Pi edits the working tree; the orchestrator reviews, re-runs the gates,
-and commits. See [review-and-land.md](review-and-land.md).
+and commits only when authorized. See [review-and-land.md](review-and-land.md).

@@ -4,17 +4,9 @@
 
 The Files API uploads files for use in Messages API requests. Reference files via `file_id` in content blocks, avoiding re-uploads across multiple API calls.
 
-**Beta:** Pass `betas=["files-api-2025-04-14"]` in your API calls (the SDK sets the required header automatically).
+These examples target the [generally available Files API](https://platform.claude.com/docs/en/build-with-claude/files) and python SDK 1.2.0. Older beta headers change response shapes and pagination. Migrate the SDK and request shape together.
 
-## Key Facts
-
-- Maximum file size: 500 MB
-- Total storage: 100 GB per organization
-- Files persist until deleted
-- File operations (upload, list, delete) are free; content used in messages is billed as input tokens
-- Not available on Amazon Bedrock or Google Vertex AI
-
----
+Confirm file ownership, destination and retention before transfer. Use a reviewed, size-limited local fixture. Record upload IDs privately for cleanup, including interrupted requests. Files persist until deletion or configured expiry. Check current upload and billing limits in your workspace. Use an overall byte, time and file-count budget across downloads.
 
 ## Upload a File
 
@@ -23,10 +15,9 @@ import anthropic
 
 client = anthropic.Anthropic()
 
-uploaded = client.beta.files.upload(
-    file=("report.pdf", open("report.pdf", "rb"), "application/pdf"),
-)
-print(f"File ID: {uploaded.id}")
+with open("report.pdf", "rb") as source:
+    uploaded = client.files.upload(file=("report.pdf", source, "application/pdf"))
+record_private_upload(uploaded.id)
 print(f"Size: {uploaded.size_bytes} bytes")
 ```
 
@@ -37,7 +28,7 @@ print(f"Size: {uploaded.size_bytes} bytes")
 ### PDF / Text Document
 
 ```python
-response = client.beta.messages.create(
+response = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=1024,
     messages=[{
@@ -52,19 +43,19 @@ response = client.beta.messages.create(
             }
         ]
     }],
-    betas=["files-api-2025-04-14"],
 )
-print("".join(b.text for b in response.content if b.type == "text"))
+if response.stop_reason != "end_turn":
+    raise RuntimeError("Incomplete document response")
+summary = "".join(b.text for b in response.content if b.type == "text")
 ```
 
 ### Image
 
 ```python
-image_file = client.beta.files.upload(
-    file=("photo.png", open("photo.png", "rb"), "image/png"),
-)
+with open("photo.png", "rb") as source:
+    image_file = client.files.upload(file=("photo.png", source, "image/png"))
 
-response = client.beta.messages.create(
+response = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=1024,
     messages=[{
@@ -77,7 +68,6 @@ response = client.beta.messages.create(
             }
         ]
     }],
-    betas=["files-api-2025-04-14"],
 )
 ```
 
@@ -88,23 +78,22 @@ response = client.beta.messages.create(
 ### List Files
 
 ```python
-files = client.beta.files.list()
+files = client.files.list(ids=[uploaded.id])
 for f in files.data:
-    print(f"{f.id}: {f.filename} ({f.size_bytes} bytes)")
+    print(f"Size: {f.size_bytes} bytes")
 ```
 
 ### Get File Metadata
 
 ```python
-file_info = client.beta.files.retrieve_metadata("file_011CNha8iCJcU1wXNR6q4V8w")
-print(f"Filename: {file_info.filename}")
-print(f"MIME type: {file_info.mime_type}")
+file_info = client.files.retrieve_metadata(uploaded.id)
 ```
 
 ### Delete a File
 
 ```python
-client.beta.files.delete("file_011CNha8iCJcU1wXNR6q4V8w")
+if retention_plan.requires_deletion(uploaded.id):
+    client.files.delete(uploaded.id)
 ```
 
 ### Download a File
@@ -112,15 +101,36 @@ client.beta.files.delete("file_011CNha8iCJcU1wXNR6q4V8w")
 Only files created by the code execution tool or skills can be downloaded (not user-uploaded files).
 
 ```python
-file_content = client.beta.files.download("file_011CNha8iCJcU1wXNR6q4V8w")
-file_content.write_to_file("output.txt")
+from pathlib import Path
+import tempfile
+
+def save_generated_text(client, file_id, approved_ids):
+    if file_id not in approved_ids:
+        raise PermissionError("Unapproved output")
+    meta = client.files.retrieve_metadata(file_id)
+    if (meta.downloadable is not True or meta.mime_type != "text/plain"
+            or not 0 <= meta.size_bytes <= 16 * 1024 * 1024):
+        raise ValueError("Unexpected output metadata")
+    data = bytearray()
+    with client.files.with_streaming_response.download(file_id) as download:
+        for chunk in download.iter_bytes(chunk_size=65536):
+            if len(data) + len(chunk) > meta.size_bytes:
+                raise ValueError("Download exceeded declared length")
+            data.extend(chunk)
+    if len(data) != meta.size_bytes or b"\x00" in data:
+        raise ValueError("Incomplete or binary output")
+    data.decode("utf-8", errors="strict")
+    target = Path(tempfile.mkdtemp(prefix="claude-output-")) / "output.txt"
+    with target.open("xb") as handle:
+        handle.write(data)
+    return target
 ```
 
 ---
 
 ## Full End-to-End Example
 
-Upload a document once, ask multiple questions about it:
+Upload a synthetic document once under a delete-after-use policy. The application supplies a private upload ledger and an escaped display function. Report any cleanup failure and reconcile the existing upload before retrying.
 
 ```python
 import anthropic
@@ -128,40 +138,40 @@ import anthropic
 client = anthropic.Anthropic()
 
 # 1. Upload once
-uploaded = client.beta.files.upload(
-    file=("contract.pdf", open("contract.pdf", "rb"), "application/pdf"),
-)
-print(f"Uploaded: {uploaded.id}")
+with open("contract.pdf", "rb") as source:
+    uploaded = client.files.upload(file=("contract.pdf", source, "application/pdf"))
+try:
+    record_private_upload(uploaded.id)
 
-# 2. Ask multiple questions using the same file_id
-questions = [
-    "What are the key terms and conditions?",
-    "What is the termination clause?",
-    "Summarize the payment schedule.",
-]
+    # 2. Ask multiple questions using the same file_id
+    questions = [
+        "What are the key terms and conditions?",
+        "What is the termination clause?",
+        "Summarize the payment schedule.",
+    ]
 
-for question in questions:
-    response = client.beta.messages.create(
-        model="claude-opus-5-5",
-        max_tokens=1024,
-        messages=[{
-            "role": "user",
-            "content": [
-                {"type": "text", "text": question},
-                {
-                    "type": "document",
-                    "source": {"type": "file", "file_id": uploaded.id}
-                }
-            ]
-        }],
-        betas=["files-api-2025-04-14"],
-    )
-    print(f"\nQ: {question}")
-    text = "".join(b.text for b in response.content if b.type == "text")
-    print(f"A: {text[:200]}")
+    for question in questions:
+        response = client.messages.create(
+            model="claude-opus-5-5",
+            max_tokens=1024,
+            messages=[{
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": question},
+                    {
+                        "type": "document",
+                        "source": {"type": "file", "file_id": uploaded.id}
+                    }
+                ]
+            }],
+        )
+        if response.stop_reason != "end_turn":
+            raise RuntimeError("Incomplete document response")
+        text = "".join(b.text for b in response.content if b.type == "text")
+        display_private_result(text)
 
-# 3. Clean up when done
-client.beta.files.delete(uploaded.id)
+finally:
+    client.files.delete(uploaded.id)
 ```
 
-Uploads/listing/deletion require authorized file scope. Close local handles with context managers, retain IDs privately, paginate listings when needed, and delete only files owned by this workflow under the agreed retention plan. Downloads must be bounded, type-checked, saved exclusively into a new private directory and never executed automatically. Limits/platform coverage above are historical examples requiring current verification.
+Uploads/listing/deletion require authorized file scope. Close local handles with context managers, retain IDs privately, paginate listings when needed, and delete only files owned by this workflow under the agreed retention plan. Downloads must be bounded, type-checked, saved exclusively into a new private directory and never executed automatically. Check current platform coverage before use.

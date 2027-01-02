@@ -17,7 +17,7 @@ license_attribution: "Adapted for AAS from alirezarezvani/claude-skills (product
 
 Generate high-converting landing pages from a product description. Output complete Next.js/React components with multiple section variants, proven copy frameworks, SEO optimization, and performance-first patterns. Not lorem ipsum — actual copy that converts.
 
-**Target:** LCP < 1s · CLS < 0.1 · INP < 200ms
+**Stretch goal:** LCP < 1s · CLS < 0.1 · INP < 200ms
 **Output:** TSX components + Tailwind styles + SEO meta + copy variants
 
 ## When to Use
@@ -27,7 +27,17 @@ Generate high-converting landing pages from a product description. Output comple
 
 ## Evidence and implementation limits
 
-No conversion outcome is guaranteed. Framework examples use fictional numbers/customer claims; publish only substantiated metrics, authorized logos/testimonials, actual guarantees and verified pricing. The referenced brand analyzer/UI-system/teardown paths are not bundled; use available reviewed tools or manual analysis. The scaffold is a partial starting point: it does not implement all hero variants, FAQ schema, billing toggles, integrations or a measured performance audit. Verify imports (Button/Image/Accordion/Check), accessibility, routing and actual build/render behavior. Never claim Core Web Vitals passed from source inspection alone.
+No conversion outcome is guaranteed. Framework examples use fictional numbers/customer claims; publish only substantiated metrics, authorized logos/testimonials, actual guarantees and verified pricing. Use manual analysis or a separately reviewed tool. The scaffold is a partial starting point: it does not implement all hero variants, FAQ schema, billing toggles, integrations or a measured performance audit. Verify imports (Button/Image/Accordion/Check), accessibility, routing and actual build/render behavior. Never claim Core Web Vitals passed from source inspection alone.
+
+## Local scaffold
+
+The optional `scripts/landing_page_scaffolder.py` accepts an approved, public-safe UTF-8 `.json` file up to 1 MiB under the working directory. Use a regular file without links and match the output extension to the format. Review every destination, price and claim. Use a fresh output path and inspect locally before publishing. The JSON format echoes the full input. Keep credentials and private customer data out of every format.
+
+```json
+{"brand":"Example","hero":{"headline":"Organize projects","primary_cta":{"text":"View plans","url":"/plans"}},"pricing":{"plans":[{"name":"Team","price":null}]}}
+```
+
+With the above in `page.json`, a local example is `python3 scripts/landing_page_scaffolder.py page.json --format tsx --output LandingPage.tsx` from the skill folder. A supplied price is a monthly USD amount in this scaffold. A null or omitted price displays as Custom. Adapt currency and terms before use.
 
 ## Core Capabilities
 
@@ -47,16 +57,17 @@ No conversion outcome is guaranteed. Framework examples use fictional numbers/cu
 Follow these steps in order for every landing page request:
 
 1. **Gather inputs** — collect product name, tagline, audience, pain point, key benefit, pricing tiers, design style, and copy framework using the trigger format below. Ask only for missing fields.
-2. **Analyze brand voice** (recommended) — if the user has existing brand content (website copy, blog posts, marketing materials), run it through `marketing-skill/content-production/scripts/brand_voice_analyzer.py` to get a voice profile (formality, tone, perspective). Use the profile to inform design style and copy framework selection:
+2. **Analyze brand voice** (recommended) — if the user has existing brand content (website copy, blog posts, marketing materials), review its formality, tone and perspective using only approved material. Use the profile to inform design style and copy framework selection:
    - formal + professional → **enterprise** style, **AIDA** framework
    - casual + friendly → **bold-startup** style, **BAB** framework
    - professional + authoritative → **dark-saas** style, **PAS** framework
    - casual + conversational → **clean-minimal** style, **BAB** framework
 3. **Select design style** — map the user's choice (or infer from brand voice analysis) to one of the four Tailwind class sets in the Design Style Reference.
 4. **Apply copy framework** — write all headline and body copy using the chosen framework (PAS / AIDA / BAB) before generating components. Match the voice profile's formality and tone throughout.
-5. **Generate sections in order** — Hero → Features → Pricing → FAQ → Testimonials → CTA → Footer. Skip sections not relevant to the product.
-6. **Validate against SEO checklist** — run through every item in the SEO Checklist before outputting final code. Fix any gaps inline.
-7. **Output final components** — deliver complete, copy-paste-ready TSX files with all Tailwind classes, SEO meta, and structured data included.
+5. **Social proof and guarantees come from the user.** Testimonials, customer names, logos, user counts, ratings, stats and guarantees or trial terms must come from the inputs. If none were given, leave a clearly marked placeholder (e.g. `[TESTIMONIAL: add a real customer quote]`) or skip the section; never write them yourself.
+6. **Generate sections in order** — Hero → Features → Pricing → FAQ → Testimonials → CTA → Footer. Skip sections not relevant to the product.
+7. **Validate against SEO checklist** — run through every item in the SEO Checklist before outputting final code. Fix any gaps inline.
+8. **Output final components** — deliver complete, copy-paste-ready TSX files with all Tailwind classes, SEO meta, and structured data included.
 
 ---
 
@@ -79,9 +90,9 @@ Copy framework: PAS | AIDA | BAB
 
 | Style | Background | Accent | Cards | CTA Button |
 |---|---|---|---|---|
-| **Dark SaaS** | `bg-gray-950 text-white` | `violet-500/400` | `bg-gray-900 border border-gray-800` | `bg-violet-600 hover:bg-violet-500` |
+| **Dark SaaS** | `bg-gray-950 text-white` | `violet-500/400` | `bg-gray-900 border border-gray-800` | `bg-violet-700 hover:bg-violet-800` |
 | **Clean Minimal** | `bg-white text-gray-900` | `blue-600` | `bg-gray-50 border border-gray-200 rounded-2xl` | `bg-blue-600 hover:bg-blue-700` |
-| **Bold Startup** | `bg-white text-gray-900` | `orange-500` | `shadow-xl rounded-3xl` | `bg-orange-500 hover:bg-orange-600 text-white` |
+| **Bold Startup** | `bg-white text-gray-900` | `orange-500` | `shadow-xl rounded-3xl` | `bg-orange-700 hover:bg-orange-800 text-white` |
 | **Enterprise** | `bg-slate-50 text-slate-900` | `slate-700` | `bg-white border border-slate-200 shadow-sm` | `bg-slate-900 hover:bg-slate-800 text-white` |
 
 > **Bold Startup** headings: add `font-black tracking-tight` to all `<h1>`/`<h2>` elements.
@@ -130,14 +141,14 @@ export function HeroCentered() {
           Zero config. Instant rollbacks. Real-time monitoring.
         </p>
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          <Button size="lg" className="bg-violet-600 text-white hover:bg-violet-500 px-8">
+          <Button size="lg" className="bg-violet-700 text-white hover:bg-violet-800 px-8">
             Start free trial
           </Button>
           <Button size="lg" variant="outline" className="border-gray-700 text-gray-300">
             See how it works →
           </Button>
         </div>
-        <p className="mt-4 text-sm text-gray-500">No credit card required · 14-day free trial</p>
+        <p className="mt-4 text-sm text-gray-300">No credit card required · 14-day free trial</p>
       </div>
     </section>
   )
@@ -158,7 +169,7 @@ Map over a `plans` array with `{ name, price, description, features[], cta, high
 
 ### FAQ with Schema Markup
 
-Inject `FAQPage` JSON-LD via `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />` inside the section. Map FAQs with `{ q, a }` into shadcn `<Accordion>` with `type="single" collapsible`. Container: `max-w-3xl`.
+If a consumer requires this vocabulary, match visible questions and answers. [Google retired FAQ rich results](https://developers.google.com/search/updates). Inject `FAQPage` JSON-LD via `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />` inside the section. Map FAQs with `{ q, a }` into shadcn `<Accordion>` with `type="single" collapsible`. Container: `max-w-3xl`.
 
 ### Testimonials, CTA, Footer
 
@@ -182,7 +193,7 @@ Inject `FAQPage` JSON-LD via `<script type="application/ld+json" dangerouslySetI
 - [ ] Mobile viewport meta tag present
 - [ ] Internal linking to pricing and docs
 
-> **Validation step:** Before outputting final code, verify every checklist item above is satisfied. Fix any gaps inline — do not skip items.
+> **Validation step:** Before outputting final code, check applicable items, correct gaps and report missing measurements or dependencies explicitly.
 
 ---
 
@@ -190,9 +201,9 @@ Inject `FAQPage` JSON-LD via `<script type="application/ld+json" dangerouslySetI
 
 | Metric | Target | Technique |
 |---|---|---|
-| LCP | < 1s | Preload hero image, use `priority` on Next/Image |
+| LCP | < 1s | [Preload](https://nextjs.org/docs/app/api-reference/components/image) a known LCP image when beneficial in Next.js 16+ |
 | CLS | < 0.1 | Set explicit width/height on all images |
-| INP | < 200ms | Defer non-critical JS, use `loading="lazy"` |
+| INP | < 200ms | Break up long tasks and defer non-critical JS |
 | TTFB | < 200ms | Use ISR or static generation for landing pages |
 | Bundle | < 100KB JS | Audit with `@next/bundle-analyzer` |
 
@@ -200,7 +211,7 @@ Inject `FAQPage` JSON-LD via `<script type="application/ld+json" dangerouslySetI
 
 ## Common Pitfalls
 
-- Hero image not preloaded — add `priority` prop to first `<Image>`
+- Lazy-loaded LCP image — load it eagerly, then measure
 - Missing mobile breakpoints — always design mobile-first with `sm:` prefixes
 - CTA copy too vague — "Get started" beats "Learn more"; "Start free trial" beats "Sign up"
 - Pricing page missing trust signals — add money-back guarantee and testimonials near CTA
@@ -210,9 +221,9 @@ Inject `FAQPage` JSON-LD via `<script type="application/ld+json" dangerouslySetI
 
 ## Related Skills
 
-- **Brand Voice Analyzer** (`marketing-skill/content-production/scripts/brand_voice_analyzer.py`) — Run before generation to establish voice profile and ensure copy consistency
-- **UI Design System** (`product-team/ui-design-system/`) — Generate design tokens from brand color before building the page
-- **Competitive Teardown** (`product-team/competitive-teardown/`) — Competitive positioning informs landing page messaging and differentiation
+- **content-creator** — Optional voice and copy analysis
+- **ui-design** — Generate design tokens from brand color before building the page
+- **competitor-alternatives** — Competitive positioning informs landing page messaging and differentiation
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

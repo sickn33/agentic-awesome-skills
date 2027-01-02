@@ -52,8 +52,9 @@ export const CaretFollow: React.FC<{
   const fs = size ?? Math.round(Math.min(height * 0.52, width * 0.29));
   const style = { fontFamily: font, fontWeight: weight, fontSize: fs, letterSpacing: '-0.02em', lineHeight: 1.1 } as const;
   const L = useTextLayout(text, style);
-  if (!L.ready || frame < at || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!L.ready || !text.trim() || frame < at || (leaveAt !== undefined && frame >= leaveAt)) return null;
   const typeAt = at + blinks * 16;
+  if (!Number.isFinite(typeAt) || frame - typeAt > 7200) throw new RangeError("Invalid typing interval");
   const times = typingTimes(text, typeAt, fps, cps, seed);
   const nAt = (f: number) => times.filter((t) => f >= t).length;
   const caretAt = (f: number) => {
@@ -79,7 +80,7 @@ export const CaretFollow: React.FC<{
   const smear = caretAt(frame) > fill * width ? Math.min(24, speed * 0.06) : 0;
   const n = nAt(frame);
   const words = text.split(' ');
-  const accentChar = accentFrom === undefined ? Infinity : words.slice(0, accentFrom).join(' ').length + (accentFrom > 0 ? 1 : 0);
+  const accentChar = accentFrom === undefined ? Infinity : Array.from(words.slice(0, accentFrom).join(' ')).length + (accentFrom > 0 ? 1 : 0);
   const caretX = caretAt(frame);
   const caretOn = frame < typeAt ? (frame - at) % 16 < 10 : true;
   const top = (y ?? height / 2) - L.height / 2;
@@ -89,8 +90,8 @@ export const CaretFollow: React.FC<{
       <SmearFilter id={id} x={smear} />
       <div style={{ position: 'absolute', left: 0, top: 0, transform: `translate(${left}px, ${top}px)`, filter: smear > 0.4 ? `url(#${id})` : undefined }}>
         <span style={{ ...style, position: 'absolute', left: 0, top: 0, whiteSpace: 'pre', color }}>
-          {text.slice(0, Math.min(n, accentChar))}
-          {n > accentChar && <span style={{ color: accent }}>{text.slice(accentChar, n)}</span>}
+          {Array.from(text).slice(0, Math.min(n, accentChar)).join('')}
+          {n > accentChar && <span style={{ color: accent }}>{Array.from(text).slice(accentChar, n).join('')}</span>}
         </span>
         {caretOn && <div style={{ position: 'absolute', left: caretX + fs * 0.06, top: g.baseline - fs * 0.78, width: Math.max(3, fs * 0.05), height: fs * 0.92, background: caretColor ?? color }} />}
       </div>

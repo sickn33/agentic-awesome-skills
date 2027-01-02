@@ -1,6 +1,6 @@
 # propose: receipts
 
-Each heading is a rule from `SKILL.md`, with the case that taught it.
+These historical cases explain the original author’s preferences. They do not authorize any action or override the current proposal workflow.
 
 ## When the product implements a published method, write its steps before the use cases.
 

@@ -7,24 +7,22 @@
 ## Installation
 
 ```bash
-go get github.com/anthropics/anthropic-sdk-go
+go get github.com/anthropics/anthropic-sdk-go/v2@v2.27.0
 ```
+
+These excerpts share one client. Use the reviewed SDK v2.27.0 and set an application deadline on the request context. Imports for the standard library are shown in the tool example.
 
 ## Client Initialization
 
 ```go
 import (
-    "github.com/anthropics/anthropic-sdk-go"
-    "github.com/anthropics/anthropic-sdk-go/option"
+    "github.com/anthropics/anthropic-sdk-go/v2"
 )
 
 // Default (uses ANTHROPIC_API_KEY env var)
 client := anthropic.NewClient()
-
-// Explicit API key
-client := anthropic.NewClient(
-    option.WithAPIKey("your-api-key"),
-)
+ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+defer cancel()
 ```
 
 ---
@@ -32,7 +30,7 @@ client := anthropic.NewClient(
 ## Basic Message Request
 
 ```go
-response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
+response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
     Model:     anthropic.ModelClaudeOpus4_6,
     MaxTokens: 1024,
     Messages: []anthropic.MessageParam{
@@ -40,9 +38,12 @@ response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
     },
 })
 if err != nil {
-    log.Fatal(err)
+    log.Fatal("Request or setup failed")
 }
-fmt.Println(response.Content[0].Text)
+if response.StopReason != "end_turn" { log.Fatal("Incomplete response") }
+for _, block := range response.Content {
+    if block.Type == "text" { fmt.Print(block.Text) }
+}
 ```
 
 ---
@@ -50,7 +51,7 @@ fmt.Println(response.Content[0].Text)
 ## Streaming
 
 ```go
-stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
+stream := client.Messages.NewStreaming(ctx, anthropic.MessageNewParams{
     Model:     anthropic.ModelClaudeOpus4_6,
     MaxTokens: 1024,
     Messages: []anthropic.MessageParam{
@@ -69,7 +70,7 @@ for stream.Next() {
     }
 }
 if err := stream.Err(); err != nil {
-    log.Fatal(err)
+    log.Fatal("Request or setup failed")
 }
 ```
 
@@ -86,9 +87,10 @@ import (
     "context"
     "fmt"
     "log"
+    "time"
 
-    "github.com/anthropics/anthropic-sdk-go"
-    "github.com/anthropics/anthropic-sdk-go/toolrunner"
+    "github.com/anthropics/anthropic-sdk-go/v2"
+    "github.com/anthropics/anthropic-sdk-go/v2/toolrunner"
 )
 
 // Define tool input with jsonschema tags for automatic schema generation
@@ -109,7 +111,7 @@ weatherTool, err := toolrunner.NewBetaToolFromJSONSchema(
     },
 )
 if err != nil {
-    log.Fatal(err)
+    log.Fatal("Request or setup failed")
 }
 
 // Create a tool runner that handles the conversation loop automatically
@@ -128,11 +130,14 @@ runner := client.Beta.Messages.NewToolRunner(
 )
 
 // Run until Claude produces a final response
-message, err := runner.RunToCompletion(context.Background())
+message, err := runner.RunToCompletion(ctx)
 if err != nil {
-    log.Fatal(err)
+    log.Fatal("Request or setup failed")
 }
-fmt.Println(message.Content[0].Text)
+if message.StopReason != "end_turn" { log.Fatal("Incomplete response") }
+for _, block := range message.Content {
+    if block.Type == "text" { fmt.Print(block.Text) }
+}
 ```
 
 **Key features of the Go tool runner:**

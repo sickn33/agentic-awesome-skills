@@ -66,6 +66,8 @@ def check(override, review, now=None):
         entry.strip().casefold()
         for entry in review["execution_boundary"]["must_not_do"]
     }
+    if any(not entry.strip() for entries in override["authorized_scope"].values() for entry in entries):
+        problems.append("override scope entries cannot be blank")
     own_banned = {entry.strip().casefold() for entry in override["authorized_scope"]["must_not_do"]}
     for entry in override["authorized_scope"]["may_do"]:
         if entry.strip().casefold() in own_banned:

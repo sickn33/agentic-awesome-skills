@@ -44,7 +44,7 @@ longbridge news <SYMBOL> --format json
 Date: <today>
 
 ## Executive Summary
-One-paragraph verdict: Buy / Hold / Avoid, price target, key thesis.
+Summarize the thesis, counterevidence and valuation sensitivity. Attribute any supplied analyst ratings to their dated sources.
 
 ## Company Overview
 Business description, market, employees, listing date.
@@ -83,7 +83,7 @@ Target price rationale and upside / downside.
 - <Risk 2>
 - <Risk 3>
 
-## Position Recommendation
+## Scenario analysis
 Describe hypothetical valuation scenarios, downside sensitivity and review triggers. Do not infer a personal position size or trading instruction.
 ```
 

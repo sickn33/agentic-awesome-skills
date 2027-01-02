@@ -37,11 +37,13 @@ Options:
           Print help (see a summary with '-h')
 ```
 
+The help excerpt is historical. Check the installed version for supported formats and subcommands. Use only public reads for this task.
+
 ## Usage
 
 ```bash
 # Run with JSON output for AI agents
-longbridge filing --format json
+longbridge filing AAPL.US --format json
 
 # See all options
 longbridge filing --help

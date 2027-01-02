@@ -1,10 +1,12 @@
 # Tier 3 — stargazed-data-driven
 
+AAS adjustment: pass the card’s local frame into its count-up. The September scores predate this change.
+
 ## What it tests
 
 A purpose-built data-driven fixture that exercises the realistic shape of a
 production Remotion composition without using the runtime adapter from
-PR #214. If a translation passes T3, the skill correctly handles:
+PR #214. The fixture exercises the following patterns. Check timing independently of the aggregate score.
 
 - A `<Composition>` with a `z.object` schema and typed `defaultProps`
 - Custom React subcomponents reused with different props across scenes
@@ -31,7 +33,7 @@ Stargazed (10 s @ 30 fps, 1280×720)
 
 Each `StatCard` is a custom subcomponent that internally uses `AnimatedNumber`
 to count from 0 to the target. `AnimatedNumber` itself derives the displayed
-value from `useCurrentFrame()` + a manual `1 - (1 - t)^3` ease.
+value from `useCurrentFrame() - delayInFrames` passed by its parent and a manual `1 - (1 - t)^3` ease.
 
 ## The lossy parts (and why threshold = 0.90)
 
@@ -53,9 +55,8 @@ value from `useCurrentFrame()` + a manual `1 - (1 - t)^3` ease.
    produces minor anti-aliasing differences between renderers. Affects the
    stat card numbers (large weight 800) most.
 
-A mean SSIM below 0.90 in T3 indicates a _structural_ mismatch (wrong scene
-durations, wrong stagger timing, missing prop wiring), not approximation
-drift. That's the failure signal we care about. The September 18 measurement
+For a mean SSIM below 0.90, investigate scene durations, stagger timing,
+prop wiring and renderer drift. That's the failure signal we care about. The September 18 measurement
 against Remotion @ 4.0 with PNG/BT.709 output was 0.953 for the quartic
 translation; it does not measure the corrected cubic count-up.
 
@@ -66,7 +67,7 @@ translation; it does not measure the corrected cubic count-up.
 | `<Composition schema={z.object({...})} defaultProps={...} />`               | data-\* attributes on root `#stage` div                                               |
 | nested array prop (`stats[]`)                                               | repeated HTML markup with per-instance `data-*` attrs                                 |
 | custom React subcomponent                                                   | inline repeated HTML using the component's prop interface as the template             |
-| `<AnimatedNumber from={0} to={value} dur={45} />` (cubic ease-out count-up) | tween on `{ v: 0 }` object with `onUpdate` rewriting `textContent`, ease `power2.out` |
+| `<AnimatedNumber frame={local} from={0} to={value} durationInFrames={45} />` (cubic ease-out count-up) | tween on `{ v: 0 }` object with `onUpdate` rewriting `textContent`, ease `power2.out` |
 | `spring({damping:12, stiffness:100})`                                       | `back.out(1.4)` over ~0.7 s                                                           |
 | `spring({damping:14, stiffness:90})`                                        | `back.out(1.2)` over ~0.7 s                                                           |
 | `delayInFrames={i * 12}` (per-instance)                                     | GSAP timeline offset `(i * 0.4)` s                                                    |
@@ -74,13 +75,11 @@ translation; it does not measure the corrected cubic count-up.
 
 ## How to render and evaluate
 
+AAS replay instructions: use a fresh, private disposable copy of the complete skill.
+Review the local tools, scripts, network access and assets first. Follow the
+prerequisites in `references/eval.md`, including the `HF_CLI` setting and
+preinstalled Remotion dependencies. From `assets/test-corpus/` run:
+
 ```bash
-# Render Remotion baseline (no setup.sh — no binary assets in this fixture)
-cd remotion-src && npm install && npm run render
-
-# Render HyperFrames translation
-cd ../hf-src && npx hyperframes render --output ../hf.mp4
-
-# Compare
-npx hyperframes diff ../remotion-src/out/baseline.mp4 ../hf.mp4 --out ../diff
+bash run.sh tier-3-data-driven
 ```

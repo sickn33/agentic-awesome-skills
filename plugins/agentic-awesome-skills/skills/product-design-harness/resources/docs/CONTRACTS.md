@@ -74,10 +74,16 @@ through schemas/human-decision.schema.json. Overriding a `verify` or
 contract: schemas/verdict-override.schema.json, checked by
 `scripts/check_override.py` against the review it overrides. An override
 never modifies the review-result - the verdict stays on record. It must name
-one accountable owner, restate the weakest flow, grant an explicit scope
+one accountable owner, restate the weakest flow, describe an independently authorized scope
 that cannot repeat the review's must_not_do, and carry an expiry and
 tripwires. Active overrides are tracked in templates/override-ledger.md; an
-unlogged override does not exist.
+unlogged override does not exist. The record grants no permission.
+
+Copy the approval gates from human_judgment_boundary to human_approval_gates
+exactly and in order. Each gate ID must be unique and each high-risk action must
+reference a complete matching gate, including the owner and condition.
+For verify, execution_boundary.may_do contains only the exact proof_step.
+Keep all scope entries nonblank. Check the actual meaning separately.
 
 ## Reviewer Contract
 

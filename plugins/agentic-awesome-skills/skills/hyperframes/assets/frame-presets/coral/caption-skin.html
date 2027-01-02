@@ -1,4 +1,7 @@
 <!--
+  AAS adaptation. Reference only. Verify local dependencies and recheck contrast
+  with project colours. Encode caption data as JSON and escape literal less-than
+  characters as \u003c before including it inside a script element.
   Coral — caption skin (preset-local source).
 
   This is the preset's own lower-third karaoke caption look: a caption skin to read or
@@ -26,7 +29,7 @@
   words settle to solid ink, fill cleared. Brand/key terms carry a coral hairline
   underline (the counter inflection).
 -->
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" integrity="sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2" crossorigin="anonymous"></script>
 
 <!-- the project's :root tokens go here -->
 <style data-brand-tokens></style>
@@ -91,7 +94,7 @@
   .caption-word {
     display: inline-block;
     padding: 0 0.12em;
-    color: color-mix(in srgb, var(--cap-ink, #1a1a1a) 40%, var(--cap-canvas, #f5f0e8));
+    color: color-mix(in srgb, var(--cap-ink, #1a1a1a) 84%, var(--cap-canvas, #f5f0e8));
   }
   /* current word — THE coral-fire flat block (box-shadow spread = a hard square block
      w/o layout shift; no blur, no radius), ink reading on top */
@@ -109,14 +112,14 @@
 
   /* optional per-word accents (dormant until a word-classer tags them) */
   /* brand / key term — a coral hairline underline (coral's only display inflection) */
-  .caption-word.cap-brand {
+  .caption-word.cap-brand:not(.is-active) {
     text-decoration: underline;
     text-decoration-thickness: 0.06em;
     text-decoration-color: var(--cap-accent, #e85d5d);
     text-underline-offset: 0.12em;
   }
   /* numerals / data — Inter body voice, slightly recessed */
-  .caption-word.cap-num {
+  .caption-word.cap-num:not(.is-active) {
     font-family: var(--font-body, "Inter"), ui-sans-serif, sans-serif;
     color: color-mix(in srgb, var(--cap-ink, #1a1a1a) 72%, var(--cap-canvas, #f5f0e8));
   }
@@ -191,8 +194,10 @@
       var next = GROUPS[g + 1];
       var isLast = g === GROUPS.length - 1;
       var start = Math.max(0, Number(group.start));
-      var end = isLast ? DURATION : Math.min(Number(next.start), Number(group.end) + 0.3);
-      if (end <= start) end = start + 0.01;
+      var end = Math.min(DURATION, isLast ? DURATION : Number(next.start), Number(group.end) + 0.3);
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+        throw new Error("Check caption group timing and order.");
+      }
 
       // group on/off — exactly one group visible at a time
       tl.set(groupEl, { opacity: 1 }, start);
@@ -202,7 +207,11 @@
       // engine's frame-by-frame seek; .call callbacks would NOT fire).
       words.forEach(function (w, i) {
         var el = document.getElementById("caption-word-" + g + "-" + i);
-        var at = Math.max(start, Number(w.start));
+        var at = Number(w.start);
+        if (!Number.isFinite(at) || at < start || at >= end || !Number.isFinite(Number(w.end))
+            || Number(w.end) <= at || Number(w.end) > end || (i && at < Number(words[i - 1].start))) {
+          throw new Error("Check caption word timing.");
+        }
         tl.set(el, { className: "caption-word" }, start); // upcoming (also resets on reverse-seek)
         tl.set(el, { className: "caption-word is-active" }, at); // current
         tl.fromTo(el, { scale: 0.97 }, { scale: 1, duration: 0.14, ease: "power2.out" }, at);

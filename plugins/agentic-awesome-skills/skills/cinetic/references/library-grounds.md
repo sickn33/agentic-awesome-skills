@@ -32,7 +32,7 @@ ground built from the film's own material. Never a faint gradient or a drifting 
 | [PhotoPlate](#photoplate) | idle, emphasis | 60 f | a full-bleed photograph pushing in slowly, thin white outline shapes drawing onto it, a re-grade that eases in on an event | a photograph the user gave, or a product picture, as the world: under glass interface, under words on a calm band, with outlines that frame the subject |
 | [CuttingMat](#cuttingmat) | idle | 60 f | a tabletop from above: a slate cutting mat with its grid, a strip of desk, window-blind shadows across it, tracking slowly | a collage or paper look: tiles, stickers and cards laid on a real-looking table |
 | [GhostWord](#ghostword) | idle | 30 f | a flat light ground with one giant word a few percent lighter than it, cropped by the frame and drifting sideways | the home ground of a long film whose brand word is the texture under small type |
-| [FourUp](#fourup) | loop | 120 f | the frame split into four panels, each playing its own scene on its own loop length and phase, so the four never cut together | a showreel tile or a social loop that shows a body of work at once |
+| [FourUp](#fourup) | loop | 120 f | the frame split into four panels, each playing its own scene on its own loop length and phase, with cuts offset in the default loop | a showreel tile or a social loop that shows a body of work at once |
 | [IsoFloor](#isofloor) | build | 24 f | a flat poster field ruled a shade darker that tilts from facing the lens into an isometric floor, with tiles lying on it or raised into blocks | a section of a poster-colour film where blocks, slabs and tags stand on the ground |
 
 <!-- /library:pieces -->
@@ -176,11 +176,10 @@ Caution: if the ghost can be read before the line in front, it is too strong.
 ### FourUp
 
 Four half-size panels, each a full-frame scene of yours, on its own loop length (`loops`, 90-150 f) and phase
-(`phases`), butted (`gutter` 0) or with 4 px gutters and 8 px corners. The offsets keep the four from ever cutting
-together.
+(`phases`), butted (`gutter` 0) or with 4 px gutters and 8 px corners. Over the 120-frame demo, cuts land at frames 27, 50, 72, 96 and 111. Recheck offsets over the full duration if you change the timing.
 
 ```tsx
-<FourUp loops={[96, 120, 84, 108]} phases={[0, 31, 57, 14]} panels={[<PanelA key="a" />, <PanelB key="b" />, <PanelC key="c" />, <PanelD key="d" />]} />
+<FourUp loops={[96, 120, 84, 108]} phases={[0, 48, 57, 58]} panels={[<PanelA key="a" />, <PanelB key="b" />, <PanelC key="c" />, <PanelD key="d" />]} />
 ```
 
 Caution: one panel carries the words; spread the phases so no two cuts fall within 6 f.

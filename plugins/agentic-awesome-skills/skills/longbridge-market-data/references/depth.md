@@ -17,7 +17,7 @@ Orderbook depth, broker queue (HK-only), and tick-by-tick trades.
 1. Resolve the symbol to `<CODE>.<MARKET>`.
 2. Pick the subcommand by user intent (table above). For an "overview" intent, run `depth` + `brokers` (HK-only) + `trades` and merge.
 3. **Off-hours warning**: outside trading hours, inspect timestamps and session labels rather than assuming the payload is the closing snapshot or previous-session trades — call this out explicitly when responding.
-4. Call the Longbridge CLI directly (preferred) or fall back to MCP.
+4. Use the configured read-only tool or a verified CLI equivalent.
 5. Render `depth` as a bid / ask table; describe `trades` as a reported tick-direction summary (not proof of buyer/seller intent or institutional flows) plus the latest few rows. Cite Longbridge Securities.
 
 ## CLI
@@ -37,4 +37,4 @@ Always pass `--format json` so the output is machine-parseable.
 
 ## Error handling
 
-If `longbridge` is missing, fall back to MCP. If stderr surfaces _"broker queue not supported"_ / _"non-HK"_ on a `brokers` call, explain that broker queues are HK-only and switch to `depth`. Other stderr messages (auth / invalid symbol) get relayed verbatim.
+If `longbridge` is missing, fall back to MCP. If stderr surfaces _"broker queue not supported"_ / _"non-HK"_ on a `brokers` call, explain that broker queues are HK-only and switch to `depth`. Other stderr messages (auth / invalid symbol) must be redacted before summarizing.

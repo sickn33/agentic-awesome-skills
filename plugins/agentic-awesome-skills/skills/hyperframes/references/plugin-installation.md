@@ -14,10 +14,10 @@ For a plugin installation, these rules apply in every skill and reference:
   of downloading a different release. Resolve all skill references inside this
   bundle, even if a standalone copy is also installed. Claude exposes the router
   as `/hyperframes:hyperframes`; other clients may expose `/hyperframes`.
-- Replace `hyperframes` in command examples with:
+- Use the launcher below in place of `hyperframes`. This example checks the version. Replace `--version` with the approved command and its arguments for other uses.
 
   ```bash
-  node "<PLUGIN_ROOT>/skills/hyperframes/scripts/plugin-cli.mjs" <command> <args...>
+  node "${PLUGIN_ROOT:?set the verified plugin path}/skills/hyperframes/scripts/plugin-cli.mjs" --version
   ```
 
   Run in the user's project directory, never in the plugin directory. The launcher

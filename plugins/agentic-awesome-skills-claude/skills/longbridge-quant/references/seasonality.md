@@ -38,7 +38,7 @@ JSON rows: `{time, open, high, low, close, volume}`. Parse `time` for year/month
 | Earnings season | 财报季效应 | 財報季效應 | Earnings season effect |
 | Signal          | 信号       | 訊號       | Signal                 |
 
-Output: one table per effect (Month / DOW / Holiday / Earnings), then a "Top Patterns" section with concrete entry/exit rules. Cite **Longbridge Securities** / **数据来源：长桥证券** / **數據來源：長橋證券**.
+Output: one table per effect (Month / DOW / Holiday / Earnings), then a "Top Patterns" section with sample counts, uncertainty and stability across years. Cite **Longbridge Securities** / **数据来源：长桥证券** / **數據來源：長橋證券**.
 
 ## Error handling
 
@@ -47,4 +47,4 @@ Output: one table per effect (Month / DOW / Holiday / Earnings), then a "Top Pat
 | `command not found: longbridge`  | 回退到 MCP 或提示安装 longbridge-terminal    | 回退到 MCP 或提示安裝 longbridge-terminal | Fall back to MCP or install longbridge-terminal                 |
 | `not logged in` / `unauthorized` | 请运行 `longbridge auth login`               | 請執行 `longbridge auth login`            | Run `longbridge auth login`                                     |
 | Fewer than 250 candles returned  | 数据不足以计算季节性，建议选择历史更长的标的 | 數據不足，建議選擇歷史更長的標的          | Insufficient data; choose a more liquid / longer-history symbol |
-| Other stderr                     | 直接显示原始错误                             | 直接顯示原始錯誤                          | Surface verbatim                                                |
+| Other stderr | 脱敏后概述 | 去識別後摘要 | Summarize after removing secrets and private account information. |

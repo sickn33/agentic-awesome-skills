@@ -8,6 +8,8 @@ import { main } from "./heygen-voice.mjs";
 const realFetch = globalThis.fetch;
 const savedEnv = {
   HEYGEN_ACCESS_TOKEN: process.env.HEYGEN_ACCESS_TOKEN,
+  HEYGEN_API_BASE: process.env.HEYGEN_API_BASE,
+  HYPERFRAMES_CONFIG_DIR: process.env.HYPERFRAMES_CONFIG_DIR,
   HEYGEN_API_KEY: process.env.HEYGEN_API_KEY,
 };
 let dir;
@@ -15,6 +17,8 @@ let calls;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "heygen-voice-"));
+  delete process.env.HEYGEN_API_BASE;
+  process.env.HYPERFRAMES_CONFIG_DIR = dir;
   delete process.env.HEYGEN_ACCESS_TOKEN;
   process.env.HEYGEN_API_KEY = "hg_test";
   calls = [];
@@ -45,6 +49,7 @@ async function run(argv, { sleep = async () => {}, now = () => 0 } = {}) {
   const out = [];
   const err = [];
   const code = await main(argv, {
+    root: dir,
     sleep,
     now,
     out: (s) => out.push(s),
@@ -68,7 +73,7 @@ test("clone uploads base64 audio, polls until complete, prints the voice id", as
     ],
   });
   const sleeps = [];
-  const r = await run(["clone", audioFile(), "--name", "Me"], {
+  const r = await run(["clone", "--consent", audioFile(), "--name", "Me"], {
     sleep: async (ms) => sleeps.push(ms),
   });
   assert.deepEqual(r, { code: 0, out: '{"voice_id":"vc1"}', err: "" });
@@ -90,28 +95,28 @@ test("clone sends audio/wav for a .wav file", async () => {
     "POST /voices/clone": [[200, { data: { voice_clone_id: "vc1" } }]],
     "GET /voices/vc1": [[200, { data: { status: "complete", voice_id: "vc1" } }]],
   });
-  const r = await run(["clone", audioFile("take.WAV"), "--name", "Me"]);
+  const r = await run(["clone", "--consent", audioFile("take.WAV"), "--name", "Me"]);
   assert.equal(r.code, 0);
   assert.equal(JSON.parse(calls[0].opts.body).audio.media_type, "audio/wav");
 });
 
-test("clone prints HeyGen's refusal verbatim and exits 1", async () => {
+test("clone prints HeyGen's refusal status and exits 1", async () => {
   const message =
     "Voice clone limit reached (10). Delete unused clones or contact support to increase your limit.";
   mockFetch({
     "POST /voices/clone": [[400, { error: { code: "resource_limit_reached", message } }]],
   });
-  const r = await run(["clone", audioFile(), "--name", "Me"]);
-  assert.deepEqual(r, { code: 1, out: "", err: message });
+  const r = await run(["clone", "--consent", audioFile(), "--name", "Me"]);
+  assert.deepEqual(r, { code: 1, out: "", err: "HeyGen HTTP 400" });
 });
 
-test("clone surfaces a failed clone's failure_message", async () => {
+test("clone sanitizes a failed clone's failure_message", async () => {
   mockFetch({
     "POST /voices/clone": [[200, { data: { voice_clone_id: "vc1" } }]],
     "GET /voices/vc1": [[200, { data: { status: "failed", failure_message: "Audio too noisy" } }]],
   });
-  const r = await run(["clone", audioFile(), "--name", "Me"]);
-  assert.deepEqual(r, { code: 1, out: "", err: "Audio too noisy" });
+  const r = await run(["clone", "--consent", audioFile(), "--name", "Me"]);
+  assert.deepEqual(r, { code: 1, out: "", err: "Voice clone failed" });
 });
 
 test("clone gives up after the 120 s deadline", async () => {
@@ -120,7 +125,7 @@ test("clone gives up after the 120 s deadline", async () => {
     "GET /voices/vc1": [[200, { data: { status: "processing" } }]],
   });
   let clock = 0;
-  const r = await run(["clone", audioFile(), "--name", "Me"], {
+  const r = await run(["clone", "--consent", audioFile(), "--name", "Me"], {
     now: () => clock,
     sleep: async (ms) => {
       clock += ms;
@@ -132,21 +137,21 @@ test("clone gives up after the 120 s deadline", async () => {
 
 test("clone rejects an audio type other than mp3 or wav without calling HeyGen", async () => {
   mockFetch({});
-  const r = await run(["clone", audioFile("take.ogg"), "--name", "Me"]);
+  const r = await run(["clone", "--consent", audioFile("take.ogg"), "--name", "Me"]);
   assert.equal(r.code, 1);
-  assert.match(r.err, /use \.mp3 or \.wav/);
+  assert.match(r.err, /Use \.mp3 or \.wav/);
   assert.equal(calls.length, 0);
 });
 
 test("delete calls DELETE /voices/<id> and exits 0", async () => {
   mockFetch({ "DELETE /voices/vc1": [[200, { data: {} }]] });
-  const r = await run(["delete", "vc1"]);
+  const r = await run(["delete", "vc1", "--confirm", "vc1"]);
   assert.deepEqual(r, { code: 0, out: "", err: "" });
 });
 
-test("delete exits 0 on a 204 with no body, and escapes the id in the path", async () => {
-  mockFetch({ "DELETE /voices/a%2Fb": [[204]] });
-  const r = await run(["delete", "a/b"]);
+test("delete accepts a confirmed ID with a 204 response", async () => {
+  mockFetch({ "DELETE /voices/ab": [[204]] });
+  const r = await run(["delete", "ab", "--confirm", "ab"]);
   assert.deepEqual(r, { code: 0, out: "", err: "" });
 });
 
@@ -155,7 +160,7 @@ test("clone falls back to the clone id when the finished voice has no voice_id",
     "POST /voices/clone": [[200, { data: { voice_clone_id: "vc9" } }]],
     "GET /voices/vc9": [[200, { data: { status: "complete" } }]],
   });
-  const r = await run(["clone", audioFile(), "--name", "Me"]);
+  const r = await run(["clone", "--consent", audioFile(), "--name", "Me"]);
   assert.deepEqual(r, { code: 0, out: '{"voice_id":"vc9"}', err: "" });
 });
 
@@ -173,17 +178,17 @@ test("list skips a nameless voice and stops on a page token HeyGen repeats", asy
   globalThis.fetch = (...args) =>
     calls.length >= 10 ? Promise.reject(new Error("paged forever")) : answer(...args);
   const r = await run(["list", "--prefix", "desk-"]);
-  assert.deepEqual(r, { code: 1, out: "", err: "HeyGen returned page token t2 twice" });
+  assert.deepEqual(r, { code: 1, out: "", err: "Repeated page token" });
 });
 
-test("delete prints HeyGen's 404 message verbatim and exits 1", async () => {
+test("delete prints HeyGen's 404 status and exits 1", async () => {
   mockFetch({
     "DELETE /voices/gone": [
       [404, { error: { code: "voice_not_found", message: "Voice not found: gone" } }],
     ],
   });
-  const r = await run(["delete", "gone"]);
-  assert.deepEqual(r, { code: 1, out: "", err: "Voice not found: gone" });
+  const r = await run(["delete", "gone", "--confirm", "gone"]);
+  assert.deepEqual(r, { code: 1, out: "", err: "HeyGen HTTP 404" });
 });
 
 test("list pages through private voices and returns prefix matches with created_at", async () => {
@@ -215,19 +220,28 @@ test("list pages through private voices and returns prefix matches with created_
   ]);
 });
 
-test("list prints HeyGen's refusal verbatim and exits 1", async () => {
+test("list prints HeyGen's refusal status and exits 1", async () => {
   const message = "Invalid or expired API key. Verify your x-api-key header.";
   mockFetch({
     "GET /voices?type=private&limit=100": [[401, { error: { code: "unauthorized", message } }]],
   });
   const r = await run(["list", "--prefix", "desk-"]);
-  assert.deepEqual(r, { code: 1, out: "", err: message });
+  assert.deepEqual(r, { code: 1, out: "", err: "HeyGen HTTP 401" });
 });
 
 test("a host-injected HEYGEN_ACCESS_TOKEN is sent as Bearer", async () => {
   process.env.HEYGEN_ACCESS_TOKEN = "at_host";
   mockFetch({ "DELETE /voices/vc1": [[200, { data: {} }]] });
-  await run(["delete", "vc1"]);
+  await run(["delete", "vc1", "--confirm", "vc1"]);
   assert.equal(calls[0].opts.headers.Authorization, "Bearer at_host");
   assert.equal(calls[0].opts.headers["X-Api-Key"], undefined);
+});
+
+test("unapproved cloning and ambiguous deletion stop before the network", async () => {
+  mockFetch({});
+  for (const args of [["clone", audioFile(), "--name", "Me"], ["delete", "vc1"],
+    ["delete", "vc1", "--confirm", "vc2"], ["delete", "vc1", "other", "--confirm", "vc1"]]) {
+    assert.equal((await run(args)).code, 1);
+  }
+  assert.equal(calls.length, 0);
 });

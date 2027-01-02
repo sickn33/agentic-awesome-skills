@@ -410,7 +410,7 @@ const UPDATES: Upd[] = [
   { brand: 'figma', title: 'Onboarding flow: 2 new versions', sub: 'Leo Brandt · file', trail: '5:58' },
   { brand: 'linear', title: 'ENG-231 moved to In review', sub: 'Platform team', trail: '5:51' },
   { brand: 'github', title: 'Dependabot: bump undici to 6.21', sub: 'security · #485', trail: '5:44' },
-  { brand: 'gmail', title: 'Your receipt from Vercel', sub: 'billing@vercel.com', trail: '5:40' },
+  { brand: 'gmail', title: 'Your receipt from Vercel', sub: 'billing@example.invalid', trail: '5:40' },
   { brand: 'googlecalendar', title: 'Offsite planning: new time proposed', sub: 'Dana Kim · Thu 11:00', trail: '5:33' },
   { brand: 'notion', title: 'Hiring plan Q4: 3 new comments', sub: 'People team · page', trail: '5:21' },
   { brand: 'figma', title: 'Icons v2 published to library', sub: 'Design system', trail: '5:12' },
@@ -566,7 +566,7 @@ const Page: React.FC = () => {
           <div style={{ position: 'absolute', left: TITLE_L - CARD_X0, top: ROWS_DY + 4 * RP + 24 + mix(open, 0, DET_H + 260), display: 'flex', alignItems: 'center', gap: 14, fontFamily: t.font, fontSize: 34, color: t.muted, opacity: at(f, T.land + 2, 6) }}>
             <Brand name="notion" size={38} />
             <Brand name="figma" size={38} />
-            <span>213 others can wait</span>
+            <span>{LIST_N - CH_IDX.length} others can wait</span>
           </div>
         </div>
         <Cursor

@@ -11,7 +11,7 @@ Platform facts here are dated. Netlify changes plans and features without notice
 - **Build settings live in `netlify.toml`, not the dashboard** — command `npm run build`, publish `.next`, the Node major the app runs on — so a fresh site cannot come up unconfigured.
 - **`@netlify/plugin-nextjs` is the adapter** that turns the build into functions and edge functions. **Whether to pin it is a release decision**, recorded in the backlog: unpinned, every rebuild may re-derive the edge chain, and a control you did not touch can change behaviour with no diff to show for it (`SKILL.md § Verify`).
 - **Netlify does not read `.env`.** Every variable in the variables doc has to be set in the site's own environment, and `NEXT_PUBLIC_*` values are needed **at build time**, because they are compiled into the browser bundle (`environments`, `references/variables.md`).
-- **The build is not gated on hosted CI** (`go-live.md § Guards and hosted CI`).
+- **Check the actual hosted CI and deploy rules** (`go-live.md § Guards and hosted CI`).
 
 ## How Netlify's edge works
 
@@ -22,7 +22,7 @@ Netlify is the edge: with Cloudflare DNS-only (below), everything that happens t
 3. **Rate limiting** — the layer every plan has (below).
 4. Password protection · edge functions that run **before** the cache · the edge cache · edge functions that run after it · the durable cache · the image CDN · **serverless functions, which is where the Next.js app runs** · redirects and rewrites · static files · 404.
 
-So on the plans a new product starts on, **the WAF is not there, and an origin seal has nothing to hang on.** (An origin seal is a proxy in front of the host adding a secret header that the app requires on every production request, health check exempt; it presumes a proxy Netlify does not support.) What is there is rate limiting, which is enough for floods, and the two-rule firewall, which is enough to block a single address by hand — set in the Netlify UI and recorded in the integrations doc with a screenshot when it is used.
+Verify which protections the current site actually enforces. Use application-level authorization, request limits and abuse monitoring in addition to available edge controls.
 
 ### Rate limiting
 
@@ -37,7 +37,6 @@ export const config: Config = {
   path: "/*",
   excludedPath: ["/p/*"], // the public surface has its own rule
   method: ["POST"],
-  onError: "bypass", // a passthrough that fails must let the request through
   rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };
 ```
@@ -63,9 +62,9 @@ The action never ran, so the browser's awaited call **rejects** with Next's *"An
 
 ### Why two rules, and why `POST`
 
-In an App Router app every write is a Server Action, and Next sends each one as a `POST` to the page the caller is on; every read is a `GET`. **So limiting `POST` is limiting writes**, without moving anything under `/api/`.
+In this example, writes are Server Actions submitted with `POST`. Inventory API routes and any other mutating methods separately.
 
-A **member surface** and a **public surface** get separate rules because the public one is often a shared IP — an office, a classroom, a venue's Wi-Fi is one address — and a number that is right for a person is wrong for a hall. The numbers are the product's: state them in the integrations doc and **pin them in a unit test that imports both configs**. When a webhook route arrives, add it to the member rule's `excludedPath` — a provider retries in bursts, and a refused webhook is a lost event. A product with no public `POST` surface needs one rule.
+A **member surface** and a **public surface** get separate rules because the public one is often a shared IP — an office, a classroom, a venue's Wi-Fi is one address — and a number that is right for a person is wrong for a hall. The numbers are the product's: state them in the integrations doc and **pin them in a unit test that imports both configs**. Before separating a webhook from a member rule, require an exact route, its own request and body limits, signature verification, deduplication and recovery for missed deliveries. A product with no public `POST` surface needs one rule.
 
 ### What the edge cannot do, and where it goes instead
 
@@ -85,18 +84,11 @@ The edge rules are the flood limit. When a product also needs a per-IP budget in
 
 ### Work deferred with Next's `after()` relies on the runtime supplying `waitUntil`
 
-`@netlify/plugin-nextjs` documents it as supported; as of 2026-10-07 a live Q&A product had not yet seen it work on a deploy, so **treat it as unverified**. If it is lost, the response is unaffected and only the deferred writes go missing — so a post-deploy smoke checks for the row its own call wrote. `after()` also throws outside a request scope (a unit test calling a handler directly), so catch that and count the work as unscheduled rather than failing the response. (`2026-10-07`, a usage log.)
+`@netlify/plugin-nextjs` documents it as supported; as of 2026-10-07 a live Q&A product had not yet seen it work on a deploy, so **treat it as unverified**. If it is lost, the response is unaffected and only the deferred writes go missing — so verify a synthetic deferred write on an isolated development deployment. Enqueue required work durably. `after()` also throws outside a request scope (a unit test calling a handler directly), so catch that and count the work as unscheduled rather than failing the response. (`2026-10-07`, a usage log.)
 
 ### Verifying it
 
-**Nothing runs locally — `next dev` has no edge.** The proof is the deploy log plus the smoke (`npm run smoke -- <url>`), which:
-
-- trips the member rule with **write-free `POST`s** (a signed-out `POST` that redirects to sign-in, or one to an id that does not exist, writes nothing);
-- checks that `GET /health` still answers while the address is refused — the rules count `POST`s only;
-- checks that the other surface is still open — two rules, not one;
-- runs **last**, because it refuses your own address for a minute.
-
-**Re-run it after every deploy, not only the one that added the rules**: across deploys of byte-identical configuration the same rule has been seen to enforce, stop enforcing and enforce again. (`2026-09-17` and `2026-09-18`, a live Q&A product: identical edge configuration enforced, stopped enforcing, then enforced again, with no diff to explain it; the likeliest cause is the unpinned adapter.)
+Inspect deploy logs and effective edge configuration after every deployment. Use only a bounded, approved read-only check on production. Validate limit behavior on isolated test infrastructure with an authorized traffic budget and controlled fixtures. Record any unverified edge behavior.
 
 ### A redirect target with no query string of its own inherits the original one
 

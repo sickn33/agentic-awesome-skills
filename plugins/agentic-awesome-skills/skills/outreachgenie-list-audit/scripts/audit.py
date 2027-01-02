@@ -26,11 +26,11 @@ BUILTINS = {
 PRIVATE_FIELDS = {"email", "phone"}
 TOKEN = re.compile(r"{{([^{}]*)}}")
 ALLOWED_TOOLS = {
-    "get_workspace_context",
-    "get_flow",
-    "list_flow_template_fields",
-    "get_prospect_list",
-    "list_prospects_in_list",
+    "get_workspace_context": set(),
+    "get_flow": {"flow_id"},
+    "list_flow_template_fields": set(),
+    "get_prospect_list": {"list_id"},
+    "list_prospects_in_list": {"list_id", "query"},
 }
 LIMITS = {
     "send_connection_request": ("invite_note", 200, False, "utf16"),
@@ -127,21 +127,19 @@ def normalize_key(raw):
 
 
 def parse_template(text):
-    refs, errors, spans = [], [], []
+    refs, errors, seen = [], set(), set()
     for match in TOKEN.finditer(text):
-        spans.append(match.span())
         try:
             ref = normalize_key(match.group(1))
-            if ref not in refs:
+            if ref not in seen:
                 refs.append(ref)
+                seen.add(ref)
         except ValueError as error:
-            errors.append(str(error))
-    remaining = text
-    for start, end in reversed(spans):
-        remaining = remaining[:start] + remaining[end:]
+            errors.add(str(error))
+    remaining = TOKEN.sub("", text)
     if "{{" in remaining or "}}" in remaining:
-        errors.append("unbalanced_template_braces")
-    return refs, sorted(set(errors))
+        errors.add("unbalanced_template_braces")
+    return refs, sorted(errors)
 
 
 def saved_value(record, ref):
@@ -243,6 +241,7 @@ def text_fields(nodes):
             if not isinstance(messages, list) or not messages:
                 issues.append((nid, "unconfigured_message_sequence"))
                 continue
+            require(len(messages) <= 500, "Sequence exceeds 500 entries.")
             if not 2 <= len(messages) <= 10:
                 issues.append((nid, "message_sequence_count_outside_product_limit"))
             sequence_ids = [
@@ -305,7 +304,15 @@ def audit(snapshot):
         "Declare fictional_fixture or mcp_snapshot.",
     )
     captured = snapshot.get("captured_at")
-    require(isinstance(captured, str), "captured_at is required.")
+    require(
+        isinstance(captured, str)
+        and re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+            r"(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+            captured,
+        ),
+        "captured_at requires an ISO timestamp with seconds and a timezone.",
+    )
     try:
         parsed_date = datetime.fromisoformat(captured.replace("Z", "+00:00"))
         require(parsed_date.tzinfo is not None, "captured_at requires a timezone.")
@@ -339,6 +346,10 @@ def audit(snapshot):
             and isinstance(call.get("result"), dict),
             "Call arguments and unwrapped result must be objects.",
         )
+        require(
+            set(call["arguments"]) == ALLOWED_TOOLS[call["tool"]],
+            "Use only the documented arguments for each read tool.",
+        )
         grouped[call["tool"]].append(call)
     for singleton in ["get_workspace_context", "get_flow", "list_flow_template_fields"]:
         require(
@@ -370,7 +381,8 @@ def audit(snapshot):
         "Template-field catalog is missing.",
     )
     require(
-        {x.get("key") for x in schema_fields} == BUILTINS,
+        len(schema_fields) == len(BUILTINS)
+        and {x.get("key") for x in schema_fields} == BUILTINS,
         "Built-in template catalog changed; review the helper contract before continuing.",
     )
     fields, config_issues, unchecked = text_fields(flow_call["result"].get("nodes"))
@@ -483,7 +495,7 @@ def audit(snapshot):
             args, result = call["arguments"], call["result"]
             query = args.get("query")
             require(
-                isinstance(query, dict) and set(query) <= {"page", "page_size"},
+                isinstance(query, dict) and set(query) == {"page", "page_size"},
                 "Capture an unfiltered page with explicit page/page_size.",
             )
             page, size = query.get("page"), query.get("page_size")
@@ -522,13 +534,17 @@ def audit(snapshot):
             has_more = info.get("has_more")
             if type(has_more) is not bool:
                 issues.append("missing_has_more")
-            elif (has_more and type(info.get("next_page")) is not int) or info.get(
-                "next_page"
-            ) != (page + 1 if has_more else None):
+            elif (
+                "next_page" not in info
+                or (has_more and type(info["next_page"]) is not int)
+                or info["next_page"] != (page + 1 if has_more else None)
+            ):
                 issues.append("next_page_mismatch")
             previous = info.get("previous_page")
-            if (page > 1 and type(previous) is not int) or previous != (
-                page - 1 if page > 1 else None
+            if (
+                "previous_page" not in info
+                or (page > 1 and type(previous) is not int)
+                or previous != (page - 1 if page > 1 else None)
             ):
                 issues.append("previous_page_mismatch")
             if type(has_more) is bool and has_more != (page * size < expected):

@@ -8,7 +8,7 @@
 <!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap"> -->
 <style>
   /* The canvas around the pieces, never the pieces themselves. */
-  :root { --canvas: #e9e9ec; --canvas-ink: #6e6e73; }
+  :root { --canvas: #e9e9ec; --canvas-ink: #606065; }
   /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
   :root {
     --taste-ground: #fafaf9;
@@ -151,7 +151,7 @@ Avoid:    what would break it (e.g. "gradients, bold weights, centred body text"
     .line:nth-child(2) { transition-delay: 60ms; width: 80%; }
     .line:nth-child(3) { transition-delay: 120ms; width: 60%; }
     @media (prefers-reduced-motion: reduce) { .line { transition: none; opacity: 1; transform: none; } }
-    .pause { position: absolute; right: 12px; bottom: 12px; font: 12px var(--taste-sans); background: none; border: 0; color: #78716c; cursor: pointer; }
+    .pause { position: absolute; right: 12px; bottom: 12px; font: 12px var(--taste-sans); background: none; border: 0; color: #57534e; cursor: pointer; }
     .pause:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 2px; }
   </style>
   <div class="row"><div class="line"></div><div class="line"></div><div class="line"></div></div>

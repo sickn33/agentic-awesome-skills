@@ -15,7 +15,7 @@ A resumed session keeps context. Send only the correction with `--resume-last` o
 
 ## The shape that works
 
-```xml
+```text
 <task>
 State the concrete job, where it lives, the current behavior, what must change, and what must remain
 untouched. Keep it to one bounded task.
@@ -78,8 +78,7 @@ partial edits, then dispatch a corrected brief.
 
 Qoder print mode receives the brief as a command-line argument, visible through process inspection on
 the host. The relay rejects briefs over 120 KB, or 12 KB on native Windows where command lines are
-shorter. Put secrets and large context in appropriately protected workspace files or environment
-variables, then reference them by name or path.
+shorter. Keep secrets out of the brief, checkout and inherited environment. Give the CLI only its narrowly scoped authentication. Use sanitized fixtures for everything else.
 
 Continue with [dispatch-and-poll.md](dispatch-and-poll.md), then
 [review-and-land.md](review-and-land.md).

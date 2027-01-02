@@ -12,7 +12,7 @@
 import React from 'react';
 import { useVideoConfig } from 'remotion';
 import { at, clamp, ease, mix } from '../../motion';
-import { mixColor, useTextWidth } from '../../type';
+import { mixColor, useTextWidths } from '../../type';
 import { type Look, surfaceStyle, useUiFrame, withPace } from './_shared';
 
 export type SkeletonLine = { text: string; /** Relative size (1 = body). */ scale?: number; weight?: number; /** Indent in text sizes. */ indent?: number; /** A bullet dot before it. */ bullet?: boolean; /** Space above, in text sizes. */ gap?: number };
@@ -41,7 +41,8 @@ const SkeletonSweepInner: React.FC<{
   const s = sizeIn ?? Math.min(W, H) * 0.026;
   const w = wIn ?? s * 30;
   const x0 = (xIn ?? W / 2) - w / 2;
-  const widths = lines.map((l) => useTextWidth(l.text, { fontFamily: L.font, fontSize: s * (l.scale ?? 1), fontWeight: l.weight ?? 450, letterSpacing: '-0.006em' }));
+  const widths = useTextWidths(lines.map((l) => ({ text: l.text, style: { fontFamily: L.font, fontSize: s * (l.scale ?? 1), fontWeight: l.weight ?? 450, letterSpacing: '-0.006em' } })));
+  if (!lines.length) return null;
   const tops: number[] = [];
   let yy = 0;
   lines.forEach((l) => {

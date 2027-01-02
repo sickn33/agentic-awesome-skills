@@ -8,7 +8,7 @@ heavy dependencies, and best practice recommendations.
 Usage:
     python bundle_analyzer.py <project_dir>
     python bundle_analyzer.py . --json
-    python bundle_analyzer.py /path/to/project --verbose
+    python bundle_analyzer.py ./project --verbose
 """
 
 import argparse
@@ -111,6 +111,20 @@ DEV_ONLY_PACKAGES = [
 ]
 
 
+def read_source(path: Path, root: Path) -> str:
+    path.absolute().relative_to(root.resolve())
+    if any(p.is_symlink() for p in (path, *path.parents) if p.is_relative_to(root)):
+        raise ValueError("Symbolic links are outside analysis scope")
+    path.resolve().relative_to(root.resolve())
+    if not path.is_file() or path.stat().st_nlink != 1:
+        raise ValueError("Expected an unlinked regular file")
+    with path.open("rb") as handle:
+        raw = handle.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise ValueError("File exceeds the analysis limit")
+    return raw.decode("utf-8")
+
+
 def load_package_json(project_dir: Path) -> Optional[Dict]:
     """Load and parse package.json."""
     package_path = project_dir / "package.json"
@@ -118,9 +132,13 @@ def load_package_json(project_dir: Path) -> Optional[Dict]:
         return None
 
     try:
-        with open(package_path) as f:
-            return json.load(f)
-    except json.JSONDecodeError:
+        package = json.loads(read_source(package_path, project_dir))
+        if not isinstance(package, dict) or not all(
+            isinstance(package.get(key, {}), dict) for key in ("dependencies", "devDependencies")
+        ):
+            return None
+        return package
+    except (OSError, ValueError):
         return None
 
 
@@ -147,7 +165,7 @@ def analyze_dependencies(package_json: Dict) -> Dict:
     # Check for dev dependencies in production
     for pkg in deps.keys():
         for dev_pattern in DEV_ONLY_PACKAGES:
-            if dev_pattern in pkg:
+            if pkg == dev_pattern or (dev_pattern.startswith("@") and pkg.startswith(dev_pattern.rstrip("/") + "/")):
                 warnings.append({
                     "package": pkg,
                     "type": "dev_in_production",
@@ -157,7 +175,7 @@ def analyze_dependencies(package_json: Dict) -> Dict:
     # Check for optimization opportunities
     for pkg in deps.keys():
         for opt_pkg, opt_tip in PACKAGE_OPTIMIZATIONS.items():
-            if opt_pkg in pkg:
+            if opt_pkg == pkg:
                 optimizations.append({
                     "package": pkg,
                     "tip": opt_tip
@@ -201,7 +219,7 @@ def check_nextjs_config(project_dir: Path) -> Dict:
     for config_path in config_paths:
         if config_path.exists():
             try:
-                content = config_path.read_text()
+                content = read_source(config_path, project_dir)
                 suggestions = []
 
                 # Check for image optimization
@@ -221,8 +239,8 @@ def check_nextjs_config(project_dir: Path) -> Dict:
                     "path": str(config_path),
                     "suggestions": suggestions
                 }
-            except Exception:
-                pass
+            except (OSError, ValueError) as exc:
+                raise SystemExit("Unable to safely inspect Next.js configuration") from exc
 
     return {
         "found": False,
@@ -243,6 +261,8 @@ def analyze_imports(project_dir: Path) -> Dict:
 
     files_checked = 0
     for src_dir in src_dirs:
+        if src_dir.is_symlink():
+            raise SystemExit("Select a source directory without symbolic links")
         if not src_dir.exists():
             continue
 
@@ -251,17 +271,17 @@ def analyze_imports(project_dir: Path) -> Dict:
                 if file_path.is_symlink() or not file_path.resolve().is_relative_to(project_dir.resolve()) or "node_modules" in str(file_path):
                     continue
 
-                files_checked += 1
                 try:
-                    content = file_path.read_text()
+                    content = read_source(file_path, project_dir)
+                    files_checked += 1
                     for pattern, message in patterns_to_check:
                         if re.search(pattern, content):
                             issues.append({
                                 "file": str(file_path.relative_to(project_dir)),
                                 "issue": message
                             })
-                except Exception:
-                    continue
+                except (OSError, ValueError) as exc:
+                    raise SystemExit("Unable to safely inspect source file") from exc
 
     return {
         "files_checked": files_checked,
@@ -354,10 +374,10 @@ def print_report(analysis: Dict) -> None:
 
     # Summary
     print("\n--- RECOMMENDATIONS ---")
-    if score >= 90:
-        print("  No configured heuristics triggered; measure the built bundle before drawing conclusions.")
+    if score == 100 and not deps["warnings"]:
+        print("  Measure the built bundle before drawing conclusions.")
     elif deps["issues"]:
-        print("  1. Replace heavy dependencies with lighter alternatives")
+        print("  1. Measure actual impact before considering replacements")
     if deps["warnings"]:
         print("  2. Move dev-only packages to devDependencies")
     if deps["optimizations"]:
@@ -402,8 +422,9 @@ def main():
     analysis = {
         "project": str(project_dir),
         "dependencies": analyze_dependencies(package_json),
-        "nextjs": check_nextjs_config(project_dir)
     }
+    if "next" in package_json.get("dependencies", {}) or "next" in package_json.get("devDependencies", {}):
+        analysis["nextjs"] = check_nextjs_config(project_dir)
 
     if args.verbose:
         analysis["imports"] = analyze_imports(project_dir)

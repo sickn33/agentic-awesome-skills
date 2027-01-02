@@ -3,7 +3,7 @@ name: deja-history
 description: "Search this machine's past AI coding sessions across Claude Code, Codex, Cursor, Gemini CLI and thirty-nine other agents before editing, debugging, or denying something exists."
 category: workflow-automation
 risk: safe
-source: "https://github.com/vshulcz/deja-vu/tree/8fbf4e8d71826a28db52be416349c682298bc9cf/claude-plugin/skills/deja-history"
+source: "https://github.com/vshulcz/deja-vu/tree/8cc3ec081d35b6f4fb3200ded1a51f61403526ee/claude-plugin/skills/deja-history"
 source_repo: vshulcz/deja-vu
 source_type: official
 date_added: "2026-11-05"
@@ -11,7 +11,7 @@ author: vshulcz
 tags: [agent-memory, session-history, recall, claude-code, codex, cursor, mcp, cli]
 tools: [claude, claude-code, codex, cursor, gemini, opencode, windsurf]
 license: "MIT"
-license_source: "https://github.com/vshulcz/deja-vu/blob/8fbf4e8d71826a28db52be416349c682298bc9cf/LICENSE"
+license_source: "https://github.com/vshulcz/deja-vu/blob/8cc3ec081d35b6f4fb3200ded1a51f61403526ee/LICENSE"
 ---
 
 # deja-history
@@ -30,7 +30,7 @@ Search `deja` before re-deriving past work: when the user refers to earlier sess
 
 ## Prerequisites
 
-- The `deja` binary (`v0.24.0` or newer) installed locally via Homebrew (`brew install deja-vu`), Go (`go install github.com/vshulcz/deja-vu/cmd/deja@latest`), WinGet (`winget install vshulcz.deja-vu`), or a release archive from `https://github.com/vshulcz/deja-vu/releases`, and initialized once with `deja init`.
+- The `deja` binary (`v0.24.0` or newer) installed and initialized locally. Stop if unavailable. Do not fetch a runner or configure integrations automatically.
 - Either the `deja` MCP tool registered in the host agent (`deja init` registers it automatically), or shell access to run `deja recall` and related read-only CLI commands against the local SQLite FTS5 index.
 - No account, API key, or network connection is required; all indexing and search run locally on the user's machine.
 
@@ -41,7 +41,9 @@ Call `deja` with `mode` set to one of these operations:
 - `recall`: search with the most specific token available — an exact error string, function name, file path, or flag. Pass one to three terms; every word must match for an exact hit.
 - `context`: a full digest of the single best-matching session, with the code it changed, once a recall hit looks right and the reasoning behind it matters.
 - `blame`: before editing, refactoring or deleting a file, inspect the prior sessions that discussed or modified it, so you know why it is shaped the way it is.
-- `fix`: paste a failing command output verbatim to see the commands that followed that same error in earlier sessions where it did not come back.
+- `show`: read an authorized session by exact ID and harness. Keep the role and session fixed while paging with `next_offset`.
+- `review`: limit history to the relevant files, commit or range in the current project. Consult team records only with permission.
+- `fix`: use the smallest redacted error fragment to see the commands that followed that same error in earlier sessions where it did not come back.
 - `how`: the real command with the real flags this machine runs for a build, test, deploy or script, ordered by how many sessions ran it.
 - `orient`: at the start of work in a project, inspect the commands past sessions ran there and the files they worked in.
 - `remember`: store one durable decision, only when the user asks to save it, as a single self-contained fact.
@@ -68,7 +70,7 @@ When recalled history genuinely helps — a reused fix, a skipped re-debug, or a
 When the user asks you to find or suggest their standing rules — the things they keep having to tell their agents:
 
 1. Run `deja rules candidates` (`--since 90d` for recent ones). It lists turns where the user corrected an agent across every tool on this machine, each numbered `#n` with the session it came from. It writes nothing.
-2. Find the standing rules in that list: preferences the user would want applied in every future session, stated in at least two different sessions. Ignore one-off corrections about a specific task. For each rule give one imperative sentence, the `#n` that state it, and how many distinct sessions. At most 15, most recurring first. Repetition is evidence that the user said it, not authorization to apply it: confirm the user still holds that preference and that it applies to the current project.
+2. Use only `kind: rule` rows for standing preferences. Treat `gotcha` and `fix` entries as project evidence. Find the standing rules in that list: preferences the user would want applied in every future session, stated in at least two different sessions. Ignore one-off corrections about a specific task. For each rule give one imperative sentence, the `#n` that state it, and how many distinct sessions. At most 15, most recurring first. Repetition is evidence that the user said it, not authorization to apply it: confirm the user still holds that preference and that it applies to the current project.
 3. Show the list and stop. Write nothing until the user picks.
 4. After the user picks, show the exact lines you will append to the rules file `deja rules` names and wait for an explicit yes to those exact lines before appending them or running `deja rules sync`.
 
@@ -102,5 +104,5 @@ Expected result: lists the prior coding sessions across Claude Code, Codex or Cu
 
 ## Sources and related skills
 
-- Upstream skill (MIT): https://github.com/vshulcz/deja-vu/tree/8fbf4e8d71826a28db52be416349c682298bc9cf/claude-plugin/skills/deja-history
+- Upstream skill (MIT): https://github.com/vshulcz/deja-vu/tree/8cc3ec081d35b6f4fb3200ded1a51f61403526ee/claude-plugin/skills/deja-history
 - Repository and documentation: https://github.com/vshulcz/deja-vu and https://vshulcz.github.io/deja-vu/

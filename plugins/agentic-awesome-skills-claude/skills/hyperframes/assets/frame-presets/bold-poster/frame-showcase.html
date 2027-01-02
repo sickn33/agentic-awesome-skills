@@ -518,13 +518,13 @@
         margin-bottom: 2cqw;
       }
       .pf3 .grid {
-        border: 0.3cqw solid var(--dark);
+        border: 3px solid var(--dark);
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         flex: 1;
       }
       .pf3 .cell {
-        border: 0.15cqw solid var(--dark);
+        border: 1.5px solid var(--dark);
         padding: 1.6cqw;
       }
       .pf3 .cell .num {
@@ -679,6 +679,8 @@
     </style>
   </head>
   <body>
+    <!-- AAS modification. Label sample claims and improve upcoming caption contrast. -->
+    <aside style="background:#fff;color:#161616;padding:1rem;font:16px/1.5 system-ui">Design sample. Names, quotes and metrics illustrate the layout. Replace them with verified material before use.</aside>
     <!-- COVER -->
     <section class="cover">
       <div class="meta">
@@ -756,7 +758,7 @@
       <div class="type-row">
         <div>
           <div class="tok">stat-big</div>
-          <div class="m">Shrikhand 400 · rotated −6° · always red</div>
+          <div class="m">Shrikhand 400 · rotated −6° · red on white</div>
         </div>
         <div class="spec">
           <span
@@ -971,7 +973,7 @@
           <h4>Do</h4>
           <ul>
             <li>Stack hero titles in 3 Shrikhand lines — at least one tilted, one red.</li>
-            <li>Make every numeral red Shrikhand; tilt statement display −5° to −6°.</li>
+            <li>Use red Shrikhand numerals on white, white on red; tilt statement display −5° to −6°.</li>
             <li>Set eyebrows in Space Grotesk 600 uppercase, 2–3px tracked, red.</li>
             <li>Build data grids with 3px outer + 1.5px inner double borders.</li>
             <li>Use red em-dash bullets, capped at three; serif body at line 1.75.</li>
@@ -997,7 +999,7 @@
         --cap-ink: var(--dark);
         --cap-canvas: var(--bg);
         --cap-accent: var(--red);
-        --cap-accent-2: var(--light);
+        --cap-accent-2: var(--red);
       }
       .capdemo .stage {
         position: absolute;
@@ -1032,7 +1034,7 @@
       .capdemo .w {
         display: inline-block;
         padding: 0 0.06em;
-        color: color-mix(in srgb, var(--cap-ink) 42%, var(--cap-canvas));
+        color: color-mix(in srgb, var(--cap-ink) 84%, var(--cap-canvas));
       }
       .capdemo .w.spoken {
         color: var(--cap-ink);

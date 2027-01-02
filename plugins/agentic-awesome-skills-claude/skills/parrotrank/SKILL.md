@@ -2,19 +2,19 @@
 name: parrotrank
 description: "Run offline aeo-lint technical checks and authorized ParrotRank MCP or CLI queries for Google SERP ranks, Core Web Vitals, and 4-engine AI citations."
 risk: critical
-source: https://github.com/coduy96/parrotrank-skills/tree/7adf8d2559b2afb9b61fb8a640d53195e5012e39/skills/parrotrank
+source: https://github.com/coduy96/parrotrank-skills/tree/ed10ba9550c955f97b147dff6974dbebee649e02/skills/parrotrank
 source_repo: coduy96/parrotrank-skills
 source_type: community
 license: MIT
-license_source: https://github.com/coduy96/parrotrank-skills/blob/7adf8d2559b2afb9b61fb8a640d53195e5012e39/LICENSE
-upstream_commit: 7adf8d2559b2afb9b61fb8a640d53195e5012e39
+license_source: https://github.com/coduy96/parrotrank-skills/blob/ed10ba9550c955f97b147dff6974dbebee649e02/LICENSE
+upstream_commit: ed10ba9550c955f97b147dff6974dbebee649e02
 date_added: "2026-12-17"
 category: marketing
 ---
 
 # ParrotRank — Offline AEO Linter & Live SEO/AEO MCP
 
-Adapted from [coduy96/parrotrank-skills](https://github.com/coduy96/parrotrank-skills/tree/7adf8d2559b2afb9b61fb8a640d53195e5012e39) under [MIT License](LICENSE).
+Adapted from [coduy96/parrotrank-skills](https://github.com/coduy96/parrotrank-skills/tree/ed10ba9550c955f97b147dff6974dbebee649e02) under [MIT License](LICENSE).
 
 ## Operational boundaries
 
@@ -78,13 +78,14 @@ npx -y parrotrank@0.2.0 aeo "best seo mcp server" --domain example.com --brand E
 | `competitor_gap` | `1` / `8` / `45` | Off-site discussions (`1`), keyword gap (`8`), AI citation pages (`45`) |
 | `domain_profile` | `1` / `4` / `39` | DR/backlinks/traffic (`1`–`4`) or 8-engine `full_aeo` rollup (`39`) |
 | `extract_competitor_page` | `1` | Clean Markdown (`<= 8,000` chars) or site map |
-| `track_site_state` | `0` read / paid check | Register tracked domains or view history (`0` cr); metered Watchdog checks on Builder+ |
+| `track_site_state` | 0–71 | History and registration cost 0. Registration and paid `run_check` require Starter+. Weekly Watchdog and webhooks require Builder+. A run costs 1 + keyword count + prompt count × engine bundle (1–5). |
 | `check_job` | `0` | Poll async `job_id` when a live tool returns `status: "pending"` |
 
 ## Spend Safety & Async Handoff
 
 - Always pass an explicit `--max-credits` cap on paid CLI commands (and confirm the equivalent cap for MCP calls). Static inspection of the pinned `parrotrank@0.2.0` package source confirms `--max-credits <n>` is parsed for `serp` and `aeo` and forwarded to the server; if you cannot confirm the flag or the estimated cost in the pinned version you are using, stop and ask the user rather than falling back to an uncapped call.
 - Cached repeat queries return at `0` credits; partial upstream failures set `degraded: true` and bypass cache writes, and upstream errors auto-refund credits.
+- Before a manual Watchdog check, pass explicit keywords, prompts, country and engines. Use empty arrays for unused terms so saved values cannot inflate the estimate. Verify the total and account limits first. Stop if uncertain. Registration, recurring checks and webhooks each require separate approval.
 - If a tool returns `status: "pending"` with a `job_id`, call `check_job(job_id)` (or `npx -y parrotrank@0.2.0 job <job_id> --wait --json`) at `0` credits instead of re-running the paid call.
 - If a call returns HTTP `402` with a checkout URL, surface the link to the user rather than retrying in a loop.
 

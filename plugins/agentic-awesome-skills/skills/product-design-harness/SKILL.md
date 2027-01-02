@@ -2,10 +2,10 @@
 name: product-design-harness
 description: Use when a product direction, feature, workflow, experiment, launch, feedback signal, automation, or scale decision needs judgment before execution or the next iteration.
 license: MIT
-license_source: https://github.com/cis2042/ux3-product-design-harness/blob/7f9f724c5e31813d1c35767f9f454fe9a1e96891/skills/product-design-harness/LICENSE
+license_source: https://github.com/cis2042/ux3-product-design-harness/blob/45849455f7d341815dcaf6df5bc92099318a3928/skills/product-design-harness/LICENSE
 category: product
 risk: safe
-source: https://github.com/cis2042/ux3-product-design-harness/tree/7f9f724c5e31813d1c35767f9f454fe9a1e96891/skills/product-design-harness
+source: https://github.com/cis2042/ux3-product-design-harness/tree/45849455f7d341815dcaf6df5bc92099318a3928/skills/product-design-harness
 source_repo: cis2042/ux3-product-design-harness
 source_type: community
 date_added: "2026-10-23"
@@ -27,6 +27,8 @@ Use this process when requested for a product decision; do not impose a new appr
 
 The checkers validate shape and specified consistency rules only. They do not authenticate source content or owner identity, resolve evidence/decision IDs to real artifacts, test freshness, verify research truth, enforce natural-language boundaries, count override ledgers or monitor tripwires. Perform those checks against actual trusted evidence before any consequential handoff. Do not invent independent review, human approval, signatures, missing evidence or successful validation.
 
+When reviewing an override, trim surrounding whitespace and compare each proposed action with both prohibition lists using Unicode case folding. For example, `Publish` and ` publish ` conflict. Also review paraphrases manually. The checker cannot recognize that “make the page public” may mean the same thing.
+
 ## Start
 
 Load in this order:
@@ -39,7 +41,7 @@ Load in this order:
    rules.
 4. `resources/prompts/start-review.md`.
 
-Then fill `resources/templates/product-brief.md`, select the smallest responsible mode,
+Then fill a separate copy of `resources/templates/product-brief.md`, select the smallest responsible mode,
 and return `resources/schemas/review-result.schema.json`.
 
 Validate every review result with `resources/scripts/check_review.py`. JSON Schema checks
@@ -55,7 +57,7 @@ the worst-verdict, weakest-flow, and headline-tier semantic checks.
 | UX3 Council | High uncertainty, external evidence, meaningful risk, multiple reviewers, or human-owned trade-off. |
 
 Handoff is not a review mode. When a prior review already returned continue,
-reuse its context pack instead of running a new review.
+reuse its validated context pack only for unchanged scope with current evidence and authorization.
 
 Reversibility lowers mode, not the review requirement.
 
@@ -126,8 +128,8 @@ outvote a weak one.
 
 | Verdict | Required next step |
 |---|---|
-| continue | Create resources/templates/context-pack.md within the execution boundary. |
-| verify | Run one proof step only. |
+| continue | Use a copy of resources/templates/context-pack.md within the execution boundary. Preserve the installed templates. |
+| verify | Propose one proof step only within existing authorization. |
 | stop_reframe | Stop execution and return a better product question. |
 
 Use triggered rule IDs for detail instead of duplicating every rule in prompts.
@@ -148,7 +150,7 @@ resources/docs/CONTRACTS.md for output rules, and resources/examples/ for worked
 
 ## Examples
 
-From the installed `product-design-harness` directory, with Python 3 and the
+From the installed `product-design-harness` directory, with Python 3.11+ and the
 existing `jsonschema` dependency available, validate the bundled Quick Gate
 review and its linked handoff together:
 
@@ -163,12 +165,12 @@ together. Passing a fixture does not authorize implementation of another task.
 ## Limitations
 
 - Review does not authorize implementation. A continue verdict requires a valid
-  context pack within its execution boundary; verify authorizes only its proof step.
+  context pack within its execution boundary; verify recommends only its proof step.
 - Missing issuer or accountable owner blocks implementation. Human-owned taste,
   risk, strategy, ethics, and meaning remain accountable human decisions.
 - Schema and semantic checks validate the review contract, not the truth of
   external evidence. Provider and external-tool outputs are evidence receipts,
   not final verdicts or additional execution authority.
-- The bundled checker requires Python 3 and `jsonschema`; this skill does not
+- The bundled checker requires Python 3.11+ and `jsonschema`; this skill does not
   install dependencies or configure providers. The local validation example
   does not invoke a model or establish host-model performance.

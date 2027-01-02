@@ -8,8 +8,8 @@ import {
   closeSync,
   writeFileSync,
   rmSync,
-  statSync,
 } from "node:fs";
+import { localPath } from "./local-path.mjs";
 import { randomBytes } from "node:crypto";
 import { basename, join } from "node:path";
 
@@ -31,25 +31,25 @@ const TYPE_DIRS = {
 };
 
 export function mediaDir(projectDir) {
-  return join(projectDir, ".media");
+  return localPath(projectDir, ".media", { dir: true });
 }
 
 export function manifestPath(projectDir) {
-  return join(mediaDir(projectDir), MANIFEST_FILE);
+  return localPath(projectDir, join(".media", MANIFEST_FILE));
 }
 
 export function indexPath(projectDir) {
-  return join(mediaDir(projectDir), INDEX_FILE);
+  return localPath(projectDir, join(".media", INDEX_FILE));
 }
 
 export function typeSubdir(type) {
   const sub = TYPE_DIRS[type];
-  if (!sub) throw new Error(`unknown media type: ${type}`);
+  if (!Object.hasOwn(TYPE_DIRS, type)) throw new Error(`unknown media type: ${type}`);
   return sub;
 }
 
 export function typeDirPath(projectDir, type) {
-  return join(mediaDir(projectDir), typeSubdir(type));
+  return localPath(projectDir, join(".media", typeSubdir(type)), { dir: true });
 }
 
 export function readManifest(projectDir) {
@@ -61,9 +61,15 @@ export function readManifest(projectDir) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     try {
-      records.push(JSON.parse(trimmed));
+      const record = JSON.parse(trimmed);
+      if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error();
+      for (const k of ["id", "type", "path", "description", "entity"]) {
+        if (record[k] != null && typeof record[k] !== "string") throw new Error();
+      }
+      records.push(record);
+      if (records.length > 20000) throw new Error();
     } catch {
-      // ponytail: skip malformed lines, don't crash
+      throw new Error("Invalid or oversized media manifest. Preserve it for repair.");
     }
   }
   return records;
@@ -77,7 +83,7 @@ export function appendRecord(projectDir, record) {
 
   const p = manifestPath(projectDir);
   const line = JSON.stringify(record) + "\n";
-  appendFileSync(p, line);
+  appendFileSync(p, line, { mode: 0o600 });
 }
 
 /** Sources that mean the agent made or fetched the file; any other file is the person's own. */
@@ -149,6 +155,7 @@ export function findByEntity(projectDir, entity) {
 
 export function nextId(projectDir, type) {
   const records = readManifest(projectDir);
+  typeSubdir(type);
   const prefix = type;
   let max = 0;
   for (const r of records) {
@@ -165,11 +172,7 @@ function sleepMs(ms) {
 }
 
 // Coarse per-project lock so concurrent resolves don't race on id allocation.
-// ponytail: one lock file with a 15s stale-steal (a crashed holder can't wedge
-// the project); fine for agent-scale concurrency — revisit if throughput needs
-// finer locking. Date.now() is available here (a normal Node CLI, not a
-// workflow DSL), so mtime-based staleness is safe.
-const LOCK_STALE_MS = 15000;
+// A timeout never authorizes taking over another writer’s lock.
 const LOCK_TIMEOUT_MS = 20000;
 
 function withLock(dir, fn) {
@@ -181,14 +184,6 @@ function withLock(dir, fn) {
       break;
     } catch (err) {
       if (err.code !== "EEXIST") throw err;
-      try {
-        if (Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS) {
-          rmSync(lock, { force: true }); // steal a stale lock from a dead holder
-          continue;
-        }
-      } catch {
-        continue; // lock vanished between check and stat — retry the acquire
-      }
       if (Date.now() - start > LOCK_TIMEOUT_MS) {
         throw new Error("media-use: timed out acquiring .media/.lock");
       }
@@ -215,6 +210,7 @@ export function withMediaLock(projectDir, fn) {
 // O_EXCL-create an empty marker under core's atomic temp name, which Studio's
 // project history skips. Returns { id, localPath, markerPath }.
 export function allocateId(projectDir, type, ext) {
+  if (!/^\.[a-z0-9]{1,10}$/i.test(ext)) throw new Error("Invalid extension");
   mkdirSync(typeDirPath(projectDir, type), { recursive: true });
   return withMediaLock(projectDir, () => {
     const id = nextFreeId(projectDir, type);
@@ -228,6 +224,7 @@ export function allocateId(projectDir, type, ext) {
 
 // Call under the lock: counts recorded ids and ids reserved by a file not yet recorded.
 function nextFreeId(projectDir, type) {
+  typeSubdir(type);
   const re = new RegExp(`^${type}_(\\d+)`);
   let max = 0;
   for (const r of readManifest(projectDir)) {

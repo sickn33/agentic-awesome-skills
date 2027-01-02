@@ -1,269 +1,96 @@
-# Type: how a film sets its words
+# Type for a product film
 
-The film's own words (statements, the one spectacle word, the claim, the wordmark) are where a generated film shows
-first. A film follows the rules below. Sizes are font sizes in px for a 1920x1080 frame unless they say cap height. The
-faces are in `src/kit/fonts.ts`; the arrival moves are in [motion/text.md](motion/text.md).
-
-Readability comes mostly from isolation, not from raw size: one short line at a time, in high contrast against what is
-behind it (a flat ground, or a calm area of a picture the film really needs; never a plate over a photograph), centred
-or set beside the object it answers. The library's
-type moves ([library-type.md](library-type.md)) come first; [motion/text.md](motion/text.md) has the rest.
+A viewer should recognize what just changed even if all editorial copy vanishes. When a sentence adds essential information give it one clean line of its own. Use the actual product's language and the space it leaves. These new-film defaults apply across the older Remotion examples and reference library.
 
 ## 1. One sans voice
 
-- Every statement is set in one sans: `fonts.inter` by default. It loads with optical sizing, so a large line renders in
-  Inter's display cut (tighter spacing, finer joins) rather than as UI text blown up. Leave `font-optical-sizing` at its
-  default (`auto`).
-- `fonts.geist` instead for a developer brand that wants a tighter, technical grotesk: then it is the whole voice, never
-  mixed into a line of Inter. A brand's own face replaces both.
-- The product's UI keeps its own face, usually the same family.
-- One face per line and one voice per film: no second display face, no faces swapped word by word, no extended "techno"
-  face, no script.
+Use the approved product typeface when available. Choose a compatible sans when it is unavailable. `fonts.inter` is one option for neutral editorial copy. Inspect the resolved family at runtime, including punctuation, code and any fallback glyphs. Keep real marks intact. Use the product's own labels and avoid imitating a wordmark with a loosely similar font.
 
 ## 2. Size by word count
 
-A resting line (the size a normal statement settles at) is sized by how many words it holds.
+For a 1920 × 1080 launch film, try 50–78 px for a short new line. A shorter phrase buys breathing room. A longer thought can be edited. The number of words alone says little about their actual width. Always measure the live run with the loaded face. Reserve about 10% horizontal margin on each side. Check it at 360 px wide.
 
-| On screen | Size | Weight | Tracking |
-|---|---|---|---|
-| 5-6 words | 84-100 px | 430-500 | -0.015 em |
-| 3-4 words | 110-150 px | 450-550 | -0.015 to -0.02 em |
-| 1-2 words | 160-240 px | 450-550; 600-700 for one headline word | -0.02 to -0.03 em |
-| the spectacle, once a film | 280-700 px, a lone word may crop on one side | 500-700 | -0.03 to -0.05 em, line height 0.85-0.95 |
-| the wordmark on the end card | cap height 90-140 px | 600-700 for a sans mark, regular for a serif mark | by size |
-| a label the viewer needs | a third of the line it serves, 40 px or more | the UI's weight | 0 |
-| a texture label inside a UI component (chips, status lines, tags) | 20-28 px | the UI's weight | 0 |
-| UI text, on screen after the camera's zoom | 30-44 px, 4.5:1 contrast or more | the UI's weight | 0 |
+For portrait or square, compose on the intended canvas. Keep a single readable line inside the destination's safe area and shorten it to fit. Account for captions and player controls above and below. Resist the urge to fill a wide or tall space with multiple large lines. Position the subject first.
 
-- No statement word is under 64 px: not a lead-in word, not a second line, not the small word beside a giant one.
-- A line is at most 1500 px wide. A line that would be wider holds too many words: cut words or split it into two
-  beats, never shrink it below its range.
-- Two lines at once only for one thought that will not split: both centred, line height 1.0-1.1, sized by the longer
-  line.
-- Vertical and square frames keep the same rules with lines wrapped to 2-3 words, each line at most 85 % of the frame's
-  width, and the spectacle fitted to the width so no key word is cut off.
+<a id="3-one-spectacle-size-in-a-film"></a>
 
-**Sizes for a 1080-wide frame** (vertical 1080 x 1920, or square). The 16:9 sizes by word count do not fit: 160 px for
-two words is already about 1100 px wide. A line of Inter at weight 500-650 is about 0.52 em a character, so a line of
-`n` characters at size `s` is about `0.52 * n * s` px; keep it under 920 px (85 % of 1080).
+## 3. Scale through the subject
 
-| What | Size | Lines |
-|---|---|---|
-| 1-2 short words (up to about 12 characters) | 110-150 px | one |
-| a statement of 3-5 words | 96-124 px | two or three lines of 1-2 words, line height 1.05-1.15 (`RiseLine maxWidth`) |
-| the spectacle word | fitted: about `920 / (0.52 * characters)` px, 200-420 px | one |
-| the wordmark on the end card | 96-120 px text (`TumbleLockup` and `LockupType` default to 10 % and 7 % of 1080) | one |
-| UI text after the camera's zoom | 30-40 px | |
-
-The 64 px floor for a statement word holds; a line that needs to go under it holds too many words.
-
-## 3. One spectacle size in a film
-
-- Once a film, one word or a 2-3 word phrase goes giant: 280-700 px (cap height 15-50 % of the frame's height). It is the
-  largest type in the film and names the benefit or the product (or its object), never the problem or the input: the
-  hours saved, not the pile of mail; the amount that arrives, not the amount sent. A viewer reads the biggest word as the
-  brand.
-- The giant word is optional in a film led by product UI or by the product's own pictures: there the scale contrast can come from a macro
-  of the UI or a full-frame picture instead, and the statements keep their sizes by word count. When a film has one, it
-  follows this section.
-- A lone giant word may crop at the frame edge, on one side only (never inside a box), as long as it still reads; a
-  2-3 word phrase stays whole.
-- Weight 500-700, tracking -0.03 to -0.05 em, line height 0.85-0.95.
-- The resting lines keep their sizes around it; the jump between the two is the point. No third size in between: a film
-  whose statements come in five sizes has no scale at all.
+Use a closer lens on the physical detail or a full-bleed view of the actual result for the most striking change in scale. Let new copy stay modest. A real selected pixel, thumbnail, track or object can bring the eye into the next composition. Do not rely on an oversized word or numeral for emphasis.
 
 ## 4. Weight
 
-- Statements at 430-550. Inter at 450-500 is the usual voice.
-- 600-700 only for one headline word, a stat or the wordmark. Never 800-900.
-- Light (300) only on a light, airy ground at large sizes.
-- No bold word inside a line for emphasis: emphasis is colour (section 9).
-- A brief that asks for **bold** allows statement weights up to 700 (still never 800-900) and asks for at least two
-  lines over 250 px in the film.
+Try regular and medium, about 400–550 in a variable sans. Compare the actual shapes on a live frame. A condensed display face can appear heavy even if the embedded weight says regular. Check stem thickness, counters and spacing at phone size. Native interface labels use their real proportions.
 
-**The brief's adjectives become choices.** In `BRIEF.md`, list every adjective the user wrote and what it becomes in
-type weight and size, pace, colour, picture and sound, so each one can be checked on the sheet:
-
-| The brief says | It becomes |
-|---|---|
-| bold | statements 600-700, two or more lines over 250 px, words allowed to fill the frame (one lone giant word may crop); short holds, hard cuts on the beat; a strong accent on a tenth of the frame; a bed with a clear pulse |
-| mostly words, words-led | type leads at least half the beats; the type library is the default (`check` flags a words-led brief that imports no type piece); statements at 160 px or more, never mid-weight on an empty ground; a picture or object enters the line, not beside it |
-| warm | warm off-white or a warm, lit ground, 450-520 weight, softer arrivals, a sparse bed with no hit on every beat |
-| quiet, calm | fewer beats, longer read holds with idle life, one accent, a sparse bed, effects at the low end |
-| playful | a library playful-letters move once, a bounce up to 0.3, a brighter accent, a lighter bed |
-| make people feel it | a person seen (a face, a hand, a reaction), not only objects: the film's own person in the payoff, seen earlier in the film |
-
-Write it as `bold -> 650 weight, "Tomorrow" at 420 px and the claim at 280 px, cuts on the kick`, one line each.
+Translate a direction like energetic, bold or quiet into observable choices. For more energy, interleave a fast run of related details with a slower decision. For confidence, cut precisely on contact and give the result the frame. For quiet, take away simultaneous changes and expose a little of the recording's natural tail.
 
 ## 5. Tracking by size
 
-- -0.01 to -0.015 em up to 130 px; -0.02 to -0.03 em at 130-250 px; -0.03 to -0.05 em above 250 px.
-- 0 for UI text and labels at 40 px or less.
-- Never above +0.03 em: no letter-spaced small caps, no spaced-out labels.
+Keep kerning enabled. Start from the font's real tracking and compare the closest pairs by eye. For short editorial lines, try normal spacing and a version at −0.01 em. Leave product labels at their proper setting. Avoid exaggerated letter spacing, stretched outlines and mechanical compression to rescue overflow.
 
 ## 6. Sentence case
 
-- Every statement in sentence case; a lowercase start is fine.
-- No ALL CAPS statements, no Title Case.
-- Capitals only where the words have them (an acronym, a product name), or once for a stat set with its unit.
+New copy uses sentence case. Respect product names, acronyms and the platform's capitalization. Treat code and typed queries as working content.
 
 ## 7. Centred, one line at a time
 
-- By default a line sits at the frame's centre: x 960, its optical centre at y 520-540 (a hair above the middle).
-- It is the only line on screen. Behind it: a flat ground, a calm area of the product's surface or of a
-  picture the film needs (never a plate laid over a photograph); its contrast against what is behind it is 7:1 or more. A statement alone on an empty
-  ground is for a line that must land (the claim at the end), never the turn and not the default beat: most lines sit over their picture or
-  beside their object. A brand accent that cannot reach that against the neutrals (a mid blue, an orange) never carries a statement as
-  its ground or its colour: use it for shapes, the accent word's underline or glow, and a lighter tint of it for text on
-  dark.
-- Text is readable or absent: never blurred, ghosted or faded copies of words, rows or code behind or around a line.
-- It keeps 8 % or more from every edge. The frame edge may cut only a single giant word (280 px or more) alone in the
-  frame, or one component in close-up that leaves on one side while the camera follows it: never a resting line of
-  normal size, never two or more sides at once, never the words the beat is about. The film's key figure or claim is
-  never cut by the frame, also while it counts or scales: size a rolling number so its widest state fits.
-- As words append, the line re-centres (`<Build>`; [lead-heavy re-centre](motion/text.md#12-lead-heavy-re-centre-append-mode)).
-- Off-centre only when the line answers an object beside it: a left-aligned block next to a UI card or a 3D object, 60 px
-  of air or more between them, text and object centred together as one group. A poster world sets lines flush-left on its
-  column grid. Type printed on a surface (a floor, the face of a block) follows the surface.
-- Never a heading alone in a corner.
+Center a horizontal line by visible ink within a clear part of the picture. Give punctuation and rounded characters an optical check. Compare the first frame where a word can be read with the last frame where it matters. Keep that interval stable. Try roughly a third of a second per word plus a short pause. Check by actually watching the shot.
 
 ### Over a busy photograph
 
-A statement never sits on the busy part of a picture, and never on a white or coloured plate laid over it (a plate over a
-photograph reads as sloppy). Two answers:
-- **a clean band of the picture:** frame or crop the photograph so the line lands on a calm area (a wall, the sky, a
-  table top) that is calm under every letter for the line's whole time on screen, or
-- **move the line to the ground:** the picture leaves or shrinks into the frame and the statement takes the clean
-  ground; or drop the picture (a film needs no photograph that is not the product's or the user's own).
-The line reaches 7:1 against what is directly behind it. Never dim, darken, blur or tint the whole picture
-to make room for words: the picture is the world, and a dimmed world reads as a slide.
+First try hiding the overlay. If it is needed, pick a quieter part of the original shot or a moment when the subject has moved away. Place the words on a field with clean contrast. Keep crucial details of the photograph visible. A new caption needs enough space to be read without artificial plates, outlines, echoes or glows.
 
 ## 8. Few words, built
 
-- 2-6 words on screen at once. A longer thought becomes two beats.
-- A statement ends without a full stop unless the sentence needs one (a two-part line, a quote); a question keeps its
-  question mark.
-- Build them 1-3 words at a time, on the music: cut-on words (`<Words arrive="cut" times>`), an append that re-centres
-  (`<Build>`), a last-word swap (`<Swap>`), a decode, a colour wake, type set on a surface, a masked rise (two a film).
-  No arrival used more than twice ([strong moves](film-grammar.md#strong-moves-often)). Never fade a whole line in.
-- One line on screen at a time.
-
-**One type treatment a film.** Beside its arrivals, a film picks one treatment for its statements (a slot in the
-`BEATS.md` Devices block) and repeats it through the film, so its type has a look of its own and not the same flat word
-as every other film. Pick by what the product is:
-- a light sweep through the line, parking on the key word ([tint band and shimmer](motion/text.md#25-tint-band-and-shimmer-pass));
-- a heat glow that cools: the key word arrives with a soft glow in the accent's hue that cools to its resting colour
-  ([born tint](motion/text.md#21-born-tint-hot-arrival) with the glow of section 9);
-- a decode ([cipher settle](motion/text.md#51-cipher-settle));
-- a word swap in place, the line holding while one word turns over ([last-word swap](motion/text.md#35-last-word-swap));
-- type set on a surface: a floor, a block's face, the product's own paper ([type on surfaces](motion/text.md#6-type-on-surfaces));
-- a picture inside the line ([letters as windows](motion/text.md#71-letters-as-windows),
-  [picture inside the sentence](motion/text.md#97-picture-inside-the-sentence));
-- the born tint, each new word born in the accent and cooling to the ink ([born tint](motion/text.md#21-born-tint-hot-arrival)).
-
-The born tint is one option, not the default.
+A typed search can show its last few characters and a responsive caret. A changing value can retain its baseline and right edge. A selected item can mask a short label as it passes. A final message can simply be there at the cut. Follow the actual operation and preserve the order of the words, glyph clusters and original spacing. Use [the type library](library-type.md) by explicit need. Earlier showreels are technical demonstrations of optional pieces.
 
 ## 9. Emphasis by colour
 
-At most one emphasised word or phrase a statement, in the accent, and in at most two statements a film; everything
-else in the ink. Punctuation is never coloured, never animated and never turned into an object (a full stop that grows,
-travels or becomes the mark), and a line is never split into two colours with no word singled out. The kit's `<Words>`
-and `<Build>` keep punctuation in the line's colour. Emphasis by one of:
-- an accent word or short closing phrase in the brand accent (`accent` + `accentStyle` on `<Words>`, `wordStyle` on
-  `<Build>`);
-- a tint that sweeps the line and parks on the key word ([colour wake](motion/text.md#27-colour-wake));
-- a highlight block behind the key word (`<Marker>`);
-- an object inline at cap height in a word gap: an icon, a photo chip or a partner's mark (a `<Build>` slot;
-  [picture inside the sentence](motion/text.md#97-picture-inside-the-sentence)).
+Take color from a real active state. A high-contrast line of ordinary text is often enough. On a working surface, let emphasis follow the selection, caret or edited value. Keep the product's original palette and minimize simultaneous accents.
 
-The accent word may also carry light: a soft glow or a gradient in the accent's own hue, sized to the letters (the glow
-reaches a fraction of the cap height past them, never a halo round the line), once a line. It lights the accent; it is
-not a second accent.
+<a id="10-serif-only-with-a-reason"></a>
 
-Never emphasis by a second face, a heavier weight or a bounce, never a glow as decoration (on a whole line, on every
-line, in a hue not the accent's), and never two accents in one line.
+## 10. Sans throughout
 
-## 10. Serif only with a reason
+Use a sans family for all new work, including UI, figures, captions, labels and code. Check visually for a fallback
+to a serif, slab or script when a character is missing. For a registered wordmark with conflicting typography,
+choose an approved symbol or a different product state. Keep every mark intact.
 
-The default is no serif, and a serif is rarely the right voice. A serif appears only:
-- **as the brand's voice**, when the brand's own type is a serif, or when the product is a writing, publishing or
-  editorial brand (a writing tool, a publisher, a magazine, a newsletter), which may set every statement in its serif
-  even when the brand is invented. Then it sets every statement: `fonts.serif` (Newsreader; its optical sizing gives a
-  display cut at large sizes) or the brand's licensed serif, weight 400-600, tracking 0 to -0.01 em, sentence case. The
-  UI stays in `fonts.inter`.
-- **as the wordmark**, when the brand's mark is a serif.
-- **as one italic accent word** inside a sans line, at most once a film: at the sans's cap height, the line's only accent.
-
-Never a third face, and never a serif because the film should "feel human" or "feel premium". No handwriting font by
-default (`fonts.hand` only for a mark a person makes inside a product, when the story needs it).
+The kit retains additional faces for earlier projects. Older recipes describe them for compatibility.
+For a new film, choose a sans treatment or a different recipe. Apply another direction only on explicit request.
 
 ## 11. No eyebrows, no kickers
 
-- No small line above or beside a statement: no category label, no "New", no feature number, no small "Introducing".
-- "Introducing" is its own beat or the first word of the line, at the line's size.
-- A lead-in before a giant word ("under" before "a second") is part of the same sentence: same face, same case, at 64 px
-  or more, read straight into the giant word.
-- A figure never carries a label above it. Its unit or name follows it on the same line, or sits under it at a third
-  of the figure's size (40 px or more), in the same face. A product name in small type above a UI element or a figure is a kicker.
+Skip category labels above a statement, extra feature numbers, launch badges and duplicate explanations. Preserve labels that belong to the interface. A figure deserves its real unit and enough time to read it.
 
 ## 12. Labels, figures and mono
 
-- Labels are sentence case in the UI face, tracking 0.
-- Texture labels (UI chips, status lines, data tags nobody must read) may sit at 20-28 px. A label the viewer needs (a
-  stat's unit, a caption, a date, a name under an avatar, the line under a giant word, the CTA) is a third of the line it
-  serves and 40 px or more.
-- Text never crops inside its own box (a chip, a field, a card): fit it (`useTextWidth`) or shorten it.
-- A rolling or counting figure moves in whole digits: every frame shows whole digits, and no digit is ever clipped
-  mid-roll on a frame that holds. The kit's `<Odometer>` (`roll="step"`) and the library's `RollType` (`whole`) step by
-  default; their old continuous roll (`roll="smooth"`, `whole={false}`) only for a figure that never rests on a frame.
-- Typing runs at a believable speed to the end, about 15-18 characters a second (the kit's default `cps` 17), never a
-  burst where the rest of the line lands at once. When time is short, show a prefix as already typed and type the rest
-  on screen, or shorten the line.
-- `fonts.mono` is for code and data as written, inside UI or a terminal: commands, file names, numbers in a log. Never a
-  statement, never an uppercase label, never letter-spaced.
-- `fonts.hand` is for a sketch or a note inside a product (a napkin, a margin), and only when the story needs it.
-  Never a statement.
+Use the UI family and case for controls. Keep changing figures aligned with tabular digits where the font supports them. For code, choose a sans monospace compatible with the editor. Verify the zero, one, vertical bar and braces by eye. Show an important number or control up close rather than distorting the host surface. Check contrast and clipping through the full move.
 
 ## 13. In code
 
+For a short closing message in the kit, use the same parent and baseline for the entire phrase. Confirm the font has loaded before measuring. Recheck the outer transform if the parent moves.
+
 ```tsx
-import { At, Build, Words, fonts } from '../../kit';
+import { At, Words, fonts } from '../../kit';
 
-const INK = '#111214';
-const ACCENT = '#E8572A';
 const voice = { fontFamily: fonts.inter, color: INK };
-
-// 3 words: 130 px, 500, -0.015 em. One word joins at a time and the line re-centres; the key word stays in the accent.
-// Build's box is 1.2 em tall, so top 452 puts its middle at y 530.
-<div style={{ position: 'absolute', left: 0, right: 0, top: 452 }}>
-  <Build words={['Drafts', 'write', 'themselves']} times={[T.a, T.b, T.c]}
-    style={{ ...voice, fontSize: 130, fontWeight: 500, letterSpacing: '-0.015em' }}
-    wordStyle={(i) => (i === 2 ? { color: ACCENT } : undefined)} />
-</div>
-
-// 5 words: 92 px, 460, -0.015 em, cut on in two groups (2 words, then 3), one accent word.
 <At x={960} y={530}>
-  <Words text="Your inbox, sorted by noon" arrive="cut" times={[T.b, T.b, T.b + 8, T.b + 8, T.b + 8]}
-    accent={['noon']} accentStyle={{ color: ACCENT }}
-    style={{ ...voice, fontSize: 92, fontWeight: 460, letterSpacing: '-0.015em' }} />
-</At>
-
-// The spectacle, once a film: one word at 460 px, 640, -0.045 em, line height 0.9.
-<At x={960} y={540}>
-  <Words text="Instant" arrive="rise" start={T.big}
-    style={{ ...voice, fontSize: 460, fontWeight: 640, letterSpacing: '-0.045em', lineHeight: 0.9 }} />
+  <Words text="Ready for playback" arrive="cut" start={T.b}
+    style={{ ...voice, fontSize: 64, fontWeight: 460, letterSpacing: '-0.01em' }} />
 </At>
 ```
 
-## Tells: what makes type look generated
+<a id="tells-what-makes-type-look-generated"></a>
 
-- Every line the same mid size whatever its word count, and no contrast of scale anywhere (no giant word, no macro, no
-  full-frame picture); or a six-word line blown up to 200 px.
+## Review the copy
+
+- A title which repeats a visible interaction, pushes the product aside or needs a heavy display face to carry the scene.
 - A full sentence on screen at once, or two lines where one would do.
 - An eyebrow or kicker over a heading: a category label, a "New" pill, a feature number.
 - Uppercase mono labels, letter-spaced small caps, any tracking above +0.03 em.
 - ALL CAPS or Title Case statements.
-- Statements at 800-900, or a bold word used for emphasis.
+- New statements in a heavy or condensed face. Check stems as well as declared weight.
 - A serif or script accent word dropped into a sans line by habit; two faces in one line; a mono statement for a
   "developer" feel; an extended techno face.
 - Large type at UI spacing (tracking 0, optical sizing off): it reads as interface text blown up.

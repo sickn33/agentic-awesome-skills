@@ -2,9 +2,8 @@
 
 Run N ablation cells in parallel across instances/queues without corrupting shared state, then
 reconcile and re-verify every cell before any teardown. The mechanism is **one job per cell with an
-isolated write path**; the discipline is **`superpowers:dispatching-parallel-agents`'s independence
-predicate + reconciliation**. **REQUIRED:** `superpowers:dispatching-parallel-agents` and
-**REQUIRED:** `superpowers:verification-before-completion`.
+isolated write path**, followed by reconciliation and verification. Additional
+agents are optional and require explicit authorization.
 
 To jump: `grep -in <keyword> references/parallel_ablation.md`.
 
@@ -47,25 +46,23 @@ Place a **single copy** of `run_one`/`run_queue` on the cross-instance shared fi
 Volume, on a bare box a synced NFS/`rsync` target). Every instance reads the **same version** — no
 per-instance drift, no "fixed it on A but not B."
 
-**Recall principle #6 — never mutate inputs under a live run.** A running queue holds
-`run_queue.sh`/`run_one.sh` in memory by byte-offset; overwriting either mid-run lands bash in the
-middle of a *different* file and re-executes blocks (duplicate runs, stalled queues). Therefore:
+**Recall principle #6.** A shell can read later parts of a script while it
+runs. Deploy immutable copies in a location only the operator can write.
 
 - **Deploy the wrapper before launching any queue.** Treat the FS copy as immutable for the fan-out's
   lifetime. Edit only when nothing reads it (`pgrep -af run_queue.sh` empty on every instance).
-- **Appending to a queue *file* mid-flight is safe** (streaming read re-reads on each iteration);
-  editing the *script* is not. New cells → append a line, or start a fresh queue file.
+- The wrapper reads and validates the whole queue before launch. Put new cells in a fresh file.
 - A fix that must reach in-flight jobs → **version the filename** (`run_one.v2.sh`), drain the old
   queues, point new queues at the new file. Never `scp` over the path a live queue is reading.
 
 The FS copy is also the durable safety net: `run_one`'s post-success step syncs `best.pth` +
-metrics + log to `FS/<name>/`, so a released/dead instance still leaves its cell's result on the FS.
+`best_metrics.json` to `FS/final_ckpts/<name>/`, so a released/dead instance still leaves its cell's result on the FS.
 
 ---
 
 ## 3. The independence predicate
 
-**REQUIRED:** `superpowers:dispatching-parallel-agents` — fan out only over work whose units share no
+Fan out only over work whose units share no
 mutable state. Here the predicate is concrete: **each cell writes to its own output directory and
 nothing else.** The per-job output dir is the platform analogue of a **git worktree** — an isolated
 workspace where one agent's writes can never collide with another's.
@@ -132,14 +129,13 @@ configs/experiments/ablation/seg/no_aug.yaml          segmentation
 `bash run_queue.sh queue.txt <k>` — it skips the first k−1 non-comment cells and starts cell k. This is the queue-level
 form of principle #8 (idempotent resume); combined with per-cell checkpoint-load-on-startup, a
 half-finished cell resumes mid-cell, not from scratch. Keep `start_index` aligned to the queue file:
-appending lines is safe, **reordering or deleting earlier lines shifts every index** — append only.
+preserve the exact roster and never edit an active queue.
 
 ---
 
 ## 6. Mandatory post-fan-out reconciliation + full re-verify
 
-**REQUIRED:** `superpowers:dispatching-parallel-agents` (reconcile) and
-**REQUIRED:** `superpowers:verification-before-completion` (evidence before any success claim). When
+When
 queues report done, the watcher's "done" is a **claim** (principle #3), not ground truth — a cell can
 report success on a silently-failed sync, OOM mid-write, or never have run because its instance died.
 
@@ -147,9 +143,9 @@ Reconcile and re-verify **every cell before any teardown** — this is a hard ga
 
 1. **Roster.** Enumerate the expected cell `<name>` set from all queue files (the ground-truth roster).
 2. **Reconcile.** For each `<name>`, confirm `FS/final_ckpts/<name>/` exists and holds `best.pth` +
-   metrics + log. List the delta: missing, zero-byte, or duplicate-`<name>` collisions (a predicate
+   `best_metrics.json`. Archive required logs and full resume state separately. List the delta: missing, zero-byte, or duplicate-`<name>` collisions (a predicate
    violation that slipped through — see Gotchas).
-3. **Re-verify by load.** Run `scripts/verify_local.py` over the durable copies — *load* each
+3. **Re-verify by load.** Match trusted digests first and run `scripts/verify_local.py ./final_ckpts --expect "$N"` over private local copies — *load* each
    checkpoint and metrics file. "The file exists" / "the log said synced" is not evidence; a load
    that succeeds is (principle #3, the `verifying-dl-experiments` boundary owns whether the *number*
    is real — **REQUIRED:** `verifying-dl-experiments`).
@@ -187,7 +183,7 @@ watcher's last status; re-launch missing cells with `start_index` on a live inst
 
 **`start_index` resumes the wrong cell after a queue edit.**
 Symptom: resume skips or re-runs the wrong rows. → Root cause: a line was inserted/deleted/reordered,
-shifting every subsequent index. → Fix: append-only to in-flight queue files; commenting a cell also shifts indices because the runner counts non-comment cells. Keep the
+shifting every subsequent index. → Fix: never change in-flight queue files; commenting a cell also shifts indices because the runner counts non-comment cells. Keep the
 active queue unchanged and start a fresh queue file for the remainder.
 
 > Universal gotchas (SSH drop on `pkill`, CRLF, cgroup OOM, silent sync, inode exhaustion on

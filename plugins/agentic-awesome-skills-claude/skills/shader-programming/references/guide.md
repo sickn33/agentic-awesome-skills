@@ -43,10 +43,13 @@ out vec4 frag;
 void main() {
     vec4 c = texture(tex, uv);
     float n = texture(noise_tex, uv).r;
-    float cut = amount * (1.0 + edge) - edge;  // edge band starts below 0 -> none at amount 0
+    if (amount <= 0.0) { frag = c; return; }
+    if (amount >= 1.0) discard;  // avoid rounding the cut below 1.0
+    float width = max(edge, 0.0001);
+    float cut = amount * (1.0 + width) - width;
     if (n <= cut) discard;                     // cut away dissolved pixels (all of them at 1)
-    float e = smoothstep(cut, cut + edge, n);  // 0 at the edge -> 1 inside; keep edge > 0
-    frag = mix(edge_color, c, e);              // HLSL: lerp(edge_color, c, e)
+    float e = smoothstep(cut, cut + width, n);  // 0 at the edge -> 1 inside; keep edge > 0
+    frag = vec4(mix(edge_color.rgb, c.rgb, e), c.a); // straight alpha
 }
 // WRONG: thresholding at `amount` directly — at amount 0 every pixel with
 // n < edge is still tinted, so the "fully visible" sprite shows glowing specks.
@@ -77,12 +80,13 @@ void main() {
    `naga path/to/shader.wgsl`. For Godot `.gdshader` files use the headless compile check in
    `godot-shaders`.
 2. **Check the endpoints numerically** where the effect has parameters: dissolve at `amount` 0
-   shows no edge colour and at 1 discards everything; a vignette at `strength` 0 leaves the image
+   shows no edge colour and at 1 discards even pure white noise samples. Verify that transparent texels stay transparent at intermediate amounts too. For comparison, a vignette at `strength` 0 leaves the image
    unchanged. Read the maths off the code, or render a test quad in the engine and read pixels
    back.
-3. **Ask the user to look on the target hardware** and report specific things: "Does the dissolve
-   show specks at 0? Is the outline cut off at the sprite edge? Does the effect shimmer or band on
-   your phone? Is the texture upside down?" Desktop drivers forgive things mobile GPUs do not.
+3. **Compare frames on the target hardware** where available. Check dissolve at 0
+   and 1, sprite-edge clipping, texture orientation and shimmer during motion. Report
+   desktop and phone results separately. A desktop capture cannot establish mobile GPU
+   compatibility.
 
 ## Gotchas
 
@@ -113,12 +117,13 @@ void main() {
 
 ## References
 
-- [`references/effects.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/shader-programming/references/effects.md): read when you need the GLSL-to-HLSL mapping table, clip-space and
+- `references/effects.md`: read when you need the GLSL-to-HLSL mapping table, clip-space and
   matrix-order notes for porting, the full 2D outline, vignette and colour-grading shaders,
   per-engine notes (Godot, Unity URP, Unreal, three.js, PixiJS), or the performance checklist.
 
 ## Related skills
 
+- `game-visuals` can help translate a desired look into an effect and compare it in motion.
 - `godot-shaders`: Godot shading language, built-ins, render modes and a compile check.
 - `threejs-materials-lighting`, `pixijs-rendering`: web material and filter wiring.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.
@@ -128,11 +133,11 @@ void main() {
 
 Last verified: 2026-11-30.
 
-- All seven GLSL blocks in this skill and its reference compile with glslangValidator 16.6.0
+- The seven original upstream GLSL blocks compiled with glslangValidator 16.6.0
   under `#version 330`, and under `#version 300 es` once uniform initializers are removed; with
   initializers the ES compile fails with "cannot initialize this type of qualifier"
   (https://github.com/KhronosGroup/glslang/releases/tag/16.6.0).
-- three.js r187 (npm 0.187.0): `WebGPURenderer` runs node materials only.
+- three.js r188 (npm 0.188.0, checked 2026-12-27): `WebGPURenderer` runs node materials only.
 - PixiJS 8.23.0: `Filter.from` passes `gl` to `GlProgram.from`, whose options type requires
   `vertex` and `fragment`; `defaultFilterVert` is exported from `src/filters/index.ts`
   (https://github.com/pixijs/pixijs/tree/v8.23.0/src/filters).

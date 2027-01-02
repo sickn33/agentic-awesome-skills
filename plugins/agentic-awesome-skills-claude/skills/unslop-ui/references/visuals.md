@@ -53,11 +53,11 @@ Besides whole scenes, generate single objects to place into the interface, like 
 
 Look for an image generation tool among the tools you have, for example an MCP server for fal, Replicate, OpenAI images, Higgsfield or a design tool. If there is one:
 
-- Show the user the prompt, the model and the size, and ask before running, since generation can cost money.
+- Use generic, non-sensitive inputs. Confirm prompt, service, model, size, spend and permission before sending anything.
 - Run once. Judge the result against the one sentence and the palette before trying again, and change the prompt rather than rerolling the same one.
 - Save the result into the project's assets, not a temporary URL.
 
-If there is no tool and the screen needs a scene or an object, say so before the Visuals pass and offer to connect one, like an MCP server for fal, Replicate, OpenAI images or Higgsfield, then go on once it is connected. If the user skips it, leave the slot empty and put the prompt in your report, not on the page. The empty slot is a plain surface step of the exact size with the radius of the layout and no text inside, so nothing unfinished can ship by accident. Tell the user which kind of service can generate it and the file name to save it under.
+Without an approved tool, use an accessible product preview or existing licensed asset. Supply any unused prompt in the report and identify missing assets.
 
 ## Prompt recipe
 
@@ -73,7 +73,7 @@ Build the prompt from these parts, in this order:
 
 ## Put it on the page
 
-- Export as WebP or AVIF at twice the display size, with a real `alt` that says what is shown.
+- Export as WebP or AVIF at twice the display size, with useful alt text for informative images and empty `alt=""` for decorative ones.
 - Match the image edges to the page background. If they do not match, fade them with a mask, like `mask-image: radial-gradient(closest-side, #000 70%, transparent)`, or a gradient overlay in the page color. A hard rectangle on a page of a different color is a sign of slop.
 - Keep it static or give it one slow, subtle motion that fits the subject. No parallax.
 - A treatment in code, like a duotone into the page palette, can make a generated image feel native. Use one only when it fits the character, and never as new decoration.

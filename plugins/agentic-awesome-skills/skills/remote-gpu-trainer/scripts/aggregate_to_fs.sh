@@ -1,55 +1,60 @@
 #!/usr/bin/env bash
-# Aggregate completed ablation results from the per-instance data disk to durable storage.
-# Idempotent (cp -f overwrites, so a retry result overwrites an epoch-1-failure snapshot).
-#
-# Override DATA_DIR / DURABLE_DIR per your platform profile (profiles/<platform>.md §8). Defaults = AutoDL.
-#
-# Usage: bash aggregate_to_fs.sh   (run on each instance after its queue completes)
-#
-# This is a SAFETY NET — run_one.sh already auto-syncs per ablation. Use it when an auto-sync failed,
-# an older run_one lacked it, or as a final pass before releasing an instance.
-set -u
+# Publish best weights and metrics as an immutable pair on a private POSIX volume.
+# Use a dedicated approved run root. Archive full resume state and any approved
+# logs or protocol files separately. Only one writer may publish each cell.
+# With one argument publish that cell only. With none reconcile the entire run.
+set -eu
+umask 077
+: "${DATA_DIR:?set DATA_DIR}" "${DURABLE_DIR:?set DURABLE_DIR}"
+if (( $# > 1 )); then echo 'Usage: aggregate_to_fs.sh [cell]' >&2; exit 1; fi
+for dir in "$DATA_DIR" "$DURABLE_DIR" "$DATA_DIR/checkpoints"; do
+    [[ "$dir" == /* && "$dir" != / && -d "$dir" && -r "$dir" && -x "$dir" && ! -L "$dir" ]] || {
+        echo 'Missing or unsafe run directory. Verify mounts first.' >&2; exit 1;
+    }
+done
+fs="$DURABLE_DIR/final_ckpts"
+[[ ! -L "$fs" ]] || exit 1
+mkdir -p -- "$fs"
 
-DATA_DIR="${DATA_DIR:-/root/autodl-tmp}"
-DURABLE_DIR="${DURABLE_DIR:-/root/autodl-fs}"
-
-FS_BASE="$DURABLE_DIR/final_ckpts"
-LOCAL_CKPT_BASE="$DATA_DIR/checkpoints"
-LOCAL_LOG_BASE="$DATA_DIR/runs/logs"
-
-mkdir -p "$FS_BASE"
-
-count=0
-fail=0
-for d in "$LOCAL_CKPT_BASE"/*/; do
-    [ -d "$d" ] || continue
-    name=$(basename "$d")
-
-    # Skip an ablation that never reached epoch 1 (no metrics written).
-    if [ ! -f "$d/best_metrics.json" ]; then
-        echo "SKIP $name (no best_metrics.json)"
-        continue
+publish() {
+    local src="$1" name="${1##*/}" file dst tmp
+    [[ "$name" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ && -d "$src" && ! -L "$src" ]] || return 1
+    dst="$fs/$name"
+    [[ ! -L "$dst" ]] || return 1
+    for file in best.pth best_metrics.json; do
+        [[ -s "$src/$file" && -f "$src/$file" && ! -L "$src/$file" ]] || return 1
+    done
+    if [[ -e "$dst" ]]; then
+        [[ -d "$dst" ]] || return 1
+        for file in best.pth best_metrics.json; do
+            [[ -f "$dst/$file" && ! -L "$dst/$file" ]] || return 1
+            cmp -s -- "$src/$file" "$dst/$file" || return 1
+        done
+        return 0
     fi
+    # Stage beside the cell so readers never see half a pair. Keep a failed
+    # stage for manual inspection. Never overwrite another run.
+    tmp=$(mktemp -d "$fs/.staging.XXXXXXXX") || return 1
+    for file in best.pth best_metrics.json; do
+        cp -- "$src/$file" "$tmp/$file" && cmp -s -- "$src/$file" "$tmp/$file" || return 1
+    done
+    mv -nT -- "$tmp" "$dst" && [[ ! -e "$tmp" ]] || return 1
+}
 
-    FS_DIR="$FS_BASE/$name"
-    # GATE on the copy result — never echo OK unconditionally. A full / inode-exhausted durable FS
-    # makes mkdir/cp fail silently; an unconditional "OK" would lie (references/gotchas_universal.md,
-    # silent-sync; principle #3). Verify best.pth landed before counting it.
-    if mkdir -p "$FS_DIR" && cp -f "$d/best.pth" "$FS_DIR/.best.pth.$$.tmp" && cmp -s "$d/best.pth" "$FS_DIR/.best.pth.$$.tmp" && mv -f "$FS_DIR/.best.pth.$$.tmp" "$FS_DIR/best.pth"; then
-        cp -f "$d/best_metrics.json" "$FS_DIR/" 2>/dev/null || true
-        cp -rf "$d/protocol" "$FS_DIR/" 2>/dev/null || true
-        cp -f "$LOCAL_LOG_BASE/$name.log" "$FS_DIR/" 2>/dev/null || true
-        echo "OK $name"
-        count=$((count+1))
+shopt -s nullglob
+cells=("$DATA_DIR/checkpoints"/*)
+if (( $# == 1 )); then
+    [[ "$1" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]] || exit 1
+    cells=("$DATA_DIR/checkpoints/$1")
+fi
+(( ${#cells[@]} > 0 )) || { echo 'No cells to aggregate' >&2; exit 1; }
+failed=0
+for cell in "${cells[@]}"; do
+    if publish "$cell"; then
+        echo "Best weights and metrics verified for ${cell##*/}"
     else
-        echo "!! FAIL $name — durable copy did not land (check 'df -i $DURABLE_DIR'). Data-disk copy is source-of-truth."
-        fail=$((fail+1))
+        echo 'Missing, changed or invalid pair. Preserve the source and inspect the run.' >&2
+        failed=1
     fi
 done
-
-echo
-echo "=== Aggregated $count ablations to $FS_BASE ($fail failed) ==="
-echo "Total dirs on durable FS now: $(find "$FS_BASE" -mindepth 1 -maxdepth 1 -type d | wc -l)"
-df -h "$FS_BASE" | tail -1
-df -i "$FS_BASE" | tail -1
-[ "$fail" -eq 0 ] || exit 1
+exit "$failed"

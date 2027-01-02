@@ -343,7 +343,7 @@ over 6 f.
   { f: 10, text: 'acme deploy --prod', kind: 'cmd', cps: 18 },
   { f: 46, text: '✓ built in 4.1s', kind: 'ok' },
   { f: 52, text: '✓ 38 routes, 2 edge functions', kind: 'ok' },
-  { f: 60, text: '→ https://acme.dev', kind: 'out' },
+  { f: 60, text: '→ https://example.com', kind: 'out' },
 ]} />
 ```
 Upgrades for a CLI flow: a multi-select whose bullets become check marks one per ~5 f, a `>` marker stepping down the options,
@@ -426,9 +426,9 @@ moves on with nothing happening in it; the same three compositions (full-bleed, 
 **What:** the artefact sits fixed at frame centre, large, while the world behind it hard-cuts through 5-7 hosts (a chat, a
 tracker, a phone's lock screen, a doc, a terminal), each its own full-frame composition and ground. The swap rate says
 "everywhere". It also serves as the spectacle for a "works everywhere" claim.
-**Numbers:** 4-6 f per host, hard cuts on the beat or on its eighths, accelerating slightly (6, 6, 5, 5, 4, 4 f); each host
+**Numbers:** 15-18 f per host at 30 fps, with similar luminance (18, 18, 16, 16, 15 f); each host
 pushes 1.00 -> 1.02 over its own frames; the artefact (outside the camera, `camera.md` 6.5) re-tints its plate for each
-ground in the cut frame and creeps 0.5 % across the whole run; the last host holds 12-18 f so it reads. A tick per cut.
+ground in the cut frame and creeps 0.5 % across the whole run; the last host holds 15-18 f so it reads. A tick per cut.
 **Sells it:** the artefact holding its place (its slow creep, never a jump) while everything behind it changes, every
 host already pushing when it cuts in, so both sides of each cut move; each host recognisable at a glance by
 its real mark and its layout, not by reading.
@@ -437,11 +437,13 @@ its real mark and its layout, not by reading.
 The kit's `<LockSwap anchor artefact={(i) => <Plate tint={PLATES[i]} />} hosts={[{ f, node }]} end>` does this; by hand:
 
 ```tsx
-const hosts = [<HostChat />, <HostTracker />, <HostPhone />, <HostDoc />, <HostTerminal />], durs = [6, 6, 5, 5, 4];
+const hosts = [<HostChat />, <HostTracker />, <HostPhone />, <HostDoc />, <HostTerminal />], durs = [18, 18, 16, 16, 15];
 let t = frame - s, i = 0;
 while (i < durs.length - 1 && t >= durs[i]) t -= durs[i++];
+<>
 <AbsoluteFill style={{ transform: `scale(${1 + 0.02 * Math.min(1, t / durs[i])})` }}>{hosts[i]}</AbsoluteFill>
 <At x={960} y={540}><Artefact plate={PLATES[i]} /></At>   {/* locked: outside the camera */}
+</>
 ```
 
 ### Sentence slot

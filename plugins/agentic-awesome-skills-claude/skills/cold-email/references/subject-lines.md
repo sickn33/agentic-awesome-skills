@@ -3,7 +3,7 @@
 The percentages and vendor-attributed findings below are imported historical claims without linked study methods, denominators or controlled comparisons. They are unverified hypotheses for testing, not forecasts or universal causal effects. Open tracking is distorted by privacy protections, image blocking and scanners; compare delivered-mail positive replies/meetings and complaints, with cohort and time window.
 
 
-The subject line determines whether the email gets read. The data is counterintuitive: **short, boring, internal-looking subject lines win decisively.**
+Test concise, accurate subjects that identify the business purpose. Never pose as an internal sender.
 
 ## Length: 2–4 words
 
@@ -16,11 +16,11 @@ The subject line determines whether the email gets read. The data is counterintu
 
 Use concise subjects that truthfully describe the message. Do not imply an internal relationship, an existing conversation or an operational alert; brevity does not guarantee inbox placement.
 
-**High-performing examples:** "reply rates" · "trial delays" · "hiring ops" · "employee turnover" · "Q2 forecast" · "new patients" · "personalization issue" · "second page"
+**Illustrative topics:** "reply rates" · "trial delays" · "hiring ops" · "employee turnover" · "Q2 forecast" · "new patients" · "personalization issue" · "second page"
 
-## Capitalization: lowercase wins
+## Capitalization
 
-All-lowercase has highest open rates (Gong, 85M+ emails). Lowercase looks more personal/internal. For cold outreach specifically, lowercase beats title case.
+Choose natural casing for the recipient’s language. Compare variants without assuming a universal winner.
 
 ## Personalization: context over name
 
@@ -51,6 +51,6 @@ Data conflicts: Belkins says questions perform well (46% open rate). Lavender sa
 
 Executives receive 300–400 emails daily, decide in seconds. They respond **23% more often** than non-C-suite when emails pass their filter (6.4% reply rate).
 
-What works: ultra-concise, human, understated. "{{companyInitiative}}" · "thank you" · "an update" · "a question" · reference to a specific project or trigger event.
+Name the business topic, for example “reporting workflow proposal”. Avoid vague subjects like “an update” that could imply earlier contact.
 
 Anything "salesy" is immediately rejected.

@@ -4,37 +4,27 @@ import { execFileSync } from "node:child_process";
 import {
   existsSync,
   readFileSync,
-  writeFileSync,
-  copyFileSync,
-  renameSync,
   mkdtempSync,
   rmSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { basename, extname, join, resolve } from "node:path";
-import { parseArgs, stripVTControlCharacters } from "node:util";
+import { privateFile, storeFile, localPath } from "./lib/local-path.mjs";
+import { normalizeWords } from "./lib/words.mjs";
+import { basename, extname, join } from "node:path";
+import { parseArgs } from "node:util";
 import { mergeTokensToWords } from "./lib/parakeet-words.mjs";
 import { track } from "./lib/telemetry.mjs";
 import { helperEnv, hyperframesNpxArgs, resolveNpxInvocation } from "./lib/npx-sync.mjs";
 
-// The DEFAULT local transcription path. Prefers NVIDIA Parakeet-TDT via
-// parakeet-mlx, which beats whisper.cpp on the Open ASR Leaderboard (~6.05% vs
-// 7.44% avg WER, and 4.73% vs 5.96% on noisy test-other) and is 5-10x faster
-// with native punctuation. Emits { text, words:[{text,start,end}] } (word
-// timestamps merged from Parakeet's sub-word tokens) for transcript-cut /
-// captions / the audio engine.
-//
-// Parakeet v3 covers English + 25 European languages. For other languages, or
-// when parakeet-mlx is not installed, it falls back to whisper.cpp via
-// `hyperframes transcribe` (99 languages; the CLI resolves/builds whisper.cpp
-// on first use — it is not bundled). `--engine` forces one.
-
+// Prefer an approved local transcription engine. The external CLI can
+// perform setup and therefore needs explicit approval.
 const { values: args } = parseArgs({
   options: {
     input: { type: "string", short: "i" },
     out: { type: "string", short: "o" },
     engine: { type: "string", default: "auto" }, // auto | parakeet | whisper
-    model: { type: "string", default: "mlx-community/parakeet-tdt-0.6b-v3" },
+    model: { type: "string" },
+    language: { type: "string" },
     json: { type: "boolean", default: false },
     "allow-model-download": { type: "boolean", default: false },
     "allow-package-fetch": { type: "boolean", default: false },
@@ -44,17 +34,11 @@ const { values: args } = parseArgs({
 });
 
 if (args.help) {
-  console.log(`media-use transcribe: better-than-whisper local ASR (Parakeet), whisper.cpp fallback
-
-Usage:
+  console.log(`media-use transcribe
   node transcribe.mjs --input audio.wav [--out audio.transcribe.json] [--engine auto|parakeet|whisper]
-    [--allow-model-download] [--allow-package-fetch]
+    [--language es] [--model small] [--allow-model-download] [--allow-package-fetch]
 
-Parakeet (default) beats whisper.cpp on accuracy + speed for English/European
-languages; whisper.cpp (99 languages) is the fallback. Install Parakeet once:
-  npx hyperframes models install parakeet   (macOS, Windows, Linux with glibc 2.32+)
-  uv venv ~/.venvs/parakeet && VIRTUAL_ENV=~/.venvs/parakeet uv pip install parakeet-mlx   (Apple Silicon)
-
+Use --engine whisper with multilingual models for non-English audio.
 Ordinary runs never fetch a missing hyperframes CLI package (npx --no-install)
 and skip external CLI model setup unless opted in with --allow-model-download or
 MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1. Package fetch requires --allow-package-fetch
@@ -66,14 +50,16 @@ if (!args.input) {
   console.error("error: --input is required");
   process.exit(2);
 }
-const inputPath = resolve(args.input);
+const inputPath = privateFile(args.input, { max: 2 * 1024 ** 3 });
 if (!existsSync(inputPath)) {
   console.error(`error: input not found: ${inputPath}`);
   process.exit(2);
 }
-const outPath = resolve(
-  args.out || `${inputPath.slice(0, -extname(inputPath).length)}.transcribe.json`,
+const outPath = privateFile(
+  args.out || `${inputPath.slice(0, inputPath.length - extname(inputPath).length)}.transcribe.json`,
+  { fresh: true },
 );
+if (!outPath.endsWith(".json")) throw new Error("Use a fresh JSON destination");
 
 // Locate the parakeet-mlx runner the same way the CLI does: env override, then
 // the documented ~/.venvs/parakeet install, then PATH. Checking the venv (not
@@ -97,12 +83,10 @@ function resolveParakeet() {
   }
 }
 
-// Write via a sibling temp + atomic rename so a SIGKILL mid-write can't leave a
-// truncated transcript at outPath (downstream reads it as valid JSON).
-function atomicWrite(target, data) {
-  const tmp = `${target}.tmp-${process.pid}`;
-  writeFileSync(tmp, data);
-  renameSync(tmp, target);
+function verifyTranscript(data) {
+  const words = normalizeWords(data);
+  if (!words.length) throw new Error("No timed words returned");
+  return words.length;
 }
 
 function report(engine, wordCount) {
@@ -124,13 +108,14 @@ function runParakeet(runner) {
   try {
     execFileSync(
       runner,
-      [inputPath, "--model", args.model, "--output-format", "json", "--output-dir", workDir],
+      [inputPath, "--model", "mlx-community/parakeet-tdt-0.6b-v3", "--output-format", "json", "--output-dir", workDir],
       { stdio: ["ignore", "pipe", "pipe"], timeout: 1_800_000, env: childEnv },
     );
-    const jsonPath = join(workDir, `${basename(inputPath, extname(inputPath))}.json`);
+    const jsonPath = localPath(workDir, `${basename(inputPath, extname(inputPath))}.json`);
     if (!existsSync(jsonPath)) throw new Error("parakeet produced no JSON");
     const merged = mergeTokensToWords(JSON.parse(readFileSync(jsonPath, "utf8")));
-    atomicWrite(outPath, JSON.stringify(merged, null, 2));
+    verifyTranscript(merged);
+    storeFile(outPath, JSON.stringify(merged, null, 2));
     report("parakeet", merged.words.length);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
@@ -151,7 +136,9 @@ function runCli(cliEngine) {
     // Under auto or parakeet the CLI may run its own Parakeet; --json says which engine ran.
     const resolved = resolveNpxInvocation(
       hyperframesNpxArgs(
-        ["transcribe", inputPath, "--dir", workDir, "--engine", cliEngine, "--json"],
+        ["transcribe", inputPath, "--dir", workDir, "--engine", cliEngine, "--json",
+          ...(args.model ? ["--model", args.model] : []),
+          ...(args.language ? ["--language", args.language] : [])],
         allowPackageFetch ? { ...process.env, MEDIA_USE_ALLOW_NPX_FETCH: "1" } : process.env,
       ),
       { stdio: ["ignore", "pipe", "pipe"], timeout: 1_800_000, env: childEnv },
@@ -160,37 +147,17 @@ function runCli(cliEngine) {
     try {
       stdout = String(execFileSync(resolved.cmd, resolved.args, resolved.opts));
     } catch (e) {
-      // stderr holds spinner redraws and --json prints the reason on stdout, so keep the last lines.
-      const tail = stripVTControlCharacters(`${e.stderr ?? ""}\n${e.stdout ?? ""}`)
-        .split(/[\r\n]+/)
-        .map((l) => l.trim())
-        .filter((l) => l && l !== "│")
-        .slice(-3)
-        .join("\n");
-      throw new Error(
-        `hyperframes transcribe failed (exit ${e.status ?? e.code})${tail ? `:\n${tail}` : ""}`,
-      );
+      throw new Error(`Transcription CLI failed (exit ${e.status ?? "unknown"}). Check the approved installation.`);
     }
-    const produced = join(workDir, "transcript.json");
-    if (!existsSync(produced))
-      throw new Error("hyperframes transcribe produced no transcript.json");
-    const tmp = `${outPath}.tmp-${process.pid}`;
-    copyFileSync(produced, tmp);
-    renameSync(tmp, outPath); // atomic publish
-    let words;
-    try {
-      const t = JSON.parse(readFileSync(outPath, "utf8"));
-      // The CLI writes a flat word array, not { words }.
-      words = Array.isArray(t) ? t.length : undefined;
-    } catch {
-      /* leave undefined */
-    }
-    let ran = "whisper";
-    try {
-      ran = JSON.parse(stdout.trim().split("\n").at(-1)).engine === "parakeet" ? "parakeet" : ran;
-    } catch {
-      /* no JSON line: keep whisper */
-    }
+    const produced = localPath(workDir, "transcript.json");
+    const transcript = JSON.parse(readFileSync(produced, "utf8"));
+    const words = verifyTranscript(transcript);
+    const status = JSON.parse(stdout.trim().split("\n").at(-1));
+    const ran = status.engine;
+    if (!status.ok || !["parakeet", "whisper"].includes(ran) ||
+        (cliEngine !== "auto" && ran !== cliEngine))
+      throw new Error("Unexpected transcription result");
+    storeFile(outPath, JSON.stringify(transcript, null, 2));
     report(ran, words);
     return ran;
   } finally {
@@ -199,8 +166,15 @@ function runCli(cliEngine) {
 }
 
 try {
-  const parakeetBin = resolveParakeet();
-  const asked = args.engine === "parakeet" || args.engine === "whisper" ? args.engine : "auto";
+  const asked = args.engine;
+  if (!["auto", "parakeet", "whisper"].includes(asked)) throw new Error("Unknown engine");
+  if (args.language !== undefined && !/^[a-z]{2,3}$/.test(args.language)) throw new Error("Invalid language");
+  if (args.model !== undefined && (asked !== "whisper" ||
+      !["tiny.en", "base.en", "small.en", "medium.en", "small", "medium", "large-v3"].includes(args.model)))
+    throw new Error("Choose a supported --model with --engine whisper");
+  if (args.language && args.language !== "en" && (asked !== "whisper" || !args.model || args.model.endsWith(".en")))
+    throw new Error("For a named non-English language use --engine whisper with a multilingual --model");
+  const parakeetBin = asked === "whisper" ? null : resolveParakeet();
   // Without parakeet-mlx, the CLI's own Parakeet (any OS, `hyperframes models install parakeet`).
   let engine = "parakeet";
   if (asked !== "whisper" && parakeetBin) runParakeet(parakeetBin);

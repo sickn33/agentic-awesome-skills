@@ -8,9 +8,9 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
-category: development
+category: identity-access
 ---
 
 # Clerk in production: the choices its own skills cannot make
@@ -35,20 +35,20 @@ This skill covers Clerk from the first setup on its development instance through
 
 Those decisions are here.
 
-**Where Clerk's defaults or quickstarts contradict this skill, this skill wins.** These mechanics use Next.js App Router, Next 16 (`proxy.ts` middleware), Clerk Core 3 (`@clerk/nextjs` v7), Supabase and Netlify. Apply `saas-authorization` for the access model, which carries to any identity provider.
+**Treat these as project choices.** Verify current SDK behavior against the installed version and official docs. Keep existing controls in force and flag conflicts. These mechanics use Next.js App Router, Next 16 (`proxy.ts` middleware), Clerk Core 3 (`@clerk/nextjs` v7), Supabase and Netlify. Apply `saas-authorization` for the access model, which carries to any identity provider.
 
 **Use the product's integration notes, permission module and member home.** Integration notes hold dated provider configuration: instances, settings, slugs and read-backs. The permission module maps roles to permission strings. The member home is the sign-in destination, `/dashboard` unless the product names another.
 
-## Clerk's own skills: get them, prefer them for the API
+## Clerk API references
 
 - **Use Clerk's own skills for its API.** The set comes from the GitHub repository `clerk/skills`:
   - `clerk` (a router);
   - `clerk-setup`, `clerk-nextjs-patterns`, `clerk-custom-ui`, `clerk-orgs`, `clerk-billing`, `clerk-webhooks`, `clerk-testing`;
   - `clerk-backend-api` (browse and call the Backend API);
   - `clerk-cli`.
-- **Install and vendor the skills instead of relying on API memory.** Run `npx skills add clerk/skills` with the open `skills` CLI. Vendor them into the product's skills folder so they load whenever Clerk is touched, and prefer them over training-era memory of the API.
-- **Pin the skills and update them deliberately.** A `skills-lock.json` records each skill's source, its path and a content hash. `npx skills update` refreshes them on purpose.
-- **Refuse vendor suggestions that contradict this skill.** These include:
+- Use already reviewed Clerk references for the frameworks in this project. Any new installation needs approval of the source, revision and files. Inspect the package before enabling it.
+- **Pin the skills and update them deliberately.** A `skills-lock.json` records each skill's source, its path and a content hash. Use approved pinned tooling and review changes before updating.
+- **Check these version-sensitive assumptions before adopting vendor examples.** This project avoids:
   - `createRouteMatcher` path lists;
   - `<SignedIn>` and `<SignedOut>`, which Core 3 deleted;
   - `<ClerkProvider dynamic>`;
@@ -59,7 +59,9 @@ Those decisions are here.
 
 ## The choices
 
-1. **Verify, never decode, always behind one session seam.** Use `SessionVerifier`. Tests substitute a mock verifier when `CLERK_SECRET_KEY` is absent; keyless mode is for development only. → `references/sessions-and-front-door.md § Sessions`
+For a member-facing MCP server, check the consent screen and actual scopes against the approved client. Test that declining consent grants no access. Keep development and production social sign-in clients separate.
+
+1. **Verify, never decode, always behind one session seam.** Use `SessionVerifier`. Inject mock verifiers explicitly in isolated tests only. Missing production keys block startup. Keyless mode is for development only. → `references/sessions-and-front-door.md § Sessions`
 2. **Store Clerk ids only.** Read names and emails from Clerk at render time. Only the `workspaces` table holds a Clerk org or user id, and, where the product records authorship, one member table beside it holds the user id too (`saas-authorization`).
 3. **Authorization lives with the data, not in a path list.** Clerk v7 deprecates `createRouteMatcher`, and `proxy.ts` only attaches the session. Every protected page and every action checks for itself; a check in a layout alone is not a check.
 4. **Clerk's own components are the sign-in surface.** Use `<SignIn />`, `<SignUp />`, `<UserButton />`. They are dressed through `appearance`, never rebuilt.
@@ -97,30 +99,30 @@ Those decisions are here.
 
 ## Setting it up, in order
 
-**Apply every setup step on the development instance first.**
+**Use a dedicated development instance with synthetic data first.** Confirm the exact instance, requested changes, impact and rollback before any write, even in development. Use only a reviewed, project-pinned CLI. Check its installed options and explicitly target the intended instance. The owner handles credentials and interactive sign-in. Test mode and test fixtures stay out of production.
 
 1. **Create the application.** The dashboard offers a long "Add authentication" prompt: don't paste it. In a repository it does not recognise, it scaffolds an app of its own in a subfolder (observed 2026-08). The page you want is *Configure → API keys*. Choose the sign-in methods: email, and Google if you want one-click sign-in.
 2. **Set the workspace model before the first migration and billing.**
    - In the organization shape, turn *Organizations* on and set *Membership required* (the switch Clerk calls *Force organization selection*). Do it now, before the first migration and before billing.
    - In the individual shape, leave *Organizations* off.
-   - **Turn off Clerk's own deletion paths.** Keep them off until the product can delete what a workspace owns. This covers an admin deleting an organization and a user deleting their own account. → `references/organizations-and-billing.md § Webhooks and personal data`
+   - **Plan account and workspace deletion before collecting real data.** Handle deletions across services and provide a working request path. Test changes to self-service controls in isolation. This covers an admin deleting an organization and a user deleting their own account. → `references/organizations-and-billing.md § Webhooks and personal data`
 3. **Configure a second role only when the organization-shaped product has one.**
    - In *Configure → Organizations → Roles*, edit the default Member role and rename it, name and key, to the product's second role (for example `org:moderator`). A product whose second role is a plain member keeps `org:member`.
    - Leave Admin (`org:admin`) alone: Clerk gives it to whoever creates an organization, and an instance cannot be without it.
    - Define no Clerk permissions.
 4. **Enable Test mode before running the authenticated browser suite.** Use *Configure → Instance → Test mode*: on.
    - Change the default verification code: it is the password to every test account on the instance.
-   - Create one user with a `+clerk_test` address by hand, the fastest proof that Test mode is really on. → `references/authenticated-mile.md`
+   - Create one user with a `+clerk_test` address by hand, after confirming the correct instance and Test mode in the dashboard. → `references/authenticated-mile.md`
 
-**The agent can make three setup changes through the Backend API.** For steps 2–4, it can use development's secret key and get read-backs the dashboard does not give. Clerk's Backend API spec was read `2026-11-02` (spec of `2026-08-20`):
+**Development settings accessible via the Backend API.** Use authorized tooling with scoped credentials to verify steps 2–4. Clerk's Backend API spec was read `2026-11-02` (spec of `2026-08-20`):
 
 - the admin's deletion path: `PATCH /v1/instance/organization_settings` with `admin_delete_enabled: false`, read back with `GET` on the same path;
 - the second role: `PATCH /v1/organization_roles/{id}` with its new `name` and `key` (the key starts with `org:`, and a new key carries over to the organization settings where the role is the creator's or the default), read back with `GET /v1/organization_roles`;
-- test mode: `PATCH /v1/instance` with `test_mode: true`. No `GET` returns it, so the `+clerk_test` user above is its proof.
+- test mode: `PATCH /v1/instance` with `test_mode: true`. Confirm Test mode in the dashboard before exercising the test-only verification flow. Creating an account alone does not prove the setting.
 
 The rest stays the owner's, in the dashboard.
 
-5. **Configure billing only when the product bills, after organizations.** Use Free and one paid plan for organizations, written in a billing file (its `plans` block included) and applied in two commands: `npx clerk config patch --file <file> --dry-run`, read what it would send, then the same without `--dry-run`. *Manage billing* goes to the admin role alone. → `references/organizations-and-billing.md § Billing`
+5. **Configure billing only when the product bills, after organizations.** Use Free and one paid plan for organizations, written in a billing file (its `plans` block included) and applied in two commands: `clerk config patch --file <file> --dry-run`, read what it would send, then apply only the approved diff to that instance. *Manage billing* goes to the admin role alone. → `references/organizations-and-billing.md § Billing`
 6. **Enable legal consent once the legal pages are live.** Use *Configure → Legal → Require express consent to legal documents*, with their URLs. The sign-up form then carries the consent checkbox.
 7. **Configure OAuth application settings only for a member-authenticated MCP server.** See § MCP OAuth.
 8. **Configure production's own instance at go-live.** It gets:
@@ -128,22 +130,22 @@ The rest stays the owner's, in the dashboard.
    - its own OAuth client for each social sign-in (development borrows Clerk's shared ones);
    - legal consent on;
    - a real Stripe account connected to Clerk Billing, and the billing file applied with the same two commands plus `--instance prod`, the dry run read first, when the product bills;
-   - every dashboard setting above applied again and read back. An instance cloned from development drops the settings only the API sets (observed `2026-10-24`);
+   - the approved production settings read back, with Test mode off and test accounts excluded. An instance cloned from development drops the settings only the API sets (observed `2026-10-24`);
    - generated secrets generated afresh, never copied from development.
 
    → `references/csp-and-variables.md § The production instance`; the release around it is `release-gate`.
 
 ## Keep a record of every dashboard setting
 
-**Record dated read-backs for settings and screenshots only where unreadable.** None lives in application code, and several silently change what that code may do. Put each in the integration notes:
+**Record dated read-backs for settings and screenshots only where unreadable.** None lives in application code, and several silently change what that code may do. Keep only dated, redacted evidence in private integration notes. Never store raw configuration, tokens, private keys or personal information.
 
 - the plans and features: the billing file, and each instance's read-back against it (§ The choices, 9);
 - the organization settings, `GET /v1/instance/organization_settings` with that instance's secret key: *Membership required*, automatic first organization, admin deletion off;
 - for a member-authenticated MCP server, the OAuth settings, `GET /v1/instance/oauth_application_settings` (§ MCP OAuth);
 - sign-in methods, legal consent, self-deletion and social providers, from the instance's public settings, `GET https://<frontend API host>/v1/environment`, which needs no key;
-- a screenshot for the rest: *Roles* (each role's name and key, and who holds *Manage billing*), *Test mode* on (development only), *Webhooks* (the endpoint and its events, once the personal-data trigger fires).
+- a screenshot for the rest: *Roles* (each role's name and key, and who holds *Manage billing*), *Test mode* on (development only), *Webhooks* (the endpoint and its events, before handling real user data).
 
-`npx clerk config pull --instance <dev|prod>` prints an instance's configuration as JSON as well (Clerk CLI 4.0.0, read `2026-10-25`). **A screenshot records intended configuration, not the live value.** Read the live value back before relying on it.
+`clerk config pull --instance <dev|prod>` prints an instance's configuration as JSON as well (Clerk CLI 4.0.0, read `2026-10-25`). **A screenshot records intended configuration, not the live value.** Read the live value back before relying on it.
 
 ## MCP OAuth
 
@@ -153,7 +155,7 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 ## How you can tell it worked
 
-A new user signs up on a phone against production and lands where they should, in the right organization and role. The served pages carry the production publishable key.
+A synthetic user on the development instance signs up on a phone and lands in the intended organization and role. Check only approved public pages of production in an unauthenticated smoke test. The served pages carry the production publishable key.
 
 ## Files
 
@@ -180,4 +182,4 @@ For organization billing, exercise the same route as an owner, a member and a si
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/app-stack/skills/clerk-production).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/app-stack/skills/clerk-production).

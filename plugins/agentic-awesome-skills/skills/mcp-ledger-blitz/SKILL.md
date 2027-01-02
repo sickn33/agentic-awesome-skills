@@ -3,11 +3,11 @@ name: mcp-ledger-blitz
 description: "Audit MCP and agent skill manifests, check directory listings for duplicates and prepare a per-destination submission plan."
 category: development
 risk: critical
-source: https://github.com/FlicLabs/awesome-mcp-and-skills/tree/b6968ca976069760e3a134085f0142391ac2fabf/skills/mcp-ledger-blitz
+source: https://github.com/FlicLabs/awesome-mcp-and-skills/tree/8897d5409315e4337ab934129d7d93d3260f6837/skills/mcp-ledger-blitz
 source_type: community
 source_repo: FlicLabs/awesome-mcp-and-skills
 license: MIT
-license_source: https://github.com/FlicLabs/awesome-mcp-and-skills/blob/b6968ca976069760e3a134085f0142391ac2fabf/LICENSE
+license_source: https://github.com/FlicLabs/awesome-mcp-and-skills/blob/8897d5409315e4337ab934129d7d93d3260f6837/LICENSE
 author: FlicLabs
 date_added: "2026-12-12"
 ---
@@ -29,6 +29,8 @@ Identify the public repository, release commit, supported clients and approved t
 3. Group aliases by repository and package identity. Skip duplicates and archived targets. For missing entries, draft the smallest compliant change locally. Include the source and date for any metrics. Leave unverifiable claims out.
 4. Present each destination, account, draft and potential cost. Stop at the plan unless the user approves that exact submission. Approval for a fork, push, PR, form or fee applies only to the named action. Respect manual review, sign-in and CAPTCHA requirements. Recheck for duplicates immediately before a submission and reconcile its URL before any retry.
 
+For directories that verify ownership through a badge or HTML metadata, list the exact public change and its destination in the plan. Treat publishing the badge, submitting the listing and requesting verification as separate actions. A directory that accepts anonymous requests still requires the site owner’s permission.
+
 ## Examples
 
 A renamed server appears absent by display name. Its old entry has the same package and redirects to the current repository. Return the existing entry and propose a correction to its label. Count zero new submissions.
@@ -39,4 +41,4 @@ Client schemas and registry rules change independently. A valid local manifest d
 
 ## Source
 
-Adapted from [FlicLabs](https://github.com/FlicLabs/awesome-mcp-and-skills/tree/b6968ca976069760e3a134085f0142391ac2fabf/skills/mcp-ledger-blitz) under MIT. The catalog adaptation separates inspection from publication.
+Adapted from [FlicLabs](https://github.com/FlicLabs/awesome-mcp-and-skills/tree/8897d5409315e4337ab934129d7d93d3260f6837/skills/mcp-ledger-blitz) under MIT. The catalog adaptation separates inspection from publication.

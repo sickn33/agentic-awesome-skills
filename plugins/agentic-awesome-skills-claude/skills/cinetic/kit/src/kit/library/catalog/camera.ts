@@ -131,7 +131,7 @@ export const CAMERA: LibraryEntry[] = [
     subject: ['pattern'],
     mood: ['technical'],
     frames: 46,
-    summary: 'a small grid of cells scanned row by row replicates outward, a plus first, then a field, while the camera pulls back to a fine flickering field',
+    summary: 'a small grid of cells scanned row by row replicates outward, a plus first, then a field, while the camera pulls back to a fine field of shaded rows',
     use: 'one process becoming many: scale, parallel work, a fleet',
     caution: 'one colour on a light ground; cut away once the field is fine; it pulls back smoothly and never steps out in clear rings',
     reel: { film: 'library-camera', from: 804, to: 873 },

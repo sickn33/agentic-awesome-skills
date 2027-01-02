@@ -91,10 +91,10 @@ Offer an optional, skippable reason question. A customer must be able to complet
 Present a targeted offer based on their reason (discount, pause, downgrade, etc.)
 
 **Step 4: Confirmation**
-If they still want to cancel, confirm clearly with end-of-billing-period messaging.
+Confirm the effective date, remaining access and final charges from the actual agreement.
 
 **Step 5: Post-Cancel**
-Set expectations, offer easy reactivation path, trigger win-back sequence.
+Explain reactivation and limit win-back messages to eligible customers who permit them.
 
 ### Exit Survey Design
 
@@ -143,7 +143,7 @@ The key insight: **match the offer to the reason.** A discount won't save someon
 - Show the dollar amount saved, not just the percentage
 
 **Pause subscription**
-- 1-3 month pause maximum (longer pauses rarely reactivate)
+- Test 1-3 months and explain the cancellation path during a pause
 - Measure pause return and subsequent paid retention; no universal return rate is established here
 - Disclose exact resume date, price and charging behavior; obtain agreement and send advance notice
 - Keep their data and settings intact
@@ -181,7 +181,8 @@ The key insight: **match the offer to the reason.** A discount won't save someon
 │  ○ Temporary / don't need right now │
 │  ○ Other: [____________]            │
 │                                     │
-│  [Continue]                         │
+│  [Skip and cancel subscription]     │
+│  [Show optional alternatives]       │
 │  [Never mind, keep my subscription] │
 └─────────────────────────────────────┘
          ↓ (selects "Too expensive")
@@ -222,7 +223,7 @@ The best save happens before the customer ever clicks "Cancel."
 
 ### Risk Signals
 
-Track these leading indicators of churn:
+Test these hypothetical signals and timeframes on your own cohorts. Never obstruct exports, cancellations or access to support based on a risk score.
 
 | Signal | Risk Level | Timeframe |
 |--------|-----------|-----------|
@@ -233,7 +234,7 @@ Track these leading indicators of churn:
 | Billing page visits increase | High | Days before cancel |
 | Team seats removed | High | 1-2 weeks before cancel |
 | Data export initiated | Critical | Days before cancel |
-| NPS score drops below 6 | Medium | 1-3 months before cancel |
+| Individual NPS response of 0–6 | Medium | 1-3 months before cancel |
 
 ### Health Score Model
 
@@ -294,16 +295,18 @@ Not all failures are the same. Retry strategy by decline type:
 
 | Decline Type | Examples | Retry Strategy |
 |-------------|----------|----------------|
-| Soft decline (temporary) | Insufficient funds, processor timeout | Retry 3-5 times over 7-10 days |
+| Soft decline (temporary) | Insufficient funds | Retry only as permitted by the provider and issuer |
 | Hard decline (permanent) | Card stolen, account closed | Don't retry — ask for new card |
 | Authentication required | 3D Secure, SCA | Send customer to update payment |
 
-**Retry timing best practices:**
+For an ambiguous timeout, reconcile the original payment before any further attempt. A timeout alone cannot establish that the charge failed.
+
+**Illustrative manual schedule for retryable failures only:**
 - Retry 1: 24 hours after failure
 - Retry 2: 3 days after failure
 - Retry 3: 5 days after failure
 - Retry 4: 7 days after failure (with dunning email escalation)
-- After 4 retries: Hard cancel with reactivation path
+- After the final retry, respect the agreed grace period and billing policy. Confirm the current invoice state before changing access.
 
 **Retry implementation:** Follow the provider's current decline and network rules. Stripe Smart Retries chooses timing; it does not guarantee same-day-of-month scheduling. Avoid duplicate custom retries alongside provider retries; use idempotency and event deduplication.
 
@@ -313,15 +316,15 @@ Not all failures are the same. Retry strategy by decline type:
 |-------|--------|------|---------|
 | 1 | Day 0 (failure) | Friendly alert | "Your payment didn't go through. Update your card." |
 | 2 | Day 3 | Helpful reminder | "Quick reminder — update your payment to keep access." |
-| 3 | Day 7 | Urgency | "Your account will be paused in 3 days. Update now." |
-| 4 | Day 10 | Final warning | "Last chance to keep your account active." |
+| 3 | Day 7 | Urgency | "Your account will be paused on [verified date]. Update now." |
+| 4 | Day 10 | Final warning | "Your access will pause on [verified date]." |
 
 **Dunning email best practices:**
 - Use the provider's hosted payment-update session or a short-lived, scoped secure link; authorize the correct billing account and never expose card details in URLs
-- Show what they'll lose (their data, their team's access)
+- Describe only verified effects on access and retention
 - Don't blame ("your payment failed" not "you failed to pay")
 - Include support contact for help
-- Plain text performs better than designed emails for dunning
+- Test plain text and accessible HTML with your own audience
 
 ### Illustrative Recovery Targets
 
@@ -340,18 +343,22 @@ For the complete dunning playbook with provider-specific setup, see [references/
 
 ## Metrics & Measurement
 
+Use the [retention examples](references/retention-math.md) to reconcile starting revenue, compound monthly rates and compare a save flow with a control group.
+
 ### Key Churn Metrics
 
 Targets below are illustrative hypotheses. Exclude newly acquired customers from beginning-of-period logo churn; net revenue churn must include contraction and expansion from that same starting cohort. Measure retained saves at a fixed later paid horizon; an offer click or abandoned cancel session is not a retained customer.
 
 | Metric | Formula | Target |
 |--------|---------|--------|
-| Monthly churn rate | Churned customers / Start-of-month customers | <5% B2C, <2% B2B |
+| Gross revenue retention | (Start MRR - Churned MRR - Contraction MRR) / Start MRR | Compare segments |
+| Net revenue retention | 1 - Net revenue churn rate | Compare the starting cohort over time |
+| Monthly churn rate | Start-of-month customers who left / Start-of-month customers | <5% B2C, <2% B2B |
 | Revenue churn (net) | (Churned MRR + Contraction MRR - Expansion MRR) / Starting-cohort MRR | Negative (net expansion) |
-| Cancel flow save rate | Saved / Total cancel sessions | 25-35% |
+| Cancel flow save rate | Eligible customers still paying at a fixed horizon / Unique eligible customers entering the flow | 25-35% |
 | Offer acceptance rate | Accepted offers / Shown offers | 15-25% |
 | Pause reactivation rate | Reactivated / Total paused | 60-80% |
-| Dunning recovery rate | Recovered / Total failed payments | 50-60% |
+| Dunning recovery rate | Distinct failed invoices later paid in the window / Distinct invoices that failed | 50-60% |
 | Signal-to-cancel lag | Days from first churn signal to cancel | Track trend |
 
 ### Cohort Analysis
@@ -390,7 +397,7 @@ Test one variable at a time:
 - **Guilt-trip copy** — "Are you sure you want to abandon us?" damages brand trust
 - **Not tracking save offer LTV** — A "saved" customer who churns 30 days later wasn't really saved
 - **Pausing too long** — Choose pause limits from your own customer needs and return data.
-- **No post-cancel path** — Make reactivation easy and trigger win-back emails, because some churned users will want to come back
+- **No post-cancel path** — Make reactivation easy and respect opt-outs when planning any win-back emails
 
 ---
 

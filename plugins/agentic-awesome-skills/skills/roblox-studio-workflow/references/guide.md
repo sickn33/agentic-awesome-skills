@@ -8,7 +8,7 @@ inventory, edit with `multi_edit`, run with `start_stop_play` and `execute_luau`
 evidence with `get_console_output` and `screen_capture` from both server and client. For live
 debugging, unit tests, device capture and profiling, call Studio's built-in skills (`rbx-debug`,
 `rbx-unit-test`, `rbx-device-simulator-lua`, `rbx-perf-profiling`) through the `skill` tool.
-Read [`references/studio-mcp.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-studio-workflow/references/studio-mcp.md) for the tool map, limits, and safety rules.
+Read `references/studio-mcp.md` for the tool map, limits, and safety rules.
 
 When the tools are absent, the manual Studio and Rojo path is the full default; nothing here
 requires MCP. If the user wants it connected, Roblox's official `roblox-get-started` skill handles
@@ -33,28 +33,46 @@ Before creating a RemoteEvent, search by purpose and read both endpoints. Before
 naming and lookup patterns. Duplicate systems that both run double-bind input, save twice, create
 two UI clones, or apply gameplay twice.
 
-Attributes hold small typed designer-editable values on an Instance; `CollectionService` tags find
-sets of Instances across the hierarchy; folders express ownership and navigation. Validate
-Attributes at the system boundary:
+Use a folder when hierarchy expresses ownership, a tag to find related objects anywhere,
+and attributes for small designer-editable values on each object. For instance, a server
+script can maintain this index of door requirements as designers edit attributes or
+models enter and leave the world. A missing entry means access is denied.
 
 ```lua
-local CollectionService = game:GetService("CollectionService")
+local tags = game:GetService("CollectionService")
+local watched: {[Instance]: RBXScriptConnection} = {}
+local requiredLevel: {[Instance]: number} = {}
 
-local function setupDoor(instance: Instance)
-    if not instance:IsA("Model") then return end
-    local accessLevel = instance:GetAttribute("AccessLevel")
-    if type(accessLevel) ~= "number" then
-        warn(`Door {instance:GetFullName()} needs numeric AccessLevel`)
-        return
+local function watch(door: Instance)
+    if watched[door] or not door:IsA("Model") then return end
+    local function refresh()
+        local level = door:GetAttribute("AccessLevel")
+        if type(level) == "number" and level >= 0 and level < math.huge then
+            requiredLevel[door] = level
+        else
+            requiredLevel[door] = nil
+        end
     end
-    attachDoorBehavior(instance, accessLevel)
+    watched[door] = door:GetAttributeChangedSignal("AccessLevel"):Connect(refresh)
+    refresh()
 end
 
-for _, door in CollectionService:GetTagged("Door") do setupDoor(door) end
-CollectionService:GetInstanceAddedSignal("Door"):Connect(setupDoor)
+local function forget(door: Instance)
+    local listener = watched[door]
+    if listener then listener:Disconnect() end
+    watched[door] = nil
+    requiredLevel[door] = nil
+end
+
+tags:GetInstanceAddedSignal("Door"):Connect(watch)
+tags:GetInstanceRemovedSignal("Door"):Connect(forget)
+for _, door in tags:GetTagged("Door") do watch(door) end
 ```
 
-The owning system also tears behavior down when a tagged Instance is removed.
+Check the server's player level against `requiredLevel[door]` when opening the door.
+Try a pre-tagged model, a late spawn, an invalid attribute, removal and re-tagging.
+Each change should update the requirement once. If the system has a shorter lifetime
+than the place, disconnect the two tag signals and forget the remaining doors on teardown.
 
 ## Verification ladder
 
@@ -70,8 +88,8 @@ The owning system also tears behavior down when a tagged Instance is removed.
    simultaneous actions, disconnects.
 
 Use the smallest rungs that cover the change, and never report a lower rung as a higher one.
-Rungs 4-5 usually need the user: ask them to run the named mode and paste the server and client
-Output, or script it with `StudioTestService` from a plugin.
+Use an available Studio connection or a project test plugin with `StudioTestService`.
+If a mode is unavailable, say which interaction still needs a check and how to reproduce it.
 
 ## Gotchas
 
@@ -90,9 +108,9 @@ Output, or script it with `StudioTestService` from a plugin.
 
 ## Resources
 
-- Read [`references/studio-verification.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-studio-workflow/references/studio-verification.md) before reporting Studio validation, or when choosing
+- Read `references/studio-verification.md` before reporting Studio validation, or when choosing
   test modes, building a temporary harness, or documenting an automation gap.
-- Read [`references/studio-mcp.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-studio-workflow/references/studio-mcp.md) when Studio MCP tools are available or you plan to use them.
+- Read `references/studio-mcp.md` when Studio MCP tools are available or you plan to use them.
 
 ## Related skills
 
@@ -105,7 +123,7 @@ Output, or script it with `StudioTestService` from a plugin.
 Last verified: 2026-11-30.
 
 - Studio MCP tool names and the built-in `rbx-` skills change with Studio releases; the dated list
-  is in [`references/studio-mcp.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-studio-workflow/references/studio-mcp.md).
+  is in `references/studio-mcp.md`.
 - Server & Clients and `StudioTestService:ExecuteMultiplayerTestAsync()` both allow up to eight
   clients.
 - The Device Simulator toolbar and its Network Simulator left Studio beta on 2026-10-16

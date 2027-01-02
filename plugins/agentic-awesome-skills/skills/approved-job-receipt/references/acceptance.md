@@ -15,6 +15,10 @@ Add these to the app's tests with synthetic data and a fake queue or provider.
 - Fail or time out every attempt. The owner sees a final state and attempts stop.
 - Close the chat and restart the app. Read the result without a model call or new submission. Retry a failed lookup. Withhold mismatched runs and missing or malformed results.
 
+## Lost approval response
+
+With synthetic input, drop the response after the decision commits. Reopen the original chat, clear the client error and reload the saved request. Count one decision POST and no new proposal. Compare the original message ID and input, keeping the approval ID distinct. A queued job should remain queued until its authorized worker claims it. A denial stays final. Verify that a different owner cannot read the request and a missing database is never recreated during recovery.
+
 ## Two callers, one approved report
 
 In your test, resume the same server-saved approval from two connections. Count entries into the tool separately from writes to the queue. Two executions can follow one human decision.

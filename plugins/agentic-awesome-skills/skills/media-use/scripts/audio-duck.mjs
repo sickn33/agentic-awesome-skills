@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { privateFile } from "./lib/local-path.mjs";
 import { parseArgs } from "node:util";
 import { duckKeyframes, duckLane, speechSpans } from "./lib/duck.mjs";
 import { track } from "./lib/telemetry.mjs";
@@ -57,12 +57,24 @@ try {
 
 function run() {
   if (!args.meta || !args.target) throw new Error("--meta and --target are required");
-  const meta = JSON.parse(readFileSync(resolve(args.meta), "utf8"));
+  const meta = JSON.parse(readFileSync(privateFile(args.meta), "utf8"));
+  if (!/^#[a-zA-Z_][\w-]*$/.test(args.target)) throw new Error("Expected an audio ID selector");
+  if (args.sequential && args.offsets) throw new Error("Choose sequential or explicit offsets");
+  for (const key of ["duck", "gap", "attack", "release", "merge-gap"]) {
+    if (!args[key].trim() || !Number.isFinite(Number(args[key])) || Number(args[key]) < 0)
+      throw new Error("Invalid placement or gain");
+  }
+  if (Number(args.duck) > 1 || Number(args.attack) < 0.001 || Number(args.release) < 0.001)
+    throw new Error("Use gain 0-1 and ramps of at least one millisecond");
   const target = args.target;
-  const { baseVolume, clipStart } = readTargetAttrs(args.composition, target);
+  const { clipStart } = readTargetAttrs(args.composition, target);
+  // A volume lane multiplies data-volume. Do not square the base gain.
+  const baseVolume = 1;
   const offsets = args.offsets
     ? Object.fromEntries(
         args.offsets.split(",").map((pair) => {
+          if (!/^[\w-]+=(?:\d+(?:\.\d*)?|\.\d+)$/.test(pair) || !Number.isFinite(Number(pair.split("=")[1])))
+            throw new Error("Invalid voice offset");
           const [id, t] = pair.split("=");
           return [id.trim(), Number(t)];
         }),
@@ -74,6 +86,7 @@ function run() {
     gap: Number(args.gap),
     offsets,
   });
+  if (!spans.length) throw new Error("No timed speech available");
   const keyframes = duckKeyframes(spans, {
     duck: Number(args.duck),
     attack: Number(args.attack),
@@ -89,25 +102,22 @@ function run() {
   }
 
   console.log(`<!-- auto-duck: ${target} under narration; add to its <audio> element -->`);
-  console.log(`data-automation='${JSON.stringify(lane)}'`);
+  console.log(`data-automation="${JSON.stringify(lane).replaceAll('"', "&quot;")}"`);
 }
 
 function readTargetAttrs(composition, target) {
   if (!composition || !target.startsWith("#")) return { baseVolume: 1, clipStart: 0 };
   const id = target.slice(1);
-  const html = readFileSync(resolve(composition), "utf8");
+  const html = readFileSync(privateFile(composition), "utf8");
   // ponytail: regex is enough here because this only reads one attribute from
   // one user-authored composition element, not arbitrary HTML.
-  const tag = html.match(new RegExp(`<[^>]*\\bid=["']${escapeRegExp(id)}["'][^>]*>`, "i"))?.[0];
-  const attr = (name) => Number(tag?.match(new RegExp(`\\b${name}=["']([^"']+)["']`, "i"))?.[1]);
-  const volume = attr("data-volume");
-  const start = attr("data-start");
-  return {
-    baseVolume: Number.isFinite(volume) ? volume : 1,
-    clipStart: Number.isFinite(start) ? start : 0,
-  };
+  const tags = html.match(new RegExp(`<audio\\b[^>]*\\sid\\s*=\\s*["']${escapeRegExp(id)}["'][^>]*>`, "gi"));
+  if (tags?.length !== 1) throw new Error("Expected one matching audio element");
+  const raw = tags[0].match(/\sdata-start\s*=\s*["']([^"']+)["']/i)?.[1];
+  const clipStart = Number(raw ?? 0);
+  if (!Number.isFinite(clipStart) || clipStart < 0) throw new Error("Invalid audio start");
+  return { clipStart };
 }
-
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

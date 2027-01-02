@@ -34,7 +34,8 @@ export const CellStack: React.FC<{
   const cy = y ?? H / 2;
   const c = cell * W;
   const pitch = c * 2.33;
-  const rowAt = [0, 11, 13, 16, 18, 20, 22, 24].slice(0, rows);
+  if (![rows, cols].every((v) => Number.isInteger(v) && v > 0 && v <= 64)) throw new RangeError('Use 1-64 rows and columns');
+  const rowAt = Array.from({ length: rows }, (_, i) => [0, 11, 13, 16][i] ?? 10 + i * 2);
   // rows on screen (smooth, for the plate and the re-centring)
   let rowsNow = 0;
   rowAt.forEach((ra) => (rowsNow += ease.out(clamp((t - ra + 1) / 3))));
@@ -44,12 +45,13 @@ export const CellStack: React.FC<{
   const top0 = cy - gh / 2;
   const left0 = cx - gw / 2;
   // the loader: which row is strong
-  const cycle = [5, 4, 2, 3];
+  const cycle = rowAt.map((_, i) => [5, 4, 2, 3][i % 4]);
+  const start = Math.max(18, cols + 1, rowAt[rows - 1] + 2);
   let strong = -1;
   let prev = -1;
-  if (t >= 18) {
-    let k = (t - 18) % cycle.slice(0, rows).reduce((a, b) => a + b, 0);
-    for (let r = 0; r < Math.min(rows, cycle.length); r++) {
+  if (t >= start) {
+    let k = (t - start) % cycle.reduce((a, b) => a + b, 0);
+    for (let r = 0; r < rows; r++) {
       if (k < cycle[r]) {
         strong = r;
         prev = (r + rows - 1) % rows;

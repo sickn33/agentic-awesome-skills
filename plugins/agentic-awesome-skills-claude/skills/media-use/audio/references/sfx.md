@@ -7,7 +7,7 @@ Named sound effects, produced by the shared audio engine (`scripts/audio.mjs` �
 - **Bundled effects are the default.** Pass `--allow-openverse` only after approval for sending cue names and downloading audio. With that option, each cue is searched on [Openverse](https://openverse.org)'s free audio API (most sound effects come from Freesound). Search-and-download, **not** generation.
 - **The bundled 19-cue procedural library is the fallback** (`assets/sfx/` + `manifest.json`): a cue Openverse has no usable match for, and every cue once Openverse is offline or rate limited, is matched against it and the file copied into the project.
 
-There is no `hyperframes sfx` command. SFX is never generated — it is retrieved from Openverse (online) or taken from the bundled library (offline). `hyperframes media-use resolve --type sfx` follows the same order (`--local-only` skips Openverse).
+There is no `hyperframes sfx` command. SFX is never generated — it is retrieved from Openverse (online) or taken from the bundled library (offline). The external resolver has its own provider order and library. For AAS procedural cues use the bundled engine with `--only sfx`.
 
 ## Licences
 
@@ -15,14 +15,14 @@ Only **CC0** and **CC BY** sounds are used: never NonCommercial, ShareAlike or N
 
 ## Cues — request → meta
 
-Each line names the effects it wants: `lines[].sfx: ["whoosh", "ui click"]`. The engine flattens these into cues, resolves each, dedupes identical `(id, name)` pairs (the same effect named twice downloads/copies once), and writes `audio_meta.sfx[]`:
+Each line names the effects it wants: `lines[].sfx: ["whoosh", "click"]`. The engine flattens these into cues, resolves each, dedupes identical `(id, name)` pairs (the same effect named twice downloads/copies once), and writes `audio_meta.sfx[]`:
 
 ```jsonc
 {
   "id": "3",                       // joins the cue to the caller's model (frame / scene / segment)
   "name": "whoosh",
   "file": "assets/sfx/whoosh.mp3", // downloaded or copied, relative to project root
-  "source": "openverse" | "local", // which route resolved it
+  "source": "openverse",           // "local" for the procedural library
   "offset_s": 0,                   // delay from the line's start
   "duration_s": 0.57,
   "volume": 0.35,                  // SFX sit UNDER voice + BGM
@@ -31,20 +31,20 @@ Each line names the effects it wants: `lines[].sfx: ["whoosh", "ui click"]`. The
 }
 ```
 
-A cue that matches nothing is **skipped** (recorded as an anomaly); SFX never blocks a render. Neither route replaces a file of yours already at the output name: the cue gets the next free name (`whoosh-2.mp3`), reported as an anomaly, and `file` carries the real path.
+A missing cue is recorded as an anomaly and the engine exits nonzero. Report the incomplete request. Neither route replaces a file of yours already at the output name: the cue gets the next free name (`whoosh-2.mp3`), reported as an anomaly, and `file` carries the real path.
 
 ## Openverse
 
-One search per distinct effect name (20 results, `license=cc0,by`; each result's licence is checked again). The pick keeps Openverse's relevance order, prefers clips that fit a cue (15 s at most; past ~4 s ranks lower) and CC0 over CC BY when they are close. The file lands at `assets/sfx/<slug>.<ext>` and `duration_s` comes from the result. Name effects concretely (`glass shatter`, not `dramatic sound`); a vague query returns a poor match. Anonymous use allows 20 searches a minute and 200 a day: past that, the rest of the run uses the bundled library.
+One search per distinct effect name (20 results, `license=cc0,by`; each result's licence is checked again). The pick keeps Openverse's relevance order, prefers clips that fit a cue (15 s at most; past ~4 s ranks lower) and CC0 over CC BY when they are close. The file lands at `assets/sfx/<slug>.<ext>` and `duration_s` comes from the result. Name effects concretely (`glass shatter`, not `dramatic sound`); a vague query returns a poor match. Respect current limits. After a rate limit, subsequent cues use the bundled library. Check the original source and attribution before use.
 
 ## Bundled library (fallback)
 
-21 curated files in `assets/sfx/`, indexed by `manifest.json` — `{ file, duration, description }` per key (e.g. `whoosh`, `pop`, `click`, `chime`, `riser`, `impact-bass-1`, `glitch-1`, `typing`, …). A cue name resolves by **manifest key, file basename, or slug**, so `whoosh`, `whoosh.mp3`, or `"ui click"` (→ slug) all match. Matched files are copied into the project's `assets/sfx/`; `duration_s` comes from the manifest, so timing is known **offline** — e.g. `riser` is 10.03s, so trigger it at `climax − 10.03s`. The manifest's `description` field carries placement hints per effect; read `assets/sfx/manifest.json` for the full set and usage.
+The 19 CC0 cues in `audio/assets/sfx/manifest.json` are synthetic decaying tones. Names and descriptions indicate intended timing roles. A `riser` cue lasts 10.03 seconds but has its loudest point near the beginning. Audition it before setting a reveal. Match keys like `click-soft`, filenames like `click-soft.mp3` or normalized names like `click soft`. Read `audio/assets/sfx/CREDITS.md` for provenance.
 
 ## Rules
 
 - **Volume ~0.35.** SFX must sit under narration and BGM, not fight them.
-- **No match → skip, don't fail.** A missing effect logs an anomaly and moves on; never a render blocker.
+- **Missing effects.** Resolve the gap before treating a requested mix as complete.
 - **Retrieval (Openverse) or bundled library (offline) — never generation.**
 - **One asset per distinct name.** Reuse across lines is deduped to a single search and download, many cues.
 - **Credit CC BY sounds.** `CREDITS.md` lists them; keep it with the project.

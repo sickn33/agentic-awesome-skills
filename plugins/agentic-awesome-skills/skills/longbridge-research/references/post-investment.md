@@ -2,26 +2,26 @@
 
 Scope: read-only research template; verify current CLI flags/entitlements, cite actual sources and timestamps, and distinguish estimates from observations. Never expose account credentials or raw sensitive error output. Examples and thresholds are illustrative, not current quotes or validated trading signals. Account-specific data is optional and requires user-authorized minimum read access.
 
-Quarterly / monthly post-investment monitoring — track KPIs, flag deviations, and generate action recommendations.
+Quarterly / monthly post-investment monitoring — track KPIs, flag deviations, and state open research questions.
 
 ## Workflow
 
 1. Extract symbol(s) from the prompt.
 2. Fetch latest financial results: revenue, gross margin, net income, EPS, FCF.
 3. Fetch analyst consensus for the same period (expected vs actual).
-4. Fetch recent price performance (60 days).
+4. Fetch recent price performance (60 sessions, using 61 adjusted closes).
 5. Fetch recent news for qualitative context.
 6. For each KPI: compare actual vs consensus; flag as Beat / In-Line / Miss with magnitude.
 7. Assess price action relative to the fundamental outcome.
-8. Generate monitoring report with action recommendation.
+8. Generate monitoring report with review triggers.
 
 > If unsure of exact flag names, run `longbridge <subcommand> --help` before proceeding.
 
 ## CLI
 
 ```bash
-# Latest income statement
-longbridge financial-report <SYMBOL> --kind IS --format json
+# Include cash flow data before computing FCF
+longbridge financial-report <SYMBOL> --kind ALL --format json
 
 # Analyst consensus (expected vs actual)
 longbridge consensus <SYMBOL> --format json
@@ -29,8 +29,8 @@ longbridge consensus <SYMBOL> --format json
 # Recent news and management commentary
 longbridge news <SYMBOL> --format json
 
-# Price performance (60-day)
-longbridge kline <SYMBOL> --period day --count 60 --format json
+# Price performance (60-session)
+longbridge kline <SYMBOL> --period day --count 61 --format json
 ```
 
 ## Output structure
@@ -48,7 +48,7 @@ Review date: <today>  Period: <quarter/month>
 | FCF             |            |            |        |         |
 
 ## Price Action
-Entry price: $xx.xx  Current: $xx.xx  Return: ±x.x%
+Start-of-window price: $xx.xx  Current: $xx.xx  Return: ±x.x%
 vs market: ±x.x%  vs sector: ±x.x%
 
 ## Qualitative Check

@@ -12,12 +12,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { source, local } from './scope.mjs';
 import { CATEGORIES, catalogDir, arrayOf } from './library-catalog.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const refs = path.resolve(root, '..', 'references');
 const ts = createRequire(path.join(root, 'package.json'))('typescript');
 const args = process.argv.slice(2);
+if (args.length && !(args.length === 1 && args[0] === '--check') && !(args.length === 2 && args[0] === '--props')) throw new Error('Expected --check or --props Name');
 
 // the catalogue's names, by category
 const dir = catalogDir(root);
@@ -28,8 +30,7 @@ if (!dir) {
 const names = new Map();
 for (const [category, c] of Object.entries(CATEGORIES)) {
   const file = path.join(dir, `${category}.ts`);
-  if (!fs.existsSync(file)) continue;
-  for (const e of arrayOf(fs.readFileSync(file, 'utf8'), file)) names.set(e.name, { category, doc: c.doc });
+  for (const e of arrayOf(source(file, root), file)) names.set(e.name, { category, doc: c.doc });
 }
 
 // each piece's props from the types
@@ -37,6 +38,7 @@ const cfgFile = path.join(root, 'tsconfig.json');
 const cfg = ts.parseJsonConfigFileContent(ts.readConfigFile(cfgFile, ts.sys.readFile).config, ts.sys, root);
 const entry = path.join(root, 'src', 'kit', 'index.ts');
 const program = ts.createProgram([entry], { ...cfg.options, noEmit: true });
+if (cfg.errors.length || program.getSyntacticDiagnostics().length || program.getSemanticDiagnostics().length) throw new Error('Resolve TypeScript diagnostics first');
 const checker = program.getTypeChecker();
 const mod = checker.getSymbolAtLocation(program.getSourceFile(entry));
 const props = new Map();
@@ -129,16 +131,18 @@ const skipBraces = (s, i) => {
   return i;
 };
 
-if (!fs.existsSync(refs)) {
+if (!fs.existsSync(local(refs, path.dirname(root)))) {
+  if (args.includes('--check')) throw new Error('Missing library documentation');
   console.log('no library docs beside this kit (a film project): use --props <Name>, or frames.mjs library --show <Name>');
   process.exit(0);
 }
+for (const { doc } of Object.values(CATEGORIES)) source(doc, refs);
 let errors = 0;
 let notes = 0;
 let lines = 0;
 const shown = new Set();
 for (const f of fs.readdirSync(refs).filter((n) => /^library(-\w+)?\.md$/.test(n)).sort()) {
-  const src = fs.readFileSync(path.join(refs, f), 'utf8');
+  const src = source(f, refs);
   const blocks = [...src.matchAll(/```(?:tsx|jsx|ts)\r?\n([\s\S]*?)```/g)];
   for (const b of blocks) {
     const code = b[1];
@@ -166,4 +170,4 @@ for (const f of fs.readdirSync(refs).filter((n) => /^library(-\w+)?\.md$/.test(n
 const noLine = [...props.keys()].filter((n) => !shown.has(n));
 if (noLine.length) console.log(`note  no usage line in the docs: ${noLine.join(', ')}`);
 console.log(`${props.size} components, ${lines} usage lines read, ${errors} with a prop that does not exist, ${notes} leaving out a required prop`);
-if (args.includes('--check') && errors) process.exit(1);
+if (args.includes('--check') && (errors || !props.size || !lines)) process.exit(1);

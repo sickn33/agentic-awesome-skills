@@ -212,6 +212,25 @@
       "runtime_files": []
     },
     {
+      "id": "a1lane-social-publishing",
+      "path": "skills/a1lane-social-publishing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "a2a",
       "path": "skills/a2a",
       "targets": {
@@ -1906,6 +1925,25 @@
       "runtime_files": []
     },
     {
+      "id": "agentpulse-office-mcp",
+      "path": "skills/agentpulse-office-mcp",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "agents-generator",
       "path": "skills/agents-generator",
       "targets": {
@@ -3374,6 +3412,25 @@
     {
       "id": "algorithmic-art",
       "path": "skills/algorithmic-art",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "alice-and-bot",
+      "path": "skills/alice-and-bot",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -10172,6 +10229,25 @@
       "runtime_files": []
     },
     {
+      "id": "bangla-humanizer",
+      "path": "skills/bangla-humanizer",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "basecamp-automation",
       "path": "skills/basecamp-automation",
       "targets": {
@@ -10826,6 +10902,25 @@
         "claude": [
           "explicit_target_restriction"
         ]
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "bilingual-picture-book-publishing",
+      "path": "skills/bilingual-picture-book-publishing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
       },
       "runtime_files": []
     },
@@ -13023,6 +13118,25 @@
     {
       "id": "blog-writing-guide",
       "path": "skills/blog-writing-guide",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "blotato-post-scheduler",
+      "path": "skills/blotato-post-scheduler",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -25977,6 +26091,25 @@
       "runtime_files": []
     },
     {
+      "id": "ecommerce-image-whitebg-slicer-preflight",
+      "path": "skills/ecommerce-image-whitebg-slicer-preflight",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ecommerce-listing-image-set",
       "path": "skills/ecommerce-listing-image-set",
       "targets": {
@@ -29446,6 +29579,25 @@
     {
       "id": "fixlane-security-mcp",
       "path": "skills/fixlane-security-mcp",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "flagrelease-entrance-flagos",
+      "path": "skills/flagrelease-entrance-flagos",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -40545,6 +40697,25 @@
       "runtime_files": []
     },
     {
+      "id": "kokoro-82m-local-shorts-voiceover",
+      "path": "skills/kokoro-82m-local-shorts-voiceover",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "konva",
       "path": "skills/konva",
       "targets": {
@@ -42295,6 +42466,25 @@
     {
       "id": "libreoffice/writer",
       "path": "skills/libreoffice/writer",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "lifecycle",
+      "path": "skills/lifecycle",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -46958,6 +47148,25 @@
       "runtime_files": []
     },
     {
+      "id": "mobile-design-android",
+      "path": "skills/mobile-design-android",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "mobile-developer",
       "path": "skills/mobile-developer",
       "targets": {
@@ -51284,6 +51493,25 @@
       "runtime_files": []
     },
     {
+      "id": "openingsfirst-job-search",
+      "path": "skills/openingsfirst-job-search",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "openshift",
       "path": "skills/openshift",
       "targets": {
@@ -51780,6 +52008,25 @@
     {
       "id": "osint-recon-opsec",
       "path": "skills/osint-recon-opsec",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "oss-contributor",
+      "path": "skills/oss-contributor",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -53718,6 +53965,25 @@
     {
       "id": "planetscale",
       "path": "skills/planetscale",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "planlock-guardrails",
+      "path": "skills/planlock-guardrails",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -55946,6 +56212,25 @@
     {
       "id": "prompt-library",
       "path": "skills/prompt-library",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "promql-alert-noise-auditor",
+      "path": "skills/promql-alert-noise-auditor",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -59222,6 +59507,25 @@
       "runtime_files": []
     },
     {
+      "id": "reverse-dcf",
+      "path": "skills/reverse-dcf",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "reverse-engineer",
       "path": "skills/reverse-engineer",
       "targets": {
@@ -61654,6 +61958,25 @@
       "runtime_files": []
     },
     {
+      "id": "scientific-critical-thinking",
+      "path": "skills/scientific-critical-thinking",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "scientific-writing",
       "path": "skills/scientific-writing",
       "targets": {
@@ -63674,6 +63997,25 @@
       "runtime_files": []
     },
     {
+      "id": "serialized-episode-production",
+      "path": "skills/serialized-episode-production",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "serply-search-mcp",
       "path": "skills/serply-search-mcp",
       "targets": {
@@ -64159,6 +64501,25 @@
     {
       "id": "shipping-artifacts",
       "path": "skills/shipping-artifacts",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "shipskeptic",
+      "path": "skills/shipskeptic",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -67048,6 +67409,25 @@
     {
       "id": "story-bible-continuity",
       "path": "skills/story-bible-continuity",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "story-short-video-pipeline",
+      "path": "skills/story-short-video-pipeline",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -72877,6 +73257,25 @@
       "runtime_files": []
     },
     {
+      "id": "unslop-dashboard",
+      "path": "skills/unslop-dashboard",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "unslop-file",
       "path": "skills/unslop-file",
       "targets": {
@@ -78062,10 +78461,10 @@
     }
   ],
   "summary": {
-    "total_skills": 4077,
+    "total_skills": 4098,
     "supported": {
-      "codex": 3974,
-      "claude": 4000
+      "codex": 3995,
+      "claude": 4021
     },
     "blocked": {
       "codex": 103,

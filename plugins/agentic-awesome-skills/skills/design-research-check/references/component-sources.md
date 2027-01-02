@@ -4,11 +4,10 @@ The four galleries (Pinterest, Behance, Dribbble, Cosmos) show **what a page sho
 show **how a part of it is built and how it moves**: components, blocks, transitions and micro-interactions with
 working code. Use them in two places:
 
-1. **Research (step 4):** as references for `component` and `motion` elements. Open the component's demo page and
+1. **Research (steps 3–4):** as references for `component` and `motion` elements. Open the component's demo page and
    screenshot it, look at it, and
-   record what you saw as a live page. These do not count toward the two-per-gallery minimum.
-   ID prefix `K` (kit) when fanned out.
-2. **Implementation (step 9):** when a spec decision needs a component the project does not have (a data table, a
+   record what you saw as a live page. Use the ID prefix `K` for component examples. Count distinct inspected works across sources.
+2. **Implementation (step 7):** when a spec decision needs a component the project does not have (a data table, a
    dock, a toast stack, a tab transition, a bento grid), check these sources before writing it from scratch.
 
 What each site said about itself when it was last read (2026-11-29). Licences and prices change: check the site's
@@ -64,7 +63,7 @@ site's own licence page before copying):
 - A portfolio shown as a set of works: Animos for a showcase wall; keep a plain grid for phones and reduced motion.
 
 ## Rules
-- **Licence first.** Use free or MIT items freely, keeping any licence notice. Use a Pro, paid or subscription item
+- **Licence first.** Check each item’s reuse terms even when free. Keep all required notices and attribution. Use a Pro, paid or subscription item
   (Aceternity Pro, BoardUI Pro, transitions.dev Pro, HorizonX, any paid Bencho item) only if the user says they own the
   licence. Never download, copy or recreate a paid item otherwise. Record the source URL and licence for every
   component you take in `decision-map.md`.
@@ -79,8 +78,7 @@ site's own licence page before copying):
   timing, easing), not the code, and do not add React or Tailwind for one component.
 - **Accessibility is not optional.** Copied components still have to pass the render audit: names on icon buttons,
   focus styles, 44px touch targets on mobile, contrast over effect backgrounds.
-- **Their MCP servers are the user's choice.** Use a library's MCP server if the user has installed it. Do not install
-  one yourself without asking.
+- **Their MCP servers are the user's choice.** Confirm approval for the specific server, action and data before use. An installed connector conveys no permission to share project data.
 - **Attribution is a licence term.** Where a free tier asks for credit (Skiper UI free), put the credit where its
   licence says and list it in `verification.md`. Never remove a credit to make a page look cleaner.
 - **Reusing a GitHub repo or demo effect.** Before taking anything from a repo: (1) the licence allows it (no licence
@@ -112,7 +110,7 @@ These help check a decision; they are not evidence and do not go in the ledger.
 Name an effect before you build or match it: the name finds references (search it on GetLayers, Codrops, Awwwards and
 the component sources above) and tells the reader what will move. Every effect needs a finished still state for phones,
 reduced motion and no script, and its numbers (duration, easing, stagger, distance) recorded in `design-spec.md` or
-`match-spec.md`. Pick one or two for the whole page; a page with six of these reads as a demo reel.
+`match-spec.md`. Pick at most one signature effect for the whole page, as a page with six of these reads as a demo reel.
 
 | Effect | What the visitor sees | How it is usually built |
 |---|---|---|
@@ -132,7 +130,7 @@ reduced motion and no script, and its numbers (duration, easing, stagger, distan
 | Hover image reveal | A photo follows the pointer over a list | An image clipped open (`clip-path`) at the pointer while a row is hovered |
 | FLIP | An item glides to its new place when the layout changes | Measure First and Last, Invert with a transform, Play to zero |
 | Reveal footer | The footer sits under the page and is uncovered at the end | Footer fixed beneath; main content above it with a bottom margin equal to the footer's height |
-| CRT effect | A screen with scanlines and flicker | Scanline overlay, slight curvature, colour fringing, a low-frequency flicker |
+| CRT effect | A screen with static scanlines | Static overlay, slight curvature and colour fringing without flicker |
 | Horizontal scroll | Vertical scrolling moves a row sideways | A pinned section that translates a track by scroll progress |
 | Curved wipe transition | A curved panel sweeps over the page between views | An SVG path whose curve flattens as it crosses the screen |
 | Clip-path reveal | An image or section opens from a shape | Animated `clip-path` (inset, circle or polygon) |

@@ -125,7 +125,7 @@ export function applyErrorDiffusionRgba(data, width, height, options = {}, error
 
   const algorithm = options.algorithm ?? DEFAULTS.algorithm;
   const diffusion = ERROR_DIFFUSION_ALGORITHMS[algorithm];
-  if (!diffusion) throw new Error(`unknown error-diffusion algorithm: ${algorithm}`);
+  if (!Object.hasOwn(ERROR_DIFFUSION_ALGORITHMS, algorithm)) throw new Error(`unknown error-diffusion algorithm: ${algorithm}`);
 
   const pointSize = integerInRange(options.pointSize ?? DEFAULTS.pointSize, 1, 20, "pointSize");
   const brightness = numberInRange(options.brightness ?? DEFAULTS.brightness, 0.5, 2, "brightness");

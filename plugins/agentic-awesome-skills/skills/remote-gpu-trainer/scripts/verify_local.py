@@ -1,5 +1,7 @@
 #!/usr/bin/env python
-"""Verify integrity of downloaded ckpt directories.
+"""Inspect trusted, independently authenticated checkpoint pairs in an isolated environment.
+Only load artifacts after matching the expected run manifest and digests. Restricted
+loading cannot prevent resource exhaustion. Never load unknown remote data.
 
 This is a structural, restricted-load check, not proof of model correctness, expected run identity, full resume state or a complete transfer manifest. Compare expected names/hashes and test the actual model separately before teardown.
 
@@ -11,7 +13,7 @@ For each <name>/ in the target dir, check:
   - reports best epoch + main metric per ablation
 
 Usage:
-    python verify_local.py <path_to_final_ckpts_dir> [--expect N] [--list-metrics]
+    python verify_local.py <path_to_final_ckpts_dir> --expect N [--list-metrics]
 
 Exit code:
     0 = all OK
@@ -20,6 +22,8 @@ Exit code:
 from __future__ import annotations
 import argparse
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
@@ -41,13 +45,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ckpt_dir", help="Directory containing ablation subdirs (each with best.pth + best_metrics.json)")
     ap.add_argument("--list-metrics", action="store_true", help="Print per-ablation epoch + main metric")
-    ap.add_argument("--expect", type=int, default=None,
+    ap.add_argument("--expect", type=int, required=True,
                     help="Assert exactly N ablation subdirs are present -- guards a teardown gate against a partial/empty pull")
-    ap.add_argument("--allow-pickle", action="store_true",
-                    help="Permit the weights_only=False fallback (executes pickle) for checkpoints you trust -- "
-                         "needed only when a checkpoint pickles non-tensor objects (e.g. an args Namespace); OFF by default")
     args = ap.parse_args()
 
+    if args.expect < 1:
+        ap.error("--expect must be positive")
     root = safe_user_path(args.ckpt_dir)
     if not root.exists():
         print(f"ERROR: {root} does not exist")
@@ -60,7 +63,10 @@ def main() -> int:
     # LOUDLY here -- never silently print "OK: 0/0" and return success, which would let
     # a Phase-5 teardown gate destroy the rented disk having verified nothing
     # (principle #3: trust the artifact, not a success line; the teardown Iron Law).
-    dirs = sorted([d for d in root.iterdir() if d.is_dir()])
+    dirs = sorted(root.iterdir())
+    if any(d.is_symlink() or not d.is_dir() or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", d.name) for d in dirs):
+        print("ERROR: unexpected entry in checkpoint root")
+        return 1
     if not dirs:
         print(f"ERROR: no ablation subdirectories found in {root} -- refusing to report success on an empty input")
         return 1
@@ -93,41 +99,27 @@ def main() -> int:
         if pth.is_symlink() or metrics_path.is_symlink():
             errors.append((name, "symlink checkpoint/metrics file is not accepted"))
             continue
-        if not pth.exists():
+        if not pth.is_file() or pth.stat().st_nlink != 1 or not pth.stat().st_size:
             errors.append((name, "missing best.pth"))
             continue
-        if not metrics_path.exists():
+        if not metrics_path.is_file() or metrics_path.stat().st_nlink != 1 or metrics_path.stat().st_size > 1048576:
             errors.append((name, "missing best_metrics.json"))
             continue
 
-        # Load safe-by-default: weights_only=True refuses to execute pickle, so a poisoned or
-        # compromised remote checkpoint cannot run code on the operator's machine. The unsafe
-        # weights_only=False path (which DOES execute pickle) is OPT-IN via --allow-pickle: an attacker
-        # who controls the remote file could otherwise craft one that fails the safe load to FORCE the
-        # fallback, so auto-falling-back would defeat the gate. Pass --allow-pickle ONLY for your own ckpts.
         try:
             ckpt = torch.load(pth, map_location="cpu", weights_only=True)
-        except Exception as e_safe:
-            if not args.allow_pickle:
-                errors.append((name, f"safe load (weights_only=True) failed: {str(e_safe)[:70]} "
-                                     "-- re-run with --allow-pickle if this is your own checkpoint"))
-                continue
-            try:
-                print(
-                    f"  [warn] {name}: weights_only=True failed; --allow-pickle set, retrying "
-                    "weights_only=False (executes pickle -- trust this file)"
-                )
-                ckpt = torch.load(pth, map_location="cpu", weights_only=False)
-            except Exception as e:
-                errors.append((name, f"torch.load failed: {str(e)[:100]}"))
-                continue
-
-        if not isinstance(ckpt, dict) or not any(k in ckpt for k in ("model_state_dict", "model", "state_dict")):
-            errors.append((name, "no model/model_state_dict/state_dict key in checkpoint"))
+        except Exception:
+            errors.append((name, "restricted load failed, inspect the trusted source format"))
             continue
-
+        if not isinstance(ckpt, dict) or not any(
+            isinstance(ckpt.get(k), dict) and any(torch.is_tensor(v) for v in ckpt[k].values())
+            for k in ("model_state_dict", "model", "state_dict")
+        ):
+            errors.append((name, "missing tensor state dict"))
+            continue
+        del ckpt
         try:
-            with open(metrics_path) as f:
+            with metrics_path.open(encoding="utf-8") as f:
                 m = json.load(f)
         except Exception as e:
             errors.append((name, f"best_metrics.json invalid: {str(e)[:80]}"))
@@ -136,15 +128,13 @@ def main() -> int:
         if not isinstance(m, dict):
             errors.append((name, "best_metrics.json must contain a JSON object"))
             continue
-        epoch = m.get("epoch", "?")
-        if epoch is None:  # {"epoch": null} → .get returns None (not the default); guard the :3 format. `or` would wrongly eat epoch 0.
-            epoch = "?"
-        # Pick main metric (PSNR for recon, mAP50 for det, dice for seg, fall back to loss)
-        main_metric_key = next(
-            (k for k in ["psnr", "mAP50", "dice"] if k in m),
-            "loss",
-        )
-        main_metric_val = m.get(main_metric_key, "?")
+        epoch = m.get("epoch")
+        main_metric_key = next((k for k in ["psnr", "mAP50", "dice", "loss"] if k in m), None)
+        main_metric_val = m.get(main_metric_key)
+        if (type(epoch) is not int or epoch < 0 or type(main_metric_val) not in (int, float)
+                or (isinstance(main_metric_val, float) and not math.isfinite(main_metric_val))):
+            errors.append((name, "expected a nonnegative integer epoch and a finite primary metric"))
+            continue
         metrics_rows.append((name, epoch, f"{main_metric_key}={main_metric_val}"))
 
         total_size_bytes += pth.stat().st_size

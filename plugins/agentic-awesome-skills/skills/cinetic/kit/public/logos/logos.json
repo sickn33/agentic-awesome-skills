@@ -1788,7 +1788,7 @@
         "simple-icons": {
           "collection": "Simple Icons",
           "page": "https://simpleicons.org",
-          "licence": "CC0-1.0",
+          "licence": "CC0-1.0 collection only, individual terms unverified",
           "licenceUrl": "https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md",
           "seen": {
             "quote": "Please see individual licenses where available.",
@@ -1817,7 +1817,7 @@
       "licence": {
         "file": "logos/zapier.svg",
         "from": "Simple Icons",
-        "licence": "CC0-1.0",
+        "licence": "CC0-1.0 collection only, individual terms unverified",
         "url": "https://cdn.jsdelivr.net/npm/simple-icons@16/icons/zapier.svg"
       }
     },

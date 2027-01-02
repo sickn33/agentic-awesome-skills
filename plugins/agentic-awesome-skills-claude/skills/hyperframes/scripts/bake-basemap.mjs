@@ -1,3 +1,4 @@
+// AAS modification: require provider consent, pinned dependencies, sandboxed rendering and fresh outputs.
 // bake-basemap.mjs — bake a real-imagery map camera move for a composition (references/film.md, "Maps").
 //
 // WHAT IT DOES (and why baking at all): drives MapLibre in headless Chrome to record ONLY the
@@ -12,69 +13,41 @@
 // (Exposing the engine's per-frame `onBeforeCapture` hook would let MapLibre run live and smooth, but
 // it would NOT remove the need to freeze tiles for determinism — so this bake step stays relevant.)
 //
-// PARAMETRIC — drive everything by env. Example (Brazil + Argentina on satellite):
+// After approval of the tile provider, location disclosure, CDN access, terms and cost. Example (Brazil + Argentina on satellite):
 //   NAME=br-ar STYLE=satellite COUNTRIES="Brazil:#22d3ee,Argentina:#f59e0b" \
-//   CENTER="-60,-25" ZSTART=2.4 ZEND=3.4 FPS=30 DUR=5 node bake-basemap.mjs
+//   CENTER="-60,-25" ZSTART=2.4 ZEND=3.4 FPS=30 DUR=5 node bake-basemap.mjs --allow-network
 // From space down to a street (globe, starfield, a turn from FROM to CENTER, then the dive):
 //   NAME=mbs PROJECTION=globe FROM="18,16" CENTER="103.8607,1.2834" ZSTART=1.85 ZEND=16.2 \
-//   PITCH=40 DUR=10 HOLD=0.8 node bake-basemap.mjs
-// It encodes frames-<NAME>/f%04d.png → <NAME>.mp4 (all-intra: -g 1) and writes <NAME>-coords.json
+//   PITCH=40 DUR=10 HOLD=0.8 node bake-basemap.mjs --allow-network
+// It creates a private output directory and encodes frames-<NAME>/f%04d.png → <NAME>.mp4 (all-intra: -g 1) and writes <NAME>-coords.json
 // for the HF composition. One bake at a time: several headless Chromes on a small machine stall.
-import { join } from "node:path";
-import { mkdirSync, writeFileSync, readdirSync, existsSync } from "node:fs";
-import { homedir } from "node:os";
+import { isAbsolute, join } from "node:path";
+import { mkdirSync, writeFileSync, lstatSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log(`usage: [NAME=..] [STYLE=satellite|dark|light|<{z}/{x}/{y} url>] [CENTER="lng,lat"]
+  console.log(`usage: [NAME=..] [STYLE=satellite|dark|light] [CENTER="lng,lat"]
        [PROJECTION=mercator|globe] [FROM="lng,lat"] [PAN=0.35] [ZSTART=..] [ZEND=..] [PITCH=..]
        [BEARING=..] [FPS=30] [DUR=5] [HOLD=0.5] [COUNTRIES="Name:#hex,Name:#hex"] [OUT=dir]
-       [CHROME=path] node bake-basemap.mjs
+       CHROME=absolute-path node bake-basemap.mjs --allow-network
 PROJECTION=globe starts from Earth in space (starfield, atmosphere) and flattens as it zooms in.
 FROM pans the camera from that point to CENTER over the first PAN of the move, while the zoom
 runs from PAN/2 to HOLD; ZSTART about 1.8 frames the whole globe, ZEND 16 is a building.
 Writes <OUT>/<NAME>.mp4 (all-intra basemap) and <OUT>/<NAME>-coords.json (projected borders).
-Needs puppeteer-core, ffmpeg, a Chrome or chrome-headless-shell, and network for the tiles.
+Use a new child directory OUT (default bake-<NAME>) under the private project.
+Requires reviewed puppeteer-core, ffmpeg, a sandbox-capable Chrome and approved access
+to jsDelivr and the selected tile provider (Esri or CARTO). Tile URLs reveal the area.
+Only use imagery with permission and include the provider's required attribution.
 Run one bake at a time; it prints its pace and an estimate as it goes.`);
   process.exit(0);
 }
 
-// Loaded after the --help check so usage prints without puppeteer-core installed.
-const { default: puppeteer } = await import("puppeteer-core");
-
-// --- resolve Chrome dynamically (no hardcoded machine path) ---
-function resolveChrome() {
-  if (process.env.CHROME && existsSync(process.env.CHROME)) return process.env.CHROME;
-  const exe = process.platform === "win32" ? "chrome-headless-shell.exe" : "chrome-headless-shell";
-  const base = join(homedir(), ".cache", "puppeteer", "chrome-headless-shell");
-  if (existsSync(base)) {
-    for (const v of readdirSync(base).sort().reverse()) {
-      // lexical sort; any working binary is fine
-      try {
-        for (const inner of readdirSync(join(base, v))) {
-          const bin = join(base, v, inner, exe);
-          if (existsSync(bin)) return bin;
-        }
-      } catch {
-        /* skip */
-      }
-    }
-  }
-  for (const c of [
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/usr/bin/google-chrome",
-    "/usr/bin/chromium",
-    "/usr/bin/chromium-browser",
-  ])
-    if (existsSync(c)) return c;
-  throw new Error(
-    "Chrome not found. Point CHROME at a reviewed local browser. Ask before downloading one.",
-  );
+if (process.argv.length !== 3 || process.argv[2] !== "--allow-network") {
+  throw new Error("After approval for the location, provider, cost and CDN, pass --allow-network.");
 }
-
 // --- params (all overridable by env) ---
 const NAME = process.env.NAME || "basemap";
-const STYLE = process.env.STYLE || "satellite"; // satellite | dark | light | raw {z}/{x}/{y} template
+const STYLE = process.env.STYLE || "satellite";
 const CENTER = (process.env.CENTER || "2.6,46.6").split(",").map(Number);
 const ZSTART = +(process.env.ZSTART || 4.2);
 const ZEND = +(process.env.ZEND || 5.4);
@@ -84,7 +57,7 @@ const FPS = +(process.env.FPS || 30),
   DUR = +(process.env.DUR || 5),
   N = Math.max(1, Math.round(FPS * DUR));
 const HOLD = +(process.env.HOLD || 0.5); // p∈[0,1] at which the zoom finishes; camera holds after
-const PROJECTION = process.env.PROJECTION === "globe" ? "globe" : "mercator";
+const PROJECTION = process.env.PROJECTION || "mercator";
 const FROM = process.env.FROM ? process.env.FROM.split(",").map(Number) : null; // pan start; null = no pan
 const PAN = +(process.env.PAN || 0.35); // p at which the pan from FROM reaches CENTER
 const MARGIN = (process.env.KEEPMARGIN || "16,13").split(",").map(Number); // [lon°,lat°] keep-box around each country's mainland
@@ -94,8 +67,11 @@ const COUNTRIES = (process.env.COUNTRIES || "")
   .map((s) => s.trim())
   .filter(Boolean)
   .map((s) => {
-    const [name, color] = s.split(":");
-    return { name, color: color || "#38bdf8" };
+    const [name, color = "#38bdf8", ...extra] = s.split(":");
+    if (extra.length || !/^[\p{L}][\p{L} .’'()-]{0,64}$/u.test(name) || !/^#[a-fA-F0-9]{6}$/.test(color)) {
+      throw new Error("Use country names and optional six-digit hex colours.");
+    }
+    return { name, color };
   });
 
 // fail fast on bad numeric env — otherwise NaN silently bakes zero/garbage frames and still prints "done"
@@ -120,17 +96,41 @@ for (const [k, v] of Object.entries({
 // IMPORTANT: tileSize:256 matches Esri/CARTO raster endpoints. MapLibre's INTERNAL world width is
 // 512·2^zoom regardless — a 512px (@2x/retina/vector) tile source needs tileSize:512 or every zoom
 // level is off by one. Keep 256 for these raster sources.
+const OUT_NAME = process.env.OUT || `bake-${NAME}`;
+const simple = (s) => /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(s);
+if (!simple(NAME) || !simple(OUT_NAME) || !["satellite", "dark", "light"].includes(STYLE)
+    || !["globe", "mercator"].includes(PROJECTION) || COUNTRIES.length > 32) {
+  throw new Error("Invalid map name, output directory, style, projection or country count.");
+}
+const pair = (s) => s.split(",").length === 2 && s.split(",").every((x) => x.trim());
+for (const key of ["CENTER", "FROM", "KEEPMARGIN"]) {
+  if (process.env[key] && !pair(process.env[key])) throw new Error("Expected a numeric pair.");
+}
+if ([CENTER, FROM].some((p) => p && (Math.abs(p[0]) > 180 || Math.abs(p[1]) > 85))
+    || !MARGIN.every((x) => x > 0 && x <= 360)
+    || ![ZSTART, ZEND].every((z) => z >= 0 && z <= 18)
+    || PITCH < 0 || PITCH > 60 || Math.abs(BEARING) > 360
+    || !Number.isInteger(FPS) || FPS < 1 || FPS > 60 || DUR < 1 / FPS || DUR > 60 || N > 1800
+    || HOLD <= 0 || HOLD > 1 || (FROM && (PAN <= 0 || PAN > HOLD))) {
+  throw new Error("Map coordinates, camera or frame limits exceeded.");
+}
+const chrome = process.env.CHROME;
+if (!chrome || !isAbsolute(chrome) || !lstatSync(chrome).isFile()) {
+  throw new Error("Set CHROME to the absolute path of a reviewed local browser executable.");
+}
 const TILES =
   {
     satellite:
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     dark: "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
     light: "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
-  }[STYLE] || STYLE; // STYLE may also be a raw {z}/{x}/{y} template
-
-const OUT = process.env.OUT || process.cwd(); // artifacts → workspace (cwd), NOT the installed skill dir
+  }[STYLE];
+const { default: puppeteer } = await import("puppeteer-core");
+const OUT = join(process.cwd(), OUT_NAME);
+if (OUT.includes("%")) throw new Error("FFmpeg image sequence paths cannot contain extra % signs.");
 const framesDir = join(OUT, "frames-" + NAME);
-mkdirSync(framesDir, { recursive: true });
+mkdirSync(OUT, { mode: 0o700 });
+mkdirSync(framesDir, { mode: 0o700 });
 
 // A seeded star field behind the globe, so every bake of the same move is identical.
 let seed = 7;
@@ -145,9 +145,10 @@ const STARS = `<svg id="stars" width="1920" height="1080">${Array.from({ length:
 
 // Deps PINNED exact (mutable @5/@2 majors would drift the bake over time).
 const PAGE = `<!doctype html><html><head>
-<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net ${new URL(TILES).origin}; img-src data: blob: ${new URL(TILES).origin}">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js" integrity="sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
 <style>*{margin:0}html,body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#0b1630 0%,#050812 55%,#020308 100%)}#stars{position:absolute;inset:0}#map{position:absolute;inset:0;width:1920px;height:1080px}.maplibregl-control-container{display:none!important}</style>
 </head><body>${PROJECTION === "globe" ? STARS : ""}<div id="map"></div><script>
 var CENTER=${JSON.stringify(CENTER)}, ZSTART=${ZSTART}, ZEND=${ZEND}, PITCH=${PITCH}, BEARING=${BEARING}, HOLD=${HOLD};
@@ -190,9 +191,11 @@ function lonSpan(f){ var mn=1e9,mx=-1e9; (f.geometry.type==="Polygon"?[f.geometr
 function unwrapLon(f, ref){ if(!f) return; function fix(r){ for(var i=0;i<r.length;i++){ var lon=r[i][0]; while(lon-ref>180)lon-=360; while(lon-ref<-180)lon+=360; r[i][0]=lon; } }
   var g=f.geometry; if(g.type==="Polygon") g.coordinates.forEach(fix); else g.coordinates.forEach(function(poly){ poly.forEach(fix); }); }
 var FEATS=[]; window.__warn=[];
-window.__ready=new Promise(function(res){ map.on("load", function(){
+window.__failed=false;
+map.on("error", function(){ window.__failed=true; });
+window.__ready=new Promise(function(res,reject){ map.on("load", function(){
   if(!WANT.length){ res(); return; }
-  fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then(function(r){return r.json();}).then(function(w){
+  fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json", {integrity:"sha384-yOCJ+8ShBm8UDqtAVtAvxTDDf4gXo5edxl/YG0FmVC5OTmqVLl7utuVGBDEeZWHf",redirect:"error"}).then(function(r){if(!r.ok)throw Error("Missing atlas");return r.json();}).then(function(w){
     var fc=topojson.feature(w,w.objects.countries);
     WANT.forEach(function(want){
       var f=fc.features.filter(function(x){return x.properties.name===want.name;})[0];
@@ -203,7 +206,7 @@ window.__ready=new Promise(function(res){ map.on("load", function(){
       FEATS.push({name:want.name, color:want.color, f:f});
     });
     res();
-  });
+  }).catch(reject);
 });});
 window.__setCam=function(p){ map.jumpTo(camAt(p)); };
 // Resolves false once every tile for this camera is loaded and painted, true if ms passed first.
@@ -211,7 +214,7 @@ window.__setCam=function(p){ map.jumpTo(camAt(p)); };
 // left every cached frame sitting out the whole timeout.
 window.__waitIdle=function(ms){ return new Promise(function(res){ var t0=performance.now();
   (function poll(){ if(map.loaded()&&map.areTilesLoaded()){ map.triggerRepaint(); requestAnimationFrame(function(){requestAnimationFrame(function(){res(false);});}); return; }
-    if(performance.now()-t0>(ms||9000)){ res(!map.areTilesLoaded()); return; } setTimeout(poll,40); })(); }); };
+    if(performance.now()-t0>(ms||9000)){ res(true); return; } setTimeout(poll,40); })(); }); };
 function featurePath(f){ function ring(r){ return r.map(function(c,i){ var p=map.project(c); return (i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1); }).join(" ")+"Z"; }
   var g=f.geometry,d=""; if(g.type==="Polygon") g.coordinates.forEach(function(r){d+=ring(r);}); else g.coordinates.forEach(function(poly){poly.forEach(function(r){d+=ring(r);});}); return d; }
 function bboxOf(f){ var mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
@@ -225,39 +228,54 @@ window.__project=function(){ return {
 }; };
 </script></body></html>`;
 
-// --no-sandbox is intentional: trusted Source-time bake, headless, often root/CI; deps are version-pinned above.
 const browser = await puppeteer.launch({
-  executablePath: resolveChrome(),
+  executablePath: chrome,
+  protocolTimeout: 45000,
   headless: true,
   args: [
-    "--no-sandbox",
     "--hide-scrollbars",
-    "--use-gl=angle",
-    "--use-angle=swiftshader",
-    "--enable-unsafe-swiftshader",
     "--enable-webgl",
     "--window-size=1920,1080",
   ],
 });
 try {
   const page = await browser.newPage();
+  const urls = new Set([...PAGE.matchAll(/https:\/\/cdn\.jsdelivr\.net\/npm\/[^"]+/g)].map((m) => m[0]));
+  const tile = STYLE === "satellite"
+    ? /^https:\/\/server\.arcgisonline\.com\/ArcGIS\/rest\/services\/World_Imagery\/MapServer\/tile\/\d+\/\d+\/\d+$/
+    : new RegExp(`^https://a\\.basemaps\\.cartocdn\\.com/${STYLE}_all/\\d+/\\d+/\\d+\\.png$`);
+  await page.setRequestInterception(true);
+  let failed = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    const allowed = req.method() === "GET" && !req.redirectChain().length
+      && (urls.has(url) || tile.test(url) || /^(blob:|data:image\/)/.test(url));
+    if (!allowed) failed = true;
+    (allowed ? req.continue() : req.abort()).catch(() => { failed = true; });
+  });
+  page.on("response", (response) => {
+    if (!response.ok() && response.status() !== 304) failed = true;
+  });
+  page.on("pageerror", () => { failed = true; });
   await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
   await page.setContent(PAGE, { waitUntil: "load" });
-  await page.evaluate(() => window.__ready);
-  for (const w of await page.evaluate(() => window.__warn)) console.warn(`[${NAME}] WARN: ${w}`);
+  await page.evaluate(() => {
+    if (!window.__ready) throw new Error("Map scripts unavailable or blocked.");
+    return window.__ready;
+  });
+  const warnings = await page.evaluate(() => window.__warn);
+  if (warnings.length) throw new Error(warnings.join(", "));
   console.log(
     `[${NAME}] ready (${STYLE}, ${PROJECTION}); baking ${N} frames, zoom ${ZSTART}→${ZEND} hold@p=${HOLD}, ${COUNTRIES.length} border(s)`,
   );
   const t0 = Date.now();
   let coords = null;
-  const timeouts = [];
   for (let i = 0; i < N; i++) {
     const p = N === 1 ? 1 : i / (N - 1);
     await page.evaluate((pp) => window.__setCam(pp), p);
     const timedOut = await page.evaluate((ms) => window.__waitIdle(ms), 9000);
-    if (timedOut) {
-      timeouts.push(i);
-      console.warn(`[${NAME}] idle TIMEOUT at frame ${i} — tiles may be incomplete`);
+    if (timedOut || failed || await page.evaluate(() => window.__failed)) {
+      throw new Error(`Incomplete map at frame ${i}. Check the provider and browser.`);
     }
     await page.screenshot({
       path: join(framesDir, `f${String(i).padStart(4, "0")}.png`),
@@ -273,17 +291,19 @@ try {
       );
     }
   }
-  // encode frames → all-intra MP4 (every frame seekable for HF); fall back to printing the command if ffmpeg is absent
+  if (failed || await page.evaluate(() => window.__failed)) throw new Error("Map loading failed.");
+  // Encode the fresh sequence only.
   const mp4 = join(OUT, NAME + ".mp4"),
     pat = join(framesDir, "f%04d.png");
   const ff = spawnSync(
     "ffmpeg",
     [
-      "-y",
+      "-nostdin", "-n", "-protocol_whitelist", "file", "-f", "image2",
       "-framerate",
       String(FPS),
       "-i",
       pat,
+      "-frames:v", String(N),
       "-c:v",
       "libx264",
       "-pix_fmt",
@@ -296,28 +316,16 @@ try {
       "+faststart",
       mp4,
     ],
-    { stdio: "ignore" },
+    { stdio: "ignore", timeout: 600_000 },
   );
-  if (ff.status === 0) console.log(`[${NAME}] encoded → ${mp4}`);
-  else
-    console.warn(
-      `[${NAME}] ffmpeg unavailable (status ${ff.status}) — encode manually:\n  ffmpeg -y -framerate ${FPS} -i ${pat} -c:v libx264 -pix_fmt yuv420p -g 1 -crf 16 -movflags +faststart ${mp4}`,
-    );
+  if (ff.error || ff.status !== 0 || !lstatSync(mp4).size) throw new Error("Map encoding failed.");
   if (coords) {
-    writeFileSync(join(OUT, NAME + "-coords.json"), JSON.stringify(coords));
+    writeFileSync(join(OUT, NAME + "-coords.json"), JSON.stringify(coords), { flag: "wx" });
     console.log(
       `[${NAME}] coords written: ${coords.countries.map((c) => c.name + "(" + c.d.length + "ch)").join(", ")}`,
     );
   }
-  if (timeouts.length) {
-    // FAIL LOUD: the asset exists but is suspect — don't let a half-loaded bake pass silently
-    console.error(
-      `[${NAME}] ${timeouts.length}/${N} frame(s) hit the idle timeout (frames ${timeouts.slice(0, 8).join(",")}${timeouts.length > 8 ? "…" : ""}). The basemap MP4 may have INCOMPLETE tiles. Re-run with a slower zoom / larger timeout / check the tile server.`,
-    );
-    process.exitCode = 1;
-  } else {
-    console.log(`[${NAME}] done — all ${N} frames reached map idle (complete tiles).`);
-  }
+  console.log(`[${NAME}] encoded ${N} frames to ${mp4}. Verify the tiles and add required attribution.`);
 } finally {
   await browser.close();
 }

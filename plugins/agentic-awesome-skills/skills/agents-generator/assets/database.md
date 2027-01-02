@@ -34,7 +34,7 @@
   - Enums: native DB enums vs strings vs TypeScript enums.
   - Soft deletes: if `deletedAt` field exists.
 - **QUERY_PATTERNS**:
-  - **Prisma**: `prisma.user.findMany({ where, include, select })`. Include vs select rules. Transactions with `prisma.$transaction`.
+  - **Prisma**: `prisma.user.findMany({ where, select })`. Use include or select at the same level, never both. Transactions with `prisma.$transaction`.
   - **Drizzle**: `db.select().from(users).where(eq(...))`. Relations with `relations`.
   - **Mongoose**: `Model.find()`, `Model.populate()`, `Model.aggregate()`.
   - **Raw SQL**: Use parameterized queries, never string interpolation.

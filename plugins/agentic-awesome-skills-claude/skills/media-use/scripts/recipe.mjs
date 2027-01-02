@@ -8,15 +8,15 @@
  *     skeleton (when BRIEF.md exists) + the confirmed brief values.
  *     The workflow is read from BRIEF.md; --workflow only covers projects
  *     briefed before BRIEF.md existed. Re-freezing the same name bumps the
- *     version and archives the old folder as <name>@v<N>. Promotes to
- *     ~/.media/recipes/ immediately.
+ *     version and archives the old folder as <name>@v<N>. The personal tier
+ *     requires explicit MEDIA_USE_PERSONAL=1 and a fresh name.
  *
  *   node recipe.mjs list --hyperframes . [--workflow <w>] [--json]
  *     Two-tier merged listing (project wins), newest approval first.
  *
  *   node recipe.mjs use --hyperframes . --name <n> [--json]
- *     Adopt a recipe: import it from the user tier if needed, copy its
- *     frame.md over the project's, and print the brief values + skeleton path.
+ *     Adopt a recipe: import it from the user tier if needed, create a new
+ *     project frame.md, and print the brief values + skeleton path.
  *
  * When recipes are offered and consumed: references/memory.md.
  */
@@ -84,7 +84,7 @@ try {
       console.log(
         `using recipe ${used.recipe.name} (v${used.recipe.version}, ${used.recipe.workflow})`,
       );
-      console.log(`  frame spec → ${used.frameSpecPath} (copied over)`);
+      console.log(`  frame spec → ${used.frameSpecPath} (new file)`);
       console.log(`  storyboard skeleton → ${used.skeletonPath}`);
       if (used.briefSkeletonPath) console.log(`  brief skeleton → ${used.briefSkeletonPath}`);
       for (const key of ["destination", "aspect", "language", "voice", "style_preset"]) {

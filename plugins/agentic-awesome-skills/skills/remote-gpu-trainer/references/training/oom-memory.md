@@ -15,7 +15,7 @@ To jump: `grep -in '<keyword>' references/training/oom-memory.md` (e.g. `expanda
 - **Fixes in order** — M4 the ladder (do these top-down) · M5 batch/grad-accum · M6 bf16 mixed precision · M7 activation/gradient checkpointing · M8 expandable_segments · M9 FSDP / ZeRO sharding · M10 CPU/NVMe offload · M11 seq-len/resolution · M12 8-bit & paged optimizers · M13 LoRA/QLoRA
 - **OOM at a specific step** — M14 first backward · M15 validation/eval · M16 the longest batch · M17 step-2 (optimizer alloc)
 - **Debugging** — M18 memory_summary · M19 the snapshot + visualizer · M20 empty_cache & "leak" myths
-- **Pointers** — host-RAM cgroup-OOM → gotchas_universal.md U9 · VRAM-vs-cgroup → U10 · zombie-VRAM → U11
+- **Pointers** — host-RAM cgroup-OOM → gotchas_universal.md U9 · VRAM-vs-cgroup → U10 · unattributed-VRAM → U11
 
 ---
 
@@ -53,7 +53,7 @@ capacity; Z GiB already allocated; A GiB free; B GiB reserved in total by PyTorc
   blocks exist but none is contiguous enough). This is the explicit PyTorch diagnostic: "if reserved but
   unallocated is large, set `expandable_segments:True`" (M8).
 - **free A** — driver-visible free on the card; if A is large but the alloc still fails, suspect another
-  process (M3) or a zombie holding VRAM (gotchas_universal.md **U11**).
+  process (M3) or a surviving worker holding VRAM (gotchas_universal.md **U11**).
 
 Sources: PyTorch forums thread on the trace fields
 (https://discuss.pytorch.org/t/torch-outofmemoryerror-cuda-out-of-memory/217669); the reserved-vs-allocated
@@ -62,15 +62,15 @@ Sources: PyTorch forums thread on the trace fields
 ### M3 — VRAM OOM is not host-RAM OOM (distinct failure, distinct fix)
 
 A `torch.OutOfMemoryError: CUDA out of memory` (a Python traceback) is **VRAM** exhaustion. A bare `Killed`
-/ **exit 137** with **no traceback** is the Linux kernel killing the process for **host-RAM**
-(cgroup `memory.max`) exhaustion — almost always `num_workers × a big in-RAM object`. These have opposite
-fixes and live in the universal catalog:
+/ **exit 137** commonly indicates SIGKILL. A memory limit, a timeout or an
+explicit administrative action can cause that signal. Check the matching job's
+cgroup `memory.events` deltas and scheduler logs before selecting a fix.
 - host-RAM cgroup-OOM (`Killed`, exit 137, dataloader workers) → **gotchas_universal.md U9**.
 - VRAM-OOM distinct from cgroup, fragmentation, concurrent-job sizing → **gotchas_universal.md U10**.
-- "empty GPU" still OOMs (a zombie holds VRAM nvidia-smi can't attribute) → **gotchas_universal.md U11**.
+- "empty GPU" still OOMs (another live worker may hold VRAM outside your PID namespace) → **gotchas_universal.md U11**.
 
-Confirm which one before "fixing": `dmesg | grep -iE 'killed process|out of memory'` non-empty ⇒ host-RAM
-kernel kill (U9), **not** a CUDA OOM. Do not shrink the model to "fix" a host-RAM kill.
+Correlate time, job and PID. Historical OOM messages alone do not identify
+the cause. A true zombie has already released its resources.
 
 ---
 
@@ -295,12 +295,11 @@ finally:
     torch.cuda.memory._dump_snapshot("oom_snapshot.pickle")     # write history
     torch.cuda.memory._record_memory_history(enabled=None)      # stop
 ```
-Drag `oom_snapshot.pickle` onto **https://pytorch.org/memory_viz** (snapshots are not uploaded server-side),
-or `python torch/cuda/_memory_viz.py trace_plot oom_snapshot.pickle -o snapshot.html`. The timeline colors
-**parameters / gradients / optimizer state / activations / temporaries** separately, so the tallest band at
-the OOM moment names the bucket to attack (→ map back to M5–M13). Available PyTorch **2.1+**. Source:
-https://pytorch.org/blog/understanding-gpu-memory-1/. On a remote box: dump the pickle, `scp` it down
-(references/ssh_transport.md), view locally — don't try to run the visualizer over ssh.
+Only inspect a snapshot produced by your own authenticated run in a private
+directory. Pickles from others can execute code. The dump may reveal source
+paths and sensitive metadata. Use an approved isolated local viewer, keep the
+data offline, and match allocation stacks to peaks. Raw blocks alone need not
+identify a unique tensor type. See https://pytorch.org/blog/understanding-gpu-memory-1/.
 
 ### M20 — `empty_cache()` and the "memory leak" myths
 
@@ -329,7 +328,7 @@ real effect vs a bug belongs to **verifying-dl-experiments** (REQUIRED).
 
 - **Host-RAM cgroup-OOM** (bare `Killed` / exit 137, `num_workers × big tensor`) → **gotchas_universal.md U9**.
 - **VRAM-OOM vs cgroup-OOM**, concurrent-job sizing, the `expandable_segments` one-liner → **gotchas_universal.md U10**.
-- **Zombie holds VRAM nvidia-smi can't see** (OOM on an "empty" GPU) → **gotchas_universal.md U11**.
+- **VRAM held by an unseen live worker** (OOM on an "empty" GPU) → **gotchas_universal.md U11**.
 - **Disk-full crashes `torch.save`** (not memory, but the other "out of space") → **gotchas_universal.md U6**.
 - **Multi-GPU NCCL / fabric** for FSDP/ZeRO launches → **references/multinode.md**.
 - **Is the post-fit number correct** (precision swap, seq-len change, LoRA-vs-full, accumulation loss

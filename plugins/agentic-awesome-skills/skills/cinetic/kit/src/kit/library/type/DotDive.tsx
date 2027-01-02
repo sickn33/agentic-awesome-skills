@@ -46,8 +46,7 @@ export const DotDive: React.FC<{
   const g = clamp((t - plainEnd) / Math.max(1, growEnd - plainEnd));
   const diving = t >= growEnd;
   const dv = clamp((t - growEnd) / Math.max(1, dur - growEnd));
-  // the first frames of the dive flicker between the flat letter and the field
-  const flat = diving && t < growEnd + 4 * k && (t - growEnd) % 2 === 1;
+  // Move once into depth without alternating between the two frames.
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <FrameCanvas
@@ -56,9 +55,9 @@ export const DotDive: React.FC<{
         deps={[frame, R]}
         draw={(ctx) => {
           const d = cell * 0.7;
-          if (!diving || flat) {
-            const sc = diving ? 1.3 : logScale(0.62, 1.25, Math.pow(g, 1.6));
-            const tilt = diving ? 1 : 0;
+          if (!diving) {
+            const sc = logScale(0.62, 1.25, Math.pow(g, 1.6));
+            const tilt = 0;
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(tilt * -0.32);

@@ -1,5 +1,12 @@
 # Product Requirements Document (PRD) Templates
 
+## Contents
+
+- [Standard PRD Template](#standard-prd-template)
+- [Agile Epic Template](#agile-epic-template)
+- [One-Page PRD Template](#one-page-prd-template)
+- [Feature Brief Template (Lightweight)](#feature-brief-template-lightweight)
+
 Illustrative fields, dates, effort allocations and launch targets; replace with confirmed evidence or labeled hypotheses. They do not establish a completed security review, approved budget or launch authorization.
 
 ## Standard PRD Template
@@ -148,7 +155,7 @@ Acceptance Criteria:
 #### 7.3 Success Metrics
 | Metric | Target | Measurement Method |
 |--------|--------|-------------------|
-| Adoption Rate | X% | Daily Active Users |
+| Adoption Rate | X% | Distinct adopters divided by eligible users in the same period, expressed as a percentage |
 | User Satisfaction | Defined CSAT target or NPS target (-100 to 100) | State survey question, scale, sample and method |
 | Revenue Impact | $X | Monthly Recurring Revenue |
 | Performance | <Xms | P95 Response Time |

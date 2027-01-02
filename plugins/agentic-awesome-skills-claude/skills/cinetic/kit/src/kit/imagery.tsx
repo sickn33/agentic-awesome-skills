@@ -1,7 +1,8 @@
 // Pictures with intent: one grade for every image in the film, a develop from duotone to true colour, letters that are
 // windows onto a picture, and a before/after wipe. Files live in public/ (the user's, or licensed and credited).
 import React from 'react';
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
+import { localMedia } from './media';
+import { AbsoluteFill, Img, useCurrentFrame } from 'remotion';
 import { at, clamp, ease, mix } from './motion';
 
 export type Grade = {
@@ -56,7 +57,7 @@ export const Photo: React.FC<{
   const p = at(frame, start, dur, ease.glide);
   const img = (filter?: string, opacity = 1) => (
     <Img
-      src={src.startsWith('http') ? src : staticFile(src)}
+      src={localMedia(src)}
       style={{
         position: 'absolute',
         inset: 0,
@@ -96,7 +97,7 @@ export const TextWindow: React.FC<{ text: string; src: string; style?: React.CSS
 }) => (
   <div
     style={{
-      backgroundImage: `url(${src.startsWith('http') ? src : staticFile(src)})`,
+      backgroundImage: `url(${localMedia(src)})`,
       backgroundSize: `${zoom * 100}% auto`,
       backgroundPosition: panX || panY ? `calc(${position.split(' ')[0]} + ${panX}px) calc(${position.split(' ')[1] ?? '50%'} + ${panY}px)` : position,
       WebkitBackgroundClip: 'text',

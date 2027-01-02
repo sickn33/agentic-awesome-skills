@@ -24,7 +24,7 @@ export default {
         // comment — used here as a heartbeat to keep the stream from going idle.
         controller.enqueue(encoder.encode("data: hello\n\n"));
         timer = setInterval(
-          () => controller.enqueue(encoder.encode(": ping\n\n")),
+          () => { if ((controller.desiredSize ?? 0) > 0) controller.enqueue(encoder.encode(": ping\n\n")); },
           25_000,
         );
       },
@@ -35,7 +35,6 @@ export default {
       headers: {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",
-        Connection: "keep-alive",
       },
     });
   },
@@ -54,7 +53,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 
 const app = new Hono();
-app.use("*", cors({ origin: process.env.WEB_ORIGIN ?? "*" })); // EventSource is cross-origin from a SPA
+app.use("/events", cors({ origin: "https://app.example.org" })); // public heartbeat only
 
 app.get("/events", (c) => {
   const stream = new ReadableStream<Uint8Array>({
@@ -86,13 +85,17 @@ const CHANNEL = "events";
 // One dedicated DIRECT connection per isolate to receive events (LISTEN needs a
 // real session — use DATABASE_URL_UNPOOLED, not the pooled URL).
 const listener = new Client({ connectionString: process.env.DATABASE_URL_UNPOOLED });
-listener.connect().then(() => listener.query(`LISTEN ${CHANNEL}`));
+listener.on("error", recoverListener); // implement reconnect and replay
+listener.connect().then(() => listener.query(`LISTEN ${CHANNEL}`)).catch(recoverListener);
 listener.on("notification", (msg) => {
-  if (!msg.payload) return;
-  const frame = encoder.encode(`data: ${msg.payload}\n\n`);
+  if (msg.channel !== CHANNEL || msg.payload !== "refresh") return;
+  const frame = encoder.encode("data: refresh\n\n"); // public invalidation only
   for (const controller of clients) {
     try {
-      controller.enqueue(frame); // enqueue is synchronous — no concurrent-await hazard
+      if ((controller.desiredSize ?? 0) <= 0) {
+        clients.delete(controller);
+        controller.close(); // allow reconnect and state resync
+      } else controller.enqueue(frame);
     } catch {
       clients.delete(controller); // controller already closed
     }
@@ -100,8 +103,8 @@ listener.on("notification", (msg) => {
 });
 
 // Anywhere you mutate state, NOTIFY so every isolate pushes to its own streams.
-function publish(payload: unknown) {
-  return pool.query("SELECT pg_notify($1, $2)", [CHANNEL, JSON.stringify(payload)]);
+function invalidateFeed() {
+  return pool.query("SELECT pg_notify($1, $2)", [CHANNEL, "refresh"]);
 }
 ```
 
@@ -114,7 +117,7 @@ Each event is newline-delimited fields ending in a blank line:
 ```
 data: a one-line payload\n\n
 event: count\ndata: 42\n\n          # named event → addEventListener("count", …)
-id: 7\ndata: resumable\n\n            # sets EventSource.lastEventId for resume
+id: 7\ndata: resumable\n\n            # sets the event ID for resume
 : this is a comment / heartbeat\n\n   # ignored by the client; keeps the stream warm
 retry: 5000\n\n                       # tells the client how long to wait before reconnecting
 ```
@@ -125,19 +128,19 @@ Send `data:` with no `event:` field to deliver the default `message` event, whic
 
 ```typescript
 const source = new EventSource(`${FUNCTION_URL}/events`); // GET only
-source.onmessage = (e) => console.log("update", e.data);  // default "message" events
+source.onmessage = (e) => refreshAuthorizedView();  // default "message" events
 source.onerror = () => {/* EventSource auto-reconnects; nothing to do */};
 // source.close() to stop.
 ```
 
-`EventSource` **reconnects automatically** with the server's `retry:` interval, sending `Last-Event-ID` if you set `id:`; the server must implement durable replay itself — so unlike WebSockets you don't write a reconnect loop. Its constraints: it's **GET-only and can't set request headers**, so authenticate the same way as a [WebSocket](../SKILL.md#websocket-servers) — a `?token=` query param (verify with `jwtVerify` before streaming) or a cookie. (Use the modern `eventsource` polyfill if you need `Authorization` headers.)
+`EventSource` **reconnects automatically** with the server's `retry:` interval, sending `Last-Event-ID` if you set `id:`; the server must implement durable replay itself — so unlike WebSockets you don't write a reconnect loop. Its constraints: it's **GET-only and can't set request headers**, so authenticate the same way as a [WebSocket](../SKILL.md#websocket-servers) — verify a secure session cookie and explicitly allow trusted origins before starting private streams. Isolate subscribers by audience and check access to each event. (Use the modern `eventsource` polyfill if you need `Authorization` headers.)
 
 ## Caveats
 
 - **Heartbeat or it dies.** Streams stay open only while bytes flow — Neon's window is 15 min ([Timeouts](../SKILL.md#timeouts-and-runtime-limits)), but intermediary proxies are usually far stricter (tens of seconds). Emit a `: ping\n\n` comment every ~25–30s so the stream never goes quiet.
 - **`no-transform`.** Set `Cache-Control: no-cache, no-transform` so proxies don't buffer or rewrite the stream.
 - **Enqueue is synchronous.** `controller.enqueue()` doesn't return a promise, so broadcasting from the `LISTEN` handler can't interleave awaits mid-write — wrap each in `try/catch` and drop dead controllers.
-- **CORS.** A SPA hits the function cross-origin, so set `Access-Control-Allow-Origin`. `EventSource` sends no credentials by default, so `*` is fine for public streams.
+- **CORS.** A SPA hits the function cross-origin, so allow only known origins and set `Vary: Origin` for dynamic responses. Same-origin requests may include cookies. Cross-origin cookie authentication requires `withCredentials: true` on the client and explicit credentialed CORS on the server.
 - **One-way only.** SSE is server → client. For client → server, the browser makes normal `fetch`/`POST` calls (often to the same function); reach for [WebSockets](../SKILL.md#websocket-servers) only when you need bidirectional, low-latency frames.
 
 Together — a Hono `fetch` SSE endpoint, `LISTEN`/`NOTIFY` fan-out, heartbeat, a counter persisted in Postgres, and a client-only TanStack Router SPA consuming it with `EventSource` — these illustrate a realtime backend; add auth, tenant isolation, listener reconnection, replay and backpressure before production on a single function.

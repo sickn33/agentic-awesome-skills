@@ -93,7 +93,6 @@ async function rpc(method, params, apiKey) {
     throw new CliError(`Cannot reach VidNavigator at ${SERVER_URL}: ${reason}`);
   }
 
-  const text = await response.text();
   if (response.status === 401) {
     // The server refuses a tool call whose key it does not know.
     throw new CliError(
@@ -107,13 +106,12 @@ async function rpc(method, params, apiKey) {
   }
   let body;
   try {
-    body = JSON.parse(text);
+    body = await response.json();
   } catch {
-    throw new CliError(`VidNavigator answered HTTP ${response.status} with a body that is not JSON: ${text.slice(0, 300)}`);
+    throw new CliError(`Invalid JSON response (HTTP ${response.status}).`);
   }
-  if (body.error) {
-    const message = body.error.message || JSON.stringify(body.error);
-    throw new CliError(/api key/i.test(message) ? `${message}\n\n${NO_KEY_HELP}` : message, /api key/i.test(message) ? EXIT_NO_KEY : EXIT_ERROR);
+  if (!response.ok || body?.error || !body?.result) {
+    throw new CliError(`VidNavigator RPC failed (HTTP ${response.status}).`);
   }
   return body.result;
 }
@@ -126,6 +124,7 @@ async function listTools() {
 // A tool answers one text block holding JSON.
 async function callTool(name, args, apiKey) {
   const result = await rpc('tools/call', { name, arguments: args }, apiKey);
+  if (result.isError) throw new CliError('VidNavigator reported a tool error. Check access, input and budget before retrying.');
   const text = (result.content || []).map((item) => item.text || '').join('');
   try {
     return JSON.parse(text);
@@ -151,7 +150,7 @@ function coerce(name, raw, property) {
 
   if (type === 'integer' || type === 'number') {
     const number = Number(value.trim());
-    if (value.trim() === '' || Number.isNaN(number) || (type === 'integer' && !Number.isInteger(number))) {
+    if (value.trim() === '' || !Number.isFinite(number) || (type === 'integer' && !Number.isInteger(number))) {
       throw new CliError(`'${name}' must be ${type === 'integer' ? 'a whole number' : 'a number'}, got "${raw}".`, EXIT_USAGE);
     }
     return number;
@@ -196,10 +195,15 @@ function parseCommandLine(argv) {
 
 function buildArguments(tool, pairs, argsFile) {
   const properties = tool.inputSchema?.properties || {};
-  const args = {};
+  const args = Object.create(null);
   if (argsFile) {
     try {
-      Object.assign(args, JSON.parse(readValueFile(argsFile)));
+      const values = JSON.parse(readValueFile(argsFile));
+      if (!values || typeof values !== 'object' || Array.isArray(values) ||
+          Object.keys(values).some((key) => !Object.hasOwn(properties, key))) {
+        throw new CliError('Expected an object with known tool arguments.', EXIT_USAGE);
+      }
+      Object.assign(args, values);
     } catch (error) {
       if (error instanceof CliError) throw error;
       throw new CliError(`--args ${argsFile} is not valid JSON.`, EXIT_USAGE);
@@ -211,7 +215,7 @@ function buildArguments(tool, pairs, argsFile) {
       throw new CliError(`Arguments are written key=value, got "${pair}". Quote a value that holds spaces, & or ?.`, EXIT_USAGE);
     }
     const name = pair.slice(0, at);
-    if (!(name in properties)) {
+    if (!Object.hasOwn(properties, name)) {
       throw new CliError(`'${tool.name}' has no argument '${name}'. It takes: ${Object.keys(properties).join(', ') || 'no argument'}.`, EXIT_USAGE);
     }
     args[name] = coerce(name, pair.slice(at + 1), properties[name]);
@@ -232,8 +236,10 @@ const LIST_KEYS = ['results', 'videos'];
 
 async function waitForTask(submitted, apiKey, timeoutSeconds) {
   const { task_id: taskId, task_type: taskType } = submitted;
+  const validIdentifier = (value) => typeof value === 'string' && /^[a-zA-Z0-9._:-]{1,256}$/.test(value);
+  if (!validIdentifier(taskType) || !validIdentifier(String(taskId))) throw new CliError('Invalid task identifier.');
   const paginated = taskType.startsWith('tiktok');
-  const interval = (submitted.poll_interval_seconds || 3) * 1000;
+  const interval = Math.max(1000, (Number(submitted.poll_interval_seconds) || 3) * 1000);
   const deadline = Date.now() + timeoutSeconds * 1000;
   const baseArgs = { task_type: taskType, task_id: taskId, ...(paginated ? { limit: 500 } : {}) };
 
@@ -244,10 +250,10 @@ async function waitForTask(submitted, apiKey, timeoutSeconds) {
     if (isError(status)) break;
     const state = status.data?.task_status;
     if (state !== 'processing') break;
-    if (Date.now() > deadline) {
+    if (Date.now() + interval >= deadline) {
       process.stderr.write('\n');
       throw new CliError(
-        `Task ${taskId} is still running after ${timeoutSeconds} s. Read it later with:\n` +
+        `Task ${taskId} is still running. Polling budget: ${timeoutSeconds} s. Read it later with:\n` +
           `  node vn.mjs get_task_status task_type=${taskType} task_id=${taskId}`,
       );
     }
@@ -260,12 +266,21 @@ async function waitForTask(submitted, apiKey, timeoutSeconds) {
   // Following pages are appended to the first one.
   const data = status.data || {};
   const listKey = LIST_KEYS.find((key) => Array.isArray(data[key]));
-  let cursor = data.pagination?.has_next ? data.pagination.next_cursor : null;
-  while (listKey && cursor) {
+  const nextCursor = (pagination) => {
+    if (!pagination?.has_next) return null;
+    const value = pagination.next_cursor;
+    if (!listKey || !['string', 'number'].includes(typeof value) || value === '') throw new CliError('Missing pagination cursor or results.');
+    return value;
+  };
+  let cursor = nextCursor(data.pagination);
+  const seen = new Set();
+  while (cursor !== null) {
+    if (seen.has(cursor) || Date.now() >= deadline) throw new CliError('Incomplete task pagination.');
+    seen.add(cursor);
     const page = await callTool('get_task_status', { ...baseArgs, cursor }, apiKey);
-    if (isError(page)) break;
-    data[listKey].push(...(page.data?.[listKey] || []));
-    cursor = page.data?.pagination?.has_next ? page.data.pagination.next_cursor : null;
+    if (isError(page) || !Array.isArray(page.data?.[listKey])) throw new CliError('Incomplete task results.');
+    data[listKey].push(...page.data[listKey]);
+    cursor = nextCursor(page.data.pagination);
   }
   if (listKey) delete data.pagination;
   return status;
@@ -514,7 +529,7 @@ async function setup() {
   console.log(`API key: found in ${found.source}`);
   const usageResult = await callTool('get_usage', {}, found.key);
   if (isError(usageResult)) {
-    console.log(`The key was refused: ${usageResult.message || usageResult.error}`);
+    console.error('Unable to verify usage. Check API access.');
     console.log(`Create or check a key at ${KEY_PAGE}`);
     process.exitCode = EXIT_ERROR;
     return;
@@ -565,7 +580,7 @@ async function main() {
 
   const failedTask = result?.data?.task_status === 'failed';
   if (isError(result) || failedTask) {
-    console.log(JSON.stringify(result, null, 2));
+    console.error('Tool or task failed. No results written.');
     const status = Number(result.status_code);
     if (status === 401) console.error(`\nThe API key was refused. Check it at ${KEY_PAGE}`);
     if (status === 402) console.error('\nNot enough credits for this call: https://vidnavigator.com/pricing');

@@ -4,12 +4,14 @@
 
 The Batches API (`POST /v1/messages/batches`) processes Messages API requests asynchronously at 50% of standard prices.
 
+Store opaque request and batch IDs privately. Reconcile results by ID, including missing, duplicate, expired and failed requests. Verify costs, limits and retention for the selected platform. Use SDK deadlines and disable implicit retries on uncertain submissions.
+
 ## Key Facts
 
 - Up to 100,000 requests or 256 MB per batch
 - Most batches complete within 1 hour; maximum 24 hours
 - Results available for 29 days after creation
-- 50% cost reduction on all token usage
+- Check the batch discount on eligible tokens separately from tool charges
 - Verify the batch-compatible subset for the selected model and current API; do not assume every Messages feature is available.
 
 ---
@@ -46,7 +48,7 @@ const messageBatch = await client.messages.batches.create({
   ],
 });
 
-console.log(`Batch ID: ${messageBatch.id}`);
+await recordPrivateBatch(messageBatch.id);
 console.log(`Status: ${messageBatch.processing_status}`);
 ```
 
@@ -82,22 +84,21 @@ for await (const result of await client.messages.batches.results(
 )) {
   switch (result.result.type) {
     case "succeeded":
-      console.log(
-        `[${result.custom_id}] ${result.result.message.content.filter(b => b.type === "text").map(b => b.text).join("").slice(0, 100)}`,
-      );
+      if (result.result.message.stop_reason !== "end_turn") throw new Error("Incomplete response");
+      displayPrivatePreview(result.result.message.content.filter(b => b.type === "text").map(b => b.text).join("").slice(0, 100));
       break;
     case "errored":
-      if (result.result.error.type === "invalid_request") {
+      if (result.result.error.error.type === "invalid_request_error") {
         console.log(`[${result.custom_id}] Validation error - fix and retry`);
       } else {
-        console.log(`[${result.custom_id}] Server error - safe to retry`);
+        console.log(`[${result.custom_id}] Check the error, budget and replay safety before retrying`);
       }
       break;
     case "canceled":
       console.log(`[${result.custom_id}] Canceled`);
       break;
     case "expired":
-      console.log(`[${result.custom_id}] Expired - resubmit`);
+      console.log(`[${result.custom_id}] Expired - reconcile before any resubmission`);
       break;
   }
 }

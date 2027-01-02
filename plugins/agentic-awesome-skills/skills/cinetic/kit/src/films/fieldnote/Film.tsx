@@ -1,11 +1,12 @@
 // "Fieldnote": a worked example. ~14.1 s at 30 fps. An invented product (ask any question about any place on Earth,
-// answered from satellite imagery). World: photo plates on clean paper. The licensed photographs are the world and are
+// answered from satellite imagery). World: photo plates on clean paper. The placeholder photographs are the world and are
 // seen large and clean; the paper is a clean near-white, flat. One sans voice (Inter: 480 for lines and UI, 700 only
 // where letters are windows onto a picture and for the wordmark). One accent, a sea blue taken from the channels in the
 // photographs (#0D5878, 7.2:1 on the paper), that means "found / new". Grain on the photograph only, never on the paper.
 // Grounds: paper (base), the photograph (after the dive), the sea-blue duotone of the same photograph (one ground cut,
 // the found sand left in its own colour), paper again for the wordmark.
-// Pictures: NASA / ISS crew Earth observations (public domain), unchanged.
+// The missing media referenced below would be cropped, filtered and masked. Verify each item's
+// permissions and credits before use. The dates and values are fictional. Both sides use one image.
 //
 // Concept: built from one picture (the place answers), because the product's input and output are the same satellite
 // photograph; rejected: one task start to finish (the default), the number (the brief has one figure, not a story).
@@ -516,7 +517,7 @@ const Lockup: React.FC = () => {
         </svg>
       )}
       <div style={{ position: 'absolute', top: 700, width: '100%', textAlign: 'center', ...voice, fontSize: 100, color: MUTED }}>
-        <Words text="fieldnote.earth" start={T.url} arrive="rise" style={{ color: MUTED }} />
+        <Words text="fieldnote.example" start={T.url} arrive="rise" style={{ color: MUTED }} />
       </div>
     </AbsoluteFill>
   );
@@ -571,6 +572,11 @@ export const FieldnoteFilm: React.FC = () => {
       {f >= T.flip && f < T.lock + 8 && <Finding />}
       {/* the music's lift moved with the film: 36 f earlier than before, so it starts 1.2 s later in the track */}
       <Music src="music/sonor-01.mp3" startFrom={21.74} volume={0.4} enterAt={0} breaths={[T.flip, T.lock]} breathLen={6} fadeOut={50} />
+      {f >= T.ask && f < T.lock + 8 && (
+        <div style={{ position: 'absolute', top: 54, left: 80, ...voice, fontSize: 38, background: SEA, color: '#fff', padding: '10px 20px' }}>
+          Illustrative data
+        </div>
+      )}
       <Cues cues={cues} />
     </AbsoluteFill>
   );

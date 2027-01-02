@@ -26,6 +26,8 @@ Use when a user or an existing bundle invokes `using-neon` for a Neon Serverless
 
 For “using-neon: should my serverless application use a pooled connection?”, route to the connection guidance in `neon-postgres` and explain the choice for the application's runtime and driver.
 
+For a transfer spike, route to **Egress optimization** in `neon-postgres`. Identify the affected branch and reporting window and separate database traffic from Function responses and object downloads before proposing a fix.
+
 ## Limitations
 
 This compatibility entry requires the canonical skill for its full workflow. Access to a Neon account or credentials is only needed for authorized account-specific actions.

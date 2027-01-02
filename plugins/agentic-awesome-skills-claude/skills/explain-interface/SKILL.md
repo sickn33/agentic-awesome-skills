@@ -10,7 +10,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/jakubkrehel/skills/blob/60bf140e43c98b248e6594487384ec967e89d98a/LICENSE
 author: jakubkrehel
-upstream_commit: 60bf140e43c98b248e6594487384ec967e89d98a
+upstream_commit: 46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6
 date_added: "2026-11-06"
 ---
 ## When to Use
@@ -55,7 +55,7 @@ Use both where the question is worth it. Prefer the browser when:
 - Several rules match and you need the one that won.
 - The answer depends on motion.
 
-The `chrome-devtools-mcp` server is the easiest browser to add. Its `evaluate_script` takes a function, so every recipe in this skill is written as `() => { ... }`. Pass the same function to Playwright's `page.evaluate`, or call it in the console. The server also has `resize_page` and `take_screenshot` for another width, `list_network_requests` for what is served and `performance_start_trace` for a stutter.
+Use only inspection features the host explicitly supports on the authorized page. The JavaScript fragments describe read-only observations for an approved isolated development environment. Never bypass browser restrictions or paste unreviewed content into a console. Avoid private pages. Omit cookies, signed URLs, raw request logs and personal data. When only pixels are available use the screenshot approach.
 
 Never kill a browser you did not start. A `pkill` pattern matching `chrome` takes down the MCP's own browser and every session attached to it, so quit the process you launched by its pid.
 
@@ -89,7 +89,7 @@ Without the page there is no code to read. You are proposing how it could be bui
 
 A visual effect is rarely one declaration. It is a stack, such as an element oversized past its container, a low-alpha multi-stop gradient, a large `filter: blur()` and a `backdrop-filter` layer above.
 
-Report the stack in paint order with the declaration doing the work on each layer. The `linear-gradient()` alone explains little when the blur and the oversize produce most of what the reader sees. [find-the-effect.md](find-the-effect.md) holds the search recipes and the three things that otherwise cost you the answer.
+Report the stack in paint order with the declaration doing the work on each layer. The `linear-gradient()` alone explains little when the blur and the oversize produce most of what the reader sees. [find-the-effect.md](find-the-effect.md) holds the search recipes and the traps that otherwise cost you the answer.
 
 ## Explain the mechanism, not the readout
 
@@ -97,7 +97,7 @@ A table of measured values is not an explanation. Give each layer the technique 
 
 Take `opacity: 0 → 0.85 at 20% → 1` over `1500ms`. That is the readout. The explanation is that 85% of the fade lands in the first 300ms and the last 15% takes the remaining 1200ms. The layer arrives at once and never reads as finished, which a linear `0 → 1` over the same duration cannot do.
 
-**What you read is the compiled output, not what the author wrote.** Three `Animation` objects on one element, one each for `opacity`, `filter` and `transform`, is what a stagger helper compiles to. Nobody typed three calls. Name the technique and give the artifact as its evidence. Do not chase the library name, since a bundle exposes no global and the name is an inference at best.
+**What you read is the compiled output, not what the author wrote.** Three `Animation` objects on one element describe the runtime result. They cannot establish whether a helper or individual calls generated it. Name the technique and give the artifact as its evidence. Do not chase the library name, since a bundle exposes no global and the name is an inference at best.
 
 **Numbers anchor a pattern rather than standing in for one.** "A 100ms cascade down two lines, tightening to 33ms across the four mobile chunks" is the finding. A row per element is a transcript. Where the set is long, name the rule that generated it and give the first value, the last and the step.
 
@@ -115,9 +115,9 @@ Then name what would not survive being copied. A pre-rendered raster shadow, a l
 | --- | --- |
 | `blur(0px)`, `opacity: 1` or `transform: none` among the hits | Animation library idle values. Drop them and read what is left |
 | Only `getComputedStyle(el)` was read, with no pseudo argument | Read `::before` and `::after` on every candidate |
-| Stops at fractional offsets like `9.99%, 19.07%` | One generated easing gradient. Name the technique, not the stops |
+| Stops at fractional offsets like `9.99%, 19.07%` | Consider an easing gradient as one possibility and label it inferred |
 | `getAnimations()` returned `[]` | The reveal finished or never started. Reload and read it during the reveal, or scroll the target into view |
-| No CSS hits over the region and a `canvas` covering it | Say it is canvas or WebGL and describe what it looks like |
+| No CSS hits over the region and a `canvas` covering it | Describe the observed canvas and label its rendering method unknown unless verified |
 | A value in the answer with no tier beside it | Mark it measured, derived or inferred |
 | A one-effect answer that opens with a type scale or token list | Cut to the stack behind the effect |
 | The answer ends in a code block | Replace it with the recipe in words |
@@ -134,4 +134,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `60bf140e43c98b248e6594487384ec967e89d98a` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. AAS retains local scope and adapts supporting guidance to the bundled tools.

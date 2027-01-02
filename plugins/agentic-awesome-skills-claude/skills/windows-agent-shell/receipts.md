@@ -1,6 +1,6 @@
 # windows-agent-shell: receipts
 
-Each heading is a rule from `SKILL.md`, with the case that taught it.
+These historical observations describe specific installations. Apply current guidance in SKILL.md and preserve host policies.
 
 ## Write text containing backslashes with the file tool.
 

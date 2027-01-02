@@ -32,47 +32,23 @@ Frontend development patterns, performance optimization, and automation tools fo
 Generate a new Next.js or React project with TypeScript, Tailwind CSS, and best practice configurations.
 ### Workflow: Create New Frontend Project
 
-1. Run the scaffolder with your project name and template:
+Start in an approved workspace. Replace the script path if the skill lives elsewhere. With Python 3.10+ preview either template before creating a fresh directory.
 
-   ```bash
-   python scripts/frontend_scaffolder.py my-app --template nextjs
-   ```
+```bash
+python scripts/frontend_scaffolder.py my-app --template nextjs --dry-run
+python scripts/frontend_scaffolder.py dashboard --template react --dry-run
+```
 
-2. Add optional features (auth, api, forms, testing, storybook):
+Review the files, then omit `--dry-run` only for the project you are authorized to create. The templates target Next.js 16 App Router or React 19 with Vite 8, both with Tailwind 3. Optional `--features` values are reserved and currently rejected. No authentication, forms, API client, test runner or Storybook setup is generated.
 
-   ```bash
-   python scripts/frontend_scaffolder.py dashboard --template nextjs --features auth,api
-   ```
-
-3. Navigate to the project and install dependencies:
-
-   ```bash
-   cd my-app && npm install
-   ```
-
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-### Scaffolder Options
-
-| Option               | Description                                       |
-| -------------------- | ------------------------------------------------- |
-| `--template nextjs`  | Next.js 14+ with App Router and Server Components |
-| `--template react`   | React + Vite with TypeScript                      |
-| `--features auth`    | Add NextAuth.js authentication                    |
-| `--features api`     | Add React Query + API client                      |
-| `--features forms`   | Add React Hook Form + Zod validation              |
-| `--features testing` | Add Vitest + Testing Library                      |
-| `--dry-run`          | Preview files without creating them               |
+With separate permission and a supported Node version such as Node 24, inspect dependencies and lifecycle scripts in the new directory, resolve a lockfile, audit the result and use the approved installation process. Run `npm run typecheck` and `npm run build` before relying on the output. Start a local development server only when requested.
 
 ### Generated Structure (Next.js)
 
 ```
 my-app/
 ├── app/
-│   ├── layout.tsx        # Root layout with fonts
+│   ├── layout.tsx        # Root layout
 │   ├── page.tsx          # Home page
 │   ├── globals.css       # Tailwind + CSS variables
 │   └── api/health/route.ts
@@ -95,10 +71,12 @@ Generate React components with TypeScript, tests, and Storybook stories.
 
 ### Workflow: Create a New Component
 
+The examples below write to the current workspace. Add `--dry-run` to preview. Select the corresponding components directory for the chosen template. Test and story fixtures assume an existing client-side test setup with Vitest, Testing Library and jest-dom or Storybook.
+
 1. Generate a client component:
 
    ```bash
-   python scripts/component_generator.py Button --dir src/components/ui
+   python scripts/component_generator.py Panel --dir src/components/ui
    ```
 
 2. Generate a server component:
@@ -115,7 +93,7 @@ Generate React components with TypeScript, tests, and Storybook stories.
 
 4. Generate a custom hook:
    ```bash
-   python scripts/component_generator.py FormValidation --type hook
+   python scripts/component_generator.py FormValidation --type hook --dir src/hooks
    ```
 
 ### Generator Options
@@ -135,15 +113,14 @@ Generate React components with TypeScript, tests, and Storybook stories.
 ```tsx
 "use client";
 
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-interface ButtonProps {
+interface PanelProps {
   className?: string;
   children?: React.ReactNode;
 }
 
-export function Button({ className, children }: ButtonProps) {
+export function Panel({ className, children }: PanelProps) {
   return <div className={cn("", className)}>{children}</div>;
 }
 ```
@@ -159,13 +136,13 @@ Analyze package.json and project structure for bundle optimization opportunities
 1. Run the analyzer on your project:
 
    ```bash
-   python scripts/bundle_analyzer.py /path/to/project
+   python scripts/bundle_analyzer.py ./my-app
    ```
 
 2. Review the health score and issues:
 
    ```
-   Bundle Health Score: 75/100 (C)
+   Heuristic Dependency Score (illustration only) 80/100 (B)
 
    HEAVY DEPENDENCIES:
      moment (290KB)
@@ -175,7 +152,7 @@ Analyze package.json and project structure for bundle optimization opportunities
        Alternative: lodash-es with tree-shaking
    ```
 
-3. Apply the recommended fixes by replacing heavy dependencies.
+3. Measure production output before proposing changes. Check for API and behavior differences.
 
 4. Re-run with verbose mode to check import patterns:
    ```bash
@@ -186,11 +163,11 @@ Analyze package.json and project structure for bundle optimization opportunities
 
 | Score  | Grade | Action                         |
 | ------ | ----- | ------------------------------ |
-| 90-100 | A     | Bundle is well-optimized       |
+| 90-100 | A     | Few configured flags       |
 | 80-89  | B     | Minor optimizations available  |
-| 70-79  | C     | Replace heavy dependencies     |
+| 70-79  | C     | Check production imports     |
 | 60-69  | D     | Multiple issues need attention |
-| 0-59   | F     | Critical bundle size problems  |
+| 0-59   | F     | Review all flagged patterns  |
 
 ### Heavy Dependencies Detected
 
@@ -225,6 +202,7 @@ const Tabs = ({ children }) => {
 };
 
 Tabs.List = TabList;
+Tabs.Tab = Tab;
 Tabs.Panel = TabPanel;
 
 // Usage
@@ -255,34 +233,38 @@ function useDebounce<T>(value: T, delay = 500): T {
 }
 
 // Usage
-const debouncedSearch = useDebounce(searchTerm, 300);
+function SearchResults({ searchTerm }: { searchTerm: string }) {
+  const debouncedSearch = useDebounce(searchTerm, 300);
+  return <Results search={debouncedSearch} />;
+}
 ```
 
 ### Render Props
 
 Share rendering logic:
 
-```tsx
+```jsx
 function DataFetcher({ url, render }) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-
+  const [result, setResult] = useState(null);
   useEffect(() => {
-    fetch(url)
-      .then((r) => r.json())
-      .then(setData)
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    const { signal } = controller;
+    setResult(null);
+    fetch(url, { signal })
+      .then(r => {
+        if (!r.ok) throw new Error("Request failed");
+        return r.json();
+      })
+      .then(data => { if (!signal.aborted) setResult({ url, data }); })
+      .catch(() => { if (!signal.aborted) setResult({ url, failed: true }); });
+    return () => controller.abort();
   }, [url]);
-
-  return render({ data, loading });
+  return result?.url === url ? render(result) : <Spinner />;
 }
 
-// Usage
 <DataFetcher
   url="/api/users"
-  render={({ data, loading }) =>
-    loading ? <Spinner /> : <UserList users={data} />
-  }
+  render={({ data, failed }) => failed ? <p role="alert">Unable to load users</p> : <UserList users={data} />}
 />;
 ```
 
@@ -304,7 +286,7 @@ Use Server Components by default. Add 'use client' only when you need:
 ```tsx
 // Server Component (default) - no 'use client'
 async function ProductPage({ params }) {
-  const product = await getProduct(params.id); // Server-side fetch
+  const product = await getProduct((await params).id); // Server-side fetch
 
   return (
     <div>
@@ -314,11 +296,13 @@ async function ProductPage({ params }) {
   );
 }
 
-// Client Component
+```
+
+```tsx
+// AddToCartButton.tsx
 "use client";
 function AddToCartButton({ productId }) {
-  const [adding, setAdding] = useState(false);
-  return <button onClick={() => addToCart(productId)}>Add</button>;
+  return <button type="button" onClick={() => addToCart(productId)}>Add</button>;
 }
 ```
 
@@ -333,8 +317,8 @@ import Image from 'next/image';
   alt="Hero"
   width={1200}
   height={600}
-  priority
-/>
+  preload
+/>;
 
 // Responsive image with fill
 <div className="relative aspect-video">
@@ -359,11 +343,12 @@ async function Dashboard() {
 
 // Streaming with Suspense
 async function ProductPage({ params }) {
+  const { id } = await params;
   return (
     <div>
-      <ProductDetails id={params.id} />
+      <ProductDetails id={id} />
       <Suspense fallback={<ReviewsSkeleton />}>
-        <Reviews productId={params.id} />
+        <Reviews productId={id} />
       </Suspense>
     </div>
   );
@@ -393,7 +378,7 @@ Reference: `references/frontend_best_practices.md`
   className="focus-visible:ring-2 focus-visible:ring-blue-500"
 >
   <XIcon aria-hidden="true" />
-</button>
+</button>;
 
 // Skip link for keyboard users
 <a href="#main-content" className="sr-only focus:not-sr-only">
@@ -435,13 +420,14 @@ test("dialog is accessible", async () => {
 // next.config.js
 const nextConfig = {
   images: {
-    remotePatterns: [{ hostname: "cdn.example.com" }],
+    remotePatterns: [{ protocol: "https", hostname: "cdn.example.com", port: "", pathname: "/images/**", search: "" }],
     formats: ["image/avif", "image/webp"],
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "@heroicons/react"],
   },
 };
+module.exports = nextConfig;
 ```
 
 ### Tailwind CSS Utilities
@@ -453,10 +439,12 @@ import { cn } from "@/lib/utils";
 <button
   className={cn(
     "px-4 py-2 rounded",
-    variant === "primary" && "bg-blue-500 text-white",
+    variant === "primary" && "bg-blue-700 text-white",
     disabled && "opacity-50 cursor-not-allowed",
   )}
-/>;
+  type="button"
+  disabled={disabled}
+>Save</button>;
 ```
 
 ### TypeScript Patterns
@@ -494,6 +482,6 @@ function List<T>({ items, renderItem }: ListProps<T>) {
 
 ## Snapshot limitations
 
-Examples are excerpts, not production certification. Scaffolder dependencies target historical Next14/React18/Tailwind3 and require a supported, patched dependency plan before installation. Optional scaffold feature templates are incomplete and now reject generation. Generated React/Vite config needs matching aliases, TS JSX and lint setup; auth requires server enforcement, not a frontend HOC. Components/tests assume application imports/styles and fixtures. Bundle scores and KB tables are advisory heuristics, not measured output or grounds to replace packages automatically.
+These excerpts assume the host application's types, imports, fixtures and server-side authorization. Use isolated synthetic accounts and stub billing, orders and outbound services. Validate any data sent to third parties and obtain separate approval for sharing or telemetry. Keep credentials and user data out of browser storage and error reports.
 
-Client components can be server-prerendered: localStorage initializers may cause hydration mismatch; read after mount with a loading boundary and handle errors/key changes. useAsync/DataFetcher examples need cancellation, stale-response and error handling. Custom select/dialog examples omit full keyboard/focus restoration/inert-background behavior; prefer tested primitives. Persist no bearer tokens in localStorage, clear session data on logout, and enforce authorization in API routes. Never share personalized cached data without user/tenant-scoped keys. Match params, fetch caching, revalidateTag, Image preload and dynamic SSR APIs to the installed Next version.
+Use the local generators only in a private, trusted workspace with no concurrent writers. Generated files need review, dependency resolution, testing and separate lint configuration. Heuristic scores and size examples cannot establish production performance. Confirm APIs against the installed framework and test keyboard, focus, zoom and screen reader behavior.

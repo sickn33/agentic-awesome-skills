@@ -28,9 +28,10 @@ Say which of these you ran; describing a graph is not a test.
 2. **Validate assets:** `UnrealEditor-Cmd <Project>.uproject -run=DataValidation -unattended`.
 3. **Behavior:** if the project has functional tests or automation tests for this feature, run
    `UnrealEditor-Cmd <Project>.uproject -ExecCmds="Automation RunTest <Filter>;Quit" -unattended -nullrhi -ReportExportPath="<dir>"`
-   and read the report. Otherwise ask the user to run PIE with a breakpoint (F9) on the node
-   in question, and report whether it hit and the values in the Watch window. Print String on
-   each branch is the quick fallback.
+   and confirm that the intended test ran. Use a fresh report directory. For a new
+   path without tests, run PIE with a breakpoint (F9) on the node in question. Compare
+   the Watch values on both branches, or use temporary branch logging. Keep compile
+   status separate from what actually ran.
 4. **Optional:** with Epic's `unreal-mcp` connected, compile the edited Blueprint and read its
    messages through the Blueprints toolset.
 
@@ -55,7 +56,7 @@ Say which of these you ran; describing a graph is not a test.
 
 ## References
 
-- Read [`references/communication.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-blueprints/references/communication.md) when choosing between Cast, Interface and Event
+- Read [`references/communication.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-blueprints/references/communication.md) when choosing between Cast, Interface and Event
   Dispatcher, or when wiring and unbinding a dispatcher and handling soft references.
 - Epic docs: [Blueprints Visual Scripting](https://dev.epicgames.com/documentation/unreal-engine/overview-of-blueprints-visual-scripting-in-unreal-engine).
 
@@ -67,13 +68,14 @@ Say which of these you ran; describing a graph is not a test.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Reviewed the 5.9 release notes on 2026-12-14. The examples are based on 5.8
+documentation. Check the specified engine version in the editor before shipping.
 
-- Current release: UE 5.8 (5.8.4 hotfix, October 2026); UE 5.9 is in Preview.
-- 5.8: local variables can no longer reuse a member variable's name; existing collisions must
-  be renamed by hand.
-- 5.9 Preview: new Python and Editor Utility Blueprint functions create and edit Blueprints,
-  graphs, nodes and variables from scripts, and the editor MCP gains a Blueprints toolset.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
-  [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
+- 5.9 exposes the reason a widget received focus to Blueprints. When a menu
+  steals gamepad input, inspect the focus cause on entry and return before
+  adding per-frame focus calls. Check the owning local player on split screen.
+- From 5.8, new locals cannot reuse a member variable’s name. Rename existing
+  collisions by hand.
+- [UE 5.9 release notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes?application_version=5.9),
+  [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [Epic unreal-mcp plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin).

@@ -4,8 +4,8 @@ description: "Audit Australian software, AI workflows, and privacy policies agai
 category: security
 risk: safe
 license: MIT
-license_source: "https://github.com/jeremy665/au-compliance-mcp/blob/08db5cadf27fcb89bb0e199c4bfb9278863f48e8/LICENSE"
-source: "https://github.com/jeremy665/au-compliance-mcp/tree/08db5cadf27fcb89bb0e199c4bfb9278863f48e8/skills/au-privacy-adm-compliance"
+license_source: "https://github.com/jeremy665/au-compliance-mcp/blob/53898a760f4fb163b69749a7ad1aec45932d8e21/LICENSE"
+source: "https://github.com/jeremy665/au-compliance-mcp/tree/53898a760f4fb163b69749a7ad1aec45932d8e21/skills/au-privacy-adm-compliance"
 source_type: community
 source_repo: "jeremy665/au-compliance-mcp"
 date_added: "2026-12-17"
@@ -35,11 +35,12 @@ Use this skill when building, reviewing, or auditing Australian business softwar
 The audit workflow above is a local, offline checklist: it needs no account, network request, or package installation. The tools below are optional aids, not required to use this skill.
 
 - **Optional hosted Streamable HTTP MCP server (zero auth, read-only/stateless):** `https://theaiconsultancy.com.au/api/mcp`. Requests send inputs to a third-party hosted service (`theaiconsultancy.com.au`); do not submit confidential personal, health, client, or legal data without authorization, and review the operator's privacy terms first.
-- **Optional local stdio MCP server:** `npx -y au-compliance-mcp` downloads the package from npm and executes its code locally over stdio using your user permissions (source: https://github.com/jeremy665/au-compliance-mcp). The first run needs network access unless the package is cached; review or pin the package/version before use. After the package is available locally, stdio operation does not require the hosted endpoint.
+- **Optional local stdio MCP server:** The [upstream package](https://github.com/jeremy665/au-compliance-mcp) runs with your user permissions. Review and pin it before an authorized installation. The local interface includes both offline tools and read-only HTTPS proxies. Check the selected tool’s destination and inputs first. For an offline audit, skip proxies and use the local checklist.
+- **Optional AI Laws Mapper:** https://theaiconsultancy.com.au/ai-laws-australia/ receives any inputs you submit. Use only approved, non-sensitive examples.
 - **MCP & JSON API Docs:** https://theaiconsultancy.com.au/mcp-server/
 - **Interactive APP 1.7-1.9 ADM Checker:** https://theaiconsultancy.com.au/app-1-7-adm-compliance-checker-australia/
 - **Browser-Local Workplace AI Policy & Decision Register Generator:** https://theaiconsultancy.com.au/workplace-ai-policy-template-australia/
-- **Open Australian AI Governance Datasets (7 CSV/JSON tables, CC BY 4.0):** https://theaiconsultancy.com.au/datasets/
+- **Open Australian AI Governance Datasets (check the terms for each dataset):** https://theaiconsultancy.com.au/datasets/
 
 ## Example Output
 

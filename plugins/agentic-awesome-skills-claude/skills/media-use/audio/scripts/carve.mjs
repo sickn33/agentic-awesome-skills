@@ -9,8 +9,8 @@
  * output, so a composition carved here and one carved in Studio are the same
  * three attributes.
  *
- *   node carve.mjs --comp index.html
- *   node carve.mjs --comp index.html --bed music-bed --voice narration \
+ *   node carve.mjs --core /approved/tools --comp index.html
+ *   node carve.mjs --core /approved/tools --comp index.html --bed music-bed --voice narration \
  *        --voice interview-guest --strength 0.45
  *
  * With no --bed/--voice it works out the tracks itself: the bed, and every voice
@@ -18,16 +18,14 @@
  * voice is analysed together, so a bed running under a narrator and an answer makes
  * room for both.
  *
- * Needs `ffmpeg` on PATH (to decode the audio) and `@hyperframes/core` resolvable
- * from the composition's project (`npm i -D @hyperframes/core`) — the CLI bundles
- * core inline rather than shipping it as a package, so it cannot be borrowed from
- * there.
+ * Use a separately approved core installation and trusted FFmpeg. Even
+ * --dry-run loads code. Write to a fresh HTML file alongside the input.
  */
 
 import { execFileSync } from "node:child_process";
-import { createRequire } from "node:module";
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { localPath, storeFile, privateFile, mediaFlags } from "../../scripts/lib/local-path.mjs";
+import { readFileSync, realpathSync } from "node:fs";
+import { dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isMainModule } from "./lib/main-module.mjs";
 
@@ -39,13 +37,13 @@ const SAMPLE_RATE = 48000;
 export const DEFAULT_STRENGTH = 0.8;
 
 const usage = `carve.mjs --comp <file.html> [--bed <elementId>] [--voice <elementId> ...]
-              [--strength 0..1] [--dry-run] [--core <dir>]
+              [--strength 0..1] (--dry-run | --out <new.html>) --core <trusted-dir>
 
   --bed       id of the music track that gets carved   (detected if omitted)
   --voice     id of a voice to make room for; repeatable (detected if omitted)
   --strength  how hard to carve, 0..1 (default ${DEFAULT_STRENGTH})
   --dry-run   report what it would write, touch nothing
-  --core      directory to resolve @hyperframes/core from (default: the comp's)`;
+  --core      trusted tools directory outside the project, containing node_modules/@hyperframes/core`;
 
 export function parseArgs(argv) {
   const args = { strength: DEFAULT_STRENGTH, dryRun: false, voices: [] };
@@ -53,11 +51,12 @@ export function parseArgs(argv) {
     const flag = argv[i];
     const next = () => {
       const value = argv[i + 1];
-      if (value === undefined) fail(`${flag} needs a value`);
+      if (!value || value.startsWith("--")) fail(`${flag} needs a value`);
       i += 1;
       return value;
     };
-    if (flag === "--comp") args.comp = next();
+    if (flag === "--out") args.out = next();
+    else if (flag === "--comp") args.comp = next();
     else if (flag === "--bed") args.bed = next();
     else if (flag === "--voice") args.voices.push(next());
     else if (flag === "--strength") args.strength = Number(next());
@@ -78,71 +77,21 @@ function fail(message, code = 1) {
   process.exit(code);
 }
 
-/**
- * Load the carve analysis out of `@hyperframes/core`.
- *
- * Resolved from the project rather than from this script, which lives wherever
- * the skill was installed — a sibling of the composition is what has the
- * dependency.
- */
+/** Resolve only within the explicitly approved installation. */
 export async function loadCore(fromDir) {
-  const require = createRequire(pathToFileURL(resolve(fromDir, "package.json")));
-
-  /*
-   * Two constraints at once, and satisfying either alone is broken:
-   *
-   *   1. Anchored at the PROJECT, not at this script. This file lives wherever
-   *      the skill was installed, which has no @hyperframes/core; the
-   *      composition's project is what holds the dependency. So a bare
-   *      `import("@hyperframes/core/audio-carve")` from here cannot work — bare
-   *      specifiers resolve relative to the importing module.
-   *   2. Honouring the package's export CONDITIONS. `require.resolve` asks for
-   *      "require"/"node". The workspace manifest declares `node`, so this
-   *      resolved fine inside the monorepo — but the PUBLISHED manifest carries
-   *      only `import` + `types`, so every consumer of the released package got
-   *      ERR_PACKAGE_PATH_NOT_EXPORTED for a package that ships the file. That
-   *      is the audience this skill is shipped to, so the script was broken
-   *      everywhere except where it was developed.
-   *
-   * Keep the project anchor; fall back to the package's declared `import`
-   * target when no require-resolvable condition exists.
-   */
-  const load = async (subpath) => {
-    const spec = `@hyperframes/core/${subpath}`;
-    try {
-      return await import(pathToFileURL(require.resolve(spec)).href);
-    } catch (error) {
-      if (error?.code !== "ERR_PACKAGE_PATH_NOT_EXPORTED") throw error;
-      // `./package.json` is exported by every manifest, so this always resolves
-      // and gives us the package root without guessing at node_modules layout.
-      const pkgPath = require.resolve("@hyperframes/core/package.json");
-      const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
-      const entry = pkg.exports?.[`./${subpath}`];
-      const target = typeof entry === "string" ? entry : (entry?.import ?? entry?.default ?? null);
-      if (!target) {
-        fail(
-          `@hyperframes/core does not export ./${subpath}\n` +
-            `  found at: ${pkgPath} (version ${pkg.version})\n` +
-            `  update it:  npm i -D @hyperframes/core`,
-        );
-      }
-      return import(pathToFileURL(resolve(dirname(pkgPath), target)).href);
-    }
-  };
-
-  try {
-    return {
-      carve: await load("audio-carve"),
-      fx: await load("audio-fx"),
-    };
-  } catch (error) {
-    fail(
-      `cannot load @hyperframes/core from ${fromDir}\n` +
-        `  is it installed there?  npm i -D @hyperframes/core\n` +
-        `  or point at one:   --core <dir containing node_modules/@hyperframes/core>\n` +
-        `  (${error.code ?? "error"}: ${error.message.split("\n")[0]})`,
-    );
+  const pkgDir = localPath(fromDir, "node_modules/@hyperframes/core", { dir: true });
+  const pkg = JSON.parse(readFileSync(localPath(pkgDir, "package.json"), "utf8"));
+  if (pkg.name !== "@hyperframes/core") throw new Error("Unexpected core package");
+  function entry(name) {
+    const spec = pkg.exports?.[`./${name}`];
+    const target = typeof spec === "string" ? spec : spec?.import ?? spec?.node ?? spec?.default;
+    if (typeof target !== "string" || !/^\.\/.+\.m?js$/.test(target))
+      throw new Error("Unsupported core export map");
+    return pathToFileURL(localPath(pkgDir, target)).href;
   }
+  const carve = entry("audio-carve");
+  const fx = entry("audio-fx");
+  return { carve: await import(carve), fx: await import(fx) };
 }
 
 /**
@@ -248,7 +197,7 @@ function decode(path) {
       [
         "-v",
         "error",
-        "-i",
+        "-nostdin", ...mediaFlags, "-i",
         path,
         "-vn",
         "-ac",
@@ -259,7 +208,7 @@ function decode(path) {
         "f32le",
         "-",
       ],
-      { maxBuffer: 1 << 30 },
+      { maxBuffer: 128 * 1024 * 1024, timeout: 120000 },
     );
   } catch (error) {
     fail(`could not decode ${path}\n  ${error.message.split("\n")[0]}`);
@@ -268,7 +217,13 @@ function decode(path) {
   return new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
 }
 
-const attrOf = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1] ?? null;
+const attrOf = (tag, name) => {
+  const matches = [...tag.matchAll(new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, "gis"))];
+  if (matches.length > 1) fail("Duplicate media attribute");
+  if (!matches.length && new RegExp(`\\s${name}\\s*=`, "i").test(tag))
+    fail("Use quoted media attributes");
+  return matches[0]?.[2] ?? null;
+};
 
 const unescapeAttr = (value) =>
   value
@@ -284,7 +239,8 @@ function mediaElements(html) {
   for (const match of html.matchAll(/<(audio|video)\b[^>]*>/gi)) {
     const tag = match[0];
     // `\sid=` and not `id=`: `data-hf-id` would match first.
-    const id = tag.match(/\sid="([^"]+)"/)?.[1];
+    const id = attrOf(tag, "id");
+    if (id && found.some((el) => el.id === id)) fail("Duplicate media ID");
     if (id && attrOf(tag, "src")) found.push({ id, tag, kind: match[1].toLowerCase() });
   }
   return found;
@@ -362,6 +318,16 @@ function detectTracks(html, given, classify, overlaps) {
         why: kindOf(el) === "voice" ? "name looks like a voice" : "plays over the bed",
       }));
 
+  if (new Set([bed.id, ...voices.map((v) => v.id)]).size !== voices.length + 1)
+    fail("Name distinct tracks for bed and voice");
+  if (voices.length > 16 || voices.some((v) => !overlapping(v))) fail("Check voice count and overlap");
+  for (const element of [bed, ...voices]) {
+    const span = spanOf(element);
+    if (!Number.isFinite(Number(attrOf(element.tag, "data-start"))) ||
+        span.start < 0 || span.start > 600 || (span.duration != null && !(span.duration > 0 && span.duration <= 600)) ||
+        Number(attrOf(element.tag, "data-media-start")) !== 0 || Number(attrOf(element.tag, "data-playback-rate") ?? 1) !== 1)
+      fail("Use local, untrimmed clips at normal speed and a timeline up to ten minutes");
+  }
   const usable = voices.filter((el) => attrOf(el.tag, "src"));
   if (usable.length === 0) {
     fail(
@@ -380,9 +346,15 @@ const startOf = (tag) => {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const compPath = resolve(args.comp);
+  const compPath = privateFile(args.comp);
   const compDir = dirname(compPath);
-  const { carve: carveApi, fx: fxApi } = await loadCore(args.core ? resolve(args.core) : compDir);
+  if (!args.core || !isAbsolute(args.core) || Boolean(args.dryRun) === Boolean(args.out))
+    fail("Specify an absolute --core directory and either --dry-run or a fresh --out");
+  const rel = relative(process.cwd(), realpathSync(args.core));
+  if (!isAbsolute(rel) && rel.split(sep)[0] !== "..") fail("Use a trusted core install outside the project");
+  const out = args.out ? privateFile(args.out, { fresh: true }) : null;
+  if (out && (dirname(out) !== compDir || !out.endsWith(".html"))) fail("Choose a sibling HTML file");
+  const { carve: carveApi, fx: fxApi } = await loadCore(resolve(args.core));
 
   const html = readFileSync(compPath, "utf-8");
   const {
@@ -402,6 +374,7 @@ async function main() {
     }));
   const bedTag = bedEl.tag;
   const bedSrc = attrOf(bedTag, "src");
+  const mediaFile = (src) => localPath(compDir, unescapeAttr(src), { max: 1024 ** 3 });
   process.stdout.write(
     `bed    ${bedEl.id} (${bedEl.why})\n` +
       voices.map((v) => `voice  ${v.id} (${v.why})`).join("\n") +
@@ -414,7 +387,7 @@ async function main() {
   // when the answer comes from several people at different times.
   const voice = carveApi.mixCarveSources(
     voices.map((v) => ({
-      samples: decode(resolve(compDir, unescapeAttr(attrOf(v.tag, "src")))),
+      samples: decode(mediaFile(attrOf(v.tag, "src"))),
       offsetSeconds: startOf(v.tag) - startOf(bedTag),
     })),
     SAMPLE_RATE,
@@ -425,7 +398,7 @@ async function main() {
   // The level half of the carve needs both sides: "how far over the speech is this
   // bed" cannot be answered by listening to one of them. No offset — the mix is
   // already on the bed's clock.
-  const bed = profile.duckDb > 0 ? decode(resolve(compDir, unescapeAttr(bedSrc))) : null;
+  const bed = profile.duckDb > 0 ? decode(mediaFile(bedSrc)) : null;
   const duck = bed ? carveApi.analyseCarveDuck(voice, bed, SAMPLE_RATE, profile, 0) : [];
 
   // Anything the author built by hand survives a carve; only the previous
@@ -543,14 +516,15 @@ async function main() {
 
   let stripped = bedTag;
   for (const attr of ["data-fx-carve", "data-fx-chain", "data-automation"]) {
-    stripped = stripped.replace(new RegExp(`\\s${attr}="[^"]*"`, "i"), "");
+    stripped = stripped.replace(new RegExp(`\\s${attr}\\s*=\\s*(["'])(.*?)\\1`, "is"), "");
   }
   // Inserted before the tag's own closing ">", which is the only place they can
   // go: `stripped` is the opening tag alone, so appending would land outside it.
   const nextTag = stripped.replace(/\/?>$/, (close) => `${written}${close}`);
   if (nextTag === stripped) fail("attribute write produced no change — refusing to save");
-  writeFileSync(compPath, html.replace(bedTag, nextTag));
-  process.stdout.write(`wrote ${args.comp} (id="${bedEl.id}")\n`);
+  if (html.split(bedTag).length !== 2) fail("Ambiguous media tag");
+  storeFile(out, html.replace(bedTag, () => nextTag));
+  process.stdout.write(`wrote ${out} (id="${bedEl.id}")\n`);
 }
 
 // Only run as a CLI. Guarded so the pure helpers above can be unit-tested by

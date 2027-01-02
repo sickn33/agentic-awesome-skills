@@ -2,7 +2,7 @@
 name: youtube-transcript-skills
 description: "Fetch YouTube video transcripts, search videos/channels, browse channels, and extract playlists via the getyoutubetranscript.com API; verify current account terms."
 category: api-integration
-risk: safe
+risk: critical
 source: community
 source_repo: tubeagentkit/youtube-transcript-skills
 source_type: community
@@ -44,6 +44,8 @@ variable, or one the user has already provided. If neither exists, the skill
 can offer signup after verifying current allowance, cost and terms, via a
 two-step email + verification-code flow against the API - only after the
 user has explicitly given consent and an email address to use.
+
+Distinguish a missing key from a rejected one. If authentication fails, stop and report the failure without revealing the key. Never start a second signup or overwrite an existing credential automatically. Obtain explicit permission for replacement, and keep verification codes and keys out of logs and command arguments.
 
 ### Step 2: Call the API
 

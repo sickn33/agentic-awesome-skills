@@ -40,6 +40,7 @@ export const BlockBurst: React.FC<
   const end = start + RE + 5;
   if (frame < start) return <AbsoluteFill>{from}</AbsoluteFill>;
   if (frame >= end) return <AbsoluteFill>{to}</AbsoluteFill>;
+  if (!(cell >= 2 && Math.ceil(W / cell) * Math.ceil(H / cell) <= 100000)) throw new RangeError('Invalid BlockBurst geometry or excessive grid size');
   const cols = Math.ceil(W / cell);
   const rows = Math.ceil(H / cell);
   let d = '';

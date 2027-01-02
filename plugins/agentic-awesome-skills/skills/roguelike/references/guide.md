@@ -19,6 +19,9 @@
 # Pseudocode. Actors gain energy each time unit and act when they have enough.
 TURN_COST = 100
 def next_actor(actors):
+    actors = list(actors)
+    if not actors or any(a.speed not in (50, 100, 200) for a in actors):
+        raise ValueError("Expected active actors with supported speeds")
     while True:
         for a in actors:                 # 1) serve anyone already ready, in a stable order
             if a.energy >= TURN_COST:

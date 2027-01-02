@@ -17,11 +17,11 @@ Fundamental multi-factor screener. Applies user-defined thresholds across PE, PB
 ## Workflow
 
 1. **Collect screening criteria** — ask the user if not given. Example defaults:
-   - Value screen: PE < 20, PB < 2, ROE > 12%, dividend yield > 2%
-   - Growth screen: revenue YoY > 20%, net profit YoY > 20%, PE < 40
+   - Value screen: 0 < PE < 20, 0 < PB < 2, ROE > 12%, dividend yield > 2%
+   - Growth screen: revenue YoY > 20%, net profit YoY > 20%, 0 < PE < 40
 2. **Obtain a candidate universe**. Options (ask user):
    - User provides a list of symbols.
-   - Use an index as universe (route to `longbridge-constituent` first):
+   - Use an index as universe (route to `longbridge-market-data` first):
      ```bash
      longbridge constituent 000300.SH --format json   # run --help for available flags
      ```
@@ -66,7 +66,7 @@ longbridge dividend 600519.SH --format json        # dividend history
 ## Output
 
 ```
-Factor Screen Results — Source: Longbridge Securities
+Illustrative factor screen — fictional data. Insert actual source and timestamp on retrieval.
 Criteria: PE < 20, ROE > 15%, Revenue YoY > 10%
 Universe: CSI 300 (300 stocks checked)  |  Passed: N
 
@@ -87,7 +87,7 @@ Notes:
 ## Limitations
 
 - Screening is applied to a **user-supplied list or index constituents** — this is not a real-time full-market screener.
-- Data is point-in-time from the last available report; forward-looking factors require analyst consensus (`longbridge-fundamental`).
+- Data is point-in-time from the last available report; forward-looking factors require analyst consensus (`longbridge-fundamentals`).
 - If the candidate list exceeds ~30 symbols, process in batches and note that partial results are shown.
 
 ## Error handling
@@ -98,4 +98,4 @@ Notes:
 | stderr `not logged in`          | 请运行 `longbridge auth login`               | 請執行 `longbridge auth login`               | Run `longbridge auth login`.                                          |
 | `calc-index` returns empty      | 该标的无估值数据，跳过或标注 N/A             | 該標的無估值數據，跳過或標注 N/A             | No valuation data; skip or mark N/A.                                  |
 | Candidate list > 30 symbols     | 提示分批处理，优先处理前 30                  | 提示分批處理，優先處理前 30                  | Process in batches of 30; note partial coverage.                      |
-| Other stderr                    | 原文显示错误                                 | 原文顯示錯誤                                 | Surface verbatim.                                                     |
+| Other stderr | 脱敏后概述 | 去識別後摘要 | Summarize after removing secrets and private account information. |

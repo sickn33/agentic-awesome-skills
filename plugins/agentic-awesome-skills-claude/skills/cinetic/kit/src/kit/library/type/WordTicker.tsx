@@ -39,7 +39,7 @@ export const WordTicker: React.FC<{
   const L = useTextLayout(text, style);
   const words = text.split(/\s+/).filter(Boolean);
   const T = words.map((_, i) => times?.[i] ?? Math.round(at + i * gap));
-  if (!L.ready || L.words.length < words.length || frame < T[0] || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!L.ready || !text.trim() || L.words.length < words.length || frame < T[0] || (leaveAt !== undefined && frame >= leaveAt)) return null;
   const k = T.filter((t) => frame >= t).length - 1;
   // each word's arrival: exponential, on screen from its first frame (already moving), half-life 1 f
   const arrive = (i: number) => (frame < T[i] ? 0 : 1 - Math.pow(0.5, (frame - T[i] + 1) / 1));

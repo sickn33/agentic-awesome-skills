@@ -3,12 +3,12 @@ name: repurpose-into-a-post
 description: "Turn an article, newsletter, transcript or video into a Twitter or LinkedIn post that stands on its own. Use when someone wants to repurpose, share or promote content they already made."
 category: marketing
 risk: critical
-source: "https://github.com/prateeks367/voicemoat-skills/tree/7623a3effbee426554e8c5df55e77f3479fd0ec0/skills/repurpose-into-a-post"
+source: "https://github.com/prateeks367/voicemoat-skills/tree/6f43119c1ad8ba163689dfd3f4ea3ab699d276f1/skills/repurpose-into-a-post"
 source_repo: prateeks367/voicemoat-skills
 source_type: official
 date_added: "2026-10-04"
 license: MIT
-license_source: "https://github.com/prateeks367/voicemoat-skills/blob/7623a3effbee426554e8c5df55e77f3479fd0ec0/LICENSE"
+license_source: "https://github.com/prateeks367/voicemoat-skills/blob/6f43119c1ad8ba163689dfd3f4ea3ab699d276f1/LICENSE"
 author: prateeks367
 tags: [linkedin, twitter, repurposing, content, social-media]
 tools: [claude, cursor, gemini, codex]
@@ -131,4 +131,6 @@ Never make the second call on your own. Show the person the exact preview the
 first call returns and wait for a clear yes before you send the one-time code
 back. Never make both calls in one step.
 
-VoiceMoat is at voicemoat.com. The connector needs the Pro or Enterprise plan, or the $5 Pro trial.
+If the person uses the preview card’s Post now or Schedule button, the card submits the confirmation itself. Never replay the code. If the result is unclear, check status with the user before any further action. Displaying a preview alone grants no permission.
+
+For Claude, select VoiceMoat in Customize → Connectors and sign in to the intended account. VoiceMoat is at voicemoat.com. The connector needs the Pro or Enterprise plan, or the $5 Pro trial.

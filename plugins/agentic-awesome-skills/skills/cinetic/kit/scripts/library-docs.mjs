@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // library-docs.mjs: the motion library's section docs from its catalogue, and the catalogue checked against the code.
 //
-//   node scripts/library-docs.mjs            rewrites, inside each references/library-<category>.md, the table of its
+//   node scripts/library-docs.mjs --write    rewrites, inside each references/library-<category>.md, the table of its
 //                                            pieces and the "In the reel" table (between their marker comments); the
 //                                            hand-written text around them is left alone
 //   node scripts/library-docs.mjs --check    exits 1 when a doc is out of date, a piece exported from the library has
@@ -14,12 +14,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { local, source } from './scope.mjs';
 import { CATEGORIES, catalogDir, loadLibrary } from './library-catalog.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const refs = path.resolve(kit, '..', 'references');
 const libDir = path.join(kit, 'src', 'kit', 'library');
-const check = process.argv.includes('--check');
+const args = process.argv.slice(2);
+if (args.length > 1 || (args.length && !['--check', '--write'].includes(args[0]))) throw new Error('Use --check or --write');
+const check = args[0] !== '--write';
+const read = (file) => source(file, kit);
+local(refs, path.dirname(kit));
 const problems = [];
 const lib = loadLibrary(kit);
 if (!lib) {
@@ -28,7 +33,7 @@ if (!lib) {
 }
 
 // the values the catalogue's types allow (its own unions)
-const catSrc = fs.readFileSync(path.join(catalogDir(kit), 'types.ts'), 'utf8');
+const catSrc = read(path.join(catalogDir(kit), 'types.ts'));
 const union = (name) => {
   const m = catSrc.match(new RegExp(`export type ${name} =([^;]*);`));
   return new Set([...(m?.[1] ?? '').matchAll(/'([^']+)'/g)].map((x) => x[1]));
@@ -47,7 +52,7 @@ for (const e of lib) {
     if (!Array.isArray(e[k]) || !e[k].length) problems.push(`${at}: ${k} must be a list of one or more values`);
     else for (const v of e[k]) if (!allowed[k].has(v)) problems.push(`${at}: ${k} "${v}" is not one of the catalogue's ${k} values (add it to the type in catalog/types.ts if it is new)`);
   }
-  if (!(e.frames > 0)) problems.push(`${at}: frames must be a number of frames`);
+  if (!Number.isSafeInteger(e.frames) || !(e.frames > 0)) problems.push(`${at}: frames must be a number of frames`);
   for (const k of ['summary', 'use']) if (!e[k] || typeof e[k] !== 'string') problems.push(`${at}: ${k} is empty`);
   if (typeof e.caution !== 'string') problems.push(`${at}: caution must be a line or ''`);
   for (const k of ['summary', 'use', 'caution']) if (typeof e[k] === 'string' && (e[k].includes('|') || e[k].includes('\n'))) problems.push(`${at}: ${k} must be one line without |`);
@@ -59,19 +64,19 @@ for (const category of Object.keys(CATEGORIES)) if (!fs.existsSync(path.join(cat
 
 // ---- the code: every piece file's components against the catalogue
 const exportsOf = (file) => {
-  const src = fs.readFileSync(file, 'utf8');
+  const src = read(file);
   return [...src.matchAll(/^export\s+(?:const|function)\s+([A-Z]\w*)/gm)].map((m) => m[1]).filter((n) => /[a-z]/.test(n));
 };
 const exported = new Map(); // piece name -> { category, file }
-const top = fs.readFileSync(path.join(libDir, 'index.ts'), 'utf8');
+const top = read(path.join(libDir, 'index.ts'));
 for (const [category, { folder }] of Object.entries(CATEGORIES)) {
-  const dir = path.join(libDir, folder);
+  const dir = local(path.join(libDir, folder), kit);
   if (!fs.existsSync(dir)) {
     problems.push(`src/kit/library/${folder}/ is missing (the ${category} category's folder)`);
     continue;
   }
   if (!new RegExp(`export \\* from '\\./${folder}'`).test(top)) problems.push(`src/kit/library/index.ts does not re-export ./${folder}`);
-  const index = fs.existsSync(path.join(dir, 'index.ts')) ? fs.readFileSync(path.join(dir, 'index.ts'), 'utf8') : '';
+  const index = fs.existsSync(path.join(dir, 'index.ts')) ? read(path.join(dir, 'index.ts')) : '';
   if (!index) problems.push(`src/kit/library/${folder}/index.ts is missing`);
   for (const f of fs.readdirSync(dir).filter((x) => /\.tsx?$/.test(x) && !x.startsWith('_') && !/^index\.ts$/.test(x))) {
     for (const n of exportsOf(path.join(dir, f))) {
@@ -88,11 +93,11 @@ for (const [n, { category, file }] of exported) {
 for (const e of lib) if (!exported.has(e.name)) problems.push(`catalogue entry ${e.name}: no piece file in src/kit/library/${CATEGORIES[e.category]?.folder ?? e.category}/ exports it`);
 
 // ---- the reels: every category's reel registered, its segments from frame 0 without gaps, each matching its entry
-const films = fs.readFileSync(path.join(kit, 'src', 'films.ts'), 'utf8');
+const films = read(path.join(kit, 'src', 'films.ts'));
 const reelFile = (film) => {
   const comp = films.match(new RegExp(`'${film}'\\s*:\\s*\\{\\s*component:\\s*(\\w+)`))?.[1];
   const imp = comp && [...films.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g)].find((m) => m[1].split(',').map((s) => s.trim()).includes(comp));
-  const p = imp && path.join(kit, 'src', imp[2] + '.tsx');
+  const p = imp && local(imp[2] + '.tsx', path.join(kit, 'src'));
   return p && fs.existsSync(p) ? p : null;
 };
 const reels = new Map();
@@ -103,7 +108,7 @@ for (const [category, { film }] of Object.entries(CATEGORIES)) {
     continue;
   }
   const rel = path.relative(kit, file).split(path.sep).join('/');
-  const src = fs.readFileSync(file, 'utf8');
+  const src = read(file);
   const list = src.slice(src.indexOf('SEGMENTS: Segment[] = ['));
   if (!src.includes('SEGMENTS: Segment[] = [')) {
     problems.push(`${rel}: no "export const SEGMENTS: Segment[] = [ ... ]"`);
@@ -171,7 +176,7 @@ const block = (text, key, body, doc) => {
   }
   return text.slice(0, i + a.length) + '\n\n' + body + '\n\n' + text.slice(j);
 };
-const changed = [];
+const changed = [], plans = [];
 for (const [category, { doc }] of Object.entries(CATEGORIES)) {
   const file = path.join(refs, doc);
   if (!fs.existsSync(file)) {
@@ -179,17 +184,19 @@ for (const [category, { doc }] of Object.entries(CATEGORIES)) {
     continue;
   }
   const list = lib.filter((e) => e.category === category);
-  const old = fs.readFileSync(file, 'utf8');
-  let text = block(old, 'pieces', piecesTable(list, old), doc);
+  const old = source(file, refs);
+  const plain = old.replace(/\r\n/g, '\n');
+  let text = block(plain, 'pieces', piecesTable(list, plain), doc);
   text = block(text, 'reel', reelTable(list), doc);
-  if (text !== old) {
+  if (text !== plain) {
     changed.push(doc);
-    if (!check) fs.writeFileSync(file, text);
+    plans.push({ file, text: old.includes('\r\n') ? text.replace(/\n/g, '\r\n') : text });
   }
 }
 
-if (check && changed.length) problems.push(`out of date (run node scripts/library-docs.mjs): ${changed.map((d) => `references/${d}`).join(', ')}`);
-for (const p of problems) console.log(`${check ? 'FAIL' : 'NOTE'}  ${p}`);
-if (!check) console.log(changed.length ? `rewrote ${changed.map((d) => `references/${d}`).join(', ')}` : 'the docs were up to date');
+if (check && changed.length) problems.push(`out of date (run node scripts/library-docs.mjs --write): ${changed.map((d) => `references/${d}`).join(', ')}`);
+for (const p of problems) console.log(`FAIL  ${p}`);
+if (!check && !problems.length) for (const { file, text } of plans) fs.writeFileSync(local(file, refs), text);
+if (!check && !problems.length) console.log(changed.length ? `rewrote ${changed.map((d) => `references/${d}`).join(', ')}` : 'the docs were up to date');
 console.log(`${lib.length} catalogue entries, ${exported.size} pieces exported, ${reels.size} reels${problems.length ? `, ${problems.length} problem${problems.length === 1 ? '' : 's'}` : ', all consistent'}`);
 process.exit(problems.length ? 1 : 0);

@@ -298,8 +298,8 @@ function useToggleTask() {
       await queryClient.cancelQueries({ queryKey: ['tasks'] });
       const previous = queryClient.getQueryData(['tasks']);
 
-      queryClient.setQueryData(['tasks'], (old: Task[]) =>
-        (old ?? []).map(t => t.id === taskId ? { ...t, done: !t.done } : t)
+      queryClient.setQueryData(['tasks'], (old?: Task[]) =>
+        old?.map(t => t.id === taskId ? { ...t, done: !t.done } : t)
       );
 
       return { previous };
@@ -307,6 +307,7 @@ function useToggleTask() {
     onError: (_err, _taskId, context) => {
       queryClient.setQueryData(['tasks'], context?.previous);
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
   });
 }
 ```

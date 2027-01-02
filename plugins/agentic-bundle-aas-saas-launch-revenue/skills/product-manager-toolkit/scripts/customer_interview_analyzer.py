@@ -81,7 +81,7 @@ class InterviewAnalyzer:
     def _split_sentences(self, text: str) -> List[str]:
         """Split text into sentences"""
         # Simple sentence splitting
-        sentences = re.split(r'[.!?]+', text)
+        sentences = re.split(r'(?<=[.!?])(?=\s|$)|\n+', text)
         return [s.strip() for s in sentences if s.strip()]
     
     def _extract_pain_points(self, sentences: List[str]) -> List[Dict]:
@@ -427,8 +427,8 @@ def format_single_interview(analysis: Dict) -> str:
 def main():
     import sys
     
-    if len(sys.argv) < 2:
-        print("Usage: python customer_interview_analyzer.py <interview_file.txt>")
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != 'json'):
+        print("Usage: python customer_interview_analyzer.py <interview_file.txt> [json]")
         print("\nThis tool analyzes customer interview transcripts to extract:")
         print("  - Pain points and frustrations")
         print("  - Feature requests and suggestions")
@@ -439,10 +439,16 @@ def main():
     
     # Read interview transcript
     input_path = safe_user_path(sys.argv[1])
+    if not input_path.is_file():
+        raise ValueError("Choose a regular transcript file")
     if input_path.stat().st_size > 5 * 1024 * 1024:
         raise ValueError('Transcript exceeds 5 MiB review limit')
     with input_path.open('r', encoding='utf-8') as f:
         interview_text = f.read()
+    if any(not c.isprintable() and c not in "\r\n\t" for c in interview_text):
+        raise ValueError("Unexpected control character in transcript")
+    if any(len(line) > 4000 for line in interview_text.splitlines()):
+        raise ValueError("Split the transcript into shorter speaker turns")
     
     # Analyze
     analyzer = InterviewAnalyzer()

@@ -2,23 +2,22 @@
 
 ## Starting a project
 
-Run the scripts from this skill's directory (set `skill_dir` to where it is installed):
+For an existing game, keep its module and pinned dependencies. For a new game,
+work in an empty directory with Go 1.25 or later. Confirm dependency downloads
+before using these commands.
 
 ```sh
-python3 "$skill_dir/scripts/new_game.py" --out mygame \
-  --module example.com/mygame --title "My Game"
-cd mygame
-go mod tidy
-go test ./world/...
+go mod init example.com/mygame
+go get github.com/hajimehoshi/ebiten/v2@v2.10.7
 ```
 
-The starter is a small **platformer** that demonstrates scenes, action input, text, sound,
-a camera, pause and scripted capture. It is an integration example, not a template for
-every genre: a puzzle or card game should drop gravity, jumping, camera scrolling and the
-platformer HUD. Existing projects rarely need it. `--ci` adds a GitHub Actions workflow
-and its tools; read its triggers, targets and release steps before enabling it. For a
-macOS release, [`scripts/package_macos_app.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/scripts/package_macos_app.py) assembles a (universal) `.app` from built
-binaries; run it with `--help` first, and sign and notarize separately on a Mac.
+Add a `main.go` that imports `github.com/hajimehoshi/ebiten/v2` as `ebiten`.
+Implement the three methods below on a game struct and pass its pointer to
+`ebiten.RunGame` in `main`. Handle any returned error. Put the simulation in a
+separate `world` package and test the transition from failure to retry without
+opening a window. Run `go mod tidy` once the imports exist. Inspect the module
+and checksum changes. The upstream platformer, its Python generator and its
+capture flags are optional examples outside this bundle.
 
 ## Loop and resource contracts
 
@@ -38,56 +37,55 @@ binaries; run it with `--help` first, and sign and notarize separately on a Mac.
 ## Essential Ebitengine choices
 
 - **Input:** map devices to actions in `Update`; separate held, pressed and released;
-  check gamepad availability and apply stick dead zones. [Input](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/input.md).
+  check gamepad availability and apply stick dead zones. [Input](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/input.md).
 - **Rendering:** `GeoM` operations apply in call order. Choose sampling deliberately for
   pixel art versus smooth art. A custom final-screen transform needs matching pointer
-  conversion. [Rendering](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/rendering.md).
+  conversion. [Rendering](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/rendering.md).
 - **Text/UI:** keep a suitable existing bitmap or atlas renderer; new outline-font code uses
   `text/v2` with fonts that cover the shipped scripts (and their licences). Measure real
-  strings and check focus and long text. [Text/UI](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/text-and-ui.md).
+  strings and check focus and long text. [Text/UI](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/text-and-ui.md).
 - **Audio:** one `audio.Context` per process; match sample rate and PCM format; give
-  overlapping effects their own players. [Audio](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/audio.md).
+  overlapping effects their own players. [Audio](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/audio.md).
 - **Systems:** tweens, particles, shake, physics and map loaders are optional helpers for
-  the central interaction. [Gameplay systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/gameplay-systems.md).
+  the central interaction. [Gameplay systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/gameplay-systems.md).
 - **State:** queue external callbacks into `Update`, make reset/retry complete, split
   gameplay and cosmetic randomness, and test saves when persistence is promised.
-  [Architecture/testing](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/architecture-and-testing.md).
+  [Architecture/testing](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/architecture-and-testing.md).
 
 ## Verification
 
-Run from the game directory and keep `go.mod` and `go.sum`. `-buildvcs=false` avoids
+Use a trusted project with fresh output paths. Run from the game directory and keep `go.mod` and `go.sum`. `-buildvcs=false` avoids
 depending on surrounding Git metadata.
 
 ```sh
 go vet ./...
-go test ./world/...   # the starter's GPU-independent rules; run your other packages too
-python3 "$skill_dir/scripts/check_ebitengine.py" .
+go test ./world/...   # adapt to your GPU-independent rules package
+go test ./...         # graphics tests may need a display
 go build -buildvcs=false -o game .
 ```
 
-Run the checker after changing loop, input or audio code or when reviewing old APIs. It is
-a read-only text scan: warnings (deprecated APIs, `ReadPixels`, work in `Draw`) need a look
-in context, and notes (ambiguous `.At()` calls the scanner cannot type) never fail
-`--strict`. `--json` prints the shared checker schema with `note_count` and `notes`;
-`--max-issues N` caps the report without changing totals. A clean result proves neither
-correctness nor quality.
+Trace input reads and scene changes through `Update`. Check that `Draw` does
+not mutate gameplay. Inspect repeated `ReadPixels` calls and audio setup.
+Run a failure and retry, confirming that the second attempt starts with clean state.
 
-Capture the starter with `-demo -shot frame.png -shot-tick 240`. On Linux, use a virtual
+Only if using the reviewed upstream starter, capture it with `-demo -shot frame.png -shot-tick 240`. On Linux, use a virtual
 display and, if there is no sound card, a null ALSA device without touching `HOME`:
 
 ```sh
-audio_config=$(mktemp)
+audio_config=$(mktemp) || exit 1
 printf 'pcm.!default { type null }\n' > "$audio_config"
 ALSA_CONFIG_PATH="$audio_config" xvfb-run -a ./game \
   -demo -shot frame.png -shot-tick 240
+capture_status=$?
 rm "$audio_config"
+test "$capture_status" -eq 0
 ```
 
 Open the PNG, then capture other states that matter: first play, a busy moment, failure and
 the outcome screen. Once the game differs from the template, update the scripted actions and
 capture points; the template demo proves nothing about another loop. Tests that initialize
 graphics need `xvfb-run -a` on Linux. For injected input and replay tests, v2.10's opt-in
-`exp/vmhost` is covered in [Architecture/testing](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/architecture-and-testing.md).
+`exp/vmhost` is covered in [Architecture/testing](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/architecture-and-testing.md).
 
 Build only the promised targets, for example:
 
@@ -96,7 +94,7 @@ GOOS=windows GOARCH=amd64 go build -buildvcs=false -o game.exe .
 GOOS=js GOARCH=wasm go build -buildvcs=false -o game.wasm .
 ```
 
-Cross-compiling proves buildability, not runtime support. Serve browser builds over HTTP
+Cross-compiling proves buildability, not runtime support. Serve browser builds over loopback HTTP
 and check the console, input and audio. Native SDKs, store bindings and cgo dependencies add
 requirements beyond Ebitengine's pure-Go desktop backend.
 
@@ -130,13 +128,12 @@ requirements beyond Ebitengine's pure-Go desktop backend.
   rebuilt when the value changed. Rebuild the cache on change, or draw the text directly.
 - **The game hangs or slows at a `ReadPixels`/`At` call** → GPU readback waits for the GPU,
   and `ReadPixels` cannot run before `RunGame`. Keep it to tests and screenshots.
-- **Deprecation warnings from the checker** → `ebiten.DeviceScaleFactor` →
+- **Deprecated API calls** → `ebiten.DeviceScaleFactor` →
   `ebiten.Monitor().DeviceScaleFactor()`; `inpututil.PressedKeys` →
   `AppendPressedKeys`; `ebiten.GamepadIDs`/`TouchIDs` → `AppendGamepadIDs`/`AppendTouchIDs`;
   `text.Advance` → `text.AdvanceAt`. Deprecated code still builds; change it when touched.
 - **Visible stutter when the frame rate is near the TPS (or a multiple of it), at startup or
-  after a long frame** → fixed in v2.10.6 (issue 4015). Upgrade an older v2.10 pin before
-  tuning the game's own timing.
+  after a long frame** → fixed in v2.10.6 (issue 4015). Check the pinned patch and obtain approval before changing it.
 - **`go: go.mod requires go >= 1.25.0 (running go 1.22…; GOTOOLCHAIN=local)`** → the local
   Go is older than v2.10 needs. Install
   Go 1.25+, or allow the toolchain download (`GOTOOLCHAIN=auto`, the default).
@@ -151,25 +148,25 @@ engine's code. The folder also works on its own.
 
 ## Read as needed
 
-- [Design and quality](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/design-and-quality.md): for a new game or redesign; brief,
+- [Design and quality](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/design-and-quality.md): for a new game or redesign; brief,
   genre structure, complete loop, presentation and playtest acceptance.
-- [Project and builds](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/project-and-builds.md): when setting up, building desktop,
+- [Project and builds](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/project-and-builds.md): when setting up, building desktop,
   WASM or mobile targets, or writing the release checklist.
-- [Rendering](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/rendering.md), [input](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/input.md),
-  [text/UI](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/text-and-ui.md), [audio](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/audio.md): when changing that
+- [Rendering](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/rendering.md), [input](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/input.md),
+  [text/UI](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/text-and-ui.md), [audio](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/audio.md): when changing that
   system.
-- [Assets and animation](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/assets-and-animation.md): when making or importing an
+- [Assets and animation](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/assets-and-animation.md): when making or importing an
   art set; shared visual rules, pivots and sprite-sheet checks.
-- [Playtest diagnostics](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/playtest-diagnostics.md): when scripting interactions or
+- [Playtest diagnostics](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/playtest-diagnostics.md): when scripting interactions or
   reproducing a failure; controlled ticks with paired state and image evidence.
-- [Architecture/testing](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/architecture-and-testing.md): when structuring scenes,
+- [Architecture/testing](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/architecture-and-testing.md): when structuring scenes,
   entities, saves, randomness or tests, or using `exp/vmhost`.
-- [Gameplay systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/gameplay-systems.md): when adding tweens, animation state,
-  particles, shake and hit-stop, or rigid bodies. [Tiled maps](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/tilemaps.md):
+- [Gameplay systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/gameplay-systems.md): when adding tweens, animation state,
+  particles, shake and hit-stop, or rigid bodies. [Tiled maps](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/tilemaps.md):
   only when levels come from Tiled.
-- [Networking](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/networking.md): only for requested online play.
-- [Publishing/platforms](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/publishing-and-platforms.md),
-  [monetization](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/monetization.md), [CI/release](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/ebitengine/ebitengine-game/references/ci-and-release.md):
+- [Networking](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/networking.md): only for requested online play.
+- [Publishing/platforms](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/publishing-and-platforms.md),
+  [monetization](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/monetization.md), [CI/release](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/ebitengine/ebitengine-game/references/ci-and-release.md):
   only for requested distribution, store or automation work.
 
 Ebitengine's own repository has agent skills under `skills/` on its main branch
@@ -182,11 +179,11 @@ project's pinned version: they track the next release.
 
 Last verified: 2026-11-30.
 
-- Ebitengine v2.10.6 (2026-11-07) is the latest stable release; v2.11.0-alpha exists. v2.10.6
+- Ebitengine v2.10.6 (2026-11-07) was the release used for these tests; v2.11.0-alpha exists. v2.10.6
   changes only the internal tick clock (the stutter fix, issue 4015) and the PureGo
   dependency, so the v2.10.5 API notes in the references carry over unchanged.
 - Ebitengine v2.10 needs Go 1.25 or later (`go 1.25.0` in its `go.mod`).
-- The starter was generated with `new_game.py` (default `--ebiten v2.10.6`), then
+- The starter was generated with `new_game.py` (`--ebiten v2.10.6`), then
   `go mod tidy`, `go vet`, `go test ./world/...`, the checker, native, Windows and WASM
   builds and the Xvfb capture above were run with Go 1.25.0.
 - Sources: [Go module proxy](https://proxy.golang.org/github.com/hajimehoshi/ebiten/v2/@latest),

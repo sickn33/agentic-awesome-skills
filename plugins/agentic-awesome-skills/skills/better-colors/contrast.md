@@ -14,7 +14,7 @@ WCAG 2 is the standard formal conformance claims are made against.
 | Large text, at least `24px` or `18.67px` bold | 3:1 | 4.5:1 |
 | UI components and graphical objects | 3:1 | n/a |
 
-Disabled or inactive controls and logos are exempt.
+These are simplified WCAG 2.2 targets. Check [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) for active controls, including placeholder text. Exceptions include inactive controls and text in logos. The [non-text requirement](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) applies to necessary visual information identifying components, states and meaningful graphics. Keep full precision for pass/fail comparisons.
 
 ## APCA thresholds
 
@@ -29,7 +29,7 @@ Lc, Lightness Contrast, is APCA's measure of perceived contrast. These levels si
 | Solid icons and UI components | Lc 30 |
 | Non-text that only has to be discernible, such as dividers | Lc 15 |
 
-Disabled and placeholder text are not covered by a requirement. Aim for Lc 30 so they stay legible.
+Use these APCA estimates only as supplementary design guidance. Test placeholders against the applicable WCAG text ratio and keep inactive controls legible.
 
 Lc is signed. Positive means dark text on a light background, negative means light text on a dark background. Compare the absolute value against the threshold.
 
@@ -40,11 +40,11 @@ Lc is signed. Positive means dark text on a light background, negative means lig
 Move the foreground away from the background in perceived lightness, holding hue and saturation, then remeasure. Keeping hue fixed is what stops a contrast fix becoming a palette change.
 
 ```css
-/* Failing: text too close to its background in lightness (Lc ≈ 50) */
+/* Failing: normal text, WCAG contrast ≈ 2.80:1 */
 color: #7d93b0;
 background: #eef2f7;
 
-/* Fixed: darker text, same hue (Lc ≈ 88) */
+/* Fixed: darker text, WCAG contrast ≈ 10.26:1 */
 color: #2b3a4f;
 background: #eef2f7;
 ```
@@ -53,8 +53,6 @@ Two constraints on the fix:
 
 - **Mid-lightness backgrounds cap what is achievable.** On a background near OKLCH `L` `0.75`, even pure black text reaches only about Lc 60. Body text needs a background near one extreme, so a mid-range background is the thing that has to change.
 - **Pushing lightness can push the color out of gamut.** Reduce saturation as needed to keep it renderable. See [color-formats.md](color-formats.md).
-
-Always remeasure after changing a value. Do not assume a fix landed.
 
 ## Pick text polarity from the background
 

@@ -24,6 +24,8 @@ Detects and fixes AI writing patterns ("AI-isms") that make text sound machine-g
 
 **21 pattern categories:** formatting issues (em dashes, bold overuse, emoji headers, bullet-heavy sections), sentence structure problems (hedging, hollow intensifiers, rule of three), word/phrase replacements (43 entries like leverage→use, utilize→use, robust→reliable), template phrases, transition phrases, structural issues, significance inflation, copula avoidance, synonym cycling, vague attributions, filler phrases, generic conclusions, chatbot artifacts, notability name-dropping, superficial -ing analyses, promotional language, formulaic challenges, false ranges, inline-header lists, title case headings, and cutoff disclaimers.
 
+Finish the audit before rewriting. Check each apparent pattern against the writer’s context and make all justified edits within scope in one pass. If nothing needs changing and the user requested only a rewrite, return the original text unchanged. For an in-place edit, leave the file untouched.
+
 ## Example
 
 **Prompt:**

@@ -2,558 +2,200 @@
 
 > This file contains the detailed procedure and reference material extracted from `SKILL.md` for focused loading. The root skill defines activation, examples, safety constraints, and limitations.
 
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+
 ## Quick Start
 
 ```javascript
 import * as THREE from "three";
 
-// PBR material (recommended for realistic rendering)
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 3);
+
+// PBR material - the default choice for lit, realistic surfaces
 const material = new THREE.MeshStandardMaterial({
-  color: 0x00ff00,
-  roughness: 0.5,
-  metalness: 0.5,
+  color: 0x00aaff,
+  roughness: 0.35,
+  metalness: 0.1,
 });
+const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), material);
+scene.add(mesh);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1)); // lit materials render black without lights
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(3, 3, 3);
+scene.add(light);
 
-const mesh = new THREE.Mesh(geometry, material);
+function animate() {
+  mesh.rotation.y += 0.01;
+  renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(animate);
 ```
 
+## Color Space of Maps
 
-## Material Types Overview
-
-| Material             | Use Case                              | Lighting           |
-| -------------------- | ------------------------------------- | ------------------ |
-| MeshBasicMaterial    | Unlit, flat colors, wireframes        | No                 |
-| MeshLambertMaterial  | Matte surfaces, performance           | Yes (diffuse only) |
-| MeshPhongMaterial    | Shiny surfaces, specular highlights   | Yes                |
-| MeshStandardMaterial | PBR, realistic materials              | Yes (PBR)          |
-| MeshPhysicalMaterial | Advanced PBR, clearcoat, transmission | Yes (PBR+)         |
-| MeshToonMaterial     | Cel-shaded, cartoon look              | Yes (toon)         |
-| MeshNormalMaterial   | Debug normals                         | No                 |
-| MeshDepthMaterial    | Depth visualization                   | No                 |
-| ShaderMaterial       | Custom GLSL shaders                   | Custom             |
-| RawShaderMaterial    | Full shader control                   | Custom             |
-
-
-## MeshBasicMaterial
-
-No lighting calculations. Fast, always visible.
-
-```javascript
-const material = new THREE.MeshBasicMaterial({
-  color: 0xff0000,
-  transparent: true,
-  opacity: 0.5,
-  side: THREE.DoubleSide, // FrontSide, BackSide, DoubleSide
-  wireframe: false,
-  map: texture, // Color/diffuse texture
-  alphaMap: alphaTexture, // Transparency texture
-  envMap: envTexture, // Reflection texture
-  reflectivity: 1, // Env map intensity
-  fog: true, // Affected by scene fog
-});
-```
-
-
-## MeshLambertMaterial
-
-Diffuse-only lighting. Fast, no specular highlights.
-
-```javascript
-const material = new THREE.MeshLambertMaterial({
-  color: 0x00ff00,
-  emissive: 0x111111, // Self-illumination color
-  emissiveIntensity: 1,
-  map: texture,
-  emissiveMap: emissiveTexture,
-  envMap: envTexture,
-  reflectivity: 0.5,
-});
-```
-
-
-## MeshPhongMaterial
-
-Specular highlights. Good for shiny, plastic-like surfaces.
-
-```javascript
-const material = new THREE.MeshPhongMaterial({
-  color: 0x0000ff,
-  specular: 0xffffff, // Highlight color
-  shininess: 100, // Highlight sharpness (0-1000)
-  emissive: 0x000000,
-  flatShading: false, // Flat vs smooth shading
-  map: texture,
-  specularMap: specTexture, // Per-pixel shininess
-  normalMap: normalTexture,
-  normalScale: new THREE.Vector2(1, 1),
-  bumpMap: bumpTexture,
-  bumpScale: 1,
-  displacementMap: dispTexture,
-  displacementScale: 1,
-});
-```
-
+Color data textures (map, emissiveMap, specularMap, sheenColorMap, specularColorMap, LDR matcap, a canvas or video used as color) need `texture.colorSpace = THREE.SRGBColorSpace`, or colors render washed out. Scalar maps (normal, bump, displacement, roughness, metalness, ao, alpha, toon gradientMap) keep the default. HDR loaders set their own color space.
 
 ## MeshStandardMaterial (PBR)
 
-Physically-based rendering. Recommended for realistic results.
+`lightMap` (with `lightMapIntensity`) bakes indirect light the same way aoMap bakes occlusion; an HDR or EXR lightMap is `LinearSRGBColorSpace`, which the loaders set. MeshStandardMaterial and MeshPhysicalMaterial account for light bouncing inside occluded areas, so an aoMap darkens bright and metallic surfaces less than its raw values suggest; if it looks weak, darken the map, because an `aoMapIntensity` above 1 produces artifacts.
 
-```javascript
-const material = new THREE.MeshStandardMaterial({
-  color: 0xffffff,
-  roughness: 0.5, // 0 = mirror, 1 = diffuse
-  metalness: 0.0, // 0 = dielectric, 1 = metal
+### UV channels: aoMap and lightMap read the channel you pick
 
-  // Textures
-  map: colorTexture, // Albedo/base color
-  roughnessMap: roughTexture, // Per-pixel roughness
-  metalnessMap: metalTexture, // Per-pixel metalness
-  normalMap: normalTexture, // Surface detail
-  normalScale: new THREE.Vector2(1, 1),
-  aoMap: aoTexture, // Ambient occlusion; select the actual UV channel via Texture.channel
-  aoMapIntensity: 1,
-  displacementMap: dispTexture, // Vertex displacement
-  displacementScale: 0.1,
-  displacementBias: 0,
-
-  // Emissive
-  emissive: 0x000000,
-  emissiveIntensity: 1,
-  emissiveMap: emissiveTexture,
-
-  // Environment
-  envMap: envTexture,
-  envMapIntensity: 1,
-
-  // Other
-  flatShading: false,
-  wireframe: false,
-  fog: true,
-});
-
-// Current texture API: channel 0 uses uv; channel 1 uses uv1.
-// If the asset has a separate AO UV layout, preserve it and select it explicitly.
-// Duplicating the primary UV layout is only appropriate when both maps share that layout.
-aoTexture.channel = 0;
-```
-
+Every UV-mapped texture samples the attribute selected by `texture.channel`: 0 reads `uv` (the default), 1 reads `uv1`, 2 reads `uv2`, 3 reads `uv3`. aoMap and lightMap need no second UV set - they sample `uv` unless you change `channel`. GLTFLoader loads `TEXCOORD_1` as `uv1` and sets `channel` itself.
 
 ## MeshPhysicalMaterial (Advanced PBR)
 
-Extends MeshStandardMaterial with advanced features.
+Extends MeshStandardMaterial with layer and volume features. Texture variants exist for most of them: `clearcoatMap`, `clearcoatRoughnessMap`, `clearcoatNormalMap`, `transmissionMap`, `thicknessMap`, `iridescenceMap`, `iridescenceThicknessMap`, `diffuseRoughnessMap`, `sheenColorMap`, `sheenRoughnessMap`, `anisotropyMap`, `specularIntensityMap`, `specularColorMap`.
 
 ```javascript
 const material = new THREE.MeshPhysicalMaterial({
-  // All MeshStandardMaterial properties plus:
-
   // Clearcoat (car paint, lacquer)
-  clearcoat: 1.0, // 0-1 clearcoat layer strength
+  clearcoat: 1.0, // 0 = none, 1 = full coat
   clearcoatRoughness: 0.1,
-  clearcoatMap: ccTexture,
-  clearcoatRoughnessMap: ccrTexture,
-  clearcoatNormalMap: ccnTexture,
-  clearcoatNormalScale: new THREE.Vector2(1, 1),
-
-  // Transmission (glass, water)
-  transmission: 1.0, // 0 = opaque, 1 = fully transparent
-  transmissionMap: transTexture,
-  thickness: 0.5, // Volume thickness for refraction
-  thicknessMap: thickTexture,
-  attenuationDistance: 1, // Absorption distance
-  attenuationColor: new THREE.Color(0xffffff),
-
-  // Refraction
-  ior: 1.5, // Index of refraction (1-2.333)
-
+  // Transmission (glass, water) - refracts the opaque objects and scene.background behind it
+  transmission: 1.0, // 0 = opaque, 1 = fully transmissive
+  thickness: 0.5, // volume thickness for refraction
+  attenuationDistance: 1, // world units; Infinity (the default) = no absorption
+  attenuationColor: new THREE.Color(0xffaa66), // white light turns this color after attenuationDistance
+  ior: 1.5, // index of refraction, 1 to 2.333
   // Sheen (fabric, velvet)
   sheen: 1.0,
-  sheenRoughness: 0.5,
   sheenColor: new THREE.Color(0xffffff),
-  sheenColorMap: sheenTexture,
-  sheenRoughnessMap: sheenRoughTexture,
-
+  sheenRoughness: 0.5,
   // Iridescence (soap bubbles, oil slicks)
   iridescence: 1.0,
   iridescenceIOR: 1.3,
-  iridescenceThicknessRange: [100, 400],
-  iridescenceMap: iridTexture,
-  iridescenceThicknessMap: iridThickTexture,
-
-  // Anisotropy (brushed metal)
+  iridescenceThicknessMinimum: 100, // nanometers; used only with an iridescenceThicknessMap
+  iridescenceThicknessMaximum: 400, // the film thickness when there is no map
+  // Anisotropy (brushed metal); direction with anisotropyRotation
   anisotropy: 1.0,
-  anisotropyRotation: 0,
-  anisotropyMap: anisoTexture,
-
-  // Specular
-  specularIntensity: 1,
-  specularColor: new THREE.Color(0xffffff),
-  specularIntensityMap: specIntTexture,
-  specularColorMap: specColorTexture,
+  // Dispersion (prismatic glass); retroreflectivity (road signs, safety gear)
+  dispersion: 0.0,
+  retroreflectivity: 0.0,
+  diffuseRoughness: 0.0, // 0 = Lambert; above 0 = the flatter falloff of clay, concrete and other unpolished materials
+  // Specular overrides: specularIntensity, specularColor (plus their maps)
 });
 ```
-
-### Glass Material Example
-
-```javascript
-const glass = new THREE.MeshPhysicalMaterial({
-  color: 0xffffff,
-  metalness: 0,
-  roughness: 0,
-  transmission: 1,
-  thickness: 0.5,
-  ior: 1.5,
-  envMapIntensity: 1,
-});
-```
-
-### Car Paint Example
-
-```javascript
-const carPaint = new THREE.MeshPhysicalMaterial({
-  color: 0xff0000,
-  metalness: 0.9,
-  roughness: 0.5,
-  clearcoat: 1,
-  clearcoatRoughness: 0.1,
-});
-```
-
-
-## MeshToonMaterial
-
-Cel-shaded cartoon look.
-
-```javascript
-const material = new THREE.MeshToonMaterial({
-  color: 0x00ff00,
-  gradientMap: gradientTexture, // Optional: custom shading gradient
-});
-
-// Create step gradient texture
-const colors = new Uint8Array([0, 128, 255]);
-const gradientMap = new THREE.DataTexture(colors, 3, 1, THREE.RedFormat);
-gradientMap.minFilter = THREE.NearestFilter;
-gradientMap.magFilter = THREE.NearestFilter;
-gradientMap.needsUpdate = true;
-```
-
-
-## MeshNormalMaterial
-
-Visualize surface normals. Useful for debugging.
-
-```javascript
-const material = new THREE.MeshNormalMaterial({
-  flatShading: false,
-  wireframe: false,
-});
-```
-
-
-## MeshDepthMaterial
-
-Render depth values. Used for shadow maps, DOF effects.
-
-```javascript
-const material = new THREE.MeshDepthMaterial({
-  depthPacking: THREE.RGBADepthPacking,
-});
-```
-
 
 ## PointsMaterial
 
-For point clouds.
+For point clouds. `size` is in pixels; with `sizeAttenuation` (the default, perspective cameras only) it is multiplied by half the canvas height and divided by the point's view-space depth.
+
+## LineBasicMaterial and LineDashedMaterial
+
+WebGL and WebGPU always draw line primitives 1 px wide; `linewidth`, `linecap` and `linejoin` only affect the SVGRenderer. For thick lines under WebGLRenderer use `Line2` with `LineGeometry` and `LineMaterial` from `three/addons/lines/` (`linewidth` in pixels); LineMaterial is a ShaderMaterial, so WebGPURenderer needs `Line2` from `three/addons/lines/webgpu/Line2.js`, which uses `Line2NodeMaterial`. A LineDashedMaterial line needs `line.computeLineDistances()`, or it draws solid.
+
+## ShaderMaterial (WebGLRenderer only)
+
+Custom GLSL with three.js uniforms injected for you. It always compiles as GLSL ES 3.00: `texture()`, `textureLod()` and `dFdx` work, and `texture2D` / `gl_FragColor` remain as aliases - leave `glslVersion` unset. ShaderMaterial, RawShaderMaterial and `onBeforeCompile` have no WebGPURenderer path; there, use node materials and TSL.
+
+Declared for you in the shader: `modelMatrix`, `modelViewMatrix`, `projectionMatrix`, `viewMatrix`, `normalMatrix`, `cameraPosition`, and the attributes `position`, `normal`, `uv` (plus `instanceMatrix` on an InstancedMesh, which you apply yourself: `projectionMatrix * modelViewMatrix * instanceMatrix * vec4(pos, 1.0)`, and `color` with vertexColors). The extra uv sets and `tangent` are not declared - add `in vec2 uv1;` yourself.
+
+## RawShaderMaterial (WebGLRenderer only)
+
+No declarations are prepended (only `#version` from glslVersion, the `SHADER_TYPE` and `SHADER_NAME` defines, and your `defines`), but the renderer still sets `projectionMatrix`, `modelViewMatrix`, `viewMatrix`, `normalMatrix`, `modelMatrix` and `cameraPosition` - declare them in the shader and never pass them in `uniforms`: a same-named entry is overwritten every draw (`modelMatrix`, `modelViewMatrix`, `normalMatrix`) or replaces the camera's value (`projectionMatrix`, `viewMatrix`, `cameraPosition`).
+
+## Common Properties
 
 ```javascript
-const material = new THREE.PointsMaterial({
-  color: 0xffffff,
-  size: 0.1,
-  sizeAttenuation: true, // Scale with distance
-  map: pointTexture,
-  alphaMap: alphaTexture,
-  transparent: true,
-  alphaTest: 0.5, // Discard pixels below threshold
-  vertexColors: true, // Use per-vertex colors
-});
+// Multiply and subtractive blending require premultiplied alpha (both renderers)
+const material = new THREE.MeshBasicMaterial({ color: 0x8844ff });
+material.blending = THREE.SubtractiveBlending; // same for THREE.MultiplyBlending
+material.premultipliedAlpha = true; // without it the renderer logs an error and sets no blend function
 
-const points = new THREE.Points(geometry, material);
+// Stencil is off by default in both renderers: create the renderer with { stencil: true }
+const maskMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+maskMaterial.stencilWrite = true; // master switch for the stencil test and write
+maskMaterial.stencilRef = 1;
+maskMaterial.stencilZPass = THREE.ReplaceStencilOp; // writes 1 where the mask draws; also stencilFail, stencilZFail
+const contentMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000, stencilWrite: true, stencilRef: 1 });
+contentMaterial.stencilFunc = THREE.EqualStencilFunc; // draws only where the mask wrote 1
+contentMaterial.stencilFuncMask = 0xff; // compare mask; stencilWriteMask masks the write (both default 0xff)
+// draw the mask first: give its mesh a lower renderOrder than the content mesh
 ```
-
-
-## LineBasicMaterial & LineDashedMaterial
-
-```javascript
-// Solid lines
-const lineMaterial = new THREE.LineBasicMaterial({
-  color: 0xffffff,
-  linewidth: 1, // Note: >1 only works on some systems
-  linecap: "round",
-  linejoin: "round",
-});
-
-// Dashed lines
-const dashedMaterial = new THREE.LineDashedMaterial({
-  color: 0xffffff,
-  dashSize: 0.5,
-  gapSize: 0.25,
-  scale: 1,
-});
-
-// Required for dashed lines
-const line = new THREE.Line(geometry, dashedMaterial);
-line.computeLineDistances();
-```
-
-
-## ShaderMaterial
-
-Custom GLSL shaders with Three.js uniforms.
-
-```javascript
-const material = new THREE.ShaderMaterial({
-  uniforms: {
-    time: { value: 0 },
-    color: { value: new THREE.Color(0xff0000) },
-    texture1: { value: texture },
-  },
-  vertexShader: `
-    varying vec2 vUv;
-    uniform float time;
-
-    void main() {
-      vUv = uv;
-      vec3 pos = position;
-      pos.z += sin(pos.x * 10.0 + time) * 0.1;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-    }
-  `,
-  fragmentShader: `
-    varying vec2 vUv;
-    uniform vec3 color;
-    uniform sampler2D texture1;
-
-    void main() {
-      // Use texture2D() for GLSL 1.0, texture() for GLSL 3.0 (glslVersion: THREE.GLSL3)
-      vec4 texColor = texture2D(texture1, vUv);
-      gl_FragColor = vec4(color * texColor.rgb, 1.0);
-    }
-  `,
-  transparent: true,
-  side: THREE.DoubleSide,
-});
-
-// Update uniform in animation loop
-material.uniforms.time.value = clock.getElapsedTime();
-```
-
-### Built-in Uniforms (auto-provided)
-
-```glsl
-// Vertex shader
-uniform mat4 modelMatrix;         // Object to world
-uniform mat4 modelViewMatrix;     // Object to camera
-uniform mat4 projectionMatrix;    // Camera projection
-uniform mat4 viewMatrix;          // World to camera
-uniform mat3 normalMatrix;        // For transforming normals
-uniform vec3 cameraPosition;      // Camera world position
-
-// Attributes
-attribute vec3 position;
-attribute vec3 normal;
-attribute vec2 uv;
-```
-
-
-## RawShaderMaterial
-
-Full control - declare required built-in uniform/attribute names yourself; the renderer still supplies supported matrix values. Do not override modelViewMatrix with an identity matrix if the mesh should transform.
-
-```javascript
-const material = new THREE.RawShaderMaterial({
-  vertexShader: `
-    precision highp float;
-    attribute vec3 position;
-    uniform mat4 projectionMatrix;
-    uniform mat4 modelViewMatrix;
-
-    void main() {
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: `
-    precision highp float;
-
-    void main() {
-      gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0);
-    }
-  `,
-});
-```
-
-
-## Common Material Properties
-
-All materials share these base properties:
-
-```javascript
-// Visibility
-material.visible = true;
-material.transparent = false;
-material.opacity = 1.0;
-material.alphaTest = 0; // Discard pixels with alpha < value
-
-// Rendering
-material.side = THREE.FrontSide; // FrontSide, BackSide, DoubleSide
-material.depthTest = true;
-material.depthWrite = true;
-material.colorWrite = true;
-
-// Blending
-material.blending = THREE.NormalBlending;
-// NormalBlending, AdditiveBlending, SubtractiveBlending, MultiplyBlending, CustomBlending
-
-// Stencil
-material.stencilWrite = false;
-material.stencilFunc = THREE.AlwaysStencilFunc;
-material.stencilRef = 0;
-material.stencilWriteMask = 0xff;
-material.stencilFuncMask = 0xff;
-
-// Polygon offset (z-fighting fix)
-material.polygonOffset = false;
-material.polygonOffsetFactor = 0;
-material.polygonOffsetUnits = 0;
-
-// Misc
-material.dithering = false;
-material.toneMapped = true;
-```
-
-
-## Multiple Materials
-
-```javascript
-// Assign different materials to geometry groups
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-const materials = [
-  new THREE.MeshBasicMaterial({ color: 0xff0000 }), // right
-  new THREE.MeshBasicMaterial({ color: 0x00ff00 }), // left
-  new THREE.MeshBasicMaterial({ color: 0x0000ff }), // top
-  new THREE.MeshBasicMaterial({ color: 0xffff00 }), // bottom
-  new THREE.MeshBasicMaterial({ color: 0xff00ff }), // front
-  new THREE.MeshBasicMaterial({ color: 0x00ffff }), // back
-];
-const mesh = new THREE.Mesh(geometry, materials);
-
-// Custom groups
-geometry.clearGroups();
-geometry.addGroup(0, 6, 0); // start, count, materialIndex
-geometry.addGroup(6, 6, 1);
-```
-
 
 ## Environment Maps
 
+An equirectangular HDR file lights and reflects every PBR material in the scene. Both renderers prefilter it themselves - no PMREM step needed.
+
+`scene.environment` lights MeshStandardMaterial and MeshPhysicalMaterial on both renderers. With WebGLRenderer it also lights MeshLambertMaterial and MeshPhongMaterial; WebGPURenderer does not.
+
+## Runtime Changes, Cloning, Disposal
+
 ```javascript
-// Load cube texture
-const cubeLoader = new THREE.CubeTextureLoader();
-const envMap = cubeLoader.load([
-  "px.jpg",
-  "nx.jpg", // positive/negative X
-  "py.jpg",
-  "ny.jpg", // positive/negative Y
-  "pz.jpg",
-  "nz.jpg", // positive/negative Z
-]);
-
-// Apply to material
-material.envMap = envMap;
-material.envMapIntensity = 1;
-
-// Or set as scene environment (affects all PBR materials)
-scene.environment = envMap;
-
-// HDR environment (recommended)
-import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-const rgbeLoader = new RGBELoader();
-rgbeLoader.load("environment.hdr", (texture) => {
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = texture;
-  scene.background = texture;
-});
+mesh.material.roughness = 0.8;
+// material.needsUpdate = true after changing a setting compiled into the shader:
+// transparent, side, blending, flatShading, vertexColors, dithering, premultipliedAlpha, alphaHash,
+// adding or removing a map slot, or shader source (alphaTest and envMap recompile by themselves)
 ```
 
+## WebGPU and TSL
 
-## Material Cloning and Modification
-
-```javascript
-// Clone material
-const clone = material.clone();
-clone.color.set(0x00ff00);
-
-// Modify at runtime
-material.color.set(0xff0000);
-material.needsUpdate = true; // Only needed for some changes
-
-// When needsUpdate is required:
-// - Changing flat shading
-// - Changing texture
-// - Changing transparent
-// - Custom shader code changes
-```
-
-
-## Performance Tips
-
-1. **Reuse materials**: Reduces duplicate resources/state changes; separate meshes still need draw calls unless explicitly instanced or batched
-2. **Avoid transparent when possible**: Transparent materials require sorting
-3. **Use alphaTest instead of transparency**: When applicable, faster
-4. **Choose simpler materials**: Basic > Lambert > Phong > Standard > Physical
-5. **Limit active lights**: Each light adds shader complexity
+MeshStandardMaterial and the other built-in classes run under WebGPURenderer unchanged - the renderer converts them to node materials automatically; ShaderMaterial, RawShaderMaterial, MeshDepthMaterial and MeshDistanceMaterial have no node equivalent and log `Material "..." is not compatible`. For custom shading use the node material classes from `three/webgpu` with TSL nodes from `three/tsl`; they target WebGPURenderer (`threejs-fundamentals` names the WebGLRenderer exception).
 
 ```javascript
-// Material pooling
-const materialCache = new Map();
-function getMaterial(color) {
-  const key = color.toString(16);
-  if (!materialCache.has(key)) {
-    materialCache.set(key, new THREE.MeshStandardMaterial({ color }));
-  }
-  return materialCache.get(key);
+import * as THREE from "three/webgpu";
+
+const renderer = new THREE.WebGPURenderer({ antialias: true });
+await renderer.init(); // before any other use of the renderer
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111); // the WebGPU canvas is transparent by default
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 3);
+
+function animate() {
+  renderer.render(scene, camera);
 }
 
-// Dispose when done
-material.dispose();
+renderer.setAnimationLoop(animate);
 ```
-
-
-## NodeMaterial / TSL (Future Direction)
-
-Three.js is moving toward **NodeMaterial** and **TSL (Three.js Shading Language)** as the standard material system, especially for the WebGPU renderer:
 
 ```javascript
-import { MeshStandardNodeMaterial } from "three/addons/nodes/Nodes.js";
-import { color, uv, texture } from "three/addons/nodes/Nodes.js";
+import * as THREE from "three/webgpu";
+import { texture, mix, color, float, time, positionLocal, normalLocal, sin } from "three/tsl";
 
-const material = new MeshStandardNodeMaterial();
-material.colorNode = texture(colorMap, uv());
+// Unlit: the node equivalent of a color ShaderMaterial
+const unlit = new THREE.MeshBasicNodeMaterial();
+unlit.colorNode = mix(color(0x0066ff), color(0xff0066), sin(time.mul(0.5)).mul(0.5).add(0.5));
+
+// Lit: node slots replace the fixed properties; needs lights or scene.environment
+const map = await new THREE.TextureLoader().loadAsync("color.jpg");
+map.colorSpace = THREE.SRGBColorSpace;
+const lit = new THREE.MeshStandardNodeMaterial();
+lit.colorNode = texture(map);
+lit.roughnessNode = float(0.2);
+
+// Vertex displacement on positionLocal, which already carries skinning, morphs, instancing
+const shell = new THREE.MeshStandardNodeMaterial();
+shell.positionNode = positionLocal.add(normalLocal.mul(sin(positionLocal.y.mul(6))).mul(0.05));
 ```
 
-**Key points:**
-- NodeMaterial works with both WebGL and WebGPU renderers
-- `onBeforeCompile` does **not** work with the WebGPU renderer -- use NodeMaterial instead
-- TSL replaces GLSL for cross-renderer shader compatibility
-- Standard GLSL `ShaderMaterial` continues to work with the WebGL renderer
+## Common Mistakes
 
-
-## Lambert/Phong IBL Support (r183)
-
-As of r183, `MeshLambertMaterial` and `MeshPhongMaterial` support image-based lighting (IBL) via `scene.environment`. Previously, only PBR materials (Standard/Physical) responded to environment maps set on the scene.
-
+- `material.stencilMask = 0xff;` → `material.stencilFuncMask = 0xff; material.stencilWriteMask = 0xff;`: `stencilMask` does not exist; assigning it just creates an unused field.
+- `new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, fragmentShader })` → `new THREE.ShaderMaterial({ fragmentShader })`: ShaderMaterial already compiles as GLSL ES 3.00, so `texture()` works with glslVersion unset, while GLSL3 removes the `gl_FragColor` alias and a shader that writes it fails to compile.
+- `import { texture } from "three/nodes";` → `import { texture } from "three/tsl";`: `three/nodes` does not exist - node materials come from `three/webgpu`, TSL functions from `three/tsl`.
+- `import * as THREE from "three"; const m = new THREE.MeshStandardNodeMaterial();` → `import * as THREE from "three/webgpu"; const m = new THREE.MeshStandardNodeMaterial();`: node materials are exported only by three/webgpu and target WebGPURenderer.
+- `new THREE.PointsMaterial({ size: 5 })` → `new THREE.Sprite(new THREE.PointsNodeMaterial({ positionNode: instancedBufferAttribute(positions) }))`: WebGPURenderer draws Points at 1 px whatever the size - set sprite.count to the number of points.
+- `new THREE.MeshPhysicalMaterial({ iridescence: 1, iridescenceThicknessRange: [100, 400] })` → `new THREE.MeshPhysicalMaterial({ iridescence: 1, iridescenceThicknessMinimum: 100, iridescenceThicknessMaximum: 400 })`: the two-element array was deprecated in r187 and warns.
+- `const m = new THREE.MeshStandardNodeMaterial(); m.colorNode = color(0xff0000);` → `const m = new THREE.MeshBasicNodeMaterial(); m.colorNode = color(0xff0000);`: MeshStandardNodeMaterial is lit and renders black without lights or an environment, so an unlit effect uses MeshBasicNodeMaterial.
+- `new THREE.ShaderMaterial({ extensions: { derivatives: true }, fragmentShader })` → `new THREE.ShaderMaterial({ fragmentShader })`: the WebGL1 extension flags do nothing, because GLSL ES 3.00 has `dFdx`, `gl_FragDepth` and `textureLod` built in.
 
 ## See Also
 
-- `threejs-textures` - Texture loading and configuration
-- `threejs-shaders` - Custom shader development
-- `threejs-lighting` - Light interaction with materials
+- `threejs-textures` - loading, color spaces, filters and channels in depth
+- `threejs-shaders` - GLSL authoring, shader chunks and debugging under WebGLRenderer
+- `threejs-lighting` - lights, shadows and how they interact with materials

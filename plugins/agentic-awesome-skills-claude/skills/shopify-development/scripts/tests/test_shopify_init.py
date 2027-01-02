@@ -21,6 +21,12 @@ DUMMY_API_KEY = f"dummy-{uuid.uuid4().hex}"
 DUMMY_API_SECRET = f"dummy-{uuid.uuid4().hex}"
 
 
+@pytest.fixture(autouse=True)
+def clean_configuration(monkeypatch):
+    for name in ("SHOPIFY_API_KEY", "SHOPIFY_API_SECRET", "SHOP_DOMAIN", "SCOPES", "SHOPIFY_LOAD_ENV_FILES"):
+        monkeypatch.delenv(name, raising=False)
+
+
 class TestEnvLoader:
     """Test EnvLoader class."""
 
@@ -98,9 +104,9 @@ ANOTHER_VALID=test
 
     def test_load_config_priority(self, tmp_path, monkeypatch):
         """Test configuration loading priority across different AI tool directories."""
-        skill_dir = tmp_path / "skill"
-        skills_dir = tmp_path
-        agent_dir = tmp_path.parent  # Could be .agent, .claude, .gemini, .cursor
+        skill_dir = tmp_path / "skills" / "skill"
+        skills_dir = tmp_path / "skills"
+        agent_dir = tmp_path  # No ambient parent files.
 
         skill_dir.mkdir(parents=True)
 
@@ -341,7 +347,7 @@ class TestMain:
         with patch('builtins.print'):
             main()
 
-        mock_exit.assert_called_with(0)
+        mock_exit.assert_called_with(130)
 
     @patch('shopify_init.ShopifyInitializer')
     @patch('sys.exit')

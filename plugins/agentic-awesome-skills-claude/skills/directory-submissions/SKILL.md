@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -30,7 +30,7 @@ Prepare one `submission-manifest.json`, add the repo files that 15+ MCP and agen
 
 Companion resources:
 
-- [850+ directory database](https://linkdr.com/resources/directories): 14 categories with DR, traffic, price, and `dofollow`/`nofollow` filters.
+- [850+ directory database](https://linkdr.com/resources/directories): 14 categories with DR, traffic, price, and `dofollow`/`nofollow` filters (plus ready-to-paste agent prompt). Signing in with a free LinkDR account unlocks all 850+ directories.
 - [71-point SEO launch checklist and directory tracker](https://il.ly/growth) (`https://il.ly/growth/directories`).
 
 ## Step 1: Prepare `submission-manifest.json` once
@@ -56,7 +56,7 @@ Before opening any form or pull request, build `submission-manifest.json` in the
     "mcp_description_100c": "Strict <=100 character summary required by Official MCP Registry validator.",
     "awesome_list_bullet": "- [YourProduct](https://yourproduct.com) - Factual one-line description with zero hype.",
     "description_160c": "15-25 word summary stating who it is for, what input it takes, and what output it produces (<=160c).",
-    "description_500c": "Two-paragraph factual overview (minimum 510 chars) covering the core workflow, supported integrations/formats, and concrete differentiators, with zero em dashes or AI buzzwords.",
+    "description_500c": "Two-paragraph factual overview (around 500 chars) covering the core workflow, supported integrations/formats, and concrete differentiators, with zero em dashes or AI buzzwords.",
     "key_features": [
       "Concrete input -> output capability",
       "Verification, speed, or accuracy guarantee",
@@ -115,13 +115,13 @@ Google's Knowledge Graph, ChatGPT, and Perplexity cross-check these domains when
 
 | Directory | DR | Submit URL | Notes |
 | --- | --- | --- | --- |
-| **Awesome Tools** | 80 | `https://awesome.tools/submit` | Free verified `dofollow` listing (badge) or instant Featured Launch; supports JSON API & WebMCP |
-| **AlternativeTo** | 81 | `https://alternativeto.net/manage-item/` | Free `dofollow` link · 1–5d moderator review · Top LLM citation source for *"X alternatives"* |
-| **SaaSHub** | 80 | `https://www.saashub.com/submit` | Free `dofollow` link (2–4w) or paid fast-track |
-| **GoodFirms** | 86 | `https://www.goodfirms.co/get-listed` | Free vendor profile · 3–7 business days |
 | **G2** | 91 | `https://sell.g2.com/create-a-profile` | Free vendor profile · #1 B2B citation source in ChatGPT & Perplexity |
 | **Capterra / GetApp / Software Advice** | 90 | `https://www.gartner.com/en/digital-markets/Role-Selection` | One Gartner Digital Markets application lists on all 3 sites |
+| **GoodFirms** | 86 | `https://www.goodfirms.co/get-listed` | Free vendor profile · 3–7 business days |
+| **AlternativeTo** | 81 | `https://alternativeto.net/manage-item/` | Free `dofollow` link · 1–5d moderator review · Top LLM citation source for *"X alternatives"* |
 | **ProvenExpert** | 81 | `https://www.provenexpert.com/en-us/registration/` | Free profile · Live right after registration |
+| **Awesome Tools** (built by Ilias) | 60 | `https://awesome.tools/submit` | Free verified `dofollow` listing (badge) or instant Featured Launch; supports JSON API & WebMCP |
+| **SaaSHub** | 80 | `https://www.saashub.com/submit` | Free `dofollow` link (2–4w) or paid fast-track |
 | **StackShare** | 78 | `https://stackshare.io/submit` | Free developer tool profile · 1–5d review |
 | **SoftwareWorld** | 74 | `https://www.softwareworld.co/register/` | Free vendor listing · 3–7 business days |
 | **Alternative.me** | 73 | `https://alternative.me/how-to/submit-software/` | Free software listing · 3–7d review |
@@ -130,7 +130,7 @@ Google's Knowledge Graph, ChatGPT, and Perplexity cross-check these domains when
 
 ### Wave 2: MCP and AI agent registries
 - **GitHub MCP Registry** (`https://github.com/mcp` · DR 98, pulls from Official MCP Registry)
-- **OpenAI ChatGPT App Directory** (`https://platform.openai.com/plugins` · DR 93, verify `/.well-known/openai-apps-challenge`)
+- **OpenAI ChatGPT App Directory** (`https://chatgpt.com/apps` · DR 93, verify `/.well-known/openai-apps-challenge`)
 - **Cursor Marketplace** (`https://cursor.com/marketplace/publish` · DR 84) & **`cursor.directory`** (`https://cursor.directory/` · DR 69)
 - **ClawHub Skills Registry** (`https://clawhub.ai/` · DR 83)
 - **Official MCP Registry** (`https://modelcontextprotocol.io/registry/quickstart` · DR 82)
@@ -141,7 +141,7 @@ Google's Knowledge Graph, ChatGPT, and Perplexity cross-check these domains when
 - **Hacker News (`Show HN`)** (`https://news.ycombinator.com/submit` · DR 91) & **Product Hunt** (`https://www.producthunt.com/posts/new` · DR 91)
 - **Fazier** (`https://fazier.com/submit` · DR 84), **Twelve Tools** (`https://twelve.tools/submit` · DR 83), **Findly.tools** (`https://findly.tools` · DR 82)
 - **Peerlist Launchpad** (`https://peerlist.io/user/projects/add-project` · DR 78), **BetaList** (`https://betalist.com/submit` · DR 77), **PeerPush** (`https://peerpush.com/submit` · DR 77)
-- **Uneed** (`https://www.uneed.best/submit-a-tool` · DR 76), **LaunchIgniter** (`https://launchigniter.com/submit` · DR 75), **DevHunt** (`https://devhunt.org/account/tools/new` · DR 68)
+- **Uneed** (`https://www.uneed.best/submit-a-tool` · DR 77 · reference only at `https://www.uneed.best/launch.txt`), **LaunchIgniter** (`https://launchigniter.com/submit` · DR 75), **DevHunt** (`https://devhunt.org/account/tools/new` · DR 68)
 
 ### Wave 4: AI tool directories
 - **ShowMeBest.AI** (`https://showmebest.ai/submit` · DR 77), **Good AI Tools** (`https://goodaitools.com/submit` · DR 75), **AI Agents Directory** (`https://aiagentsdirectory.com/submit-agent` · DR 75)
@@ -153,7 +153,7 @@ Google's Knowledge Graph, ChatGPT, and Perplexity cross-check these domains when
 - **Lapa Ninja** (`mailto:hi@lapa.ninja` · DR 61), **Minimal Gallery** (`https://minimal.gallery/submit/` · DR 61), **Hover States** (`https://www.hoverstat.es/about/` · DR 56)
 - **Curated Design** (`https://www.curated.design/submit` · DR 52), **Footer Design** (`https://www.footer.design/submit` · DR 52), **TOOOLS.design** (`https://www.toools.design/submission` · DR 48)
 
-The full database of 856+ directories comes with any backlink order at [linkdr.com/resources/directories](https://linkdr.com/resources/directories).
+Signing in with a free LinkDR account unlocks all 850+ directories and the agent prompt at [linkdr.com/resources/directories](https://linkdr.com/resources/directories).
 
 ## Step 4: Rules for agent submissions
 
@@ -190,4 +190,4 @@ When you run browser or GitHub PR submissions as an agent, follow all 10:
 
 Validate claims against dated project and market evidence. Examples are illustrative and outcomes depend on the audience, site and distribution conditions.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/directory-submissions).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/directory-submissions).

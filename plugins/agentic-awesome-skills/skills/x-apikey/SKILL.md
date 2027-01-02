@@ -3,19 +3,19 @@ name: x-apikey
 description: "Discover live models and pricing on x-apikey.com and call unified OpenAI-compatible LLMs, 4K image generation, embeddings, and XVoice Studio TTS via curl or Python SDK."
 category: ai-ml
 risk: critical
-source: https://github.com/thieuhoangviet/openclaw-x-apikey/blob/c9b3cfaf83503f9a012280ba3056ee2938d61038/SKILL.md
+source: https://github.com/thieuhoangviet/openclaw-x-apikey/blob/a5a11854f20992b3824113bc149636bfeb2794be/SKILL.md
 source_repo: thieuhoangviet/openclaw-x-apikey
 source_type: official
 date_added: "2026-12-10"
 author: thieuhoangviet
 license: MIT
-license_source: https://github.com/thieuhoangviet/openclaw-x-apikey/blob/c9b3cfaf83503f9a012280ba3056ee2938d61038/LICENSE
+license_source: https://github.com/thieuhoangviet/openclaw-x-apikey/blob/a5a11854f20992b3824113bc149636bfeb2794be/LICENSE
 tags: [ai-gateway, openai-compatible, llm, image-generation, tts, embeddings, x-apikey]
 ---
 
 # X-APIKEY Unified AI Gateway
 
-Adapted from [thieuhoangviet/openclaw-x-apikey](https://github.com/thieuhoangviet/openclaw-x-apikey/tree/c9b3cfaf83503f9a012280ba3056ee2938d61038) at commit `c9b3cfaf83503f9a012280ba3056ee2938d61038`. The upstream MIT notice is retained in `LICENSE`.
+Adapted from [thieuhoangviet/openclaw-x-apikey](https://github.com/thieuhoangviet/openclaw-x-apikey/tree/a5a11854f20992b3824113bc149636bfeb2794be) at commit `a5a11854f20992b3824113bc149636bfeb2794be`. The upstream MIT notice is retained in `LICENSE`.
 
 ## Overview
 
@@ -31,6 +31,8 @@ Billing is **self-serve Pay-As-You-Go** starting from `~$1 USD` (`1 credit = 1,0
 - Do not use when you need an offline, local-only, provider-free gateway without external API calls (prefer `unified-ai-gateway` for local Dockerized setups).
 
 ## Prerequisites
+
+If the user chooses the daily free allowance, leave check-in and any CAPTCHA to the account holder. Have them configure the issued key privately in their existing secret store. Verify the eligible model, remaining requests and token allowance before use. Stop at exhaustion unless a paid fallback was separately authorized.
 
 Separate catalog lookup from inference. Provide an offline request example unless the user authorized sending that payload to the gateway and approved the spending limit. Never place a real key in an example.
 
@@ -144,7 +146,7 @@ Expected result (illustrative): Lists active models from the live JSON (e.g., de
 
 ## Sources and related skills
 
-- Upstream skill repository: [thieuhoangviet/openclaw-x-apikey](https://github.com/thieuhoangviet/openclaw-x-apikey/tree/c9b3cfaf83503f9a012280ba3056ee2938d61038) (MIT License).
+- Upstream skill repository: [thieuhoangviet/openclaw-x-apikey](https://github.com/thieuhoangviet/openclaw-x-apikey/tree/a5a11854f20992b3824113bc149636bfeb2794be) (MIT License).
 - Official MCP server: [thieuhoangviet/x-apikey-mcp](https://github.com/thieuhoangviet/x-apikey-mcp).
 - Gateway portal and live pricing: [x-apikey.com](https://x-apikey.com).
 - Related skill: `unified-ai-gateway` (use for local self-hosted Docker MCP gateway setups rather than hosted Pay-As-You-Go API access).

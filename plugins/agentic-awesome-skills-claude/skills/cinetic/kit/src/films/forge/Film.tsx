@@ -25,7 +25,7 @@
 // - output-big: the load it carries, "12,480" requests a second at about 330 px on the block's lit face, then the steps to 0
 // - integrations: none (the film hinges on the command and the load, not on partners)
 // - lockup: the mark built from the film's object: the idle block splits into eight cubes that unfold into an F, each
-//   lighting sun as it lands; the F is the first letter of the wordmark, "orge" cut on beside it; forge.dev under it
+//   lighting sun as it lands; the F is the first letter of the wordmark, "orge" cut on beside it; forge.example under it
 // - budget: no flood, no relay, no tour; one quantity grid in each act (the thirty chores, the replicas); one count
 //   (the load, up and back to zero); one spectacle
 // Beats, compositions and seams: BEATS.md in this folder.
@@ -54,7 +54,6 @@ import {
   mix,
   Music,
   onTwos,
-  shake,
   Spinner,
   toScreen,
   typingTimes,
@@ -192,7 +191,7 @@ const OUTS = [
   { label: 'weights', brand: 'huggingface', detail: 'meta-llama · 140 GB' },
   { label: 'image', brand: 'docker', detail: 'vllm/vllm-openai:0.6.3' },
   { label: 'gpus', brand: 'nvidia', detail: '8 × H100 · us-east-1' },
-  { label: 'endpoint', brand: '', detail: 'api.forge.dev/v1/llama' },
+  { label: 'endpoint', brand: '', detail: 'forge.example/v1/llama' },
 ];
 
 /** The terminal at frame f, laid out at 1920 x 1080: no chrome, no corner text, the one line and its log. */
@@ -220,7 +219,7 @@ const TermLayout: React.FC<{ f: number }> = ({ f }) => {
           transform: `translate(${mix(jump, CMD_LEFT, LOG_X)}px, ${mix(jump, 540 - FS * 0.6, LOG_TOP + (OUT_LH - OUT_FS * 1.2) / 2)}px) scale(${mix(jump, 1, k)})`,
         }}
       >
-        <span style={{ color: '#9A968C' }}>❯ </span>
+        <span style={{ color: GRAPHITE }}>❯ </span>
         {CMD.slice(0, n)}
         <span style={{ display: 'inline-block', width: `${CW}em`, height: '1.02em', transform: 'translateY(0.16em)', background: SUN, opacity: caretOn ? 1 : 0 }} />
       </div>
@@ -427,12 +426,11 @@ const World: React.FC = () => {
   const heroLit = lit > 0.5 && !idle;
   const heroTone = heroLit ? LIT : BLOCK;
 
-  const camShake = f < 30 ? shake(f, T.land, 10, 6) : act3 && f < T.live + 12 ? shake(f, T.live, 8, 4) : 'translate(0px, 0px)';
   // motion blur from the camera's speed, on the seams only
   const smear = !act3 ? (f > T.swing ? camSmear(f, ACT1, 0.5, 7) : 0) : f < T.lock && !(f > T.macro && f < T.back) ? smearOf(f, f > T.casc && f < T.dive2 ? 2 : 7) : 0;
 
   return (
-    <AbsoluteFill style={{ transform: camShake, filter: smear > 0.3 ? `blur(${smear.toFixed(2)}px)` : undefined }}>
+    <AbsoluteFill style={{ filter: smear > 0.3 ? `blur(${smear.toFixed(2)}px)` : undefined }}>
       <Camera keys={act3 ? undefined : ACT1} cam={act3 ? c3 : undefined} perspective={PERSP}>
         <AbsoluteFill style={{ transformStyle: 'preserve-3d', transform: act3 ? `translateZ(${stageZ}px)` : undefined }}>
           {/* act 1: the thirty chores, an orderly grid round the model */}
@@ -561,7 +559,7 @@ const LockType: React.FC = () => {
           </span>
         ))}
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: base + capH * 0.62, textAlign: 'center', ...display, fontWeight: 500, letterSpacing: '-0.01em', fontSize: 44, color: INK, opacity: f >= T.lock + 38 ? 1 : 0 }}>forge.dev</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: base + capH * 0.62, textAlign: 'center', ...display, fontWeight: 500, letterSpacing: '-0.01em', fontSize: 44, color: INK, opacity: f >= T.lock + 38 ? 1 : 0 }}>forge.example</div>
     </AbsoluteFill>
   );
 };
@@ -604,6 +602,9 @@ export const ForgeFilm: React.FC = () => {
       {(f < T.term || f >= T.out) && <World />}
       {f >= T.term && f < T.out && <Term />}
       <Statements />
+      {f >= T.term && f < T.lock && (
+        <div style={{ ...display, position: 'absolute', top: 54, left: 80, fontSize: 36, padding: '10px 22px', background: PAPER }}>Simulated deployment</div>
+      )}
       {f >= T.lock + 24 && <LockType />}
       <Music src="music/tech-house-vibes.mp3" startFrom={28.1} volume={0.5} enterAt={T.land} breaths={[T.term, T.lock]} breathLen={7} duck={[T.enter, T.live, T.macro, T.lock]} fadeOut={50} />
       <Cues cues={cues} />

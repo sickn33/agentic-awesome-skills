@@ -29,8 +29,9 @@ export const CobaltArcs: React.FC<{
   const cy = y * H;
   const g = gap * H;
   const shift = ((f * speed * H) % g + g) % g;
-  const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, Math.abs(cy))) + g;
+  const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + g;
   const n = Math.ceil(far / g) + 1;
+  if (!Number.isFinite(n) || g <= 0 || n > 10000) throw new RangeError('CobaltArcs gap out of range');
   const sw = Math.max(1, 2 * (H / 1080));
   return (
     <AbsoluteFill style={{ background: ground, overflow: 'hidden' }}>

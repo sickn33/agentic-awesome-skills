@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -87,7 +87,7 @@ Use 2-3 per piece:
 
 > Before: "AI Link Building Tool. Find backlinks for your website."
 >
-> After: "Still Paying $5K/Month for Shady Backlinks? LinkDR automates high-quality placements, for $100 each. No agencies. No retainers."
+> After: "Still Paying $5K/Month for Agency Backlinks? LinkDR automates high-quality placements, for $100 each. No agencies. No retainers."
 
 **AISEOTracker**
 
@@ -104,4 +104,4 @@ Use 2-3 per piece:
 
 Validate claims against dated project and market evidence. Examples are illustrative and outcomes depend on the audience, site and distribution conditions.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/copywriting/blitz-copy).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/copywriting/blitz-copy).

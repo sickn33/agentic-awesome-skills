@@ -30,8 +30,8 @@ LLM maps colloquial names to the positional `<MARKET>`:
 1. Pick the subcommand (table above).
 2. Resolve the positional `<MARKET>` if needed.
 3. For "is the market open?" — prefer the returned `market-status`, and reconcile its timestamp with `trading days` (holidays/half-days), sessions and the exchange time zone. A wall-clock weekday comparison alone is insufficient.
-4. Call the Longbridge CLI directly (preferred) or fall back to MCP.
-5. Treat the following temperature bands as illustrative labels, not calibrated forecasts or trade signals: 0–30 _偏空_, 30–50 _中性偏空_, 50–70 _中性偏多_, 70–100 _偏多_ (translate into the user's language).
+4. Use the configured read-only tool or a verified CLI equivalent.
+5. Treat the following temperature bands as illustrative labels, not calibrated forecasts or trade signals: [0, 30) _偏空_, [30, 50) _中性偏空_, [50, 70) _中性偏多_, [70, 100] _偏多_ (translate into the user's language).
 
 ## CLI
 
@@ -50,4 +50,4 @@ longbridge market-temp     HK --history --start 2026-01-01 --end 2026-04-28 --fo
 
 ## Error handling
 
-If `longbridge` is missing, fall back to MCP. Other stderr messages get relayed verbatim to the user.
+If `longbridge` is missing, fall back to MCP. Other stderr messages must be redacted before summarizing to the user.

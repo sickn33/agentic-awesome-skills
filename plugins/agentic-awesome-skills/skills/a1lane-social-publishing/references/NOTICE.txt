@@ -1,0 +1,6 @@
+A1 Lane MCP Server: public packaging repository
+Copyright (c) 2026 A1Lane LLC
+
+LICENSE (MIT) covers this repository's documentation and configuration files only.
+The A1 Lane service is hosted proprietary software; using it is governed by
+https://a1lane.ai/legal/terms.

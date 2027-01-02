@@ -1,6 +1,6 @@
 # Remotion → HyperFrames API Map
 
-Authoritative translation table. Load this reference when starting a translation
+Translation guide for verified project capabilities. Load this reference when starting a translation
 to know the high-level mapping; load the per-topic references for fragile
 details (timing, transitions, etc.).
 
@@ -9,7 +9,7 @@ details (timing, transitions, etc.).
 - **`drop`** = remove from output entirely. The HF runtime handles it.
 - **`see references/X.md`** = the mapping is non-trivial; read the linked file.
 - **`refuse + interop`** = the skill bows out and recommends the runtime adapter
-  pattern from [PR #214](https://github.com/heygen-com/hyperframes/pull/214).
+  pattern only where a reviewed project adapter exists. Otherwise refactor or keep a rendered clip.
 
 ## Composition root
 
@@ -21,7 +21,7 @@ details (timing, transitions, etc.).
 | `calculateMetadata` (sync)                             | resolve at translation time, write concrete values into `data-*`                                                     |
 | `calculateMetadata` (async)                            | **refuse + interop** — see [escape-hatch.md](escape-hatch.md)                                                        |
 | `registerRoot(RemotionRoot)`                           | drop                                                                                                                 |
-| `<AbsoluteFill style>`                                 | `<div style="position:absolute;inset:0;{style}">`                                                                    |
+| `<AbsoluteFill style>`                                 | `<div style="position:absolute;inset:0;display:flex;flex-direction:column;{style}">`                                                                    |
 | Remotion's render page: `* { box-sizing: border-box }` | the same rule, once, in the root `index.html` `<style>` (see below)                                                  |
 
 Remotion's render page sets `* { box-sizing: border-box }`, so a `width` there already includes the border and padding. A browser's own default is `content-box`, so a port without the rule draws every bordered or padded element larger. This box is 200 by 100 in Remotion and with the rule; without it, it is 260 by 160:
@@ -44,7 +44,7 @@ See [sequencing.md](sequencing.md) for nesting and stagger details.
 | `<Sequence from={F} durationInFrames={D}>` | a host `<div data-composition-src="compositions/<name>.html" data-start="<F/fps>" data-duration="<D/fps>" data-track-index="N">` in the root, its content in that sub-composition file (see [sequencing.md](sequencing.md)) |
 | `<Series>` + `<Series.Sequence>`           | sibling scene hosts with sequential `data-start` values                                                                                                                                                                     |
 | `<Loop durationInFrames={D}>`              | not a primitive — emit a bounded GSAP repeat from the available duration                                                                                                                                                    |
-| `<Freeze frame={F}>`                       | drop the wrapper; HF doesn't have running animation outside the seek-driven timeline so freeze is a no-op                                                                                                                   |
+| `<Freeze frame={F}>`                       | hold all children, including media, at local frame F                                                                                                                   |
 
 ## Timing
 
@@ -56,9 +56,9 @@ See [timing.md](timing.md) — this is the highest-leverage section.
 | `useVideoConfig()` for `fps` / `durationInFrames`          | drop — read from `data-fps` / `data-duration` on `#stage`                                                                      |
 | `interpolate(frame, [a,b], [x,y])` (linear)                | `gsap.fromTo(t, {p:x}, {p:y, duration:(b-a)/fps, ease:"none"})` at offset `a/fps`                                              |
 | `interpolate(frame, [a,b,c,d], [x,y,y,z])` (multi-segment) | three `gsap.to` calls at offsets `a/fps`, `b/fps`, `c/fps`                                                                     |
-| `interpolate(..., {easing: Easing.bezier})`                | GSAP `CustomEase.create("c", "M0,0 C${a},${b} ${c},${d} 1,1")`                                                                 |
-| `spring({frame, fps, config: {damping, stiffness, mass}})` | GSAP `back.out(N)` — see [timing.md](timing.md) for damping → overshoot table                                                  |
-| `interpolateColors(frame, range, colors)`                  | `gsap.to({...}, { backgroundColor, color, duration, ease })` — GSAP handles color tweens natively                              |
+| `interpolate(..., {easing: Easing.bezier})`                | GSAP `CustomEase.create("c", "M0,0 C" + [a,b,c,d].join(" ") + " 1,1")`                                                                 |
+| `spring({frame, fps, config: {damping, stiffness, mass}})` | approximation only with GSAP `back.out(N)` — see [timing.md](timing.md) for damping → overshoot table                                                  |
+| `interpolateColors(frame, range, colors)`                  | `gsap.to(target, { backgroundColor, color, duration, ease })` — GSAP handles color tweens natively                              |
 | `Easing.in / .out / .inOut(Easing.poly(N))`                | GSAP `power<N-1>.in` / `power<N-1>.out` / `power<N-1>.inOut` for integer N=1–5; see [timing.md](timing.md) for other exponents |
 
 ## Media
@@ -68,13 +68,13 @@ See [media.md](media.md) for trim, volume ramps, and decoder notes.
 | Remotion                               | HyperFrames                                                                                                                                                                                                                                                                                                                                  |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `<Audio src volume>`                   | `<audio data-start data-duration data-track-index data-volume src>`                                                                                                                                                                                                                                                                          |
-| `<Audio playbackRate startFrom endAt>` | `data-playback-rate`, `data-trim-start`, `data-trim-end`                                                                                                                                                                                                                                                                                     |
+| `<Audio playbackRate trimBefore durationInFrames>` | `data-playback-rate`, `data-media-start=trimBefore/fps`, `data-duration=durationInFrames/(fps*playbackRate)`                                                                                                                                                                                                                                                                                     |
 | `<Video src>`                          | `<video playsinline data-has-audio="true" data-start data-duration data-track-index src>` only when the file has an audio stream (check with `ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 <file>`: non-empty means it has audio) and the source is not `muted` or `volume={0}`; otherwise `muted` instead |
 | `<OffthreadVideo>`                     | `<video>` — HF doesn't need the off-thread variant (uses headless Chrome)                                                                                                                                                                                                                                                                    |
 | `<Img src>`                            | `<img>`                                                                                                                                                                                                                                                                                                                                      |
-| `<IFrame src>`                         | `<iframe>` — HF auto-falls back to screenshot mode for nested iframes                                                                                                                                                                                                                                                                        |
+| `<IFrame src>`                         | `<iframe>` only for reviewed deterministic content with verified readiness and permission                                                                                                                                                                                                                                                                        |
 | `staticFile("x.png")`                  | `"assets/x.png"` in the root, `"../assets/x.png"` inside a `compositions/` scene file — copy the file into `hf-src/assets/` next to `index.html`                                                                                                                                                                                             |
-| `delayRender()` / `continueRender()`   | drop — HF waits on asset readiness via the Frame Adapter pattern                                                                                                                                                                                                                                                                             |
+| `delayRender()` / `continueRender()`   | remove only after confirming equivalent asset readiness                                                                                                                                                                                                                                                                             |
 
 ## Transitions
 
@@ -82,7 +82,7 @@ See [transitions.md](transitions.md).
 
 | Remotion                                                                       | HyperFrames                                                                                               |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `<TransitionSeries>` + `<TransitionSeries.Transition presentation={fade()} />` | manual `gsap.to(scene, {opacity: 0/1, duration})` crossfade at the boundary                               |
+| `<TransitionSeries>` + `<TransitionSeries.Transition presentation={fade()} />` | linear fade of the incoming scene over the opaque outgoing scene for linear timing                               |
 | `slide()`, `wipe()`, `clockWipe()`, `fade()`                                   | HF [shader-transitions](https://hyperframes.heygen.com/catalog/blocks) package presets — pick the closest |
 | `linearTiming({durationInFrames})`                                             | duration in seconds (`/fps`)                                                                              |
 | `springTiming({config})`                                                       | duration in seconds, ease `back.out` — see [timing.md](timing.md)                                         |
@@ -93,9 +93,9 @@ See [lottie.md](lottie.md).
 
 | Remotion                        | HyperFrames                                                                                                       |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `<Lottie animationData={data}>` | `<div id="lottie-N">` + `<script>const anim = lottie.loadAnimation({...}); window.__hfLottie.push(anim)</script>` |
+| `<Lottie animationData={data}>` | `<div id="lottie-N">` + `<script>const anim = lottie.loadAnimation(options); window.__hfLottie ??= []; window.__hfLottie.push(anim)</script>` |
 | `loop` / `playbackRate` props   | translate only after checking player seek behavior; HF adapter seeks absolute time via `goToAndStop`              |
-| `@remotion/lottie` runtime      | `lottie-web` from CDN — drop the React wrapper                                                                    |
+| `@remotion/lottie` runtime      | Reviewed local `lottie-web` light build (see lottie.md)                                                                    |
 
 ## Fonts
 
@@ -125,9 +125,9 @@ See [parameters.md](parameters.md).
 | Custom React subcomponent (pure, prop-driven)      | inline as repeated HTML using the prop interface as the template |
 | `useState` driving animation                       | **refuse + interop**                                             |
 | `useReducer` driving animation                     | **refuse + interop**                                             |
-| `useEffect(fn, [deps])` (non-empty deps)           | **refuse + interop**                                             |
-| `useEffect(fn, [])` (mount-once side effect)       | drop the effect; use `queueMicrotask` if startup work is needed  |
-| `useCallback`, `useMemo`                           | drop the wrappers — decorative                                   |
+| `useEffect(fn, [deps])` (missing or non-empty deps)           | **refuse + interop**                                             |
+| `useEffect(fn, [])` (mount-once side effect)       | verify equivalent initialization, cleanup and asset readiness  |
+| `useCallback`, `useMemo`                           | inline only pure code that does not depend on stable identity                                   |
 | Custom hook (pure derivation of `useCurrentFrame`) | inline the body                                                  |
 | Custom hook with state/effects                     | refuse + interop                                                 |
 
@@ -146,9 +146,10 @@ in `TRANSLATION_NOTES.md`. HF is single-machine today; document the gap.
 
 ## When to bow out entirely
 
-If any blocker pattern is present, recommend the runtime interop pattern from
-[PR #214](https://github.com/heygen-com/hyperframes/pull/214) instead of
-attempting translation. See [escape-hatch.md](escape-hatch.md).
+Resolve any blockers before attempting translation. The proposed adapter in
+[PR #214](https://github.com/heygen-com/hyperframes/pull/214) was closed without merging. See [escape-hatch.md](escape-hatch.md).
 
 The blockers are documented in [`scripts/lint_source.py`](../scripts/lint_source.py)
 and tested by [tier-4-escape-hatch](../assets/test-corpus/tier-4-escape-hatch/).
+
+<!-- AAS adapted the translation guidance and examples in January 2027. -->

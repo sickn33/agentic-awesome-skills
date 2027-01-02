@@ -18,8 +18,9 @@ The machine-readable registry is agents/registry.json.
 ## Fork, Join, Challenge
 
 1. The Claim Analyst creates the claim graph.
-2. User, Evidence, and Business reviewers work in parallel without seeing the
-   other lane verdicts.
+2. Use independent User, Evidence, and Business reviews with no access to the
+   other verdicts. Delegate only with authorization. A single context cannot
+   satisfy this requirement.
 3. The council waits until all three independent reviews are complete.
 4. Each lane runs one challenge round against another material claim.
 5. The Uncertainty Reviewer checks evidence tier, risk, reversibility, and

@@ -1,6 +1,6 @@
 # Expo Animation Recipes
 
-Ready-to-build implementations for the cases that come up most in a React Native app. Start from the recipe, then adapt.
+Adapt these fragments to a component using the installed SDK. Keep hooks inside the component or a custom hook. Merge shared imports, measure dimensions, and supply handlers and identifiers from the surrounding app. Offer a visible accessible action for each gesture.
 
 ---
 
@@ -15,6 +15,7 @@ npx expo install react-native-reanimated react-native-worklets react-native-gest
 `GestureHandlerRootView` wraps the app once — in Expo Router, the root `_layout`:
 
 ```jsx
+import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function RootLayout() {
@@ -32,8 +33,8 @@ Imports and constants every recipe below shares:
 import { useState, useEffect, useMemo } from 'react';
 import Animated, {
   useSharedValue, useAnimatedStyle, useAnimatedScrollHandler, useAnimatedReaction,
-  withSpring, withTiming, interpolate, Extrapolation, Easing,
-  FadeInDown, FadeOutDown, LinearTransition,
+  withSpring, withTiming, cancelAnimation, interpolate, Extrapolation, Easing,
+  FadeInDown, FadeOutDown, LinearTransition, useReducedMotion,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -50,14 +51,17 @@ Three conventions, explained once here instead of in every recipe:
 - **`scheduleOnRN(fn, ...args)` replaces the deprecated `runOnJS(fn)(...args)`** for calling back to the React Native runtime from a worklet.
 - **Gestures are wrapped in `useMemo`.** Rebuilding a gesture on every render can reattach the recognizer and drop a drag that's mid-flight.
 
-**Gesture Handler v3:** Expo installs v2, and the recipes use its `Gesture.Pan()` builder. If the project is already on v3, the builder is legacy — each gesture is a hook taking one config object, with `onStart` → `onActivate`, `onEnd` → `onDeactivate`, and the `success` flag replaced by `event.canceled` (inverted). The hook manages its own identity, so drop the `useMemo`:
+**Gesture Handler v3:** Check the installed major. The recipes below target v2 and use its `Gesture.Pan()` builder. If the project is already on v3, the builder is legacy — each gesture is a hook taking one config object, with `onStart` → `onActivate`, `onEnd` → `onDeactivate`, and the `success` flag replaced by `event.canceled` (inverted). The hook manages its own identity, so drop the `useMemo`:
 
 ```jsx
 const pan = usePanGesture({
   activeOffsetY: [-10, 10],
   onActivate: () => { context.set(translateY.get()); },
   onUpdate: (e) => { translateY.set(context.get() + e.translationY); },
-  onDeactivate: (e) => { /* settle with withSpring as below */ },
+  onDeactivate: (e) => {
+    if (e.canceled) { translateY.set(withSpring(0)); return; }
+    // Settle as below on a successful release.
+  },
 });
 ```
 
@@ -86,39 +90,45 @@ function rubberband(overshoot, dimension, constant = 0.55) {
 
 ## Press feedback
 
-Every pressable in the app. This passes the frequency gate only because it's near-imperceptible: 120ms and a 3% scale is the ceiling for something touched this often — anything longer or larger belongs to rarer moments, per step 1 in SKILL.md. No gesture, no shared value — a CSS transition is the whole implementation.
+Every pressable in the app. This passes the frequency gate only because it's near-imperceptible: 120ms and a 3% scale, inside the 100–150ms press budget — anything longer or larger belongs to rarer moments, per step 1 in SKILL.md. No gesture, no shared value — a CSS transition is the whole implementation.
 
 ```jsx
-import Animated from 'react-native-reanimated';
+import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 import { Pressable, StyleSheet } from 'react-native';
 
-function PressableScale({ onPress, children }) {
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+function PressableScale({ onPress, style, children }) {
   const [pressed, setPressed] = useState(false);
+  const reduced = useReducedMotion();
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      hitSlop={12}
       pressRetentionOffset={16}
+      style={[style, styles.press, pressed && (reduced ? styles.dimmed : styles.pressed)]}
     >
-      <Animated.View style={[styles.box, pressed && styles.pressed]}>{children}</Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
-  box: {
+  press: {
     transform: [{ scale: 1 }],
-    transitionProperty: 'transform',
+    transitionProperty: ['transform', 'opacity'],
     transitionDuration: '120ms',
-    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+    transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
   },
   pressed: { transform: [{ scale: 0.97 }] },
+  dimmed: { opacity: 0.8 },
 });
 ```
 
-`setState` is fine here — it fires twice per press, not per frame. `hitSlop` brings a small icon up to the 44pt target without growing it; `pressRetentionOffset` stops a slight finger drift from cancelling.
+**A custom curve is `cubicBezier(…)`, imported from Reanimated, never the CSS string.** `'cubic-bezier(0.23, 1, 0.32, 1)'` throws `Invalid predefined timing function` as soon as the component renders. Only the keywords (`'ease'`, `'ease-out'`, `'linear'`) work as strings.
+
+`setState` is fine here — it fires twice per press, not per frame. The button's own style stays on the pressable, so `flex`, margins and the touch area keep working; moving it to an inner view changes the layout. `pressRetentionOffset` stops a slight finger drift from cancelling. Only add `hitSlop` when the visual is under 44pt, like a bare icon: on a full-size button it steals taps from its neighbours.
 
 ---
 
@@ -133,6 +143,7 @@ const context = useSharedValue(0);
 const pan = useMemo(() => Gesture.Pan()
   .activeOffsetY([-10, 10])   // let a horizontal swipe win; require intent before committing
   .onStart(() => {
+    cancelAnimation(translateY);     // stop a running spring so the grab doesn't jump
     context.set(translateY.get());   // start from the current on-screen value, not from 0
   })
   .onUpdate((e) => {
@@ -140,7 +151,8 @@ const pan = useMemo(() => Gesture.Pan()
     // downward is free; upward past the top resists
     translateY.set(next >= 0 ? next : rubberband(next, HEIGHT));
   })
-  .onEnd((e) => {
+  .onEnd((e, success) => {
+    if (!success) { translateY.set(withSpring(0)); return; }
     const projected = translateY.get() + project(e.velocityY);
     if (projected > HEIGHT * 0.4) {
       translateY.set(withSpring(HEIGHT, {
@@ -150,7 +162,7 @@ const pan = useMemo(() => Gesture.Pan()
       translateY.set(withSpring(0, { duration: 300, dampingRatio: 0.8, velocity: e.velocityY }));
       scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Light);   // it snapped home
     }
-  }), [onClose]);
+  }), [onClose, HEIGHT, translateY, context]);
 
 const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.get() }] }));
 ```
@@ -174,6 +186,8 @@ const backdropStyle = useAnimatedStyle(() => ({
 
 ## Swipe to delete a row
 
+Stage a reversible change in the demo list and offer undo. Require confirmation before a permanent delete. An interrupted or cancelled gesture must never delete a row.
+
 Before writing this: gesture-handler ships [`ReanimatedSwipeable`](https://docs.swmansion.com/react-native-gesture-handler/docs/components/reanimated_swipeable/), which already does swipe-to-reveal actions — thresholds, overshoot, open/close methods — on the UI thread. Reach for it when the row reveals action buttons. Build the gesture yourself only when the interaction is different in kind: swipe-to-commit with momentum projection, like this one.
 
 ```jsx
@@ -182,18 +196,27 @@ const context = useSharedValue(0);
 
 const pan = useMemo(() => Gesture.Pan()
   .activeOffsetX([-10, 10])   // must declare the axis, or it fights the vertical scroll
-  .onStart(() => { context.set(x.get()); })   // grab mid-spring continues from where the row is, not from 0
+  .onStart(() => { cancelAnimation(x); context.set(x.get()); })   // grab mid-spring continues from where the row is, not from 0
   .onUpdate((e) => { x.set(Math.min(0, context.get() + e.translationX)); })
-  .onEnd((e) => {
+  .onEnd((e, success) => {
+    if (!success) { x.set(withSpring(0)); return; }
     const projected = x.get() + project(e.velocityX);
     if (projected < -SWIPE_THRESHOLD) {
       x.set(withTiming(-WIDTH, { duration: 200, easing: EASE_OUT }, (f) => {
-        if (f) scheduleOnRN(onDelete, id);
+        if (f) scheduleOnRN(stageRemoval, id);
       }));
     } else {
       x.set(withSpring(0, { duration: 300, dampingRatio: 1, velocity: e.velocityX }));
     }
-  }), [onDelete, id]);
+  }), [stageRemoval, id, WIDTH, SWIPE_THRESHOLD, x, context]);
+```
+
+**A card that can leave either way** needs the direction checked too. With `Math.abs(projected)`, a hard flick back to cancel projects past the opposite threshold and dismisses it on the other side. Only dismiss toward the side it's already on, and let a flick back win over distance:
+
+```js
+const side = Math.sign(x.get());
+const flickedBack = Math.sign(e.velocityX) === -side && Math.abs(e.velocityX) > 300;
+const dismiss = !flickedBack && side * (x.get() + project(e.velocityX)) > SWIPE_THRESHOLD;
 ```
 
 Closing the gap the deleted row left is the list's job, not the row's:
@@ -201,7 +224,7 @@ Closing the gap the deleted row left is the list's job, not the row's:
 ```jsx
 const ROW_CLOSE = LinearTransition.duration(200);   // module scope — builders rebuilt in render cost every re-render
 
-<Animated.FlatList data={items} itemLayoutAnimation={ROW_CLOSE} ... />
+<Animated.FlatList data={items} itemLayoutAnimation={ROW_CLOSE} renderItem={renderItem} />
 ```
 
 `activeOffsetX` is the mobile-specific part. A pan handler inside a scroll view with no axis declared will steal vertical scrolls, and the list will feel broken in a way that looks like a scrolling bug rather than a gesture bug.
@@ -211,20 +234,21 @@ const ROW_CLOSE = LinearTransition.duration(200);   // module scope — builders
 ## Collapsing header on scroll
 
 ```jsx
+const reduced = useReducedMotion();
 const scrollY = useSharedValue(0);
 const onScroll = useAnimatedScrollHandler((e) => { scrollY.set(e.contentOffset.y); });
 
 const titleStyle = useAnimatedStyle(() => ({
   opacity: interpolate(scrollY.get(), [0, 60], [1, 0], Extrapolation.CLAMP),
-  transform: [{ translateY: interpolate(scrollY.get(), [0, 60], [0, -12], Extrapolation.CLAMP) }],
+  transform: [{ translateY: reduced ? 0 : interpolate(scrollY.get(), [0, 60], [0, -12], Extrapolation.CLAMP) }],
 }));
 
-<Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16}>
+<Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16}>{children}</Animated.ScrollView>
 ```
 
 **Never animate the header's `height` to collapse it.** That runs a layout pass on the header and everything below it on every scroll frame — the one animation guaranteed to stutter, because it's competing with the scroll itself. Give the container a fixed height and translate the content inside it, clipping with `overflow: 'hidden'`.
 
-`Extrapolation.CLAMP` is not optional: without it, scrolling past 60 keeps driving opacity negative and the header reappears inverted at the bottom of a long list.
+`Extrapolation.CLAMP` is not optional: without it, scrolling past 60 keeps driving `translateY` past −12 and the title slides out of its container.
 
 ---
 
@@ -235,7 +259,8 @@ const titleStyle = useAnimatedStyle(() => ({
 // or in useMemo — an inline chain in JSX rebuilds the builder on every render.
 // A per-index delay can't live at module scope, so the row memoizes its own:
 function Row({ item, index }) {
-  const entering = useMemo(() => FadeInDown.duration(250).delay(index * 40), [index]);
+  const reduced = useReducedMotion();
+  const entering = useMemo(() => reduced ? undefined : FadeInDown.duration(250).delay(Math.min(index, 6) * 40), [index, reduced]);
   return <Animated.View entering={entering}>{/* ... */}</Animated.View>;
 }
 
@@ -312,7 +337,7 @@ Configure the native stack. Never rebuild a screen transition in JS: the native 
 
 ```jsx
 <Stack screenOptions={{ animation: reduced ? 'fade' : 'default' }}>
-  <Stack.Screen name="settings" options={{ animation: 'slide_from_right', animationMatchesGesture: true }} />
+  <Stack.Screen name="settings" options={{ animation: reduced ? 'fade' : 'slide_from_right', animationMatchesGesture: true }} />
   <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
   <Stack.Screen name="filter" options={{
     presentation: 'formSheet',
@@ -355,7 +380,7 @@ const TOAST_EXIT = FadeOutDown.duration(250).easing(EASE_OUT);
 />
 ```
 
-- **The 300ms cap holds here too.** A toast isn't an exception — it's uninvited, so if anything it should be quicker and quieter than motion the user asked for.
+- **The 300ms cap holds here too.** The web exception is Sonner's 400ms toast; on native a toast is uninvited, so if anything it should be quicker and quieter than motion the user asked for.
 - **It exits the way it entered.** Entering from the bottom and leaving to the side reads as two unrelated elements.
 - **Exit ~20% faster than entry.** The user has finished reading; the arrival deserves the time, the departure doesn't.
 - **Safe area insets, always.** A toast at `bottom: 16` sits under the home indicator on every modern iPhone.
@@ -374,12 +399,12 @@ const armed = useSharedValue(false);
 useAnimatedReaction(
   () => pullDistance.get() > REFRESH_THRESHOLD,
   (isArmed, wasArmed) => {
-    if (isArmed !== wasArmed) {
-      armed.set(isArmed);
+    armed.set(isArmed);
+    if (isArmed && wasArmed === false) {
       scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Light);
     }
   }
 );
 ```
 
-The comparison runs on the UI thread every frame; the JS call happens twice per pull. That's the pattern for every "do something when the animation reaches X".
+The reaction compares each new value with the previous one. Only a false-to-true crossing triggers feedback. The initial result has no previous value and disarming stays silent. That's the pattern for every "do something when the animation reaches X".

@@ -44,12 +44,12 @@ Billing in this shape (Clerk's User Plans tab) has not been built yet. A product
 
 - **A member session proves a member of a workspace.** It is verified server-side on every request, never decoded and trusted. On Clerk: `auth()` behind one seam, which tests replace with a mock verifier (`clerk-production`).
 - **An anonymous token proves "the same visitor as before", and nothing more.** It exists only when the product has an anonymous public: visitors who act without an account.
-  - It is a cookie, issued on the visitor's first action: random and unguessable, one row per token, with the hash stored and never the plaintext.
+  - It is an HttpOnly, Secure cookie issued at bootstrap: random and unguessable, one row per token, with the hash stored and never the plaintext.
   - **Inside another product's cross-site frame** (a meeting side panel, a chat app), a `Lax` cookie is not sent. Give the embedded surface its own cookie, `SameSite=None; Secure; Partitioned`, with its own name and path, and have the bootstrap confirm it came back in a second request that reads it: a browser that refuses third-party partitions drops it silently, making the visitor someone new on every request. The framed surface also needs its own framing policy, never a hole in the general one (`clerk-production`, `references/csp-and-variables.md`). (`2026-09-20`, a live Q&A product's first build embedded in two meeting vendors' side panels: designed in from the start, not found by an incident.)
   - Whether to also sign it with a server secret, so a forged cookie dies before it costs a database hit, is decided when building it.
   - A signing secret is a value you generate, not one anybody can look up, so generate it when you add it (`environments`). Rotating it makes every visitor a new visitor: their old rows are orphaned, not lost.
-- **Member routes never trust the anonymous token. Public routes never read session claims. No route carries both.**
-- **Any other first-party cookie**, such as a theme preference, is listed in the permissions doc with its attributes. The doc states that it carries no identifier and needs no consent.
+- **Member routes never trust the anonymous token. Public routes never read session claims. Each handler authorizes with only its designated credential even if both cookies arrive.**
+- **Any other first-party cookie**, such as a theme preference, is listed in the permissions doc with its attributes. Record its actual purpose, identifiers, lifetime and applicable consent requirements. First-party status alone establishes no exemption.
 
 ## Deterministic code decides what is risky or hard to undo
 
@@ -151,17 +151,17 @@ Application code checks are a race; the database is the one place a guarantee ho
   - (`2026-09-03`, building plan limits for a live Q&A product.)
 - **State the lock order wherever more than one lock exists**, because the second author will not guess it.
 - **Prove it under concurrency:** ten simultaneous creates against a limit of one leave exactly one winner.
-- **Row-level security is a backstop, never the isolation.** On this stack RLS is on with zero policies and the server holds the only key, so tenant isolation is the three functions (`supabase-production`).
+- **Row-level security is a backstop, never the isolation.** In this server-only example, RLS with no policies defaults to denial for roles subject to RLS. [Privileged roles can bypass RLS](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). Scope every operation to the verified workspace and restrict direct writes and function grants (`supabase-production`).
 
 The product's own invariants are each a sentence a migration can be checked against: limits, ownership, lifecycle rules. They are written in one place in the product's instructions, and other documents point there.
 
 ## Ids, 404s and what public surfaces may read
 
-- **Ids in URLs are unguessable.** A page reached by one is often protected by nothing else.
+- **Ids in URLs are unguessable.** Treat opaque IDs as identifiers. Require access checks on all private resources. Only publish fields deliberately approved for public access.
 - **Not-found and not-owned return the same 404.** A different answer tells a stranger which ids exist.
 - **Pages reached by an unguessable id are `noindex`**, carry a neutral share card, and are kept out of `robots.txt` and the sitemap. If a crawler indexed one, an unlisted resource would become a search result while it was still open. A resource's link preview must not offer another resource's identifier.
 - **A public read returns an allowlist, never a row.** Public surfaces read through a snapshot function and a typed allowlist DTO. Nothing a member wrote for members can reach a public surface. Live updates on this stack are polling over that snapshot, not the database's realtime channel from the browser: that would reopen the browser's database boundary (`supabase-production`).
-- **The health route returns a count, never a row.**
+- **The public health route returns a minimal status without tenant counts or data.**
 
 ## Authorization lives with the data, not in a path list
 

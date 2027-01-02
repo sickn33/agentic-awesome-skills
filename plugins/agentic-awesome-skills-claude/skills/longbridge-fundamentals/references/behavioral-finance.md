@@ -1,8 +1,8 @@
 # longbridge-behavioral-finance
 
-Apply behavioral finance theory to identify exploitable market inefficiencies — map common cognitive biases to measurable price/volume patterns using Longbridge data.
+Compare behavioral finance hypotheses with historical price and volume observations. These observations cannot establish the motives of investors.
 
-## Bias catalogue and tradeable signals
+## Bias catalogue and observations
 
 ### 1. Overreaction (过度反应)
 
@@ -13,10 +13,10 @@ Apply behavioral finance theory to identify exploitable market inefficiencies �
 **Detect**:
 
 ```bash
-longbridge kline <SYMBOL> --period day --count 252 --format json
+longbridge kline AAPL.US --period day --count 253 --format json
 ```
 
-Compare 12M return vs peer group. If a stock is in the bottom 10% of sector returns, screen for reversal setup.
+For a 252-session return use 253 adjusted closes. A calendar year can differ. Align peer dates and corporate actions, specify the comparison window and check subsequent outcomes separately.
 
 ### 2. Underreaction (反应不足)
 
@@ -24,13 +24,13 @@ Compare 12M return vs peer group. If a stock is in the bottom 10% of sector retu
 
 **Signal**: Post-earnings announcement drift (PEAD). A positive surprise may be followed by drift in some historical samples; this is not a buy rule or a forecast.
 
-**Detect**: Use `longbridge-earnings` to identify beats. Track price drift with `longbridge kline --period day --count 60`.
+**Detect**: Use `longbridge-earnings` to identify beats. Track price drift with `longbridge kline AAPL.US --period day --count 60`.
 
 ### 3. Disposition Effect (处置效应)
 
 **Theory**: Investors sell winners too early and hold losers too long (Shefrin & Statman, 1985).
 
-**Market impact**: Selling pressure on recent winners creates resistance near recent highs; support near cost basis concentrations.
+**Market impact**: Examine whether selling near prior highs is consistent with the hypothesis.
 
 **Detect**: Capital-flow aggregates do not identify retail profit-taking or investor motives; assess alternative explanations.
 
@@ -42,7 +42,7 @@ longbridge capital <SYMBOL> --format json
 
 **Theory**: Investors anchor to arbitrary reference prices (52-week high, IPO price, round numbers).
 
-**Signal**: 52-week high breakout tends to persist (stocks resist breaking prior highs but accelerate once broken).
+**Signal**: Test whether past breakouts persisted in the selected sample. Include reversals.
 
 **Detect**: Fetch 52-week high from `longbridge calc-index <SYMBOL> --format json` or static data.
 
@@ -50,7 +50,7 @@ longbridge capital <SYMBOL> --format json
 
 **Theory**: Investors follow the crowd, amplifying trends beyond fundamentals.
 
-**Signal**: Abnormal volume + price acceleration without fundamental catalyst = herding. Also: analyst consensus clustering.
+**Signal**: Inspect abnormal volume, price acceleration and consensus clustering. Compare them with news and index changes.
 
 **Detect**:
 
@@ -59,7 +59,7 @@ longbridge market-temp --format json          # Market sentiment index 0-100
 longbridge capital <SYMBOL> --format json     # Capital flow concentration
 ```
 
-If market temperature > 80 and a single sector dominates capital inflow → herding warning.
+If market temperature > 80 and a single sector dominates capital inflow then investigate concentration and competing explanations.
 
 ### 6. Overconfidence (过度自信)
 
@@ -73,9 +73,9 @@ If market temperature > 80 and a single sector dominates capital inflow → herd
 
 1. Identify which bias the user is asking about (or scan all six).
 2. Fetch relevant data (kline / market-temp / capital flow).
-3. Map observed price/volume pattern to the bias.
+3. Compare the pattern with several hypotheses, including no bias.
 4. Quantify signal strength: magnitude, duration, persistence.
-5. Suggest a trading implication (entry / exit / avoid) with explicit caveats.
+5. Report uncertainty and disconfirming evidence. Keep the exercise descriptive.
 
 ## CLI
 
@@ -95,9 +95,9 @@ Present:
 
 1. Identified bias and academic basis.
 2. Observable evidence from Longbridge data (specific numbers).
-3. Tradeable implication (signal direction, horizon, conviction).
+3. Observation window, comparison group and limitations.
 4. Risks: when the bias does not persist (e.g. mean-reversion fails in trending markets).
-5. Disclaimer: behavioral signals are probabilistic, not deterministic.
+5. State that the observations do not support individual trading decisions.
 
 ## Error handling
 

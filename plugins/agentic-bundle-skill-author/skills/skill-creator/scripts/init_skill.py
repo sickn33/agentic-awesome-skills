@@ -23,7 +23,13 @@ def safe_user_path(path_value, base_dir="."):
     if base_dir != ".":
         raise ValueError("Custom base directories are not supported for CLI paths")
     base_path = Path.cwd().resolve()
-    resolved_path = Path(path_value).expanduser().resolve()
+    supplied = Path(path_value).expanduser().absolute()
+    for part in (supplied, *supplied.parents):
+        if part == base_path:
+            break
+        if part.is_symlink() or getattr(part, "is_junction", lambda: False)():
+            raise ValueError(f"Refusing a linked path: {path_value}")
+    resolved_path = supplied.resolve()
     try:
         resolved_path.relative_to(base_path)
     except ValueError as exc:
@@ -32,7 +38,7 @@ def safe_user_path(path_value, base_dir="."):
 
 
 SKILL_TEMPLATE = """---
-name: {skill_name}
+name: "{skill_name}"
 description: "TODO: Explain what this skill does and when to use it."
 ---
 
@@ -232,8 +238,6 @@ def init_skill(skill_name, path):
     # separators, dot segments, and traversal from becoming filesystem names.
     skill_name = validate_skill_name(skill_name)
     parent_dir = safe_user_path(path).resolve()
-    if parent_dir.is_symlink():
-        raise ValueError("skill parent must not be a symbolic link")
     skill_dir = parent_dir / skill_name
 
     # Check if directory already exists

@@ -24,21 +24,21 @@ Platform-specific workflow recipes for HubSpot, Salesforce, scheduling tools, an
 ### 2. MQL SLA Escalation
 
 **Name:** MQL SLA Breach Alert
-**Trigger:** Contact property "Lifecycle Stage" equals "MQL" AND "Days since last contacted" is greater than 0.5 (12 hours)
+**Trigger:** The MQL response deadline passes without a qualifying human attempt, including records that have never been contacted.
 **Actions:**
 1. Send internal email to contact owner: "SLA warning: [Contact Name] has not been contacted"
 2. If still no activity after 24 hours → send alert to sales manager
 3. If still no activity after 48 hours → reassign contact owner via rotation
 4. Create task for new owner: "Urgent: Contact [Contact Name] — reassigned due to SLA breach"
-**Outcome:** No MQL goes unworked for more than 48 hours
-**Notes:** Exclude contacts where last activity type is "Call" or "Meeting" (already engaged)
+**Outcome:** Overdue leads stay visible through reassignment until a human attempt.
+**Notes:** Count only a verified human attempt for this request. Earlier calls and automated events do not satisfy the deadline.
 
 ---
 
 ### 3. Lead Scoring Update and MQL Promotion
 
 **Name:** Auto-MQL on Score Threshold
-**Trigger:** Contact property "HubSpot Score" is greater than or equal to 65
+**Trigger:** Eligible lead clears the calibrated fit and engagement floors and the combined threshold (e.g. 65).
 **Actions:**
 1. Set lifecycle stage to "Marketing Qualified Lead"
 2. Set "MQL Date" to current date
@@ -56,7 +56,7 @@ Platform-specific workflow recipes for HubSpot, Salesforce, scheduling tools, an
 **Actions:**
 1. Send internal email to contact owner with meeting details
 2. Update contact property "Last Meeting Booked" to current date
-3. If lifecycle stage is "Lead" → update to "MQL"
+3. For leads, recheck fit, engagement and eligibility before MQL promotion.
 4. Create task: "Prepare for meeting with [Contact Name]" — due 1 hour before meeting
 5. Send Slack notification to #meetings channel
 **Outcome:** AEs are prepared for every meeting with full context
@@ -98,13 +98,13 @@ Platform-specific workflow recipes for HubSpot, Salesforce, scheduling tools, an
 ### 7. Recycled Lead Nurture Re-Entry
 
 **Name:** MQL Recycling to Nurture
-**Trigger:** Contact property "Sales Rejection Reason" is known (any value)
+**Trigger:** A new rejection event arrives for a lead, with a reason eligible for recycling.
 **Actions:**
 1. Update lifecycle stage to "Recycled"
 2. Reset engagement score to baseline (keep fit score)
-3. Enroll in "Recycled Lead Nurture" sequence (lower frequency)
+3. Check rejection reason and suppression. Only approved, eligible contacts may enter a new sequence.
 4. Set "Recycle Date" to current date
-5. Set re-enrollment trigger: if HubSpot Score exceeds threshold again, re-trigger MQL workflow
+5. Recheck both qualification criteria and suppression before any new enrollment.
 **Outcome:** Rejected leads get a second chance without clogging the pipeline
 **Notes:** Track recycled-to-MQL conversion rate as a separate metric
 
@@ -133,7 +133,7 @@ Platform-specific workflow recipes for HubSpot, Salesforce, scheduling tools, an
 **Flow steps:**
 1. Get Records: Query "Rep Assignment" custom object for next available rep
 2. Update Records: Set Lead Owner to assigned rep
-3. Create Records: Create Task — "Contact MQL: {Lead.Name}" with due date = NOW + 4 hours
+3. Create Records: Create Task — "Contact MQL: {Lead.Name}" with a custom deadline timestamp computed from the agreed business calendar
 4. Action: Send email alert to new lead owner
 5. Update Records: Update "Rep Assignment" last-assigned timestamp
 **Notes:** Use a custom "Rep Assignment" object to manage round-robin state
@@ -143,7 +143,7 @@ Platform-specific workflow recipes for HubSpot, Salesforce, scheduling tools, an
 **Type:** Scheduled-Triggered Flow
 **Schedule:** Every 4 hours during business hours
 **Flow steps:**
-1. Get Records: Leads where Status = "MQL" AND LastActivityDate < TODAY - 1
+1. Get Records: MQLs past the response timestamp without a qualifying human attempt, including never-contacted leads
 2. Decision: Is lead older than 48 hours with no activity?
    - YES → Reassign to next rep, create urgent task, alert manager
    - NO → Send reminder email to current owner
@@ -193,7 +193,7 @@ Platform-specific workflow recipes for HubSpot, Salesforce, scheduling tools, an
 2. Match invitee email to CRM contact
 3. If contact exists → assign meeting to contact owner (override round-robin if owned)
 4. If new contact → create lead, assign via routing rules, log meeting
-5. Set lifecycle stage to MQL (meeting = high intent)
+5. Record booking intent. Promote only eligible leads that also meet the fit requirement.
 
 ### SavvyCal Setup
 
@@ -223,13 +223,13 @@ Booking form submitted
 
 ### No-Show Workflow
 
-**Trigger:** Meeting time passes + no meeting notes logged within 30 minutes
+**Trigger:** Scheduled meeting ends without confirmed attendance
 **Actions:**
-1. Wait 30 minutes after scheduled meeting time
+1. Wait 30 minutes after the scheduled end and exclude cancellations and reschedules.
 2. Check: Was a call or meeting logged?
    - YES → No action
-   - NO → Send "Sorry we missed you" email to prospect
-3. Create task: "Reschedule with [Contact Name]" — due next business day
+   - NO → Check attendance with the host and queue uncertain records for review. Never infer absence from missing notes alone.
+3. Only for confirmed absences, check outreach eligibility and queue an authorized rescheduling task.
 4. If second no-show → flag contact and alert manager
 
 ---
@@ -241,8 +241,8 @@ Booking form submitted
 **Trigger:** New form submission (Typeform, HubSpot, Webflow)
 **Actions:**
 1. Create/update contact in CRM
-2. Enrich with Clearbit (if available)
-3. Post to Slack #new-leads with enriched data
+2. Enrich only approved fields with a permitted provider.
+3. Notify the assigned owner with a restricted CRM link. Keep personal details in the CRM.
 4. Create task in project management tool (Asana, Linear)
 
 ### 2. Meeting Booked → CRM + Prep Email
@@ -250,8 +250,8 @@ Booking form submitted
 **Trigger:** New Calendly/SavvyCal booking
 **Actions:**
 1. Find or create CRM contact
-2. Update lifecycle stage to MQL
-3. Send prep email to assigned rep (include CRM link, LinkedIn profile, recent activity)
+2. Check eligibility, fit and engagement before promoting a lead. Preserve later stages.
+3. Share only the restricted CRM link with the assigned rep.
 4. Create pre-meeting task
 
 ### 3. Deal Closed → Onboarding Stack
@@ -266,11 +266,11 @@ Booking form submitted
 
 ### 4. Lead Scoring → Cross-Tool Sync
 
-**Trigger:** CRM lead score crosses MQL threshold
+**Trigger:** Eligible lead clears the agreed fit and engagement criteria and crosses the MQL threshold
 **Actions:**
 1. Update marketing automation platform status
-2. Add to retargeting audience (Facebook, Google Ads)
-3. Trigger SDR outreach sequence
+2. Skip advertising exports unless the audience, destination and permissions are explicitly approved.
+3. Recheck suppression immediately before each authorized contact attempt.
 4. Log event in analytics (Mixpanel, Amplitude)
 
 ### 5. SLA Breach → Multi-Channel Alert

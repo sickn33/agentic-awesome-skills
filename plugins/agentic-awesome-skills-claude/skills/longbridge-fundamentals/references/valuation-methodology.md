@@ -15,8 +15,8 @@ A structured framework for selecting and applying valuation methods to listed co
 | Scenario                                | Preferred method | Why                                     |
 | --------------------------------------- | ---------------- | --------------------------------------- |
 | Stable earnings, mature company         | PE-Band / PB     | Simple; market-anchored                 |
-| Asset-heavy (banks, insurance)          | PB-ROE           | Book value reflects true asset base     |
-| Capital-intensive (telecom, utilities)  | EV/EBITDA        | Strips out D&A and leverage differences |
+| Asset-heavy (banks, insurance)          | PB-ROE           | Check asset quality and provisions     |
+| Capital-intensive (telecom, utilities)  | EV/EBITDA        | Assess capex and leases separately |
 | High-growth, pre-profit (biotech, SaaS) | PS / DCF         | No earnings yet; revenue is the anchor  |
 | Conglomerate / multi-segment            | SOTP             | Each segment deserves its own multiple  |
 | Dividend-paying mature company          | DDM              | Intrinsic value from future dividends   |
@@ -28,15 +28,15 @@ A structured framework for selecting and applying valuation methods to listed co
 
 **PE-Band**: Plot trailing/forward PE against 1–3 year historical mean ± 1SD. An illustrative low-relative-multiple flag when PE < mean - 1SD, not a buy signal, stretched when > mean + 1SD. Use `longbridge valuation <SYMBOL> --format json` for historical percentile.
 
-**PB-ROE**: High ROE justifies high PB. Plot PB vs ROE scatter across peers. Companies above the regression line are expensive; below are cheap. Fetch ROE from `longbridge financial-report <SYMBOL> --kind IS --format json`.
+**PB-ROE** — Compare PB with return on equity across similar peers. Use net income attributable to common holders and average common equity for the same period. Exclude nonpositive denominators. A regression residual alone cannot establish mispricing.
 
-**EV/EBITDA**: Enterprise-value based; less directly affected by financing than equity multiples, but sensitive to debt, leases and enterprise-value adjustments. Use for cross-border comparisons. EV = market cap + net debt; EBITDA from IS + D&A line.
+**EV/EBITDA**: Enterprise-value based; less directly affected by financing than equity multiples, but sensitive to debt, leases and enterprise-value adjustments. Use for cross-border comparisons. Reconcile equity value, debt, preferred claims, minority interests and excess cash. Cross-check EBITDA against operating profit plus applicable depreciation and amortization, avoiding double counting.
 
 **PS**: Revenue multiple. Useful when earnings are negative. Compress to gross-profit multiple (EV/GP) for SaaS with different gross margins.
 
 ### Absolute valuation
 
-**DCF**: Project free cash flows → discount at WACC → add terminal value. Full workflow in `longbridge-dcf`.
+**DCF**: Discount projected FCFF and terminal value at WACC. Reconcile enterprise and equity value as in [dcf.md](dcf.md).
 
 **DDM**: `P = D₁ / (r - g)` with r > g and compatible currency/nominal assumptions. Best for high-dividend stocks (utilities, HK REITs). Inputs: next dividend (D₁), cost of equity (r), long-run dividend growth (g).
 

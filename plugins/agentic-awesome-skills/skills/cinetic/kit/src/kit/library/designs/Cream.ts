@@ -11,7 +11,7 @@ import type { Design } from './_shared';
 export const Cream: Design = {
   name: 'Cream',
   look: 'warm cream assistant',
-  palette: { ground: '#F4F1EA', surface: '#FFFFFF', ink: '#1A1917', muted: '#8C877E', accent: '#A8432A', accentInk: '#FFFFFF', line: '#E6E1D8' },
+  palette: { ground: '#F4F1EA', surface: '#FFFFFF', ink: '#1A1917', muted: '#746E64', accent: '#A8432A', accentInk: '#FFFFFF', line: '#E6E1D8' },
   accents: ['#14121B'],
   grounds: ['cream #F4F1EA with two hairline circles (OrbitLines)', 'white #FFFFFF for the chat view'],
   groundPiece: 'OrbitLines',

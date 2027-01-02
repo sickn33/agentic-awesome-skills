@@ -35,7 +35,7 @@ longbridge topic search "NVDA earnings" --format json  # search community topics
 
 1. Resolve symbol; if mapping fails, ask back (this is common with small-caps).
 2. Pick depth (table above) and call CLI commands concurrently (see CLI section). If `longbridge` is not installed, fall back to MCP.
-3.
+3. Check publication dates, source links, amendments and duplicate coverage before counting distinct events. Verify material claims with the primary source.
 
 4. **Classify the news array** into 6 buckets (mandatory — never dump raw titles):
 
@@ -69,12 +69,16 @@ longbridge topic search "NVDA earnings" --format json  # search community topics
 📈 Analyst opinions (N)
 - [date] {rating} by {bank}; target {currency} Y (was Z)
 
+💰 Financial actions (N)
+- [date] ...
+Other (N)
+- [date] ...
 📃 Filings
 - [date] 8-K / interim / earnings preview / ...
 
 💬 Community discussion (when topic was queried)
 - N hot topics: {title} — {comment count}
-- Sentiment skew: positive / neutral / negative — coarse %
+- Sample only: give the window, denominator, method and uncertainty or omit the sentiment estimate
 
 [Key facts] (≤ 100 chars, neutral)
 - ...
@@ -86,7 +90,7 @@ longbridge topic search "NVDA earnings" --format json  # search community topics
 
 ## WebSearch fallback (optional)
 
-Use **only** when:
+Use this fallback for additional news coverage in the cases below. Independently check primary sources for material claims in all cases.
 
 - MCP `news` returns empty, **or**
 - the latest item is > 7 days old, **or**
@@ -99,7 +103,7 @@ When you do, prepend: _"Below is from a web search — not Longbridge data."_ / 
 - **Must** classify into the 6 buckets — never dump raw titles.
 - **Must** include the key-takeaway summary (≤ 100 chars, fact-only).
 - **Must** end with the not-investment-advice disclaimer.
-- 给有证据的方向性判断，例如 _"市场普遍将此解读为正面 / 负面"_；避免只贴 "利好 / 利空" 标签而不附事实。
+- 仅描述样本中有证据支持的观点，不把社区帖子的倾向推断为整个市场的共识。
 - **Do not** quote individual community comments verbatim (cherry-pick risk); report sentiment as a coarse skew.
 - **Do not** invent news. If MCP is sparse, say so and offer WebSearch.
 

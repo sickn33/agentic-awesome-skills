@@ -46,7 +46,7 @@ export const ScaleJump: React.FC<{
   const { width, height } = useVideoConfig();
   const style = { fontFamily: font, fontWeight: weight, fontSize: size, letterSpacing: '-0.03em', lineHeight: 1.2 } as const;
   const L = useTextLayout(text, style);
-  if (!L.ready || frame < at) return null;
+  if (!L.ready || !text.trim() || frame < at) return null;
   const cx = x ?? width / 2;
   const cy = y ?? height / 2;
   const words = text.split(/\s+/).filter(Boolean);

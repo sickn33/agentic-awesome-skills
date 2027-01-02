@@ -2,7 +2,7 @@
 
 Search by property signature, not by guessing the element. You rarely know the markup, but you always know which CSS properties could produce what you see.
 
-## Three things that cost you the answer
+## What costs you the answer
 
 **Pseudo-elements carry the effect more often than elements do.** A gradient, a noise overlay, a hairline border or a glow commonly lives on `::before` or `::after`. `getComputedStyle(el)` alone never sees them, so pass the pseudo as the second argument and read the element and both pseudos.
 
@@ -23,16 +23,15 @@ Search by property signature, not by guessing the element. You rarely know the m
       const found = {};
       for (const p of PROPS) {
         const v = p === 'maskImage' ? (s.maskImage || s.webkitMaskImage) : s[p];
-        if (!dead(v)) found[p] = String(v).slice(0, 200);
+        if (!dead(v)) found[p] = /url\s*\(/i.test(v) ? "(image reference)" : String(v).slice(0, 200);
       }
       if (!Object.keys(found).length) continue;
-      if (Object.keys(found).length === 1 && found.opacity) continue; // opacity alone is not an effect
+      if (pseudo && (s.content === "none" || s.content === "normal")) continue;
       const r = el.getBoundingClientRect();
-      const host = getComputedStyle(el);
       hits.push({
         tag: el.tagName.toLowerCase(), pseudo: pseudo ?? 'element',
         cls: (el.getAttribute('class') ?? '').slice(0, 90),
-        position: host.position, z: host.zIndex,
+        position: s.position, z: s.zIndex,
         box: `${Math.round(r.width)}x${Math.round(r.height)} @ x${Math.round(r.left)} y${Math.round(r.top)}`,
         found,
       });
@@ -44,32 +43,31 @@ Search by property signature, not by guessing the element. You rarely know the m
 
 Read the result for the stack, not for one row:
 
-- **Compare `box` against `viewport`.** An element wider than the viewport, or with a negative offset, is oversized on purpose so its edges never show.
-- **Rows come back in DOM order.** Within one stacking context a later row roughly paints over an earlier one, and a positioned row with a higher `z` paints over both. Confirm the order at a pixel with **Narrowing to a region**.
+- **Compare `box` against `viewport`.** This is the host box, even for pseudo-elements. Oversizing may hide an edge, but the author’s intent is inferred.
+- **Rows come back in DOM order.** Within one stacking context a later row roughly paints over an earlier one. A positioned row with a higher `z` paints over both. Confirm the order at a pixel with **Narrowing to a region**.
 - **`backdropFilter` on any row.** That layer frosts something beneath it, so the layer beneath is part of the answer.
 - **`mixBlendMode` on any row.** The layer's color depends on what it covers, so you cannot explain it without naming what is underneath.
 
 ## When CSS is not the answer
 
-Where the layer search comes back empty for the region you care about, the effect is not CSS. Run this after the page has drawn:
+A limited scan can miss CSS effects. If authorized, check for overlapping media after the page has drawn:
 
 ```js
 () => ({
-  libraries: performance.getEntriesByType('resource').map(r => r.name).filter(n => /three|ogl|pixi|regl|babylon/i.test(n)),
+  possibleLibrary: performance.getEntriesByType('resource').some(r => /three|ogl|pixi|regl|babylon/i.test(r.name)),
   three: !!window.THREE,
   media: [...document.querySelectorAll('canvas, svg, video, img')].map(el => {
     const r = el.getBoundingClientRect();
     return {
       tag: el.tagName.toLowerCase(),
       box: `${Math.round(r.width)}x${Math.round(r.height)} @ y${Math.round(r.top)}`,
-      ctx: el.tagName === 'CANVAS' ? (el.getContext('2d') ? '2d-or-unused' : 'webgl-or-other') : null,
-      src: (el.currentSrc || el.getAttribute('src') || '').slice(0, 90),
+      hasSource: Boolean(el.currentSrc || el.getAttribute('src')),
     };
   }),
 })
 ```
 
-A canvas returns `null` for a context type other than the one it already holds, so `webgl-or-other` means a WebGL context is likely. Probing an unused canvas creates a 2D context on it, which is why this runs only after the page has drawn. A WebGL canvas plus a matching library is a shader. Say so and describe roughly what it looks like, rather than describing CSS that is not there. An `svg` may carry `<filter>` primitives worth reading directly.
+Avoid calling `getContext()` on a page canvas. This could initialize it and change later rendering. A loaded library and a canvas do not prove the rendering method or shader. Inspect only available visual evidence and authorized source.
 
 ## Narrowing to a region
 
@@ -82,7 +80,7 @@ Where the page is large, sample what paints at one point instead of walking ever
     const s = getComputedStyle(el);
     return {
       tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') ?? '').slice(0, 70),
-      bg: s.backgroundImage.slice(0, 80), filter: s.filter, backdrop: s.backdropFilter, blend: s.mixBlendMode,
+      bg: s.backgroundImage !== "none", filter: s.filter, backdrop: s.backdropFilter, blend: s.mixBlendMode,
     };
   });
 }
@@ -108,4 +106,4 @@ Where the page is large, sample what paints at one point instead of walking ever
 
 `getAnimations()` catches CSS animations, transitions and Web Animations API playback in one call, which a stylesheet walk misses. Read `easing` on the keyframes as well as on the timing. A CSS animation carries its timing function on each keyframe, and its effect-level `easing` reads `linear`. `delay` across sibling targets is where a stagger shows.
 
-It returns nothing on a page at rest, because a one-shot reveal has either finished or never started. Reload and run it at once, or scroll the target into view for a reveal on scroll. A headless page may not produce frames until something captures it, so where it stays empty, take a screenshot and run it again.
+An empty result describes only that sample. Timers, canvas drawing, off-screen elements and completed or pending effects may be absent. Reload and run it at once, or scroll the target into view for a reveal on scroll. A headless page may not produce frames until something captures it, so where it stays empty, take a screenshot and run it again.

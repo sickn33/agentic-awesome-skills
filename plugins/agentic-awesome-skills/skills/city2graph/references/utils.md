@@ -49,11 +49,14 @@ crs = 27700
 roads = gpd.read_file("roads.gpkg").to_crs(crs).explode(ignore_index=True)
 
 walk_nodes, walk_edges = c2g.segments_to_graph(roads, directed=False)
-walk_nodes, walk_edges = c2g.remove_isolated_components((walk_nodes, walk_edges))
+# Keep disconnected components for local access estimates.
 walk_edges["walk_sec"] = walk_edges.length / 1.25  # 4.5 km/h
 
 drive_nodes, drive_edges = c2g.segments_to_graph(roads, directed=True, oneway_col="oneway")
-drive_edges["drive_sec"] = drive_edges.length / (drive_edges["speed_kph"].fillna(30) / 3.6)
+speed = drive_edges["speed_kph"].fillna(30)
+if not speed.between(0, float("inf"), inclusive="neither").all():
+    raise ValueError("Check speed units and nonpositive values")
+drive_edges["drive_sec"] = drive_edges.length / (speed / 3.6)
 drive_nodes, drive_edges = c2g.remove_isolated_components(
     (drive_nodes, drive_edges), directed=True, connectivity="strong"
 )
@@ -74,12 +77,13 @@ costs = c2g.network_costs(
     restaurants,
     graph=(walk_nodes, walk_edges),
     directed=False,
-    k=3,
+    k=None,  # small example, rank by total distance below
     connect_to="edge",  # join the closest point on a street, not the closest junction
     include_connection_distance=True,
 )  # one row per pair: origin, destination, cost, connection_distance
 
 costs["total_m"] = costs["cost"] + costs["connection_distance"]
+costs = costs.sort_values("total_m").groupby("origin").head(3)
 homes["mean_distance_m"] = costs.groupby("origin")["total_m"].mean()
 homes["restaurants_found"] = costs.groupby("origin").size().reindex(homes.index, fill_value=0)
 homes.to_file("homes_scored.gpkg")
@@ -88,7 +92,7 @@ print(homes["mean_distance_m"].describe(), homes["mean_distance_m"].isna().sum()
 
 - `origin` and `destination` hold the index values of the two tables, so results join back by index.
 - Unreachable pairs and pairs beyond `threshold` are **absent**. Use `reindex` to find homes without a result, and report them separately from near homes.
-- `cost` covers movement on the network. The straight distances from both places to the street are added up in `connection_distance`, and `k` ranks by `cost` alone. When places lie far from streets, ask for a larger `k`, add both parts, and keep the closest.
+- `cost` covers movement on the network. The straight distances from both places to the street are added up in `connection_distance`, and `k` ranks by `cost` alone. For exact nearest totals include all reachable destinations before ranking. Batch origins to bound memory and report origins with fewer than three matches. A fixed preliminary k can miss the nearest total.
 - Without `weight`, cost is length. With `weight="walk_sec"` it is seconds, and the connection distance must be divided by the speed before adding it.
 - Facilities in the same building or entered twice count separately. Remove duplicates when variety matters.
 
@@ -99,7 +103,7 @@ zones = gpd.read_file("zones.gpkg").to_crs(crs).set_index("zone_id")
 in_zone = homes.set_geometry(homes.representative_point()).sjoin(zones, predicate="within")
 zones["mean_distance_m"] = in_zone.groupby("zone_id")["mean_distance_m"].mean()
 zones["homes"] = in_zone.groupby("zone_id").size()
-zones["underserved"] = zones["mean_distance_m"] > 400  # state why this limit was chosen
+zones["underserved"] = zones["mean_distance_m"].astype("Float64") > 400  # state why this limit was chosen
 ```
 
 If no zones exist, use street blocks. Leave out footpaths and service lanes, which cut blocks into slivers:
@@ -122,7 +126,7 @@ blocks["homes"] = nearest.groupby("index_right").size()
 matrix = c2g.network_cost_matrix(
     home_points, facilities, graph=(walk_nodes, walk_edges), weight="walk_sec", threshold=300
 )  # sparse, homes in rows and facilities in columns, both in input order
-reachable = matrix.getnnz(axis=1)  # facilities within 5 minutes of each home
+reachable = matrix.getnnz(axis=1)  # within 5 minutes on the network, excluding access links
 ```
 
 A stored zero is a real cost of zero, and a missing entry means unreachable. Converting to a dense array turns both into zero.
@@ -333,7 +337,7 @@ Dual nodes are points at segment midpoints. Join results back to the street line
 
 ## Maps
 
-`matplotlib` is needed for static maps and `folium mapclassify` for `.explore()`. Install them separately.
+`matplotlib` is needed for static maps and `folium mapclassify` for `.explore()`. Use approved dependencies only. Online tiles can disclose the map extent.
 
 ```python
 import matplotlib.pyplot as plt
@@ -342,7 +346,7 @@ fig, ax = plt.subplots(figsize=(8, 8))
 walk_edges.plot(ax=ax, color="0.8", linewidth=0.6)
 homes.plot(ax=ax, column="mean_distance_m", legend=True, cmap="viridis_r")
 restaurants.plot(ax=ax, color="black", markersize=12)
-ax.set_title("Mean walking distance to the 3 nearest restaurants (m)")
+ax.set_title("Mean estimated walk to up to 3 nearest reachable restaurants (m)")
 ax.set_axis_off()
 fig.savefig("access_map.png", dpi=200, bbox_inches="tight")
 ```
@@ -357,6 +361,6 @@ ax.figure.savefig("street_graph.png", dpi=200)
 ## Checks before reporting
 
 1. The connected share of street length is high, and the number of origins without a result is stated.
-2. Network distance is at least as long as the straight line. Places where the ratio is far above their surroundings often reveal missing connections or wrong one-way streets.
+2. Compare travel length including access links with straight-line distance between the same endpoints. Places where the ratio is far above their surroundings often reveal missing connections or wrong one-way streets.
 3. The speeds, limits, and filled values are stated.
 4. Places near the edge of the data are checked with a wider extract or marked as uncertain.

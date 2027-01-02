@@ -7,14 +7,14 @@ Frameworks illustrate structure. All named-customer relationships, results and s
 **Structure:** Identify pain → Amplify consequences → Present solution + soft CTA.
 **Best for:** Problem-aware but not solution-aware prospects. The workhorse framework.
 
-> Most VP Sales at companies your size spend 5+ hours/week on manual CRM reporting. That's 250+ hours/year not spent coaching reps — and often means inaccurate forecasts reaching leadership. We built a tool that auto-generates CRM reports in real time. Teams like Datadog reduced reporting time by 80%. Would it make sense to see how?
+> Most VP Sales at companies your size spend 5+ hours/week on manual CRM reporting. That's 250+ hours/year not spent coaching reps — and often means inaccurate forecasts reaching leadership. We built a tool that auto-generates CRM reports in real time. [Approved customer] reduced reporting time by 80%. Would it make sense to see how?
 
 ## BAB — Before, After, Bridge
 
 **Structure:** Current painful situation → Ideal future → Your product as the bridge.
 **Best for:** Transformation-driven offers with clear before/after. Emotional decision-makers.
 
-> Right now, your team is likely spending hours manually sourcing leads — feast or famine each quarter. Imagine qualified leads arriving daily on autopilot, reps spending 100% of their time selling. That's what our platform does. Companies like HubSpot saw a 40% pipeline increase within 90 days. Can I show you how?
+> Right now, your team is likely spending hours manually sourcing leads — feast or famine each quarter. Imagine qualified leads arriving daily on autopilot, reps spending 100% of their time selling. That's what our platform does. [Approved customer] saw a 40% pipeline increase within 90 days. Can I show you how?
 
 ## QVC — Question, Value, CTA
 
@@ -28,7 +28,7 @@ Frameworks illustrate structure. All named-customer relationships, results and s
 **Structure:** Hook/stat → Address specific challenge → Social proof/outcome → Clear CTA.
 **Best for:** Data-driven prospects, high-ticket pitches with strong stats.
 
-> Companies in pharma lose 30% of leads due to manual outreach. Given {{Company}}'s growth this quarter, pipeline velocity is likely top of mind. Customers like Pfizer use our platform to automate lead qualification — cutting time-to-contact by 60%. Worth a 15-minute call?
+> Companies in pharma lose 30% of leads due to manual outreach. Given {{Company}}'s growth this quarter, pipeline velocity is likely top of mind. [Approved customer] uses our platform to automate lead qualification — cutting time-to-contact by 60%. Worth a 15-minute call?
 
 ## PPP — Praise, Picture, Push
 
@@ -77,7 +77,7 @@ Frameworks illustrate structure. All named-customer relationships, results and s
 **Structure:** Trigger/Pain → Solution hint → Binary CTA. 1–3 sentences, no intro.
 **Best for:** High-velocity SDR teams. Mobile-optimized. Deliberately polarizing.
 
-Spend max 1 minute on personalization. Use industry/persona-level signals. For top-tier prospects, quote their own words from interviews — they almost always respond.
+Spend max 1 minute on personalization. Use industry/persona-level signals. For top-tier prospects, quote their own words from interviews — only quote accurately and with context.
 
 ## Vanilla Ice Cream (Lavender)
 

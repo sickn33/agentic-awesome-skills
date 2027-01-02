@@ -4,7 +4,8 @@
 // and a mark placeholder over the look's ground, arriving in turn). A preset is a piece: `export const Quiet: Design =
 // { ... }` in designs/Quiet.ts with its catalogue entry; the parts have no catalogue entry.
 import React from 'react';
-import { AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { localMedia } from '../../media';
+import { AbsoluteFill, Img, useCurrentFrame, useVideoConfig } from 'remotion';
 import { fonts } from '../../fonts';
 import { at as prog, ease, mix } from '../../motion';
 import { luminance, softShadow } from '../../world';
@@ -115,7 +116,7 @@ export const DesignFrame: React.FC<{
   plate?: string;
   /** The smallest card text in px at 1080 (30: a card one can read in the frame; the look's own scale when larger). */
   minText?: number;
-}> = ({ design: d, plate, statement, ground, picture = 'img/waves-009.jpg', at = 0, align = 'left', heading = 'Weekly review', body = 'Three drafts are ready for you', action = 'Open drafts', mark, minText = 30 }) => {
+}> = ({ design: d, plate, statement, ground, picture = 'reels/waves.svg', at = 0, align = 'left', heading = 'Weekly review', body = 'Three drafts are ready for you', action = 'Open drafts', mark, minText = 30 }) => {
   const f = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const u = Math.min(W, H) / 1080;
@@ -197,7 +198,7 @@ export const DesignFrame: React.FC<{
           outline: dark ? `1px solid ${p.line}` : undefined,
         }}
       >
-        <Img src={staticFile(picture)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${mix(s3, 1.12, 1.02)})`, filter: d.picture?.grade }} />
+        <Img src={localMedia(picture)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${mix(s3, 1.12, 1.02)})`, filter: d.picture?.grade }} />
       </div>
       <div style={{ position: 'absolute', right: m, bottom: 0.07 * H, opacity: s4, transform: `translateY(${mix(s4, 16 * u, 0)}px)`, background: plate, padding: plate ? `${10 * u}px ${18 * u}px` : undefined, borderRadius: plate ? d.radii.card * u : undefined }}>
         <MarkPlaceholder d={d} size={46 * u} name={mark} />

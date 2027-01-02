@@ -37,8 +37,10 @@ func _camera_target(dt: float) -> Vector2:
     # Only move the focus by the overflow beyond the deadzone (per axis).
     _focus.x += clampf(absf(to.x) - dz.x, 0, INF) * signf(to.x)
     _focus.y += clampf(absf(to.y) - dz.y, 0, INF) * signf(to.y)
-    var lead := target.velocity.normalized() * look_ahead_dist    # aim ahead of travel
-    return _focus + lead
+    # Aim ahead of travel, eased: unsmoothed, the lead jumps 2 * look_ahead_dist on a turn.
+    var goal := target.velocity.normalized() * look_ahead_dist
+    _lead = _lead.lerp(goal, 1.0 - exp(-lead_rate * dt))          # lead_rate ~ 8..15
+    return _focus + _lead
 ```
 
 ### 4. 3D third-person orbit with collision push-in
@@ -67,7 +69,7 @@ func _process(_dt):
 # Expose an additive offset the game-feel trauma model writes to; follow + shake compose.
 var shake_offset := Vector2.ZERO                 # set each frame by game-feel (trauma^2 * noise)
 func _apply(final_focus: Vector2) -> void:
-    global_position = final_focus + shake_offset  # shake rides ON TOP of smooth follow
+    global_position = _clamp_to_level(final_focus + shake_offset)  # see follow-and-framing.md
 # Unity Cinemachine 3: CinemachineBasicMultiChannelPerlin (AmplitudeGain/FrequencyGain) for
 # continuous noise driven by trauma; for one-off impacts, a CinemachineImpulseSource on the
 # hitter plus a CinemachineImpulseListener on the camera.
@@ -104,7 +106,7 @@ func _apply(final_focus: Vector2) -> void:
 
 ## References
 
-- [`references/follow-and-framing.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/camera-systems/references/follow-and-framing.md): read for the smoothing derivation, a full deadzone plus
+- `references/follow-and-framing.md`: read for the smoothing derivation, a full deadzone plus
   look-ahead plus bounds 2D rig, orbit and first-person details, group framing and
   split-screen, cutscene blends, and the Godot/Cinemachine 3 component mapping table.
 

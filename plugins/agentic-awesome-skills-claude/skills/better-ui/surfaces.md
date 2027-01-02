@@ -34,7 +34,7 @@ outerRadius = innerRadius + padding + borderWidth
   <div className="rounded-lg">          {/* 8px radius = 16 - 8 */}
     ...
   </div>
-</div>
+</div>;
 
 // Bad: same radius on both
 <div className="rounded-xl p-2">
@@ -73,7 +73,7 @@ Start the icon side at `2px` less padding than the text side, then judge by eye.
 
 ### Play button triangles
 
-A triangle's geometric center sits left of its visual center, so shift it toward its point:
+A triangle centered by its bounding box looks pushed toward its flat side, so shift it toward its point:
 
 ```css
 .play-button svg {
@@ -116,8 +116,10 @@ Depth shadows vanish on dark backgrounds, so dark mode keeps one white ring:
 
 ```css
 /* Redefine under the project's dark selector */
---shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
---shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+.dark {
+  --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+}
 ```
 
 ### Usage
@@ -131,8 +133,8 @@ Depth shadows vanish on dark backgrounds, so dark mode keeps one white ring:
   transition-timing-function: ease-out;
 }
 
-.card:hover {
-  box-shadow: var(--shadow-border-hover);
+@media (hover: hover) {
+  .card:hover { box-shadow: var(--shadow-border-hover); }
 }
 ```
 
@@ -145,7 +147,7 @@ The transparent border keeps the box the same size as the border it replaces.
   --image-outline: oklch(0 0 0 / 0.1);
 }
 /* Redefine under the project's dark selector */
---image-outline: oklch(1 0 0 / 0.1);
+.dark { --image-outline: oklch(1 0 0 / 0.1); }
 
 .content-image {
   outline: 1px solid var(--image-outline);
@@ -160,7 +162,5 @@ The transparent border keeps the box the same size as the border it replaces.
   alt={alt}
 />
 ```
-
-Never `outline-slate-*`, `outline-zinc-*`, `outline-neutral-*` or a palette near-black such as `#111827`.
 
 Use `outline` rather than `border` because it never changes the image's size. At `outline-offset: -1px` it sits just inside the edge and follows the corner radius.

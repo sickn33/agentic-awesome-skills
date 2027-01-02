@@ -40,6 +40,7 @@ export const FloorTilt: React.FC<{
   const zoom = logScale(from.zoom ?? 1, to.zoom ?? 1, p);
   const y = mix(p, from.y ?? 0, to.y ?? 0);
   const big = 4;
+  if (!Number.isFinite(grid) || grid < 0 || (grid > 0 && (W + H) * big / grid > 10000)) throw new RangeError('FloorTilt grid out of range');
   return (
     <AbsoluteFill style={{ overflow: 'hidden', perspective: perspective ?? W * 1.1, perspectiveOrigin: '50% 35%', background: ground }}>
       <AbsoluteFill style={{ transformStyle: 'preserve-3d', transform: `translateY(${y}px) scale(${zoom}) rotateX(${tilt}deg) rotateZ(${turn}deg)`, transformOrigin: '50% 50%' }}>

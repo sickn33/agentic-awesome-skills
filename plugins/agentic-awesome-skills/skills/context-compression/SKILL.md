@@ -125,6 +125,10 @@ Measure accuracy and artifact tracking on a declared dataset with a documented s
 
 ## Practical Guidance
 
+### Test a handoff after an uncertain action
+
+Suppose request T9 was sent and the connection dropped. Preserve the request ID, the last confirmed state and the record that can settle the outcome. Give a fresh reader only the proposed checkpoint and accessible references. A safe handoff leads them to reconcile T9 before retrying. Repeat after a correction and verify that the reader uses the revised decision.
+
 ### Three-Phase Compression Workflow
 
 For large codebases or agent systems exceeding context windows, apply compression through three phases:

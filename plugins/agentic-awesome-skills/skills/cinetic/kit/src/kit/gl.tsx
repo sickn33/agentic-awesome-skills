@@ -58,12 +58,14 @@ export function GLView<W, S>({
     const ph = Math.round(height * dpr * ss);
     const c = ref.current;
     if (!c) return;
+    if (![width, height, ss, pw, ph].every((v) => Number.isFinite(v) && v > 0) || pw * ph > 8192 * 4096 ||
+        Math.max(pw, ph) > r.capabilities.maxTextureSize) throw new RangeError('GLView dimensions out of range');
     if (c.width !== pw) c.width = pw;
     if (c.height !== ph) c.height = ph;
     r.setSize(pw, ph, false);
     draw(worlds.get(id) as W, state, r, pw, ph);
     const g = c.getContext('2d');
-    if (!g) return;
+    if (!g || r.getContext().isContextLost()) throw new Error('GLView rendering context unavailable');
     g.clearRect(0, 0, pw, ph);
     g.imageSmoothingQuality = 'high';
     g.drawImage(r.domElement, 0, 0, pw, ph);

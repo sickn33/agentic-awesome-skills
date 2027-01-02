@@ -31,6 +31,8 @@ export const SpiralFan: React.FC<{
   const t = f - at;
   const cx = x ?? W / 2;
   const cy = y ?? H / 2;
+  if (!Number.isInteger(count) || count < 1 || count > 512 || !(card > 0) || !cards.length)
+    throw new RangeError('SpiralFan needs cards and a positive count and size');
   const c = card * Math.min(W, H);
   if (t < 3) {
     const p = ease.out(clamp(t / 3));
@@ -43,7 +45,7 @@ export const SpiralFan: React.FC<{
   }
   const fan = ease.out(clamp((t - 3) / 6));
   const open = ease.out(clamp((t - 8) / 11));
-  const R = (mix(open, 0.07, 0.56) + Math.max(0, t - 19) * 0.003) * Math.min(W, H);
+  const R = (mix(open, 0.07, 0.46) + Math.max(0, t - 19) * 0.003) * Math.min(W, H);
   const spin = (ease.out(clamp((t - 3) / 16)) * 130 + Math.max(0, t - 19) * 0.6) * (Math.PI / 180);
   const turns = mix(open, 0.35, 1.6);
   const items: React.ReactNode[] = [];

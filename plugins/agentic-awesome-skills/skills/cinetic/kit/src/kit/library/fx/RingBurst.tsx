@@ -43,6 +43,7 @@ export const RingBurst: React.FC<{
   if (live) {
     const reach = r + band;
     const n = Math.ceil(reach / pz);
+    if (!Number.isFinite(n) || n < 0 || n > 250 || !(pz > 0)) throw new RangeError('RingBurst pitch or radius out of range');
     for (let j = -n; j <= n; j++) {
       for (let i = -n; i <= n; i++) {
         const dx = i * pz;

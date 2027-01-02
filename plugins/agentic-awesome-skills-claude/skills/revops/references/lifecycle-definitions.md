@@ -48,10 +48,10 @@ Stage names, thresholds and timings are templates, not mandatory platform fields
 
 **Entry criteria:**
 - Meets fit score threshold AND engagement score threshold
-- OR triggers high-intent action (demo request, pricing page + form fill)
+- A demo request can satisfy the engagement requirement. Verify fit separately.
 
 **Exit criteria:**
-- Sales accepts (becomes SQL)
+- Sales accepts for follow-up. Move to SQL after the qualifying conversation.
 - Sales rejects (recycled to nurture with reason code)
 - No response within SLA (escalated to manager)
 
@@ -142,13 +142,15 @@ Stage names, thresholds and timings are templates, not mandatory platform fields
 
 ## MQL Criteria Templates by Business Type
 
+Normalize each dimension to 100 by dividing by its maximum possible points and multiplying by 100. Count each listed signal once and use one size band. The fit and engagement maxima are 55 and 105 for PLG, 80 and 70 for enterprise, and 50 and 85 for mid-market. Apply the weights to the normalized values. Require both dimensions to clear separately calibrated positive minimums before comparing the sum with the MQL threshold.
+
 ### PLG (Product-Led Growth)
 
 **Fit score (40% weight):**
 
 | Attribute | Points |
 |-----------|--------|
-| Company size 10-500 | +15 |
+| Company size 10-499 | +15 |
 | Company size 500-5000 | +20 |
 | Target industry | +10 |
 | Decision-maker role | +15 |
@@ -267,7 +269,7 @@ Stage names, thresholds and timings are templates, not mandatory platform fields
 
 1. Sales rejects MQL with reason code
 2. CRM updates lifecycle stage to "Recycled"
-3. Lead enters recycling nurture sequence (different from original nurture)
+3. Check eligibility, consent and reason code. Only eligible, recyclable leads may enter a new nurture sequence.
 4. Engagement score resets to baseline (keep fit score)
 5. If lead re-engages and crosses MQL threshold, re-route to sales with "Recycled MQL" flag
 6. Track recycled MQL conversion rate separately
@@ -277,4 +279,4 @@ Stage names, thresholds and timings are templates, not mandatory platform fields
 - **Frequency:** Bi-weekly or monthly (lower frequency than initial nurture)
 - **Content:** Industry insights, case studies, product updates
 - **Duration:** 6 months, then archive if no engagement
-- **Re-MQL trigger:** High-intent action (demo request, pricing page revisit)
+- **Re-MQL trigger:** Recheck fit, intent and eligibility at the time of re-engagement

@@ -105,6 +105,13 @@ public static class ProfileBuild
   pinned an older level.
 - **Build ignores scenes you added to the global list** — the Build Profile you build has its
   own Scene List. Edit that list; a profile without a Scene List uses the global one.
+- **A Windows build from Unity 6.7 says `VCRUNTIME140.dll was not found` on players' PCs** —
+  6.7 links the Visual C++ runtime dynamically and copies `vcruntime140.dll`,
+  `vcruntime140_1.dll` and `msvcp140.dll` next to `UnityPlayer.dll`. An installer, patcher or
+  upload script that ships only part of the folder drops them. Ship the whole folder; turn off
+  Player → Publishing Settings → Copy Visual C++ runtime libraries
+  (`PlayerSettings.Windows.copyVCRuntime`) only when the installer or Steam installs the
+  runtime. Developer machines usually have it, so test on a clean PC.
 - **Shipping a Development build** — `BuildOptions.Development` enables the profiler/debugging
   and is slower; use `BuildOptions.None` for release.
 
@@ -112,7 +119,7 @@ public static class ProfileBuild
 
 - For a complete **multi-platform CI build script** (`-buildTarget` per platform, version
   stamping, argument parsing, exit codes), building a Build Profile from the command line, and
-  an Addressables content-build call, read [`references/ci-build-script.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-build-pipeline/references/ci-build-script.md).
+  an Addressables content-build call, read [`references/ci-build-script.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-build-pipeline/references/ci-build-script.md).
 - Primary docs: `ScriptReference/BuildPipeline.BuildPlayer`, `ScriptReference/BuildPlayerWithProfileOptions`,
   the Manual pages "Editor command line arguments" and "Manage scenes in a build", and Unity
   Manual build sections (player settings, managed code stripping). For the forward-looking

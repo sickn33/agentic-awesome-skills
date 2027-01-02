@@ -64,7 +64,7 @@ Set `perspective: 1400px` on the scene and `transform-style: preserve-3d` on wha
 
 `render.mjs --blur 4` averages four moments inside each frame, as a camera shutter does. Fast moves become smooth instead of stepping. It multiplies render time, so leave it off for drafts.
 
-Blur averages several moments, so a number that you change yourself in `s.frame` turns into a smear. Change it on whole frames only: `Math.floor(t * 30) / 30`. `s.count` already does this.
+Blur averages several moments, so a number that you change yourself in `s.frame` turns into a smear. Change it on whole frames only: `Math.floor(t * fps) / fps`. `s.count` already does this.
 
 If an object travels further between two samples than its own outline is wide, you see separate ghosts. Test the fastest second before the full render, `--from 3 --to 4 --blur 4`, and use 8 or slow the move if it breaks up.
 
@@ -80,7 +80,7 @@ s.tween('.slab', { y: [-1200, 0] }, { at: 2 - .16, dur: .16, ease: 'inCubic' })
 // Type opens like a lens, and is uncovered instead of faded
 s.tween('h1', { fontStretch: ['62%', '118%'], clipPath: ['inset(-10% 100% -10% 0%)', 'inset(-10% -5% -10% 0%)'] }, { at: .1, dur: .7, ease: 'outExpo' });
 
-// A bouncing ball: gravity, not an ease
+// A falling ball: gravity, not an ease
 s.frame(t => { const p = Math.min(1, t / .5); ball.style.transform = `translateY(${-400 * (1 - p * p)}px)`; });
 
 // Pulse on every beat at 120 bpm

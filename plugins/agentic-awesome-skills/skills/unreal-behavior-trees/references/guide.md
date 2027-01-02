@@ -61,10 +61,10 @@ Say which of these you actually ran; reading the assets is not a test.
    Run `-ExecCmds="Automation List;Quit"` first if the test path is unclear. The **Functional
    Testing Editor** plugin must be enabled. If the map won't run without a renderer, swap
    `-nullrhi` for `-RenderOffscreen` (needs a GPU).
-4. **When a run in the editor is needed, ask the user** to start PIE, press the apostrophe key
-   for the Gameplay Debugger (or open the Behavior Tree editor while PIE runs), and report which
-   branch is highlighted and the live Blackboard values. EQS results also show in the Visual
-   Logger.
+4. **Trace a decision.** With a connected editor, start PIE and inspect the Gameplay
+   Debugger (apostrophe key) or Behavior Tree editor. Move the target out of sight
+   and back. Compare the active branch and Blackboard before and after. Inspect EQS
+   results in the Visual Logger. Report any checks that need editor access.
 5. **Optional:** if Epic's `unreal-mcp` skill is installed and the editor's MCP server is
    running, you can inspect the BT and StateTree assets live through it. The checks above do
    not need it.
@@ -95,7 +95,7 @@ Say which of these you actually ran; reading the assets is not a test.
 
 ## References
 
-- Read [`references/custom-bttask.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-behavior-trees/references/custom-bttask.md) before writing a C++ `UBTTaskNode`: instant and latent
+- Read `references/custom-bttask.md` before writing a C++ `UBTTaskNode`: instant and latent
   tasks, per-AI node memory, `AbortTask`, typed Blackboard access, key selectors, and the base
   classes for custom services and decorators.
 - Epic docs: [Behavior Trees](https://dev.epicgames.com/documentation/unreal-engine/behavior-trees-in-unreal-engine),
@@ -112,16 +112,16 @@ Say which of these you actually ran; reading the assets is not a test.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Reviewed the 5.9 release notes on 2026-12-14. The examples are based on 5.8
+documentation. Check the specified engine version in the editor before shipping.
 
-- Current release: UE 5.8 (5.8.4 hotfix, October 2026). UE 5.9 is in Preview (since
-  2026-11-09); do not move a project to it without a copy.
-- 5.8: StateTree gained starting states, a Compiler Manager, out-of-date tracking, and opt-in
-  queued compilation (off by default, `StateTree.Compiler.EnableQueuedCompilation*` cvars);
-  `UEnvQuery` gained `bStripFromClientBuilds`.
-- 5.9 Preview: StateTrees can be edited from Blueprint or Python scripts; the navmesh can build
-  progressively.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
-  [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
+- In UE 5.9, StateTree exposes state and task completion status and whether a
+  task counts toward state completion. Check a stalled task against those values.
+  A forced transition skips entry conditions. Test normal entry separately.
+  Global evaluators and tasks retain data across root-to-root transitions.
+- UE 5.8 added StateTree starting states, out-of-date tracking, queued compilation
+  and `UEnvQuery.bStripFromClientBuilds`.
+- [UE 5.9 release notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes?application_version=5.9),
+  [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [GameplayStateTreeModule API](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/GameplayStateTreeModule?application_version=5.8),
   [Run Automation Tests](https://dev.epicgames.com/documentation/unreal-engine/run-automation-tests-in-unreal-engine).

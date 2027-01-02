@@ -40,7 +40,7 @@ const CalendarWaveInner: React.FC<{
   h?: number;
   size?: number;
   speed?: number;
-}> = ({ L, events, at: start, wave = 22, days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], dates = [12, 13, 14, 15, 16], today = 2, from = 9, to = 17, now = 11.6, title = 'May 2026', mark, x: xIn, y: yIn, w = 1500, h = 860, size = 30, speed = 1 }) => {
+}> = ({ L, events, at: start, wave = 22, days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], dates = [11, 12, 13, 14, 15], today = 2, from = 9, to = 17, now = 11.6, title = 'May 2026', mark, x: xIn, y: yIn, w = 1500, h = 860, size = 30, speed = 1 }) => {
   // the frame's centre by default, in a composition of any size
   const { width: frameW, height: frameH } = useVideoConfig();
   const x = xIn ?? frameW / 2;
@@ -52,6 +52,7 @@ const CalendarWaveInner: React.FC<{
   const titleH = s * 3.2;
   const gutter = s * 2.8;
   const headH = s * 2.4;
+  if (!days.length || days.length !== dates.length || !(Number.isInteger(to - from) && to > from && to - from <= 24)) throw new RangeError('Check calendar columns and hours');
   const colW = (w - pad * 2 - gutter) / days.length;
   const gridTop = titleH + s * 0.4;
   const hourH = (h - gridTop - pad - headH) / (to - from);

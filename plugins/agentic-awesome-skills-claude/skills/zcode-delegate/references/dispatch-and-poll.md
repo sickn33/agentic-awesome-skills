@@ -13,7 +13,7 @@ ZCode does not install a `zcode` binary on PATH and does not publish one to npm 
 inside the desktop app. The relay resolves it in this order, first hit wins:
 
 1. **`--zcode-path <file>`**, else the **`ZCODE_CLI`** environment variable.
-2. `zcode` on **PATH** — an actual executable/shim, not a shell alias.
+2. `zcode` on **PATH** — a reviewed executable. The relay rejects shell shims.
 3. The installed **app bundle**: `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs` on Windows,
    `/Applications/ZCode.app/…` (and `~/Applications/…`) on macOS. Linux ships an AppImage with no
    fixed install path, so there is nothing to auto-discover there — use option 1 or 2.
@@ -31,13 +31,13 @@ If no CLI is found — including when you name one explicitly that does not exis
 | `--brief <file>` | Path to the brief. Omitted → read from stdin. |
 | `--cd <dir>` | Working root for ZCode (default: current directory). |
 | `--lane <name>` | Fleet lane from `delegate-setup` config. Explicit flags win over lane dials. |
-| `--mode <mode>` | ZCode's `--mode`. **Only `plan` and `yolo` are accepted** (see below). Default `yolo`. |
+| `--mode <mode>` | ZCode's `--mode`. **Only `plan` and `yolo` are accepted** (see below). Default `plan`. Unrestricted writes require explicit authorization inside an isolated sandbox. |
 | `--read-only` | Shortcut for `--mode plan` (review/diagnosis, no edits). |
 | `--disallowed-tools <list>` | Comma/space-separated denylist, e.g. `"Write,Edit,Bash"`. Enforced by ZCode. |
 | `--session <id>` | Continue a specific session by `sess_…` id from a prior `result.json`. |
 | `--resume-last` | Continue the latest session **for `--cd`**. Mutually exclusive with `--session`. |
 | `--zcode-path <file>` | Point at the CLI explicitly. |
-| `--timeout <dur>` | Relay-side watchdog (default: off). `30m`, `2h`. ZCode has no timeout flag of its own. |
+| `--timeout <dur>` | Relay-side watchdog (default: 30m). `30m`, `2h`. ZCode has no timeout flag of its own. |
 | `--out-dir <dir>` | Where to write run artifacts (default: a fresh dir under the system temp dir). |
 | `-h, --help` | Show help. |
 
@@ -47,7 +47,7 @@ ZCode documents four modes. Headless runs have no permission client, so under `b
 Write and Bash tools are blocked and the run **exits 0 having changed nothing**, with a report
 explaining that tool permissions were denied. That is a success status for a run that did no work,
 so the relay refuses those modes up front with a usage error (exit 2) rather than letting them look
-like a completed task. Use `--mode yolo` to write, or `--read-only` for plan mode.
+like a completed task. Use plan mode to obtain an implementation proposal. Never escalate privileges after a denial.
 
 ## The `result.json` contract
 
@@ -70,10 +70,10 @@ Speaks `delegate-relay.result.v1`.
 
 Exit codes: a pre-run usage error (bad args, empty brief, a rejected `--mode`) exits **2** and writes
 **no** result file. A CLI that cannot be found exits **127** and *does* write one. Otherwise the exit
-code mirrors ZCode's, and a run killed by the watchdog reports `timeout`.
+code also reflects output validation and plan-mode Git checks. Watchdog expiry reports `timeout`.
 
 An orchestrator that polls for the file must therefore also check the exit code — a non-zero exit
-with no file is a usage error, not a crashed run.
+with no file can indicate a usage error or crash. Inspect partial work before retrying.
 
 ## Backgrounding
 
@@ -90,11 +90,7 @@ relay parses it tolerantly: the bundled AI SDK sometimes prints a warning banner
 the JSON, so leading non-JSON lines are skipped. The bounded stdout head is preserved at `outputPath` and the
 final report at `finalPath`, and truncation is reported. Output beyond the relay buffer limit is not retained; do not claim complete raw-stream preservation.
 
-If the document cannot be parsed at all:
-
-- with exit 0, the run is still `completed`, `finalMessage` falls back to the raw stdout, and a
-  `parseWarning` field is set — read `outputPath` yourself.
-- with a non-zero exit, the run is `failed` and `stderrTail` carries the last lines of stderr.
+Malformed, truncated, empty or failed responses fail the relay. The raw output stays private. A plan run also fails on changed or unknown Git state. Review the tree even after a failure.
 
 ## When a run misbehaves
 
@@ -104,8 +100,6 @@ If the document cannot be parsed at all:
 - **`status: "zcode_unavailable"`** — no CLI found. Check the three resolution routes above.
 - **Exit 1 with `Session not found`** — the `--session` id does not exist. Session ids are
   `sess_`-prefixed; copy them from a prior `result.json`, not from memory.
-- **`completed` but `touchedFiles` is empty on a write run** — read `finalMessage`. ZCode may have
-  reported that it could not proceed. That is a real outcome, not a relay bug.
 - **`(no final message captured)` on a resumed plan-mode run** — ZCode has been observed returning
   `"response": ""` while doing substantial work (658 output tokens across 602 events in one measured
   run). The relay reports what ZCode sent, so an empty report here is the CLI's, not a parse failure:

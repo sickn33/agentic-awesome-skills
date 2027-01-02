@@ -9,15 +9,6 @@ date_added: 2026-07-01
 license: MIT
 license_source: https://github.com/addyosmani/agent-skills/blob/main/LICENSE
 ---
-## Supporting material availability
-
-This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
-
-- `<support-root>/references/performance-checklist.md`
-
-Obtain the required material from the [declared upstream source](https://github.com/addyosmani/agent-skills), or from a user-provided installation of that source. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
-
-
 # Performance Optimization
 
 ## Overview
@@ -38,9 +29,9 @@ Measure before optimizing. Performance work without measurement is guessing — 
 
 | Metric | Good | Needs Improvement | Poor |
 |--------|------|-------------------|------|
-| **LCP** (Largest Contentful Paint) | ≤ 2.5s | ≤ 4.0s | > 4.0s |
-| **INP** (Interaction to Next Paint) | ≤ 200ms | ≤ 500ms | > 500ms |
-| **CLS** (Cumulative Layout Shift) | ≤ 0.1 | ≤ 0.25 | > 0.25 |
+| **LCP** (Largest Contentful Paint) | ≤ 2.5s | > 2.5s and ≤ 4.0s | > 4.0s |
+| **INP** (Interaction to Next Paint) | ≤ 200ms | > 200ms and ≤ 500ms | > 500ms |
+| **CLS** (Cumulative Layout Shift) | ≤ 0.1 | > 0.1 and ≤ 0.25 | > 0.25 |
 
 ## The Optimization Workflow
 
@@ -54,34 +45,28 @@ Measure before optimizing. Performance work without measurement is guessing — 
 
 ### Step 1: Measure
 
-Two complementary approaches — use both:
+Use approved environments and synthetic fixtures. Read traces locally and redact query values, URLs and personal data. Measure only with permission. Report missing field evidence explicitly.
 
 - **Synthetic (Lighthouse, DevTools Performance tab):** Controlled conditions, reproducible. Best for CI regression detection and isolating specific issues.
 - **RUM (web-vitals library, CrUX):** Real user data in real conditions. Required to validate that a fix actually improved user experience.
 
 **Frontend:**
-```bash
-# Synthetic: Lighthouse in Chrome DevTools (or CI)
-# Chrome DevTools → Performance tab → Record
-# Chrome DevTools MCP → Performance trace
-
-# RUM: Web Vitals library in code
+```javascript
+// Compare a DevTools or Lighthouse trace with approved aggregate field data.
+// Local development fixture only
 import { onLCP, onINP, onCLS } from 'web-vitals';
 
-onLCP(console.log);
-onINP(console.log);
-onCLS(console.log);
+const logMetric = ({ name, value }) => console.log(name, value);
+onLCP(logMetric);
+onINP(logMetric);
+onCLS(logMetric);
 ```
 
 **Backend:**
-```bash
-# Response time logging
-# Application Performance Monitoring (APM)
-# Database query logging with timing
-
-# Simple timing
+```javascript
+// In an isolated test with an authorized read-only query
 console.time('db-query');
-const result = await db.query(...);
+const result = await db.query(query, params);
 console.timeEnd('db-query');
 ```
 
@@ -137,16 +122,20 @@ Common bottlenecks by category:
 
 #### N+1 Queries (Backend)
 
+These independent snippets assume synthetic data. Derive `permittedTasks` from the authenticated user’s allowed scope. Validate positive, bounded page numbers and prefer a unique cursor for changing datasets.
+
 ```typescript
 // BAD: N+1 — one query per task for the owner
-const tasks = await db.tasks.findMany();
-for (const task of tasks) {
+const unbatched = await db.tasks.findMany();
+for (const task of unbatched) {
   task.owner = await db.users.findUnique({ where: { id: task.ownerId } });
 }
 
 // GOOD: Eager relation loading; inspect generated queries (include is not always a SQL join)
 const tasks = await db.tasks.findMany({
-  include: { owner: true },
+  where: permittedTasks,
+  take: 20,
+  select: { id: true, owner: { select: { id: true } } },
 });
 ```
 
@@ -158,9 +147,10 @@ const allTasks = await db.tasks.findMany();
 
 // GOOD: Paginated with limits
 const tasks = await db.tasks.findMany({
+  where: permittedTasks,
   take: 20,
   skip: (page - 1) * 20,
-  orderBy: { createdAt: 'desc' },
+  orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
 });
 ```
 
@@ -232,8 +222,8 @@ const tasks = await db.tasks.findMany({
 #### Unnecessary Re-renders (React)
 
 ```tsx
-// BAD: Creates new object on every render, causing children to re-render
-function TaskList() {
+// BAD: A new object on every render can defeat child memoization
+function UnstableTaskList() {
   return <TaskFilters options={{ sortBy: 'date', order: 'desc' }} />;
 }
 
@@ -257,7 +247,7 @@ function TaskStats({ tasks }: Props) {
 
 #### Large Bundle Size
 
-```typescript
+```tsx
 // Modern bundlers (Vite, webpack 5+) handle named imports with tree-shaking automatically,
 // provided the dependency ships ESM and is marked `sideEffects: false` in package.json.
 // Profile before changing import styles — the real gains come from splitting and lazy loading.
@@ -280,7 +270,7 @@ function App() {
 #### Missing Caching (Backend)
 
 ```typescript
-// Cache frequently-read, rarely-changed data
+// Only for a single global, public configuration shared by all viewers
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 let cachedConfig: AppConfig | null = null;
 let cacheExpiry = 0;
@@ -317,22 +307,22 @@ CSS: < 50KB gzipped
 Images: < 200KB per image (above the fold)
 Fonts: < 100KB total
 API response time: < 200ms (p95)
-Time to Interactive: < 3.5s on 4G
+LCP: ≤ 2.5s at p75 in the target field segment
 Lighthouse Performance score: ≥ 90
 ```
 
-**Enforce in CI:**
+**Enforce in CI** using approved, locally installed tools and reviewed configuration. Disable remote uploads unless separately authorized.
 ```bash
 # Bundle size check
-npx bundlesize --config bundlesize.config.json
+./node_modules/.bin/bundlesize --config bundlesize.config.json
 
 # Lighthouse CI
-npx lhci autorun
+./node_modules/.bin/lhci autorun
 ```
 
 ## See Also
 
-For detailed performance checklists, optimization commands, and anti-pattern reference, see `references/performance-checklist.md`.
+See the bundled [performance checklist](references/shared/performance-checklist.md) and [optimization patterns](references/optimization-patterns.md).
 
 
 ## Common Rationalizations
@@ -350,7 +340,7 @@ For detailed performance checklists, optimization commands, and anti-pattern ref
 - Optimization without profiling data to justify it
 - N+1 query patterns in data fetching
 - List endpoints without pagination
-- Images without dimensions, lazy loading, or responsive sizes
+- Images without dimensions or responsive sizes, or an LCP image loaded lazily
 - Bundle size growing without review
 - No performance monitoring in production
 - `React.memo` and `useMemo` everywhere (overusing is as bad as underusing)

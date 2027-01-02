@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Code editorial</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <style id="ds-tokens">
+      @font-face { font-family: "EB Garamond"; font-weight: 400; src: url("./fonts/EBGaramond-400.woff2") format("woff2"); }
+      @font-face { font-family: "EB Garamond"; font-weight: 700; src: url("./fonts/EBGaramond-700.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("./fonts/Inter-400.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("./fonts/Inter-700.woff2") format("woff2"); }
+      @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("./fonts/JetBrainsMono-400.woff2") format("woff2"); }
+      @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("./fonts/JetBrainsMono-700.woff2") format("woff2"); }
       :root {
         --ink: #141413;
         --cream: #faf9f5;
@@ -55,7 +55,7 @@
       }
       .mono {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
       }
@@ -77,7 +77,7 @@
       }
       .topbar .lbl {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 15px;
@@ -113,7 +113,7 @@
       }
       .cover .top .lbl {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 15px;
@@ -121,7 +121,7 @@
       }
       .cover .top .idx {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         letter-spacing: 0.06em;
         font-size: 14px;
         color: color-mix(in srgb, var(--ink) 56%, var(--cream));
@@ -156,7 +156,7 @@
         display: flex;
         justify-content: space-between;
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.14em;
         font-size: 14px;
@@ -233,7 +233,7 @@
       }
       .type-row .tok {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.14em;
         font-size: 13px;
@@ -252,7 +252,7 @@
       /* COMPONENTS */
       .cnote {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 12px;
@@ -310,7 +310,7 @@
       }
       .kicker {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 14px;
@@ -327,12 +327,12 @@
       }
       .callout .b {
         font-family: var(--sans);
-        font-weight: 500;
+        font-weight: 400;
         font-size: 22px;
       }
       .callout .a {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.12em;
         font-size: 12px;
@@ -340,7 +340,7 @@
       }
       .kpi .tag {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.14em;
         font-size: 13px;
@@ -359,7 +359,7 @@
       }
       .kpi .fig .u {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         font-size: 36px;
         letter-spacing: 0;
         margin-left: 8px;
@@ -384,7 +384,7 @@
       }
       .quote .cite {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 13px;
@@ -412,7 +412,7 @@
       }
       .codewin .bar .fn {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         font-size: 13px;
         color: var(--on-dark-soft);
         margin-left: 12px;
@@ -468,7 +468,7 @@
         align-items: baseline;
         margin-bottom: 16px;
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.14em;
         font-size: 12px;
@@ -505,7 +505,7 @@
       }
       .frame .tb .l {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 0.95cqw;
@@ -522,7 +522,7 @@
         display: flex;
         justify-content: space-between;
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.14em;
         font-size: 0.82cqw;
@@ -539,7 +539,7 @@
       }
       .cf1 .kick {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 1.1cqw;
@@ -585,7 +585,7 @@
       }
       .cf3 .kick {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 0.95cqw;
@@ -613,7 +613,7 @@
       }
       .cf3 .win .bar .fn {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         font-size: 1cqw;
         color: var(--on-dark-soft);
         margin-left: 0.8cqw;
@@ -666,7 +666,7 @@
       }
       .cf4 .tag {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 1cqw;
@@ -685,7 +685,7 @@
       }
       .cf4 .fig .u {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         font-size: 4.2cqw;
         letter-spacing: 0;
         margin-left: 0.6cqw;
@@ -719,7 +719,7 @@
       }
       .cf5 .cite {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 0.95cqw;
@@ -758,7 +758,7 @@
         display: grid;
         place-items: center;
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         font-size: 1.2cqw;
         color: var(--ink);
         margin-left: -1cqw;
@@ -768,7 +768,7 @@
       }
       .cf6 .shiplbl {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.14em;
         font-size: 0.95cqw;
@@ -783,7 +783,7 @@
         display: inline-flex;
         align-self: flex-start;
         font-family: var(--sans);
-        font-weight: 500;
+        font-weight: 400;
         font-size: 1.8cqw;
       }
 
@@ -851,7 +851,7 @@
       }
       .foot .r {
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.16em;
         font-size: 11px;
@@ -868,6 +868,8 @@
     </style>
   </head>
   <body>
+    <!-- AAS modification. Label sample claims and improve upcoming caption contrast. -->
+    <aside style="background:#fff;color:#161616;padding:1rem;font:16px/1.5 system-ui">Design sample. Names, quotes and metrics illustrate the layout. Replace them with verified material before use.</aside>
     <!-- COVER -->
     <section class="cover">
       <div class="top">
@@ -985,7 +987,7 @@
       <div class="type-row">
         <div>
           <div class="tok">display-cover</div>
-          <div class="m">EB Garamond · 500 · 190px · −0.028em · sentence</div>
+          <div class="m">EB Garamond · 400 · 190px · −0.028em · sentence</div>
         </div>
         <div>
           <span class="serif" style="font-size: 108px; line-height: 0.98"
@@ -996,21 +998,21 @@
       <div class="type-row">
         <div>
           <div class="tok">display</div>
-          <div class="m">EB Garamond · 500 · 140px · −0.022em</div>
+          <div class="m">EB Garamond · 400 · 140px · −0.022em</div>
         </div>
         <div><span class="serif" style="font-size: 80px">A serif that thinks.</span></div>
       </div>
       <div class="type-row">
         <div>
           <div class="tok">number-hero</div>
-          <div class="m">EB Garamond · 500 · 180px · figure + mono unit</div>
+          <div class="m">EB Garamond · 400 · 180px · figure + mono unit</div>
         </div>
         <div>
           <span class="serif" style="font-size: 96px; color: var(--ink)"
             >+1,204<span
               style="
                 font-family: var(--mono);
-                font-weight: 500;
+                font-weight: 400;
                 font-size: 36px;
                 color: color-mix(in srgb, var(--ink) 64%, var(--cream));
               "
@@ -1044,7 +1046,7 @@
       <div class="type-row">
         <div>
           <div class="tok">kicker / code</div>
-          <div class="m">JetBrains Mono · 500 uppercase 0.16em · code 400</div>
+          <div class="m">JetBrains Mono · 400 uppercase 0.16em · code 400</div>
         </div>
         <div>
           <span class="mono" style="font-size: 16px; color: var(--coral)"
@@ -1224,7 +1226,7 @@
               <span class="l coral">By the numbers</span><span class="l">04 / 06</span>
             </div>
             <div class="body">
-              <span class="tag">Net change</span>
+              <span class="tag">Additions and deletions</span>
               <div class="fig">+1,204<span class="u">/ −318</span></div>
               <div class="d">
                 Across 17 files — the transport layer rewritten, the special-case path deleted.
@@ -1335,7 +1337,7 @@
         justify-content: center;
         gap: 0.12em 0.3em;
         font-family: var(--serif);
-        font-weight: 500;
+        font-weight: 400;
         font-size: 3.4cqw;
         line-height: 1.24;
         letter-spacing: -0.02em;
@@ -1343,7 +1345,7 @@
       .capdemo .w {
         display: inline-block;
         padding: 0 0.02em 0.06em;
-        color: color-mix(in srgb, var(--cap-ink) 40%, var(--cap-canvas));
+        color: color-mix(in srgb, var(--cap-ink) 84%, var(--cap-canvas));
         border-bottom: 0.16cqw solid transparent;
       }
       .capdemo .w.spoken {
@@ -1366,7 +1368,7 @@
         right: 5cqw;
         bottom: calc(16.67cqh + 0.7cqw);
         font-family: var(--mono);
-        font-weight: 500;
+        font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 0.12em;
         font-size: 0.82cqw;

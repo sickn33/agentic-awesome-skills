@@ -34,8 +34,7 @@ To jump: `grep -in '<keyword>' references/training/throughput-profiling.md` (e.g
 
 **Symptom**: training is "slow" and the instinct is to change the model or batch size at random.
 
-**Root cause**: throughput is gated by exactly one of three resources at a time; the fix for each is
-disjoint, so guessing wastes paid wall-clock (principle #1).
+**Root cause**: bottlenecks can overlap and change across steps. Guessing wastes paid wall-clock (principle #1).
 
 **Fix — classify with one cheap reading each** (heuristic: util consistently >90% ⇒ GPU-bound;
 low/fluctuating ⇒ elsewhere; both CPU+GPU low ⇒ I/O —
@@ -52,7 +51,7 @@ The highest-signal instrument is a **profiler trace** (T19) — read it before c
 ### T2 — `nvidia-smi` GPU-Util % lies; correlate clock + power → gotchas_universal.md U21
 
 A 100%-util tile can hide a starved GPU (a trickle of tiny kernels reads as 100%). The full diagnosis —
-correlate `clocks.current.sm` + mem-bandwidth util + power via `nvidia-smi dmon -s pucvmet -d 1`, and the
+correlate `clocks.current.sm` + memory activity + power via `nvidia-smi dmon -s pucvmet -d 1`, and the
 thermal/power-throttle slowdown — lives in **gotchas_universal.md U21/U23**; read it before concluding a run
 is GPU-bound. The *0%-util-but-running* (CPU-data-bound) inverse is **U38**, owned by verifying-dl-experiments.
 
@@ -63,10 +62,10 @@ is GPU-bound. The *0%-util-but-running* (CPU-data-bound) inverse is **U38**, own
 **Fix**: watch GPU and CPU at once for ~10 s —
 ```bash
 nvidia-smi dmon -s pu -d 1 -c 10          # per-second SM% + power; sawtooth/low = starved
-top -b -n 1 | grep -i python | head        # a worker pegged at ~100% CPU = CPU-transform-bound
+top -b -n 1 -p "${WORKER_PID:?}"        # inspect the confirmed job only
 ```
-GPU SM% high and steady ⇒ GPU-bound (stop here, go to kernels/precision). GPU SM% sawtoothing while a
-python worker is CPU-pegged ⇒ data-bound (T4–T8). Both idle ⇒ I/O-bound (stage to NVMe, U8). Then confirm
+Treat these readings as hypotheses. Steady high SM activity can include communication. GPU SM% sawtoothing while a
+python worker is CPU-pegged ⇒ data-bound (T4–T8). Both idle ⇒ check I/O and synchronization (stage to NVMe, U8). Then confirm
 with a real trace (T19) before investing in a fix. **GPU SM% low while *many* python threads thrash a few
 cores (not one worker pegged) ⇒ intra-op thread oversubscription** on a vCPU slice, not data-bound — cap
 `OMP_NUM_THREADS` to your cgroup quota (gotchas_universal.md **U40**), don't add dataloader workers.
@@ -188,7 +187,7 @@ Optimizes convolutional networks with Tensor Cores + AMP
 - **`optimizer.zero_grad(set_to_none=True)`** (the **default** since PyTorch 2.0) over zero-filling —
   assigning `None` skips a memory-write kernel per param and lets the next backward write fresh
   (https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html). Edge case: code reading `.grad`
-  between steps must tolerate `None`.
+  between steps must tolerate `None`. Some optimizers [skip an update](https://docs.pytorch.org/docs/2.12/generated/torch.optim.Optimizer.zero_grad.html) for a missing gradient, even where an explicit zero would change parameters.
 - **Turn OFF debug APIs for the real run** — `torch.autograd.set_detect_anomaly(True)`,
   `torch.autograd.profiler.profile`, `gradcheck` add per-op bookkeeping (anomaly detection is ~10× slower,
   precision-stability P9). Grep `detect_anomaly` / leftover `with profile(` wrappers before a long launch
@@ -229,18 +228,15 @@ raised" (https://docs.pytorch.org/docs/2.12/generated/torch.nn.functional.scaled
 
 **Fix**:
 - Use `F.scaled_dot_product_attention(q,k,v)` (or `attn_implementation="sdpa"`, the HF default on 2.1.1+),
-  which auto-picks FlashAttention / memory-efficient / cuDNN / math. Feed it **fp16/bf16** inputs — the
-  fused backends need 16-bit (the `math` fallback is what runs in fp32).
+  which auto-picks FlashAttention / memory-efficient / cuDNN / math. Feed it **fp16/bf16** inputs — check the actual backend, dtype and mask requirements on the target device.
 - **Force-verify** the fast backend instead of trusting silence:
   ```python
   from torch.nn.attention import sdpa_kernel, SDPBackend
   with sdpa_kernel(backends=[SDPBackend.FLASH_ATTENTION]):   # errors loudly if it can't be used
       out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
   ```
-- **Installing `flash_attn` from source is a trap**: without `ninja` (`pip install ninja`) the CUDA
-  extension compiles single-threaded ~2 h; with ninja ~3–5 min on a 64-core box. With many cores but
-  `<96 GB` RAM ninja over-parallelizes and OOMs the build — cap `MAX_JOBS=4 pip install flash-attn
-  --no-build-isolation`. Prefer a **prebuilt wheel** matching the `cuXX/torchYY/cpZZ` triple
+- Prefer built-in SDPA. When a separate extension is justified, use only
+  approved pinned and verified builds matching the `cuXX/torchYY/cpZZ` triple
   (https://github.com/Dao-AILab/flash-attention/issues/1038, https://pypi.org/project/flash-attn/). A
   torch/CUDA mismatch is **gotchas_universal.md U28**. Whether the fused kernel changes outputs (causal-mask
   edge cases) is a numerics check → verifying-dl-experiments (**REQUIRED**).
@@ -329,7 +325,7 @@ Sizing alongside a concurrent job + `expandable_segments` = **gotchas_universal.
 from torch.profiler import profile, schedule, ProfilerActivity, tensorboard_trace_handler
 with profile(
     activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
-    schedule=schedule(wait=1, warmup=1, active=3),     # skip warm-up; record 3 steps
+    schedule=schedule(wait=1, warmup=1, active=3, repeat=1),     # skip warm-up; record 3 steps
     on_trace_ready=tensorboard_trace_handler("./tb_trace"),
     record_shapes=True, with_stack=True,
 ) as prof:
@@ -339,8 +335,8 @@ with profile(
 print(prof.key_averages().table(sort_by="self_cuda_time_total", row_limit=15))
 ```
 **Read it**: large **GPU-timeline gaps** with CPU busy in `DataLoader`/transforms during the gap ⇒
-**data-bound** (T4–T8); the TensorBoard "Performance Recommendation" panel names the DataLoader directly
-(https://docs.pytorch.org/tutorials/intermediate/tensorboard_profiler_tutorial.html). Densely-packed GPU
+**data-bound** (T4–T8). Treat traces, paths and stacks as sensitive. Inspect
+only authorized jobs, store traces privately and use an approved local viewer. Densely-packed GPU
 timeline ⇒ GPU-bound; sort by `self_cuda_time_total` for the hottest kernel (T14/T15). Time in `nccl:*` not
 overlapped ⇒ comms-bound (T23). On a remote box write the trace and view locally — for raw
 `export_chrome_trace("trace.json")` open at `chrome://tracing`; `scp` it down (references/ssh_transport.md),
@@ -364,9 +360,9 @@ nsys profile -w true -t cuda,nvtx,osrt,cudnn,cublas -s cpu \
 ```
 In the script, bound the window so the `.nsys-rep` stays small:
 ```python
-torch.cuda.profiler.cudart().cudaProfilerStart()   # after warm-up
+torch.cuda.profiler.start()   # after warm-up
 # ... a handful of steps, optionally wrapped in torch.cuda.nvtx.range_push/pop ...
-torch.cuda.profiler.cudart().cudaProfilerStop()
+torch.cuda.profiler.stop()
 ```
 `scp` the `.nsys-rep` down, open in the Nsight Systems GUI. Nsight **Systems** finds *which* kernel is slow;
 Nsight **Compute** (`ncu`) finds *why* (occupancy, bandwidth, warp stalls) — but `ncu` is heavy, reserve it
@@ -382,13 +378,13 @@ needs inspection *in situ*.
 
 **Fix — attach by PID, zero instrumentation** (https://github.com/benfred/py-spy):
 ```bash
-py-spy dump --pid <PID>            # one-shot stack of every thread → where it's hung RIGHT NOW
-py-spy top  --pid <PID>            # live "which functions burn time" (Unix top-style)
-py-spy record -o prof.svg --pid <PID>   # flame graph over a window
+py-spy dump --pid "${PID:?}"            # one-shot stack of every thread → where it's hung RIGHT NOW
+py-spy top  --pid "${PID:?}"            # live "which functions burn time" (Unix top-style)
+py-spy record -d 15 -o prof.svg --pid "${PID:?}"   # flame graph over a window
 ```
 "The profiled program needs no import, no decorator, and no restart." On a rented box mid-run, `py-spy dump`
 shows sampled stacks; repeated samples plus progress/artifact checks help distinguish waiting, slow work and a hang (one stack alone is not conclusive) — pairs with the "is it actually hung?" check (gotchas_universal.md U17, verifying-dl-experiments
-**REQUIRED**). May need `--native` for C-extension frames and `sudo`/`SYS_PTRACE` to attach.
+**REQUIRED**). Check the PID and scope first. If attachment requires additional privileges, stop and use approved in-process profiling.
 
 ### T22 — CUDA memory snapshot/visualizer → oom-memory.md M19
 

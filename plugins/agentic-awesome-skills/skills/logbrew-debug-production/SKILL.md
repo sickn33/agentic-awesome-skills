@@ -65,6 +65,10 @@ If `correlations.trace.status` is `available`, read that trace and its logs. Oth
 
 Find the last successful step before the failure and the first warning or error. Compare the failing request with one that succeeded.
 
+For a latency or saturation change, use `metrics.investigate.v2` for the affected project, service, environment and time window. Compare against the prior window and follow exemplars into `traces.investigate.v3` and `spans.investigate.v1`. Inspect raw samples with `metrics.list.v1` only if needed. Confirm the schema and project read scope first. A nearby deployment alone cannot establish cause.
+
+Report affected counts by service, environment and release. Omit user IDs, addresses, tokens and raw request bodies. Investigating metrics never requires installing a client or changing OAuth grants.
+
 ### 4. Check who is affected
 
 Read the occurrence count, the trend, `impact.user_impact.status`, and the release, environment, and service distributions. Report counts and scope. Never copy user IDs, emails, or other personal data into the report.

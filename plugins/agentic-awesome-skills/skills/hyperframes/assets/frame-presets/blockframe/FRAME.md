@@ -26,16 +26,16 @@ shadows: { default: "8px 8px 0 black", small: "4px 4px 0 black", hover: "6px 6px
 typography:
   # — reading + chrome ramp —
   body:    { fontFamily: "Inter", cqw: 0.95, weight: 500, lineHeight: 1.6 }
-  card-title:{ fontFamily: "Inter", cqw: 1.15, weight: 700, upper: true, lineHeight: 1.2 }
+  card-title: { fontFamily: "Inter", cqw: 1.15, weight: 700, upper: true, lineHeight: 1.2 }
   label:   { fontFamily: "Space Grotesk", px: 13, weight: 600, tracking: "0.08em", upper: true }
   counter: { fontFamily: "Space Grotesk", px: 14, weight: 700, tracking: "0.1em", upper: true }
   # — display ramp (Inter 800–900, uppercase, negative tracking) —
-  heading-md:{ fontFamily: "Inter", cqw: 2.1, weight: 700, lineHeight: 1.1, tracking: "-0.01em", upper: true }
-  quote-text:{ fontFamily: "Inter", cqw: 2.7, weight: 900, lineHeight: 1.15, tracking: "-0.02em", upper: true }
-  stat-number:{ fontFamily: "Inter", cqw: 3.3, weight: 900, lineHeight: 1.0 }
-  heading-lg:{ fontFamily: "Inter", cqw: 3.3, weight: 800, lineHeight: 1.0, tracking: "-0.02em", upper: true }
-  close-title:{ fontFamily: "Inter", cqw: 4.2, weight: 900, lineHeight: 0.95, tracking: "-0.03em", upper: true }
-  heading-xl:{ fontFamily: "Inter", cqw: 5.0, weight: 900, lineHeight: 0.95, tracking: "-0.03em", upper: true }
+  heading-md: { fontFamily: "Inter", cqw: 2.1, weight: 700, lineHeight: 1.1, tracking: "-0.01em", upper: true }
+  quote-text: { fontFamily: "Inter", cqw: 2.7, weight: 900, lineHeight: 1.15, tracking: "-0.02em", upper: true }
+  stat-number: { fontFamily: "Inter", cqw: 3.3, weight: 900, lineHeight: 1.0 }
+  heading-lg: { fontFamily: "Inter", cqw: 3.3, weight: 800, lineHeight: 1.0, tracking: "-0.02em", upper: true }
+  close-title: { fontFamily: "Inter", cqw: 4.2, weight: 900, lineHeight: 0.95, tracking: "-0.03em", upper: true }
+  heading-xl: { fontFamily: "Inter", cqw: 5.0, weight: 900, lineHeight: 0.95, tracking: "-0.03em", upper: true }
 
 spacing:
   slide-pad: "3.1cqw"   # 60px @1920
@@ -44,39 +44,39 @@ spacing:
 components:
   card-elevated:
     backgroundColor: "{colors.white}"
-    border: "0.4cqw solid {colors.black}"
+    border: "0.208cqw solid {colors.black}"
     rounded: "0"
-    shadow: "0.8cqw 0.8cqw 0 {colors.black}"
+    shadow: "0.417cqw 0.417cqw 0 {colors.black}"
     description: "Primary card. Border/shadow coupled: 4px↔8px, 3px↔4px."
   card-small:
     backgroundColor: "{colors.white}"
-    border: "0.3cqw solid {colors.black}"
+    border: "0.156cqw solid {colors.black}"
     rounded: "0"
-    shadow: "0.4cqw 0.4cqw 0 {colors.black}"
+    shadow: "0.208cqw 0.208cqw 0 {colors.black}"
     description: "Stat cards, team cards, timeline steps."
   label-pill:
-    border: "0.3cqw solid {colors.black}"
+    border: "0.156cqw solid {colors.black}"
     backgroundColor: "any pastel / {colors.white}"
     rounded: "9999px"
-    shadow: "0.4cqw 0.4cqw 0 {colors.black}"
+    shadow: "0.208cqw 0.208cqw 0 {colors.black}"
     typography: "{typography.label}"
     description: "The universal eyebrow — never plain text."
   button-primary:
     backgroundColor: "{colors.yellow}"
     textColor: "{colors.black}"
-    border: "0.3cqw solid {colors.black}"
+    border: "0.156cqw solid {colors.black}"
     rounded: "0"
-    shadow: "0.4cqw 0.4cqw 0 {colors.black}"
+    shadow: "0.208cqw 0.208cqw 0 {colors.black}"
     typography: "Inter 700"
     description: "The CTA."
   star-burst:
     backgroundColor: "any pastel"
-    border: "0.3cqw solid {colors.black}"
+    border: "0.156cqw solid {colors.black}"
     clip: "10-point clip-path star"
     description: "Corner attention-grabber."
   stripe-block:
     backgroundImage: "45° {colors.black} + pastel diagonal stripes"
-    border: "0.3cqw solid {colors.black}"
+    border: "0.156cqw solid {colors.black}"
     description: "Poster decoration."
   bg-dot-grid:
     backgroundImage: "radial-dot ~1.2px dots, 24px grid, {colors.black}"
@@ -93,11 +93,13 @@ components:
   close-frame:
     backgroundColor: "{colors.black}"
     textColor: "{colors.white}"
-    border: "0.4cqw solid {colors.white}"
+    border: "0.208cqw solid {colors.white}"
     rounded: "0"
-    shadow: "1.2cqw 1.2cqw 0 {colors.yellow}"
+    shadow: "0.625cqw 0.625cqw 0 {colors.yellow}"
     description: "Inverted closer — the only colored shadow."
 ---
+
+> AAS adaptation. The preset metadata is valid YAML. For essential text, the delivery size and contrast checks in the project take priority over decorative examples.
 
 # BlockFrame — Frame (video / frame layer)
 
@@ -132,7 +134,7 @@ Three eyeball tests gate every frame before any structural check:
 
 - **Squint** — one Inter display moment dominates at 3–6× its neighbor; cards read as a system, not rivals.
 - **Silence** — cover/quote/close keep air (decorations, not content); the **feature-card and stat grids are the dense exception**.
-- **Restraint** — the 4px→08px / 3px→4px coupling holds; black borders only (white on close); pastel ground **cycles** one per frame; no sixth pastel.
+- **Restraint** — the 4px→8px / 3px→4px coupling holds; black borders only (white on close); pastel ground **cycles** one per frame; no sixth pastel.
 - **Reference** — aim at a **zine / 1990s sticker-book / toy-packaging spread** (bordered blocks, tilted decorations); failure looks like a **flat, borderless, blurred-shadow web card grid**.
 
 - **Primary:** 1920×1080 (16:9). Display authored in **`cqw`** (`px ÷ 1920 × 100 = cqw`).
@@ -166,7 +168,7 @@ carries copy + chrome; the **display ramp** (Inter `heading-md` 2.1cqw → `head
 
 Hard offset shadow, solid black, zero blur, bottom-right:
 
-- **0.8cqw (8px)** primary cards; **0.4cqw (4px)** chrome; **0.6cqw (6px)** hover.
+- **0.417cqw (8px)** primary cards; **0.208cqw (4px)** chrome; **0.313cqw (6px)** hover.
 - **Border-based depth** — the 4px/3px borders do much of the lift; shadow makes it "elevated."
 - **Tilt** — ±2°–12° rotation breaks the grid for perceived dimension.
 - **Inverted close** — 12px YELLOW shadow (and 6px white on close-btn) — the only colored shadows.

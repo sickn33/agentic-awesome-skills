@@ -1,5 +1,7 @@
 # Story
 
+> Adapted by AAS from the HyperFrames documentation. See the skill for provenance and permissions.
+
 Read before building any video that tells something over about 15 s: a launch or promo, an explainer, a pull-request or changelog video, a recap, a music video with a narrative. Most weak films are good motion around no story: a list of features, three cards in a row, a logo, a URL.
 
 Skip it for an edit to an existing project, captions or overlays on footage, and a short single-idea piece (one kinetic line, a map move, a highlight on an image), where the request is the story. When the person gave a script, a storyboard or a reference film, follow theirs. The shape of each kind of film (launch, explainer, music, data, vertical, 3D, character) is in `types/`.
@@ -69,12 +71,12 @@ A common shape for a launch of about 35 s; scale it, let the device bend it, and
 | Hook     | ~8%   | the world and the need, or the feature already working                                    |
 | Tension  | ~12%  | the old way failing on screen, or a gag                                                   |
 | Reveal   | ~8%   | the product or idea named as a title, about 20–30% in                                     |
-| Proof    | ~40%  | the real task in the real UI as 3–6 verbs (_paste, pick, watch it build, ship_), one each |
+| Proof    | ~36%  | the real task in the real UI as 3–6 verbs (_paste, pick, watch it build, ship_), one each |
 | Payoff   | ~20%  | the output arrives, already moving: the biggest visual moment, once, 60–80% in            |
 | Claim    | ~8%   | the one thing, in one line                                                                |
 | End card | ~8%   | the mark carried in, the name and the call to action land and hold 2–3 s                  |
 
-In each verb beat keep only what the cursor touches and what proves the line; delete the rest of the screen. The process runs fast; the payoff plays at normal speed. Length follows the story (a feature launch is usually 20–45 s); a length in the request is a range, never padded.
+In each verb beat keep only what the cursor touches and what proves the line; delete the rest of the screen. The process runs fast; the payoff plays at normal speed. Length follows the story (a feature launch is usually 20–45 s); honor exact delivery limits and adjust the beat lengths to fit.
 
 ## 5. Worlds
 
@@ -86,7 +88,7 @@ A film visits several worlds, each with its own background, light and scale (a d
 - Show, don't list: no bullet slides or three-card rows. When similar things repeat, each gets its own idea and layout.
 - Real numbers only, from the source. The first line is never "Introducing", "Meet" or the logo; after the pain, "Introducing X" is fine. Never "unlock", "seamless", "supercharge", "game-changer", "revolutionize", "effortless", or "in seconds" unless measured.
 - Read the lines alone: a stranger gets the pitch. Watch the pictures alone: they tell the same story.
-- No voiceover unless the request or the source calls for one; then the screen never repeats the spoken sentence word for word. Without a voice, large titles and the product's own text carry the words, over music and effects (`sound.md`).
+- No voiceover unless the request or the source calls for one; then keep display copy concise while preserving accurate accessibility captions. Without a voice, large titles and the product's own text carry the words, over music and effects (`sound.md`).
 
 ## 7. The brand
 

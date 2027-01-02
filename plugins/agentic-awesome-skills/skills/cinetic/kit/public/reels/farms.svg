@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Reel illustration, farms</title>
+  <rect width="1600" height="900" fill="#35524D"/>
+  <circle cx="1008" cy="228" r="184" fill="#F6DE86"/>
+  <path d="M0 482 Q480 396 860 405 T1600 474 V900 H0Z" fill="#879D5C"/>
+  <path d="M0 622 Q530 674 935 605 T1600 660 V900 H0Z" fill="#558B67"/>
+  <path d="M0 695 Q420 770 970 760 T1600 636 V900 H0Z" fill="#35524D"/>
+</svg>

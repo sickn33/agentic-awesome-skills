@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
+# AAS: reject incomplete source scans and detect inline metadata and recurring effects.
 """Lint a Remotion project for patterns that don't translate cleanly to HyperFrames.
 
 The skill should run this *before* attempting a translation. If any blocker
-findings come back, the recommendation is to use the runtime interop pattern
-from PR #214 instead of producing broken HTML.
+findings come back, refactor, use an approved media render or verify a project-specific
+adapter before continuing. PR #214 was closed without merging.
 
 Usage:
     lint_source.py <path-to-remotion-src> [--json]
@@ -18,12 +19,12 @@ Output (default human-readable, --json for machine-readable):
 
 Blockers (skill should refuse to translate):
   - r2hf/use-state            React state machine drives animation
-  - r2hf/use-effect-deps      useEffect/useLayoutEffect with non-empty deps (side effects)
+  - r2hf/use-effect-deps      useEffect/useLayoutEffect without a literal empty dependency array
   - r2hf/use-reducer          useReducer drives animation
   - r2hf/async-metadata       calculateMetadata returns a Promise
   - r2hf/third-party-react-ui Imports a React UI library (shadcn, mui, antd, mantine, chakra)
 
-Warnings (translate but flag — drop the construct, keep the rest):
+Warnings (check for equivalent behavior before translating):
   - r2hf/lambda-import        @remotion/lambda configuration — drop, HF is single-machine
   - r2hf/delay-render         delayRender() — HF handles asset loading differently
   - r2hf/use-callback         useCallback — usually decorative, drop
@@ -38,6 +39,9 @@ Info (translate and document):
 from __future__ import annotations
 
 import argparse
+import bisect
+import os
+import stat
 import json
 import re
 import sys
@@ -110,19 +114,17 @@ def _regex_matcher(pattern: re.Pattern[str]) -> Callable[[str], Iterable[tuple[i
 
 def _use_effect_with_deps(src: str) -> Iterable[tuple[int, str | None]]:
     # Find use(Layout)?Effect(, walk to its matching ), and check if the call
-    # ends with `, [<non-empty>])`. Empty `[]` is mount-only, allowed.
+    # ends with a literal empty dependency array. All other calls need review.
     for m in re.finditer(r"\buse(?:Layout)?Effect\s*\(", src):
-        end = _find_matching_paren(src, m.end() - 1)
-        if end is None:
+        if src[src.rfind("\n", 0, m.start()) + 1:m.start()].lstrip().startswith("//"):
             continue
-        call = src[m.start() : end + 1]
-        m2 = re.search(r",\s*\[([^\]]*)\]\s*$", call[:-1])
-        if m2 and m2.group(1).strip():
+        end = _find_matching_paren(src, m.end() - 1)
+        if end is None or not re.search(r",\s*\[\s*\]\s*,?\s*$", src[m.end():end]):
             yield m.start(), None
 
 
 _CUSTOM_HOOK_DECL = re.compile(
-    r"^\s*(?:export\s+(?:default\s+)?)?(?:function|const|let|var)\s+(use[A-Z]\w+)\b",
+    r"^[ \t]*(?:export\s+(?:default\s+)?)?(?:function|const|let|var)\s+(use[A-Z]\w+)\b",
     re.MULTILINE,
 )
 _REMOTION_BUILTIN_HOOKS = {"useCurrentFrame", "useVideoConfig"}
@@ -142,7 +144,7 @@ _IMPORT_FROM = re.compile(r"from\s+['\"]([^'\"]+)['\"]")
 def _third_party_react_ui(src: str) -> Iterable[tuple[int, str | None]]:
     for m in _IMPORT_FROM.finditer(src):
         pkg = m.group(1)
-        if any(pkg.startswith(p) for p in THIRD_PARTY_UI_PACKAGES):
+        if any(pkg == p or pkg.startswith(p + "/") for p in THIRD_PARTY_UI_PACKAGES):
             yield m.start(), f"Imports `{pkg}` — third-party React UI library has no HF equivalent"
 
 
@@ -152,20 +154,20 @@ RULES: list[Rule] = [
         BLOCKER,
         _regex_matcher(re.compile(r"\buseState\s*[(<]")),
         "useState detected — Remotion compositions that drive animation via React state are not deterministic frame-capture targets in HyperFrames",
-        "Use the runtime interop pattern from PR #214 instead of attempting a translation",
+        "Refactor into a pure frame calculation or keep an approved media render",
     ),
     Rule(
         "r2hf/use-reducer",
         BLOCKER,
         _regex_matcher(re.compile(r"\buseReducer\s*[(<]")),
         "useReducer detected — same issue as useState",
-        "Use the runtime interop pattern from PR #214",
+        "Use a verified project adapter or refactor into pure frame calculations",
     ),
     Rule(
         "r2hf/use-effect-deps",
         BLOCKER,
         _use_effect_with_deps,
-        "useEffect/useLayoutEffect with non-empty deps — side effects don't translate to HF's seek-driven model",
+        "useEffect/useLayoutEffect without a literal empty dependency list — side effects don't translate to HF's seek-driven model",
         "Move the side-effect work into a build step, or use the runtime interop pattern",
     ),
     Rule(
@@ -173,7 +175,7 @@ RULES: list[Rule] = [
         BLOCKER,
         _regex_matcher(
             re.compile(
-                r"calculateMetadata[^=]*=\s*async\b|async\s+calculateMetadata\b|calculateMetadata\s*:\s*async"
+                r"\bcalculateMetadata\s*(?::[^=;\n]{0,160})?[=:]\s*\{?\s*async\b|\basync\s+calculateMetadata\b"
             )
         ),
         "calculateMetadata returns a Promise — HF needs composition metadata up front",
@@ -201,21 +203,21 @@ RULES: list[Rule] = [
         WARNING,
         _regex_matcher(re.compile(r"\bdelayRender\s*\(")),
         "delayRender() — HF waits on asset readiness via the Frame Adapter pattern",
-        "Drop the call; HF handles this transparently",
+        "Confirm the target waits for the same asset before removing the call",
     ),
     Rule(
         "r2hf/use-callback",
         WARNING,
         _regex_matcher(re.compile(r"\buseCallback\s*\(")),
         "useCallback — typically decorative for render performance, no HF equivalent needed",
-        "Drop the wrapper, inline the function",
+        "Inline only if pure and independent of callback identity",
     ),
     Rule(
         "r2hf/use-memo",
         WARNING,
         _regex_matcher(re.compile(r"\buseMemo\s*\(")),
         "useMemo — typically decorative, no HF equivalent needed",
-        "Drop the wrapper, compute inline",
+        "Compute inline only for pure, identity-independent values",
     ),
     Rule(
         "r2hf/custom-hook",
@@ -257,7 +259,9 @@ def _find_matching_paren(src: str, open_idx: int) -> int | None:
     depth = 0
     i = open_idx
     in_str: str | None = None
-    while i < len(src):
+    # Bound work for malformed or very long calls and mark them for review.
+    limit = min(len(src), open_idx + 65536)
+    while i < limit:
         c = src[i]
         if in_str is not None:
             if c == "\\":
@@ -281,19 +285,54 @@ def _find_matching_paren(src: str, open_idx: int) -> int | None:
     return None
 
 
+def source_files(root: Path) -> list[Path]:
+    def fail(error: OSError) -> None:
+        raise error
+
+    if root.is_symlink() or (hasattr(root, "is_junction") and root.is_junction()):
+        raise ValueError("linked input")
+    if not root.is_dir():
+        return [root]
+    files = []
+    total = 0
+    for parent, directories, names in os.walk(root, onerror=fail):
+        directories[:] = [d for d in directories if d not in {"node_modules", ".git"}]
+        for name in directories:
+            child = Path(parent, name)
+            if child.is_symlink() or (hasattr(child, "is_junction") and child.is_junction()):
+                raise ValueError("linked directory")
+        for name in names:
+            path = Path(parent, name)
+            if path.suffix.lower() not in {".ts", ".tsx", ".jsx", ".js", ".mjs", ".cjs", ".mts", ".cts"}:
+                continue
+            total += path.lstat().st_size
+            files.append(path)
+            if len(files) > 4096 or total > 32 * 1024 * 1024:
+                raise ValueError("source tree too large")
+    if not files:
+        raise ValueError("no source files")
+    return sorted(files)
+
+
 def lint_file(path: Path) -> list[Finding]:
+    entry = path.lstat()
+    if not stat.S_ISREG(entry.st_mode) or entry.st_nlink != 1 or entry.st_size > 1024 * 1024:
+        raise ValueError("expected an unlinked regular source file of at most 1 MiB")
     # Remotion sources are UTF-8. Left to the platform default, a source carrying an
     # em dash or a curly quote raises UnicodeDecodeError on Windows before any rule runs.
     src = path.read_text(encoding="utf-8")
     findings: list[Finding] = []
 
+    starts = [0] + [m.end() for m in re.finditer("\n", src)]
+
     def loc(offset: int) -> tuple[int, int]:
-        line = src.count("\n", 0, offset) + 1
-        col = offset - (src.rfind("\n", 0, offset) + 1) + 1
-        return line, col
+        line = bisect.bisect_right(starts, offset)
+        return line, offset - starts[line - 1] + 1
 
     for rule in RULES:
         for offset, override_message in rule.matcher(src):
+            if len(findings) >= 5000:
+                raise ValueError("too many findings in one file")
             line, col = loc(offset)
             findings.append(
                 Finding(
@@ -317,25 +356,16 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", help="Emit JSON instead of human-readable output")
     args = ap.parse_args()
 
-    if not args.path.exists():
-        print(f"error: {args.path} does not exist", file=sys.stderr)
-        return 2
-
-    files: list[Path]
-    if args.path.is_file():
-        files = [args.path]
-    else:
-        files = sorted(
-            p
-            for p in args.path.rglob("*")
-            if p.is_file()
-            and p.suffix in {".ts", ".tsx", ".jsx", ".js"}
-            and "node_modules" not in p.parts
-        )
-
     all_findings: list[Finding] = []
-    for f in files:
-        all_findings.extend(lint_file(f))
+    try:
+        files = source_files(args.path)
+        for f in files:
+            all_findings.extend(lint_file(f))
+            if len(all_findings) > 10000:
+                raise ValueError("too many findings")
+    except (OSError, ValueError) as error:
+        print(f"error: incomplete scan: {ascii(str(error))}", file=sys.stderr)
+        return 2
 
     blockers = sum(1 for f in all_findings if f.severity == BLOCKER)
     warnings = sum(1 for f in all_findings if f.severity == WARNING)
@@ -356,12 +386,12 @@ def main() -> int:
         sys.stdout.write("\n")
     else:
         for f in all_findings:
-            print(f"{f.file}:{f.line}:{f.column} [{f.severity}] {f.rule}: {f.message}")
+            print(f"{ascii(f.file)}:{f.line}:{f.column} [{f.severity}] {f.rule}: {ascii(f.message)}")
             print(f"    -> {f.recommendation}")
         print()
         print(f"{len(files)} files scanned · {blockers} blocker · {warnings} warning · {infos} info")
         if blockers:
-            print("RECOMMENDATION: do not attempt translation. Use the runtime interop pattern from PR #214.")
+            print("RECOMMENDATION: do not attempt translation. Refactor or use an approved media render.")
 
     return 1 if blockers else 0
 

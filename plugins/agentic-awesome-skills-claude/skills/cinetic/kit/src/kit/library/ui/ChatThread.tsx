@@ -163,6 +163,7 @@ const ChatThreadInner: React.FC<{
   const fieldX = left + pad + s * 1.7 + s * 0.5 + s * 0.8;
   const fieldY = top + h - compH / 2;
   const nodes: React.ReactNode[] = [];
+  if (!msgs.length) return null;
   const lastMe = msgs[msgs.length - 1].me;
   const readP = lastMe ? at(frame, start + msgs[msgs.length - 1].f + 20, 8, ease.out) : 0;
   const readH = readP > 0 ? s * 1.3 * readP : 0;

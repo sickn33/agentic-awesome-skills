@@ -4,6 +4,8 @@
 
 The Claude Agent SDK provides a higher-level interface for building AI agents with built-in tools, safety features, and agentic capabilities.
 
+Use a disposable project with approved sample data and an isolated configuration. Supply your own private display functions that escape control characters and never log raw content. An interim preview does not indicate success. Enforce a deadline, spending ceiling and permission callbacks outside these excerpts. Treat missing final results as incomplete. Only connect a reviewed MCP server after restricting its tools, credentials and network access to this task.
+
 ## Installation
 
 ```bash
@@ -21,10 +23,12 @@ from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
 async def main():
     async for message in query(
         prompt="Explain this codebase",
-        options=ClaudeAgentOptions(tools=["Read", "Glob", "Grep"], allowed_tools=["Read", "Glob", "Grep"])
+        options=ClaudeAgentOptions(max_turns=8, tools=["Read", "Glob", "Grep"], allowed_tools=["Read", "Glob", "Grep"])
     ):
         if isinstance(message, ResultMessage):
-            print(message.result)
+            if message.is_error or message.subtype != "success":
+                raise RuntimeError("Agent run did not complete")
+            display_private_result(message.result)
 
 anyio.run(main)
 ```
@@ -59,10 +63,12 @@ from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
 
 async for message in query(
     prompt="Explain this codebase",
-    options=ClaudeAgentOptions(tools=["Read", "Glob", "Grep"], allowed_tools=["Read", "Glob", "Grep"])
+    options=ClaudeAgentOptions(max_turns=8, tools=["Read", "Glob", "Grep"], allowed_tools=["Read", "Glob", "Grep"])
 ):
     if isinstance(message, ResultMessage):
-        print(message.result)
+        if message.is_error or message.subtype != "success":
+            raise RuntimeError("Agent run did not complete")
+        display_private_result(message.result)
 ```
 
 ### `ClaudeSDKClient` — Full Control
@@ -74,14 +80,14 @@ import anyio
 from claude_agent_sdk import ClaudeSDKClient, ClaudeAgentOptions, AssistantMessage, TextBlock
 
 async def main():
-    options = ClaudeAgentOptions(tools=["Read", "Glob", "Grep"], allowed_tools=["Read", "Glob", "Grep"])
+    options = ClaudeAgentOptions(max_turns=8, tools=["Read", "Glob", "Grep"], allowed_tools=["Read", "Glob", "Grep"])
     async with ClaudeSDKClient(options=options) as client:
         await client.query("Explain this codebase")
         async for message in client.receive_response():
             if isinstance(message, AssistantMessage):
                 for block in message.content:
                     if isinstance(block, TextBlock):
-                        print(block.text)
+                        display_private_preview(block.text)
 
 anyio.run(main)
 ```
@@ -92,7 +98,7 @@ anyio.run(main)
 - **`client.query(prompt)`** to send a prompt to the agent
 - **`receive_response()`** for streaming messages until completion
 - **`interrupt()`** to stop agent execution mid-task
-- **Required for custom tools** (via SDK MCP servers)
+- Custom tools via SDK MCP servers
 
 ---
 
@@ -104,12 +110,15 @@ from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
 async for message in query(
     prompt="Refactor the authentication module",
     options=ClaudeAgentOptions(
-        allowed_tools=["Read", "Edit", "Write"],
-        permission_mode="default"  # Auto-accept file edits
+        max_turns=8,
+        tools=["Read", "Edit", "Write"], allowed_tools=["Read"],
+        permission_mode="default"  # edits require an approval handler
     )
 ):
     if isinstance(message, ResultMessage):
-        print(message.result)
+        if message.is_error or message.subtype != "success":
+            raise RuntimeError("Agent run did not complete")
+        display_private_result(message.result)
 ```
 
 Permission modes:
@@ -130,13 +139,17 @@ from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
 async for message in query(
     prompt="Open example.com and describe what you see",
     options=ClaudeAgentOptions(
+        max_turns=8,
+        tools=[],  # expose only the approved MCP server in an isolated profile
         mcp_servers={
             "playwright": {"command": "/absolute/path/to/reviewed-playwright-mcp", "args": []}
         }
     )
 ):
     if isinstance(message, ResultMessage):
-        print(message.result)
+        if message.is_error or message.subtype != "success":
+            raise RuntimeError("Agent run did not complete")
+        display_private_result(message.result)
 ```
 
 ---
@@ -149,13 +162,13 @@ Customize agent behavior with hooks using callback functions:
 from claude_agent_sdk import query, ClaudeAgentOptions, HookMatcher, ResultMessage
 
 async def log_file_change(input_data, tool_use_id, context):
-    file_path = input_data.get('tool_input', {}).get('file_path', 'unknown')
-    print(f"Modified: {file_path}")
+    print("Approved fixture edit completed")  # no untrusted path in logs
     return {}
 
 async for message in query(
     prompt="Refactor utils.py",
     options=ClaudeAgentOptions(
+        max_turns=8,
         permission_mode="default",
         hooks={
             "PostToolUse": [HookMatcher(matcher="Edit|Write", hooks=[log_file_change])]
@@ -163,7 +176,9 @@ async for message in query(
     )
 ):
     if isinstance(message, ResultMessage):
-        print(message.result)
+        if message.is_error or message.subtype != "success":
+            raise RuntimeError("Agent run did not complete")
+        display_private_result(message.result)
 ```
 
 Available hook events: `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `UserPromptSubmit`, `SessionStart`, `SessionEnd`, `Stop`, `SubagentStart`, `SubagentStop`, `PreCompact`, `PermissionRequest`, `Setup`, `TeammateIdle`, `TaskCompleted`, `ConfigChange`
@@ -182,7 +197,7 @@ async for message in query(prompt="...", options=ClaudeAgentOptions(...)):
 | Option                              | Type   | Description                                                                |
 | ----------------------------------- | ------ | -------------------------------------------------------------------------- |
 | `cwd`                               | string | Working directory for file operations                                      |
-| `allowed_tools`                     | list   | Tools allowed without confirmation (does not remove other tools; use `tools`/deny rules) (e.g., `["Read", "Edit", "Bash"]`)                |
+| `allowed_tools`                     | list   | Tools allowed without confirmation (does not remove other tools; use `tools`/deny rules) (e.g., `["Read", "Glob", "Grep"]`)                |
 | `tools`                             | list   | Built-in tools to make available (restricts the default set)               |
 | `disallowed_tools`                  | list   | Tools to explicitly disallow                                               |
 | `permission_mode`                   | string | How to handle permission prompts                                           |
@@ -209,12 +224,14 @@ from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage, SystemMes
 
 async for message in query(
     prompt="Find TODO comments",
-    options=ClaudeAgentOptions(tools=["Read", "Glob", "Grep"], allowed_tools=["Read", "Glob", "Grep"])
+    options=ClaudeAgentOptions(max_turns=8, tools=["Read", "Glob", "Grep"], allowed_tools=["Read", "Glob", "Grep"])
 ):
     if isinstance(message, ResultMessage):
-        print(message.result)
+        if message.is_error or message.subtype != "success":
+            raise RuntimeError("Agent run did not complete")
+        display_private_result(message.result)
     elif isinstance(message, SystemMessage) and message.subtype == "init":
-        session_id = message.session_id  # Capture for resuming later
+        session_id = message.data.get("session_id")  # Python init payload
 ```
 
 ---
@@ -227,7 +244,8 @@ from claude_agent_sdk import query, ClaudeAgentOptions, AgentDefinition, ResultM
 async for message in query(
     prompt="Use the code-reviewer agent to review this codebase",
     options=ClaudeAgentOptions(
-        allowed_tools=["Read", "Glob", "Grep", "Agent"],
+        max_turns=8,
+        tools=["Read", "Glob", "Grep", "Agent"], allowed_tools=["Read", "Glob", "Grep"],
         agents={
             "code-reviewer": AgentDefinition(
                 description="Expert code reviewer for quality and security reviews.",
@@ -238,7 +256,9 @@ async for message in query(
     )
 ):
     if isinstance(message, ResultMessage):
-        print(message.result)
+        if message.is_error or message.subtype != "success":
+            raise RuntimeError("Agent run did not complete")
+        display_private_result(message.result)
 ```
 
 ---
@@ -251,14 +271,16 @@ from claude_agent_sdk import query, ClaudeAgentOptions, CLINotFoundError, CLICon
 try:
     async for message in query(
         prompt="...",
-        options=ClaudeAgentOptions(allowed_tools=["Read"])
+        options=ClaudeAgentOptions(tools=["Read"], allowed_tools=["Read"], max_turns=4)
     ):
         if isinstance(message, ResultMessage):
-            print(message.result)
+            if message.is_error or message.subtype != "success":
+                raise RuntimeError("Agent run did not complete")
+            display_private_result(message.result)
 except CLINotFoundError:
     print("Claude Code CLI not found. Install with: pip install claude-agent-sdk")
 except CLIConnectionError as e:
-    print(f"Connection error: {e}")
+    print("Connection error")
 ```
 
 ---

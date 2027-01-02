@@ -53,7 +53,7 @@ verify the whole:
 - Do a repo-wide check for the thing the queue was about (e.g. after a removal, grep the entire tree
   for any surviving reference; after a rename, confirm no stragglers).
 - For schema work, replay all the new migrations from a clean state and check for drift.
-- Then push and open or update the PR, with a description that reflects what actually shipped.
+- Only with authorization, push and open or update the PR, with a description that reflects what actually shipped.
 
 ## When to stop and ask
 

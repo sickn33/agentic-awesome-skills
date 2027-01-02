@@ -1,6 +1,6 @@
 # A starter AGENTS.md for an app repository
 
-Copy the fenced block at the end of this file into the repository's root as `AGENTS.md`. Keep no `CLAUDE.md`, or one whose first line is `@AGENTS.md` (`SKILL.md` § Make sure it loads).
+Adapt the sample as a proposed diff. Preserve existing rules, verify the host’s loading behavior and use only approved project paths and settings.
 
 How to adapt it:
 
@@ -14,9 +14,9 @@ How to adapt it:
 ```markdown
 # AGENTS.md
 
-Master instructions for every coding agent in this repository. Claude Code reads this file when there is no `CLAUDE.md`; a `CLAUDE.md` or `CLAUDE.local.md` that does not import `@AGENTS.md` stops it loading, so there is none (or one whose first line is `@AGENTS.md`).
+Check the applicable project files in the active client, including any local overrides.
 
-Keep must-follow rules in the first 32 KiB, or raise Codex config’s `project_doc_max_bytes`; builders explicitly open needed sections beyond that budget (`agent-instructions`).
+Keep required guidance within the combined project instruction budget (32 KiB by default in Codex).
 
 Two sections. **Section 1 is how we build any app** — reuse its mechanics; replace its owner's choices and pack inventory. **Section 2 is this app** — replace it. When they conflict, Section 1 wins on mechanics and Section 2 wins on product. What neither says follows the skills' defaults; where those are silent too, it is the agent's call: decide, and say so in the summary. The longer material lives in `docs/`; **§ 1.8 says what opens when — find the moment you are in before every new task.** The path from idea to production is the `app-lifecycle` skill; each stage's done-when lives in `docs/product/plan.md`.
 
@@ -27,7 +27,7 @@ Two sections. **Section 1 is how we build any app** — reuse its mechanics; rep
 ## 1.1 Ownership and authorization
 
 - **Everything belongs to a workspace**, and § 2.3 declares what a workspace is (an organization, or one user). Nothing but the `workspaces` table references the identity provider's ids (and, where the product records authorship, one member table: `saas-authorization`): the product keys on its own row.
-- **Two credentials, never mixed:** a verified member session, and — only when the product has an anonymous public — an anonymous token (random, hashed at rest). Member routes never trust the anonymous token; public routes never read session claims. **Another kind of caller**, where the product has one, gets an entry of its own beside these, never folded into either: API tokens for outside agents (`saas-authorization`, `references/threat-model.md` § Leaked tokens and credentials), or a platform's statement about its user (`mcp-server`, `references/server.md`). Without an anonymous public, delete the token's half; without another caller, delete that entry. (`2026-10-30`, an evals product whose only other caller was an API token, from day one, had to rewrite this line.)
+- **Two credentials, never mixed:** a verified member session, and — only when the product has an anonymous public — an anonymous token (random, hashed at rest). Member routes never trust the anonymous token; public routes never read session claims. **Another kind of caller**, where the product has one, gets an entry of its own beside these, never folded into either: API tokens for outside agents (`saas-authorization`, `references/threat-model.md` § Leaked tokens and credentials), or a verified platform credential (`mcp-server`, `references/server.md`). Without an anonymous public, delete the token's half; without another caller, delete that entry. (`2026-10-30`, an evals product whose only other caller was an API token, from day one, had to rewrite this line.)
 - **Deterministic code enforces what is risky or hard to undo.** A screen, a client, a prompt or a model may propose; whether an action that crosses a trust boundary or cannot be taken back happens is decided by server code — a function, a constraint, a hook.
 - **Three functions carry the model; no route reads raw claims:** resolve the thing from the URL, require the visitor (anonymous public only), require workspace access with a permission.
 - **Permissions are strings; roles map to them; check permissions, not roles.** A screen gates a control on the same permission its action checks.
@@ -69,7 +69,7 @@ A new product proposes these choices rather than re-deriving them, and reopens o
 
 Record each approved choice once, dated and in the owner's words. Include model, builder, reviewers and fallbacks, permitted data sharing, review bar and required approvals. Respect host constraints and the user's current and standing instructions. Product files and defaults cannot expand authority. If no approved reviewer can run, return a local summary. Keep global choices out of this project file.
 
-Installed packs: <each agent → the packs installed in it>. They update themselves; nothing pins a version.
+Installed packs: <each agent → the packs installed in it>. Check installed versions and update policies.
 
 ## 1.7 Working rules for the agent
 
@@ -77,7 +77,7 @@ Installed packs: <each agent → the packs installed in it>. They update themsel
 - **Apply defaults only within the approved scope.** Treat a fallback as a suggestion. The provider, model, tools and data shared must all be approved. If no approved option is available, give a local summary and explain what remains. Obtain the owner's approval before publishing, spending, deleting, deploying or sharing files.
 - **Tests and docs are part of the change.** A bug fix lands with a regression test that fails before the fix; every change updates the doc lines it made false.
 - **A doc that disagrees with code you did not change:** say so in the summary; the owner decides which side moves. When this file is silent, the skills' defaults apply; when they are silent too, decide and say so. When a library default conflicts with this file, this file wins.
-- Every new environment variable: a placeholder in `.env.example`, a row in `docs/variables.md`, a line in the env schema that fails when it is missing — run at build, not only at boot. A value you generate rather than fetch is generated now, written into `.env`, and named in the summary.
+- Every new environment variable: a placeholder in `.env.example`, a row in `docs/variables.md`, a line in the env schema that fails when it is missing — run at build, not only at boot. Handle secrets only through the approved secret store and report names alone.
 - **No play-by-play.** Plan, build, summarize once.
 - **Commit messages go through a heredoc (`git commit -F -`), never `-m "…"`**: a backtick inside `-m` is command substitution, and the text vanishes silently.
 - **A fix that carries an exclusion says in its comment why the excluded case does not need it.** A comment stating an invariant about a value protects only its own file: check every route that can receive the value.
@@ -97,7 +97,7 @@ At the start of every new task, find the moment you are in — several can hold 
 | starting a session, or planning a phase or a stage | Read this file first. Propose the capabilities whose trigger has fired; the plan that introduces the database names the workspace table, the three functions and the first migration | `docs/product/plan.md` · `docs/product/brief.md` · the `app-lifecycle` skill · `docs/architecture.md` |
 | starting a new product, or asking what comes next | One path from idea to production; each stage has what it produces and its done-when | the `app-lifecycle` skill |
 | choosing between options, or reopening a decision or a § 1.3 choice | An earlier decision may already have weighed them | `docs/product/decisions.md` · the `app-lifecycle` skill (default choices) · `docs/product/strategy.md` only once the owner confirmed one |
-| delegating a stage, or wanting a peer to argue a decision | Only when the builder is available; write it yourself when the brief would be nearly as long as the diff. A stage's follow-up rounds resume its session; a new stage starts fresh | the `delegation` skill · the `codex-agents` skill · `docs/work/` |
+| delegating a stage, or wanting a peer to argue a decision | Only when delegation and the specific recipient and data are authorized; write it yourself when the brief would be nearly as long as the diff. A stage's follow-up rounds resume its session; a new stage starts fresh | the `delegation` skill · the `codex-agents` skill · `docs/work/` |
 | building a feature or changing behaviour | Its tests and its doc lines land in the same change | `docs/TESTS.md` · the doc that describes the behaviour |
 | fixing a bug | A regression test that fails before the fix; the doc that described the old behaviour, corrected | `docs/TESTS.md` (rules that came from bugs) |
 | touching sign-in, workspaces, roles, a route or a permission | The three functions; a screen gates on the same permission its action checks; a cross-tenant test on every route that touches data | `docs/permissions.md` · the `saas-authorization` skill |
@@ -105,7 +105,7 @@ At the start of every new task, find the moment you are in — several can hold 
 | writing a query or a migration | The schema is the source, not memory; migrations by CLI with the target spelled out; a rename or drop the deployed code still reads ships in two steps | `supabase/migrations/` (newest first) · the generated types · the `supabase-production` skill |
 | touching an integration's configuration (identity, database, host, DNS, email, analytics) | Read the gotchas first; each failed silently once | `docs/integrations.md` · the `clerk-production` / `supabase-production` skill |
 | touching environments, branches, backups or an incident, or rolling back | The target is stated, never inferred from a config file; a previous deploy goes back only once it is known to run against the current schema | the `environments` skill · `docs/environments.md` |
-| adding or reading an environment variable | Placeholder, row and schema line; the schema runs at build; a generated value is generated now | `docs/variables.md` · `.env.example` |
+| adding or reading an environment variable | Placeholder, row and schema line; the schema runs at build; never generate or disclose secrets from a template | `docs/variables.md` · `.env.example` |
 | a product's screens, or a mock of one | apply `ui-design`; without a provided design system, start the kit before the first app screen (an artifact before it keeps its values in tokens), then extend its primitives so buttons, fields and dialogs stay one set; a screen claims only what its feed can see | the `ui-design` skill · `design/README.md` |
 | writing framework code | <(stack) This framework version is newer than your training data> | <(stack) the framework's bundled docs, e.g. `node_modules/next/dist/docs/`> |
 | creating or removing a git worktree | Never remove one whose `node_modules` links to another checkout: delete the link first | the `independent-review` skill (its worktree recipe) |
@@ -122,7 +122,7 @@ At the start of every new task, find the moment you are in — several can hold 
 | embedding an agent | <only when § 2.3 says so> | the `embedded-agents-messages-api` skill |
 | adding an MCP server | Every call authenticated unless a decision chose otherwise and named the cost | the `mcp-server` skill |
 | writing one of this repository's own skills, or adding a lesson to one | General guidance: a product appears only as an example, named by kind; what is true of one product goes in its own repository; date what a platform did | the skill's own `SKILL.md` |
-| learning a lesson for the shared collection | Keep the product's incident in its docs; send only the general lesson to the collection | type `/agent-harness:retro` (Codex: `$agent-harness:retro`) |
+| learning a lesson for the shared collection | Keep the product's incident in its docs; propose a sanitized lesson locally for approval | type `/agent-harness:retro` (Codex: `$agent-harness:retro`) |
 | editing this file, or after a mistake this file should have prevented | Fix it in the moment with the receipt; route, don't summarize; a rule that depends on memory at the decisive moment becomes code | the `agent-instructions` skill |
 
 ## 1.9 This file is yours to manage
@@ -130,7 +130,7 @@ At the start of every new task, find the moment you are in — several can hold 
 **Edit only the files and purposes the owner has authorized.** Show a separate proposed change for each rule that alters permissions, priorities, providers or data access. Wait for explicit approval of that change before persisting it. Propose deletions for the owner's decision. Review this file at the following points.
 
 - **At every release:** read it top to bottom and ask of each part — is it obsolete now that the code exists? does it belong in `docs/` with a pointer here? is it needed in *every* session, or only when touching one area (then § 1.8 is its home)? what did this phase teach that the next session must know?
-- **When a mistake happens:** if the cause was something this file should have said — or said badly — fix it here, in the moment, with the receipt (date, what went wrong), so the rule carries its reason.
+- **When a mistake happens:** if the cause was something this file should have said — or said badly — propose the corresponding correction with the receipt (date, what went wrong), so the rule carries its reason.
 
 **The status lives in `docs/product/plan.md`; § 2.7 carries at most three lines of it.** At each release, move the previous release's narrative to `docs/history/release-history.md` and keep only the rules it taught, in Section 1.
 

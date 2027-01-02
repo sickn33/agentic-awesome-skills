@@ -54,7 +54,7 @@ Additional rules:
   `scripts/check_override.py`) and tracked in
   `templates/override-ledger.md`; an unlogged override does not exist.
   The review-result itself is never edited - the verdict stays on
-  record, and the override authorizes execution despite it.
+  record. The override records a decision and grants no permission.
 
 Only `continue` creates a context pack. `verify` creates one proof step.
 `stop_reframe` creates one better product question.

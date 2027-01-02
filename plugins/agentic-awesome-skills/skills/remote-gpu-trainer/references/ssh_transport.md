@@ -25,43 +25,17 @@ To jump: `grep -in '<keyword>' references/ssh_transport.md` (e.g. `keepalive`, `
 
 ## 1. Key generation
 
-Skip if `~/.ssh/id_ed25519` already exists.
+Use a dedicated passphrase-protected key accepted by the provider. Have the
+operator provision it in their local credential manager without overwriting an
+existing key. Keep private keys local, disable agent forwarding and never give
+rental hosts or agents the key material.
 
-```bash
-ssh-keygen -t ed25519 -C "<label>"
-# Save path: Enter for the default ~/.ssh/id_ed25519
-# Passphrase: optional (Enter for none, or set one + use ssh-agent)
-```
+## 2. Register the public key
 
-`ed25519` is shorter and more secure than RSA; every rental platform accepts both. One local key is
-reused across all instances — generate once, push the **public** half (§2) to each box. The private
-half (`~/.ssh/id_ed25519`, no `.pub`) never leaves the local machine and **never** goes onto a rental,
-a shared FS, or a cloud agent (a cloud scheduler runs in an isolated sandbox with no access to it — and
-putting a private key there is a secret leak; see `references/monitoring_patterns.md`).
-
-## 2. Push the public key to an instance
-
-Copy the connection string from the platform's web console / API; it has the shape
-`ssh -p <PORT> root@connect.<region>.<provider>.com`. Push the public key once:
-
-```bash
-ssh-copy-id -p <PORT> root@connect.<region>.<provider>.com
-# enter the platform-provided password ONCE
-```
-
-If `ssh-copy-id` is absent (common on Windows-native shells), append the key manually:
-
-```bash
-cat ~/.ssh/id_ed25519.pub          # copy the entire line
-ssh -p <PORT> root@connect.<region>.<provider>.com
-# on the remote:
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-echo "<paste the public key line>" >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
-exit
-```
-
-Test: re-running the `ssh …` line should connect **without** a password prompt.
+Have the account owner register only the intended public key on the exact
+authorized instance using the authenticated provider console. Prefer a scoped
+non-root account. Independently confirm the host key fingerprint and port
+before the first connection. If verification fails, stop and investigate.
 
 ## 3. `~/.ssh/config` alias + keepalive tuning
 
@@ -124,36 +98,27 @@ metered box where a 130 GB pull can blip at minute 45.
 **Prefer `rsync` for anything large or multi-file:**
 
 ```bash
-rsync -avz --partial --inplace --progress \
-    -e ssh \
-    <alias>:/root/autodl-tmp/checkpoints/ /path/to/local/checkpoints/
+rsync -rtc --partial --protect-args --progress \
+    -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' \
+    proj-1:/approved/run/checkpoints/ ./private-empty-staging/
 ```
 
-- `-a` archive (recurse + preserve perms/times/symlinks), `-v` verbose, `-z` compress on the wire.
-- `--partial` keeps a partially-transferred file on interruption so the next run resumes mid-file
-  (without it, rsync deletes the partial and re-sends from the start).
-- `--inplace` writes directly into the destination file (resume-friendly; avoids a full temp copy on a
-  tight local disk). Drop it if atomic-replace of an existing dest matters more than resumability.
-- Re-run the **identical** command after any failure — that *is* the resume (principle #7).
-
-Use plain `scp` only for a **single small** file (a config, one checkpoint < ~1 GB) where resume is
-moot. For a large *tree*, even `scp` users should fall back to the **per-dir loop** (§6) so one dir's
-failure doesn't lose the rest. If `rsync` is missing on the remote image, `apt-get install rsync` (when
-online) or use the §6 loop.
-
-> The bulk-download stall-retry ladder (HF/ModelScope mirror swaps, `timeout … && break` loops) is a
-> *download-from-the-internet* concern, not host↔host copy — that lives in `references/china-network.md`.
+Use a private working directory and patched clients on both ends. Check the
+source is an approved, immutable directory of regular files. Keep prior verified
+copies separate. Confirm the full roster and digests independently. Only retry
+the same job to the same staging directory within its transfer budget.
+If rsync is missing, use an approved alternative or arrange a reviewed install.
 
 ## 6. Bulk per-dir download loop
 
 For a large directory tree (many run/checkpoint dirs), wrap each dir in its **own** SSH session so a
-single drop loses only that dir, and a re-run **skips already-complete dirs**:
+single drop loses only that dir, and a re-run checks every directory:
 
 → `scripts/download_loop.sh` (parameterize `LOCAL_TARGET`, `REMOTE_ALIAS`, `REMOTE_PATH`).
 
 Its shape, and why each piece matters:
 
-- **List once, copy per-dir** — each `rsync --partial --protect-args` is an independent session.
+- **Copy only the best pair** — each cell needs `best.pth` and `best_metrics.json`. Verify and archive resume state separately. Use simple ASCII cell names starting with a letter, digit or underscore.
 - **Reconcile every directory** — rsync compares source and destination on each run; a size threshold
   cannot prove a directory complete. Load-verify every expected artifact before teardown.
 - **Per-dir `ConnectTimeout` + the §3 keepalive flags** bound unresponsive SSH peers.
@@ -162,36 +127,13 @@ Its shape, and why each piece matters:
 
 ## 7. Move secrets via stdin — never inline a key, never on a durable FS
 
-Putting a credential **in a command** (`ssh host "echo 'KEY' > …"`, or `scp key.txt host:…`) leaks the
-value into shell history, agent transcripts, and hook logs. Putting it on a **shared /
-durable FS** is worse: the value persists for every co-tenant, and some platforms' upload classifiers
-*block or corrupt* a file matching a known key pattern — so a credential written to the cross-instance
-FS may silently never arrive. **Push credentials to each box's per-instance system disk, via stdin**, so
-the value flows file → pipe → file and appears in no command text or output:
-
-```bash
-# stream exactly one credential block — value never appears on a command line
-grep -A 2 "machine api.<provider>.com" ~/.netrc \
-  | ssh <alias> 'umask 077; cat > /root/.netrc && chmod 600 /root/.netrc'
-```
-
-```bash
-# or a single token, same principle (stdin in, file out, chmod 600)
-printf '%s\n' "$TOKEN_FROM_ENV" \
-  | ssh <alias> 'umask 077; cat > /root/.<service>_key && chmod 600 /root/.<service>_key'
-```
-
-Rules that make this safe:
-
-- **One block, not the whole file.** Stream a single `machine …` stanza, never the entire `~/.netrc` —
-  it carries unrelated machines' credentials, and security hooks (rightly) block copying the whole file.
-- **Reference, never echo.** Source the token from an env var (`$TOKEN_FROM_ENV`) or a keyring; never
-  paste the literal value into the command.
-- **Per-instance system disk, not the shared FS.** Write to `/root/.<service>_key` (volatile but
-  private), not the cross-instance durable mount. The wrapper reads it and exports the env var before
-  launch (e.g. `export WANDB_API_KEY=$(cat /root/.wandb_key)`).
-- **Verify by capability, not by echoing the value:**
-  `ssh <alias> 'python -c "import wandb; print(wandb.Api(timeout=20).default_entity)"'`.
+Prefer an approved per-job secret manager and short-lived scoped credentials.
+Leave provisioning and authentication to the operator. Standard input avoids
+putting a value directly into argv, but does not secure a compromised host or
+persistent filesystem. Never scrape or copy a `.netrc` file or send secrets to a
+shared host, snapshot or mirror. Confirm the host, role and expiry using a
+non-sensitive capability check. Disable shell traces and keep credentials out of
+logs, checkpoints and tracker configuration. If access is uncertain, stay offline.
 
 ## 8. CRLF — `.sh` authored on Windows breaks on Linux
 
@@ -204,9 +146,9 @@ Symptom → Root cause → Fix:
   writes `.sh` with CRLF; Linux `bash` treats the trailing `\r` as part of each token. (`.py` is
   unaffected — Python's universal newlines tolerate CRLF; specifically `bash`/`.sh` breaks.)
 - **Fix**: add `.gitattributes` with `*.sh text eol=lf` so `git archive`/checkout always emits LF; as an
-  immediate on-box unblock, `sed -i 's/\r$//' scripts/*.sh`.
+  immediate workaround, convert only the reviewed script in a fresh staging copy.
 
-Every shell script in `scripts/` ships LF and starts `#!/usr/bin/env bash` + `set -u`; keep that
+Every shell script in `scripts/` ships LF and starts `#!/usr/bin/env bash`; keep that
 contract when authoring new ones. **Never** put an unquoted `|` inside a `grep` regex in a transport or
 poll script — the shell splits it into piped commands and the first reads stdin → hangs forever
 (`references/monitoring_patterns.md`).
@@ -234,13 +176,10 @@ object storage / HF Hub from on-box and pull from there).
 Universal gotchas (disk-full, inode, OOM, silent sync) are **not** repeated here — see
 `references/gotchas_universal.md`. These are transport-specific.
 
-**T1 — SSH exits 255 / "Connection reset" right after a `pkill`/`kill`.**
-Symptom: `ssh <alias> 'pkill -9 -f src.train'` returns `Connection reset by peer`, exit 255. → Root
-cause: killing the process tree disrupts the PTY chain; the SSH client receives EOF and exits — and
-anything *after* the kill in that same one-liner never runs. → Fix: this is **normal**, not a failure.
-Re-ssh to verify (`ssh <alias> "pgrep -af src.train | head -1 || echo CLEAN"`). Split kill and relaunch
-into **two** ssh calls — never `pkill X; relaunch X` in one command, the relaunch is dropped with the
-session.
+**T1 — SSH exits 255 after a stop request.**
+This transport error leaves the remote outcome unknown. Verify the approved
+job ID, user and current state with its scheduler or launcher before any
+subsequent action. Avoid pattern-based process termination and blind relaunches.
 
 **T2 — large `scp -r` drops with "Read from remote host … reset by peer" 30–60 min in.**
 Symptom: a 130 GB `scp -r` aborts mid-transfer; the local tree has only the first few dirs, the rest
@@ -255,7 +194,7 @@ See §8 (`.gitattributes` `*.sh text eol=lf`; on-box `sed -i 's/\r$//'`).
 Symptom: a key pasted into an `ssh`/`scp` command lands in transcripts and hook logs; an scp of the key
 to the shared FS "succeeds" but the file is missing or corrupt. → Root cause: the value appeared in a
 command line; and some platforms' FS classifiers block/corrupt credential-shaped uploads. → Fix: §7 —
-stream one block via stdin to the per-instance disk, verify by capability not by echo.
+stop transfers, notify the owner and arrange revocation and replacement through the approved secret manager.
 
 **T5 — `scp dest open "/root/x/": Failure` instantly.**
 Symptom: a (often parallel/background) `scp big.tar <alias>:/root/x/` fails at once because the

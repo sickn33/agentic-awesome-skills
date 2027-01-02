@@ -115,7 +115,7 @@ test("HTTP and network failures stay actionable without leaking the key", async 
     fetchImpl: async () => new Response("quota exceeded test-gemini-key", { status: 429 }),
   });
   assert.equal(result.ok, false);
-  assert.match(result.error, /HTTP 429: quota exceeded/);
+  assert.match(result.error, /HTTP 429/);
   assert.ok(!result.error.includes("test-gemini-key"));
   const timeout = await synthesizeGemini(args, {
     fetchImpl: async () => {
@@ -131,7 +131,7 @@ test("HTTP and network failures stay actionable without leaking the key", async 
       throw new TypeError("fetch failed", { cause });
     },
   });
-  assert.match(socket.error, /fetch failed \(UND_ERR_SOCKET: other side closed/);
+  assert.match(socket.error, /Gemini request or audio write failed/);
   assert.ok(!socket.error.includes("test-gemini-key"));
   assert.equal(existsSync(args.wavAbs), false);
 });

@@ -101,6 +101,10 @@ Do not discard authorization, user constraints, unresolved blockers, failed chec
 
 ## Practical Guidance
 
+### Measure the whole attempt
+
+For overflow, measure the largest assembled request and reserve room for the next result. For cost, include retries, summary generation, delegated calls and rereads. For latency, measure the path that determines completion. Compare matched tasks with the same acceptance test. If none pass, report spend and failures separately because cost per success is undefined.
+
 ### Optimization Decision Framework
 
 When to optimize:

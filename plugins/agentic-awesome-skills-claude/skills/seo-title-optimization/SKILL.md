@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -81,6 +81,8 @@ Avoid hype-heavy modifiers unless the SERP supports them: `Shocking`, `Unbelieva
 
 ## Workflow
 
+Start with an approved Search Console export or an authorized property query (`linkdr_query_my_gsc` when already configured). Compare impressions, CTR and average position over the same period. Prioritize high-impression pages whose CTR trails comparable results at similar positions. Keep property data within the approved service.
+
 1. Identify the primary keyword or infer it from the page, slug, H1, and content.
 2. Determine search intent: informational, commercial, transactional, local, comparison, pricing, support, docs, login, beginner guide, pillar, definition, how-to, or listicle.
 3. If SERP/title data is available, compare top-ranking titles for repeated structures, modifiers, length, and wording.
@@ -144,4 +146,4 @@ Keep explanations short. The output should help the user approve or edit quickly
 
 Validate claims against dated project and market evidence. Examples are illustrative and outcomes depend on the audience, site and distribution conditions.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/seo-title-optimization).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/seo/seo-title-optimization).

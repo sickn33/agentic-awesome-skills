@@ -1,8 +1,9 @@
+import { realpathSync } from "node:fs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -20,12 +21,12 @@ const MAX_CONTINUOUS_STEP = 6000;
 const MIN_SUSPICIOUS_ZERO_RUN = 20;
 
 function fixture() {
-  const dir = mkdtempSync(join(tmpdir(), "media-use-transcript-cut-"));
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "media-use-transcript-cut-"));
   return { dir, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
 function run(args) {
-  return spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+  return spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8", cwd: dirname(args[1]) });
 }
 
 function readPcm(filePath) {

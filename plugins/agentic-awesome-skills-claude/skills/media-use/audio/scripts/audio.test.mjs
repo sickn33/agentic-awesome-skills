@@ -121,9 +121,9 @@ test("two effects never share a file when one's name is taken by the person, run
     try {
       assert.deepEqual(await run(["glitch"]), ["assets/sfx/glitch-2.mp3"]);
       assert.deepEqual(await run(["glitch", "glitch 2", "glitch"]), [
-        "assets/sfx/glitch-2.mp3",
+        "assets/sfx/glitch-3.mp3",
         "assets/sfx/glitch-2-2.mp3",
-        "assets/sfx/glitch-2.mp3",
+        "assets/sfx/glitch-3.mp3",
       ]);
     } finally {
       globalThis.fetch = offline;

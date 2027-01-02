@@ -9,7 +9,7 @@ source_repo: amElnagdy/delegate-skills
 source_type: community
 date_added: '2026-08-26'
 license: MIT
-license_source: https://github.com/amElnagdy/delegate-skills/blob/master/LICENSE
+license_source: https://github.com/amElnagdy/delegate-skills/blob/3aa72d681a79e2a9d09bd9a316353003ae1cb4a7/LICENSE
 metadata:
   version: 0.5.0
 ---
@@ -39,7 +39,7 @@ The loop needs only a shell command and file access, so any comparable orchestra
 
 ## Prerequisites (check once)
 
-1. Install pi with `npm install -g @earendil-works/pi-coding-agent`.
+1. Use a reviewed Pi installation. Verify the resolved CLI path and support for `--no-mcp`, resource restrictions and read tools with `pi --help`. Stop on incompatibility.
 2. Authenticate: `/login` inside pi for a subscription provider, or an API-key environment
    variable / `pi`'s auth file for an API-key provider.
 3. Confirm `pi --version` succeeds.
@@ -61,8 +61,7 @@ Run these five steps per task. Steps 1, 4, and 5 require judgment; 2 and 3 are m
 Pi sees only the text you send plus what it can inspect in the workspace - no chat history or
 shared context. Include the goal, current state, what to change, what to leave untouched, the
 project's **actual** gates, and a report contract. Tell pi not to commit. Keep one task per brief.
-Pi auto-loads `AGENTS.md`/`CLAUDE.md` context files from the workspace and its parents, so repo
-instructions reach it without inlining. See
+Resource discovery is restricted. Copy applicable, verified repository instructions into the brief. See
 [references/writing-the-brief.md](references/writing-the-brief.md).
 
 ### 2. Dispatch
@@ -76,7 +75,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # choose a model:                          add --model <id from pi --list-models>
 # choose a provider:                       add --provider <name>
 # read-only run (review/diagnosis):        add --read-only
-# trust project .pi resources:             add --approve
+# authorized edits and shell execution:   add --allow-write
 # resume the most recent session:          add --resume-last  (delta brief only)
 # resume a specific session:               add --session <id> (delta brief only)
 # hard time limit (watchdog):              add --timeout 2h  (the 30m default suits short runs; implementation briefs routinely need 1-2h)
@@ -115,14 +114,7 @@ pass and the diff holds, and commit is authorized. If rework is needed, send a d
 
 ## Autonomy and permissions
 
-Pi has **no sandbox and no permission modes**. A default headless run reads, writes, edits, and
-executes shell commands with no prompts - the controls are:
-
-1. `--read-only` restricts pi's callable tools to `--tools read,grep,find,ls` across built-in,
-   extension, and custom tools. Installed extension code still runs with the user's host permissions.
-2. The relay passes `--no-approve` by default, so project `.pi` settings, extensions, and skills
-   stay untrusted. `--approve` is the explicit opt-in for a repository the user trusts.
-3. `touchedFiles` and the diff are the record of what changed. Inspect them after every run.
+Use a disposable host sandbox with scoped credentials and a clean, trusted PATH. Verify the provider, data exposure, cost, session and tools before dispatch. The brief and events are private. The default `--read-only` limits tools to read, grep, find and ls. The relay disables MCP, extensions and automatic project approval. Use `--allow-write` only with explicit permission for edits and unprompted shell commands. Review the diff, history and untracked files even on failure. Host isolation is required for both modes.
 
 ## Authorization model
 
@@ -149,4 +141,4 @@ expanding the mandate). See [references/review-and-land.md](references/review-an
 - Runtime helper `scripts/relay.mjs` is bundled from the revision recorded in `UPSTREAM-NOTICE.md`. Requires the corresponding installed and authenticated CLI, Node 18+, and git.
 - Relay never commits — it only returns structured result JSON; you review and land the commit.
 
-> Adapted from [amElnagdy/delegate-skills](https://github.com/amElnagdy/delegate-skills) (MIT) — MIT; the relay runtime is bundled with local changes documented in UPSTREAM-NOTICE.md.
+> Adapted from [amElnagdy/delegate-skills](https://github.com/amElnagdy/delegate-skills) (MIT) — the relay runtime is bundled with local changes documented in UPSTREAM-NOTICE.md.

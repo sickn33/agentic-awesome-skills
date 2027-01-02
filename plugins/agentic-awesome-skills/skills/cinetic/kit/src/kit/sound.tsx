@@ -1,8 +1,9 @@
 // Sound, locked to picture. Effects land on their transient (not the file start), music ducks under hits and
-// fades out with the end card. Files live in public/sfx and public/music (fetched by scripts/sfx.mjs: `get` for
+// fades out with the end card. Files live in public/sfx and public/music (imported by scripts/sfx.mjs: `get` for
 // effects, `shortlist` and `music` for the bed; never committed).
 import React from 'react';
-import { Audio, Sequence, staticFile, useVideoConfig, interpolate } from 'remotion';
+import { localMedia } from './media';
+import { Audio, Sequence, useVideoConfig } from 'remotion';
 
 export type Cue = {
   /** Frame the sound's transient should hit (the visual event). */
@@ -22,11 +23,12 @@ export type Cue = {
 /** One effect, starting early by its lead so the transient lands exactly on `at`. */
 export const Sfx: React.FC<Cue> = ({ at, src, leadMs = 0, volume = 0.6, maxS, rate = 1 }) => {
   const { fps } = useVideoConfig();
-  const from = Math.round(at - (leadMs / 1000) * fps);
-  const dur = maxS ? Math.round(maxS * fps) : undefined;
+  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(leadMs) || leadMs < 0 || (maxS !== undefined && (!Number.isFinite(maxS) || maxS <= 0))) throw new Error('Invalid cue timing');
+  const from = Math.round(at - (leadMs / 1000) * fps / rate);
+  const dur = maxS ? Math.max(1, Math.round(maxS * fps / rate)) : undefined;
   return (
     <Sequence from={from} durationInFrames={dur} layout="none" name={`sfx ${src}`}>
-      <Audio src={staticFile(src)} volume={volume} playbackRate={rate} />
+      <Audio src={localMedia(src)} volume={volume} playbackRate={rate} />
     </Sequence>
   );
 };
@@ -62,17 +64,20 @@ export const Music: React.FC<{
 }> = ({ src, startFrom = 0, volume = 0.55, fadeIn = 1, fadeOut = 45, duck = [], duckBy = 0.45, breaths = [], breathLen = 6, enterAt = 0, endAt }) => {
   const { fps, durationInFrames: filmLen } = useVideoConfig();
   const durationInFrames = Math.min(filmLen, endAt ?? filmLen);
+  if (!Number.isInteger(enterAt) || enterAt < 0 || !Number.isInteger(durationInFrames) || durationInFrames <= enterAt ||
+      ![startFrom, fadeIn, fadeOut, breathLen].every((v) => Number.isFinite(v) && v >= 0)) throw new Error('Invalid music timing');
   return (
     <Sequence from={enterAt} durationInFrames={Math.max(1, durationInFrames - enterAt)} layout="none" name="music">
     <Audio
-      src={staticFile(src)}
+      src={localMedia(src)}
       startFrom={Math.round(startFrom * fps)}
       volume={(local) => {
         const f = local + enterAt;
-        const env =
-          durationInFrames > enterAt + fadeIn + fadeOut + 2
-            ? interpolate(f, [enterAt, enterAt + fadeIn, durationInFrames - fadeOut, durationInFrames - 1], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
-            : 1;
+        // Independent ramps also handle zero fades and short clips with overlapping fades.
+        const env = Math.max(0, Math.min(1,
+          fadeIn > 0 ? local / fadeIn : 1,
+          fadeOut > 0 ? (durationInFrames - 1 - f) / fadeOut : 1,
+        ));
         let d = 1;
         for (const h of duck) {
           const t = f - h;
@@ -97,6 +102,7 @@ export const db = (x: number) => Math.pow(10, x / 20);
  * `.at(n)` the frame of beat n, `.snap(frame)` the nearest beat, `.half(frame)` the nearest half-beat, `.bar(n)` bar n (4/4).
  */
 export const beats = (bpm: number, offset = 0, fps = 30) => {
+  if (![fps, bpm].every((v) => Number.isFinite(v) && v > 0) || !Number.isFinite(offset)) throw new Error('Invalid beat grid');
   const len = (60 / bpm) * fps;
   return {
     len,

@@ -17,8 +17,8 @@ A crossfade is two clips on different tracks that overlap, each with a fade.
 ```html
 <audio
   id="music"
-  data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":2.5,"v":0.35}]}]}'
-  …
+  data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:1},{&quot;t&quot;:2.5,&quot;v&quot;:0.35}]}]}"
+  class="clip" src="assets/music.wav" data-start="0" data-duration="8" data-volume="1" data-track-index="2"
 ></audio>
 ```
 
@@ -65,7 +65,13 @@ A crossfade is two clips on different tracks that overlap, each with a fade.
 
 ## Music under a voice
 
-Duck the bed with a `volume` lane on the music: full level before the voice, down to about 0.3–0.4 while anyone speaks (word timings from `hyperframes transcribe` or the voiceover give the times), back up after. Then carve the bed, which dips only the bands the voice uses: `node <SKILL_DIR>/audio/scripts/carve.mjs --comp index.html` (needs `ffmpeg` and `@hyperframes/core` in the project; `--dry-run` to see the plan). It is the same analysis as Studio's carve panel. It reads only double-quoted attributes (JSON quotes as `&quot;`), so write the bed's chain and lanes that way or it overwrites them. Never put a carve on a voice track.
+Duck the bed with a `volume` lane on the music: full level before the voice, down to about 0.3–0.4 while anyone speaks (word timings from `hyperframes transcribe` or the voiceover give the times), back up after. For a carve, preview the dip in competing bands with
+`node "<SKILL_DIR>/audio/scripts/carve.mjs" --comp index.html --core /approved/tools --dry-run`.
+Use a trusted tools directory outside the project with a reviewed
+`node_modules/@hyperframes/core` and an approved ffmpeg. Specify the exact
+bed and voice IDs if needed. After approval, replace `--dry-run` with
+`--out preview.html` using a fresh sibling name. Review the diff for
+unexpected changes to any existing effects or lanes. Never carve the voice.
 
 ## Group buses
 

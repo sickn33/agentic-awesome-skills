@@ -23,18 +23,18 @@ If scikit-learn is unavailable, its logistic-regression model is unavailable too
 
 3. **Walk-forward training**:
    - Training window: 252 days; retrain every 60 days
-   - Purge the final five label horizons before each test window. Fit all preprocessing and feature choices on training data only; use completed bars and execute after their information is available. Keep neutral observations for realistic performance evaluation, even if excluded from binary training.
+   - Purge every training label whose five-session outcome overlaps the test window. Fit all preprocessing and feature choices on training data only; use completed bars and execute after their information is available. Keep neutral observations for realistic performance evaluation, even if excluded from binary training.
    - Model: `RandomForestClassifier(n_estimators=100)` or `GradientBoostingClassifier`
    - Predict model scores for the current completed bar; they are not calibrated real-world probabilities without separate calibration/validation.
 
 4. **Signal generation**:
-   - prob > 0.60 → 模型上涨概率偏高 / Model upside probability elevated
-   - prob < 0.40 → 模型下跌概率偏高 / Model downside probability elevated
+   - score > 0.60 → 上行评分较高 / Higher upside score
+   - score < 0.40 → 下行评分较高 / Higher downside score
    - Otherwise → 模型无方向性预测 / No directional signal from model
 
 5. **Backtest metrics** (on out-of-sample predictions):
    - Win rate (% correct directional calls)
-   - Profit factor (gross profit / gross loss)
+   - Profit factor (gross profit / absolute gross loss, undefined if loss is zero)
    - Annualised Sharpe on realized daily portfolio returns with the five-day holding overlap and position aggregation modeled
    - Max drawdown
 
@@ -55,7 +55,7 @@ longbridge kline <SYMBOL> --period day --count 504 --format json
 | Metric             | 简体     | 繁體     | English            |
 | ------------------ | -------- | -------- | ------------------ |
 | Current signal     | 当前信号 | 當前訊號 | Current signal     |
-| Signal probability | 预测概率 | 預測概率 | Signal probability |
+| Model score | 模型评分 | 模型評分 | Uncalibrated model score |
 | Win rate           | 胜率     | 勝率     | Win rate           |
 | Profit factor      | 盈亏比   | 盈虧比   | Profit factor      |
 | Sharpe ratio       | 夏普比率 | 夏普比率 | Sharpe ratio       |
@@ -73,6 +73,6 @@ Output: current signal box → backtest summary table → feature importance lis
 | -------------------------------- | ---------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------- |
 | `command not found: longbridge`  | 回退到 MCP 或提示安装 longbridge-terminal                        | 回退到 MCP 或提示安裝 longbridge-terminal | Fall back to MCP or install longbridge-terminal |
 | `not logged in` / `unauthorized` | 请运行 `longbridge auth login`                                   | 請執行 `longbridge auth login`            | Run `longbridge auth login`                     |
-| `scikit-learn` not found         | 提示 `pip install scikit-learn pandas numpy`，并改用逻辑回归降级 | 提示安裝，降級至邏輯回歸                  | Prompt install; degrade to logistic regression  |
+| `scikit-learn` not found | 缺少依赖，暂停建模 | 缺少依賴，暫停建模 | Report missing dependency. Skip the model and its predictions. |
 | Fewer than 252 candles           | 数据不足，无法完成 walk-forward 训练                             | 數據不足                                  | Insufficient data for walk-forward              |
-| Other stderr                     | 直接显示原始错误                                                 | 直接顯示原始錯誤                          | Surface verbatim                                |
+| Other stderr | 脱敏后概述 | 去識別後摘要 | Summarize after removing secrets and private account information. |

@@ -12,13 +12,7 @@ command -v vibe
 vibe --version
 ```
 
-Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/), then install Vibe with
-`uv tool install mistral-vibe`. Configure your API key:
-
-```bash
-vibe --setup                    # interactive setup
-export MISTRAL_API_KEY="..."    # or set it in the environment
-```
+Use a verified installation and scoped CLI credentials. Keep secrets out of command history.
 
 Upstream Vibe works on Windows but officially supports and targets UNIX. This repository has not
 smoke-tested the relay's native Windows launch; consult the
@@ -43,21 +37,14 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 | `--session <id>` | Resume a specific Vibe session (`--resume SESSION_ID`); send only the delta brief. |
 | `--resume-last` | Resume the most recent Vibe session (`--continue`); send only the delta brief. |
 | `--plan-only` | Use Vibe's read-only `plan` agent. |
-| `--full-access` | Use Vibe's `auto-approve` agent; arbitrary shell/tools run under the user account. |
+| `--accept-edits` | Request authorized changes. The default is planning. |
 | `--enabled-tools <tool>` | Enable only this tool (`--enabled-tools`). Repeatable. |
 | `--disabled-tools <tool>` | Disable this tool (`--disabled-tools`). Repeatable. |
 | `--timeout <dur>` | Relay watchdog (default: `30m`; h/m/s strings). Vibe has no timeout flag. |
 | `--out-dir <dir>` | Fresh nonexistent artifact directory (default: a fresh directory under the system temp dir). |
 | `-h`, `--help` | Print the relay's header help. |
 
-`--session` and `--resume-last` are mutually exclusive, as are `--plan-only` and `--full-access`.
-The relay always passes `--trust` so headless runs do not prompt for directory trust. That flag is not
-a sandbox or tool permission.
-
-Default mode uses `accept-edits`: Vibe's built-in file edits are approved, while approval-gated shell
-commands — including most project gates — are denied headlessly rather than hanging. The orchestrator
-runs the gates. Use `--full-access` only with explicit human authorization; it selects
-`auto-approve`, which approves all tool executions. Inspect `touchedFiles` and the diff after every run.
+Use at most one resume option. Check the directory and session identity first. Planning and read-only lanes prohibit edits. Enabling extra tools requires explicit edit mode. The AAS installation lacks a lane resolver. A separately audited resolver may specify a timeout or restrict execution to planning. Inspect changes and history independently.
 
 ## Artifacts and result fields
 
@@ -74,7 +61,7 @@ inside the worktree can make the artifacts appear there:
 
 - `schema`, `tool` (`"vibe"`), `status` (`completed` | `failed` | `timeout` | `aborted` |
   `vibe_unavailable`), `exitCode`, and `signal` (`null` unless the child died on a signal).
-- `workdir`, `agent` (`"accept-edits"`, `"plan"`, or `"auto-approve"`), `maxTurns`, `maxPrice`,
+- `workdir`, `agent` (`"accept-edits"` or `"plan"`), `maxTurns`, `maxPrice`,
   `maxTokens`, `resumed`, `vibeVersion`, `sessionId`, `startedAt`, and `finishedAt`.
 - `briefPath`, `finalPath`, `eventsPath`, and `stderrPath`.
 - `finalMessage` — the last non-empty assistant content string; tool calls and tool results are excluded.
@@ -103,7 +90,7 @@ A pre-run usage error exits 2 and writes no result. A missing `vibe` exits 127 a
   `uv tool install mistral-vibe`, and configure `MISTRAL_API_KEY`, then re-dispatch.
 - **`status: "failed"`:** read `stderrTail`, `stderrPath`, and the tail of `events.jsonl`. Common
   causes: an unconfigured or expired API key, an invalid model, or a trust-folder prompt that was
-  not suppressed (the relay passes `--trust`, but check that the binary supports it).
+  not resolved. Never grant trust automatically.
 - **`status: "aborted"`:** the relay itself was killed and terminated Vibe's process tree. Inspect the
   working tree before re-dispatching. Native Windows has no catchable `SIGTERM`; a relay that vanishes
   there without `result.json` is an aborted run, so inspect the tree and `events.jsonl` directly.
@@ -128,8 +115,8 @@ a working-tree diff; when the tree still holds the work, preserve the tree rathe
 
 The argv is equivalent to:
 
-```bash
-vibe --output streaming --agent <accept-edits|plan|auto-approve> --trust \
+```text
+vibe --output streaming --agent <accept-edits|plan> \
   [--max-turns <n>] [--max-price <usd>] [--max-tokens <n>] \
   [--resume SESSION_ID | --continue] \
   [--enabled-tools TOOL ...] [--disabled-tools TOOL ...] \
@@ -142,5 +129,4 @@ native `vibe` binary directly with `--cd` as cwd; no shell or Vibe timeout flag 
 
 ## The commit boundary
 
-The relay never commits. Vibe edits the working tree; the orchestrator reviews, re-runs the gates, and
-commits. See [review-and-land.md](review-and-land.md).
+The relay never commits. Vibe edits the working tree; the orchestrator reviews, re-runs approved gates, and commits only if authorized. See [review-and-land.md](review-and-land.md).

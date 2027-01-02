@@ -105,15 +105,12 @@ Which layer is failing?
 └── Test itself     → Check if the test is correct (false negative)
 ```
 
-**Use bisection for regression bugs:**
-```bash
-# Find which commit introduced the bug
-git bisect start
-git bisect bad                    # Current commit is broken
-git bisect good <known-good-sha> # This commit worked
-# Git will checkout midpoint commits; run your test at each
-git bisect run npm test -- --grep "failing test"
-```
+**Use bisection for regression bugs.** Work in an authorized disposable clone. Keep the reproducer outside the checkout so historical files cannot overwrite it. Review each revision before execution. Use an isolated environment without credentials or network access. Prefer static comparisons if you cannot isolate the test.
+
+1. Verify the good and bad endpoints with the same trusted test. Confirm the test actually ran.
+2. Start `git bisect start "$BAD_COMMIT" "$GOOD_COMMIT"` using verified commit IDs. Inspect each selected revision and its dependencies before testing.
+3. Mark `git bisect good` only for a verified pass and `git bisect bad` only for the target regression. Use `git bisect skip` for missing prerequisites, build failures unrelated to the regression or inconclusive results.
+4. Save the evidence, including ambiguous ranges, and finish with `git bisect reset` even after interruption.
 
 ### Step 3: Reduce
 

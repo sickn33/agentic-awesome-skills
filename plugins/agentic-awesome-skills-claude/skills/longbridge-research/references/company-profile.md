@@ -11,7 +11,7 @@ Professional pitch-book company profile page — positioning, financials, shareh
    - Company profile (business description, industry, founded, employees, IPO)
    - Income statement KPIs (revenue, EBITDA, net income, EPS — last 3 years)
    - Valuation multiples (PE, PB, EV, EV/EBITDA)
-   - 1-year daily price history (OHLCV, for trend description)
+   - Dated daily price history (OHLCV, for trend description)
    - Executive team (CEO, CFO, key officers)
    - Major shareholders (top 5)
    - Latest news / catalysts (top 5)
@@ -33,7 +33,7 @@ longbridge financial-report <SYMBOL> --kind IS --format json
 # Valuation multiples (PE, PB, EV/EBITDA)
 longbridge calc-index <SYMBOL> --format json
 
-# 1-year daily OHLCV for trend description
+# Sample of 252 daily bars. Report actual dates. Request dated endpoints for a calendar year.
 longbridge kline <SYMBOL> --period day --count 252 --format json
 
 # Executive team
@@ -71,7 +71,7 @@ LTM          $xxxB     $xxxB      $xxxB      $x.xx
 VALUATION
 PE: xx.x×   PB: x.x×   EV: $xxxB   EV/EBITDA: xx.x×
 
-PRICE PERFORMANCE (1Y)
+PRICE PERFORMANCE (start and end dates)
 Range: $xx – $xxx   Current: $xxx   Change: +x.x%
 Trend: <brief narrative of price trajectory>
 

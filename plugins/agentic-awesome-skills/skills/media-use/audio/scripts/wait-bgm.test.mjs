@@ -71,13 +71,28 @@ test("records locally made music as generated once it is ready", () => {
   const dir = mkdtempSync(join(tmpdir(), "mu-wait-bgm-"));
   try {
     mkdirSync(join(dir, "assets/bgm"), { recursive: true });
-    writeFileSync(join(dir, "assets/bgm/track.wav"), "generated music");
+    const pcm = Buffer.alloc(64044);
+    pcm.write("RIFF");
+    pcm.writeUInt32LE(64036, 4);
+    pcm.write("WAVEfmt ", 8);
+    pcm.writeUInt32LE(16, 16);
+    pcm.writeUInt16LE(1, 20);
+    pcm.writeUInt16LE(1, 22);
+    pcm.writeUInt32LE(32000, 24);
+    pcm.writeUInt32LE(64000, 28);
+    pcm.writeUInt16LE(2, 32);
+    pcm.writeUInt16LE(16, 34);
+    pcm.write("data", 36);
+    pcm.writeUInt32LE(64000, 40);
+    pcm.writeInt16LE(1, 44);
+    writeFileSync(join(dir, "assets/bgm/track.wav"), pcm);
     writeFileSync(
       join(dir, "audio_meta.json"),
       JSON.stringify({
         bgm: { path: "assets/bgm/track.wav" },
         bgm_pending: true,
         bgm_provider: "musicgen",
+        bgm_target_duration_s: 1,
         bgm_mode: "detached-single",
       }),
     );

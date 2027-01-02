@@ -12,7 +12,7 @@
 
 | Layer           | Technology | Version |
 | --------------- | ---------- | ------- |
-| {{STACK_TABLE}} |
+{{STACK_TABLE}}
 
 ## {{ROUTING_SECTION_TITLE}}
 
@@ -34,7 +34,7 @@
 
 - **PROJECT_TYPE_TITLE**: "Single App Structure" if not monorepo, "Monorepo Structure" if monorepo.
 - **ARCHITECTURE_DIAGRAM**: ASCII art of the main directory layout. For monorepos, show apps + shared packages + their relationships. For single apps, show app/ → components/ + lib/ + external service connections.
-- **STACK_TABLE**: Extract from package.json + config files. Each row: layer, technology, exact version.
+- **STACK_TABLE**: Extract from package.json + config files. Each row: layer, technology, resolved version or clearly labeled declared range.
 - **ROUTING_SECTION_TITLE**: "Routes" for Next.js App Router, "Endpoints" for NestJS/Express, "Routes" generic.
 - **ROUTING_TABLE**: List every route with type (server/client/API) and description. Read from app/ or src/app/.
 - **DATA_FLOW**: ASCII diagram of the main data flow (user action → frontend → backend → database/external → response). Use real function names.

@@ -64,5 +64,9 @@ How to use an entry:
 - **Generic failure:** floating phone mockups with gradient glow, five identical feature icons.
 - **Seeds:** `app landing page screens`, `mobile app website onboarding preview`. Adjacent: app store screenshots, onboarding flows.
 
+## First run and onboarding
+
+Show the first useful action in the empty state. Ask only questions that change the next step. Let users skip guidance and resume where they left off. Check the first visit and a return visit with a partially completed task.
+
 ## Checks that apply to every type
 Contrast of 4.5:1 for text (3:1 for large text), no horizontal scroll at 390px, labels on every field, a visible focus style, touch targets of 44px on mobile, respect for reduced motion. Check these on the rendered page, for proposals and for the result.

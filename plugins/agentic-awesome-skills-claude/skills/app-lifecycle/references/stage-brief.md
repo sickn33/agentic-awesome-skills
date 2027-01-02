@@ -34,7 +34,7 @@
 
 ## Done, for this hand-off
 
-<Code, durable tests committed with the change where permitted, and current doc lines. Run the tests you write and fix failures before handoff. Name any tool/platform blocker, each suite not run and who runs it, and every test you changed to make it pass, with why. If you run without a sandbox, these instructions are your boundary. Leave changes uncommitted when the session agent owns the commit. Then report what was built, choices where this brief was silent, spec corrections, runs and commands for the session agent (the delegation skill's brief template). Open with: this is a code handoff, not the stage done.>
+<Code, durable tests committed with the change where permitted, and current doc lines. Run the tests you write and fix failures before handoff. Name any tool/platform blocker, each suite not run and who runs it, and every test you changed to make it pass, with why. Keep the approved sandbox and tool limits. Report a missing isolation control as a blocker. Leave changes uncommitted when the session agent owns the commit. Then report what was built, choices where this brief was silent, spec corrections, runs and commands for the session agent (the delegation skill's brief template). Open with: this is a code handoff, not the stage done.>
 
 ## Builder boundaries
 

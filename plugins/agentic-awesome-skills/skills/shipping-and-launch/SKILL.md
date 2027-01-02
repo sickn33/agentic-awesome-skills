@@ -9,19 +9,9 @@ date_added: 2026-07-01
 license: MIT
 license_source: https://github.com/addyosmani/agent-skills/blob/main/LICENSE
 ---
-## Supporting material availability
-
-This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
-
-- `<support-root>/references/definition-of-done.md`
-- `<support-root>/references/security-checklist.md`
-- `<support-root>/references/performance-checklist.md`
-- `<support-root>/references/accessibility-checklist.md`
-
-Obtain the required material from the [declared upstream source](https://github.com/addyosmani/agent-skills), or from a user-provided installation of that source. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
-
-
 # Shipping and Launch
+
+Default to a plan. Check project-specific protections and approvals. Production changes, data operations, notifications, rollout and rollback require authorization for that target. Use isolated synthetic data for rehearsal and avoid logging user identifiers, routes or error payloads.
 
 ## Overview
 
@@ -98,17 +88,12 @@ Treat the rollout percentages, windows and response-time targets below as exampl
 
 Ship behind feature flags to decouple deployment from release:
 
-```typescript
-// Feature flag check
-const flags = await getFeatureFlags(userId);
-
-if (flags.taskSharing) {
-  // New feature: task sharing
-  return <TaskSharingPanel task={task} />;
+```tsx
+// In a server component after authorization. A feature flag is not an access check.
+async function Sharing({ userId, task }: SharingProps) {
+  const flags = await getFeatureFlags(userId);
+  return flags.taskSharing ? <TaskSharingPanel task={task} /> : null;
 }
-
-// Default: existing behavior
-return null;
 ```
 
 **Feature flag lifecycle:**
@@ -161,19 +146,19 @@ return null;
 
 ### Rollout Decision Thresholds
 
-Use these thresholds to decide whether to advance, hold, or roll back at each stage:
+Apply these examples only to comparable cohorts with adequate sample sizes. For a zero baseline use a pre-agreed absolute limit. Hold if data or criteria are missing.
 
 | Metric | Advance (green) | Hold and investigate (yellow) | Roll back (red) |
 |--------|-----------------|-------------------------------|-----------------|
-| Error rate | Within 10% of baseline | 10-100% above baseline | >2x baseline |
-| P95 latency | Within 20% of baseline | 20-50% above baseline | >50% above baseline |
-| Client JS errors | No new error types | New errors at <0.1% of sessions | New errors at >0.1% of sessions |
-| Business metrics | Neutral or positive | Decline <5% (may be noise) | Decline >5% |
+| Error rate | At most 10% above baseline | Over 10% through 100% above baseline | >2x baseline |
+| P95 latency | At most 20% above baseline | Over 20% through 50% above baseline | >50% above baseline |
+| Client JS errors | No new error types | New errors at <0.1% of sessions | New errors at ≥0.1% of sessions |
+| Business metrics | Neutral or positive | Decline <5% (may be noise) | Decline ≥5% |
 
 ### When to Roll Back
 
-Roll back immediately if:
-- Error rate increases by more than 2x baseline
+Halt exposure and follow the approved incident and rollback plan if any trigger applies. Verify compatibility with persisted state before restoring a previous version.
+- Error rate exceeds 2× baseline
 - P95 latency increases by more than 50%
 - User-reported issues spike
 - Data integrity issues detected
@@ -207,7 +192,7 @@ Client metrics:
 
 ### Error Reporting
 
-```typescript
+```tsx
 // Set up error boundary with reporting
 class ErrorBoundary extends React.Component<React.PropsWithChildren, { hasError: boolean }> {
   state = { hasError: false };
@@ -215,13 +200,9 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren, { hasError:
   static getDerivedStateFromError() {
     return { hasError: true };
   }
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
-    // Report to error tracking service
-    reportError(error, {
-      componentStack: info.componentStack,
-      userId: getCurrentUser()?.id,
-      page: window.location.pathname,
-    });
+  componentDidCatch() {
+    // Approved telemetry wrapper with automatic context collection disabled.
+    recordFailure({ code: 'RENDER_FAILED' });
   }
 
   render() {
@@ -234,11 +215,8 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren, { hasError:
 
 // Server-side error reporting
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
-  reportError(err, {
-    method: req.method,
-    path: req.path, // omit query parameters that may contain secrets
-    userId: req.user?.id,
-  });
+  if (res.headersSent) return next(err);
+  recordFailure({ code: 'REQUEST_FAILED' });
 
   // Don't expose internals to users
   res.status(500).json({
@@ -290,10 +268,8 @@ Every deployment needs a rollback plan before it happens:
 ```
 ## See Also
 
-- For the project-wide Definition of Done that every change must clear before this checklist, see `references/definition-of-done.md`
-- For security pre-launch checks, see `references/security-checklist.md`
-- For performance pre-launch checklist, see `references/performance-checklist.md`
-- For accessibility verification before launch, see `references/accessibility-checklist.md`
+- Review the bundled [security checklist](references/shared/security-checklist.md) and [performance checklist](references/shared/performance-checklist.md).
+- For additional context see the upstream [definition of done](https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/references/definition-of-done.md) and [accessibility checklist](https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/references/accessibility-checklist.md). Use approved copies and report any unavailable checks.
 
 ## Common Rationalizations
 

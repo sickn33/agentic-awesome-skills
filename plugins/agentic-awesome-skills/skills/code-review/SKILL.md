@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: '''Review this'', ''find bugs'', ''is this fix safe'': review code for defects that matter, correctness first, each finding refuted before it''s reported.'
+description: '''Review this'', ''find bugs'', ''is this fix safe'': review code for defects that matter, correctness first, each finding checked against counterevidence before reporting.'
 risk: safe
 source: https://github.com/phuryn/product-engineering
 source_repo: phuryn/product-engineering
@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -17,18 +17,20 @@ category: development
 
 ## Operational boundaries
 
+Review is read-only. Trace hypothetical orderings on paper using supplied code. Never run untrusted project code, issue real writes or replay external requests during a review. Redact secrets and personal information. Related skills are optional references. Use the bundled checklists and report gaps when a tool or reference is absent.
+
 Keep the scope, sandbox, credentials and approval settings supplied by the user or host. Obtain authorization before delegating, exposing project files to another provider, enabling connectors or hooks, using paid services or deploying. Use synthetic or redacted inputs for examples. Keep security reviews static and defensive, with findings and fixes grounded in source inspection.
 
 ## When to Use
 
-'Review this', 'find bugs', 'is this fix safe': review code for defects that matter, correctness first, each finding refuted before it's reported.
+'Review this', 'find bugs', 'is this fix safe': review code for defects that matter, correctness first, each finding checked against counterevidence before reporting.
 
 
 ## Purpose
 
 **Review for supported defects with concrete consequences and checked counterarguments.** Most review output is noise: unranked suspicions that cannot be acted on. Each finding here needs required behaviour, a feasible trigger, a concrete contradiction, an observable consequence and the strongest counterargument checked.
 
-**the defects reviewers miss are rarely visible inside one file.** They are disagreements between participants that each look reasonable alone. Examples include caller and callee, producer and consumer, writer and later reader, or branches that should establish the same state. A file-by-file checklist never holds both halves together. Review the agreement, not the file.
+**The defects reviewers miss are rarely visible inside one file.** They are disagreements between participants that each look reasonable alone. Examples include caller and callee, producer and consumer, writer and later reader, or branches that should establish the same state. A file-by-file checklist never holds both halves together. Review the agreement, not the file.
 
 ## Structure: one engine, three anchors
 
@@ -53,7 +55,7 @@ code-review dimensions=performance,security
 code-review dimensions=all
 ```
 
-Claude Code ships its own bundled `/code-review`. Use the plugin-qualified form above when you mean this one.
+These examples describe the intended review. When names collide, use the exact qualified name advertised by the active host.
 
 - Bare "review this" or "find bugs" means correctness only.
 - An explicit list selects exactly those sub-cases; `all` selects three. Never silently reinterpret an unknown or empty selection — ask.
@@ -103,14 +105,14 @@ Observable consumer or consequence:
 
 Establish that each case is actually reachable. Do not assume it.
 
-For a non-idempotent external create, check each write's durable state before and after, and probe a rerun at each crash point. Apply the `test-harness` skill's `references/external-creates.md`.
+For a non-idempotent external create, trace each write and model a rerun at each interruption point. Check whether the project records a durable operation ID and reconciles ambiguous responses before retrying.
 
 ### Two lenses that need a forced probe, not a mention
 
 **Probe authority reconciliation and identity correlation explicitly.** Strong agents almost never even report these two classes: they miss them at the look, not at the fix. Naming them in a checklist does not make agents inspect them.
 
 1. **Authority reconciliation.** Follow a proposed value through validation, normalisation, negotiation or commit. Find downstream state still derived from the proposal where the authority can return something different. A requested value is not an applied value. Force them apart and ask what still reads the request.
-2. **Identity and correlation.** Trace how an operation's result finds its originating entity. Establish that the key stays unique, stable and live long enough under overlap, reordering, removal and reuse. A label, position or arrival order is suspicious exactly when those properties can fail. Run two operations concurrently and complete them out of order.
+2. **Identity and correlation.** Trace how an operation's result finds its originating entity. Establish that the key stays unique, stable and live long enough under overlap, reordering, removal and reuse. A label, position or arrival order is suspicious exactly when those properties can fail. Trace two concurrent operations completing out of order.
 
 The full thirteen diagnostic lenses, each with a detection tell, are in `references/correctness-taxonomy.md`. They overlap; they are not a quota to fill.
 
@@ -155,9 +157,7 @@ Actively hunt for the refutation. Look for an enclosing guarantee making the exe
 
 **Allow overlapping reads.** Reading the same authority twice costs less than either worker holding half its contract. Keep integration capacity in reserve: a relationship spanning assignments stays unexamined until someone closes it. Target one fan-out level. When delegation is unavailable or the scope is small, run the same procedure sequentially.
 
-**Run workers on the strongest model available, and match the current session's effort level.** Recall comes first: a missed cross-boundary flow is the costly failure. A cheaper model or lower effort can lose one. Report which workers were rerouted or downgraded; otherwise readers will misjudge coverage.
-
-**One model. Name it on every worker.** Pass the coordinator's own model explicitly on each spawn. Fan-out buys coverage, not a second opinion. "Inherit" is not a routing decision. Never bring in a different model to review or cross-check unless explicitly asked. Mixing models makes results unattributable; a foreign worker invalidates a comparison across models. The `independent-review` skill supplies the separate pass called by `release-gate` and the ship check's Step 6. This skill never reaches for it on its own.
+**Default to a single reviewer.** Only delegate when explicitly authorized and supported by the host. Preserve the requested model, effort, budget, access limits and file scope. Report the actual coverage and any unverified areas.
 
 **Tell workers they are reading, not editing.** They need read, search and navigation access, and must not modify the tree. State that in their instructions rather than assuming host enforcement. Editing silently repairs what workers should report and prevents checking findings against the described code. Confirm the tree is unchanged when the run ends.
 
@@ -198,10 +198,14 @@ Every finding names an execution that breaks an agreement, survived its own refu
 
 **State what is well built and the limits of static review.** A review that only accuses is easy to dismiss. Static review produces code-review findings, not confirmed exploits or measured regressions.
 
-**Apply a sub-case's mature skill when that sub-case is the whole job.** Apply `security-audit-static` for trust boundaries, sinks and the OWASP backstop, or `performance-audit-static` for over-fetching, indexes and caching. Use its reference file when it is one dimension of a broader review; this skill does not restate either. For the doc-vs-code axis, apply the `intended-vs-implemented` skill.
+Use the bundled security and performance references for the requested dimensions. For a documentation comparison, trace each claim to the implementation and separate inaccurate wording from behavior changes.
+
+## Example
+
+For a change to an API default, trace one caller that omits the parameter. Compare the old and new results and cite the affected line and missing regression test.
 
 ## Limitations
 
 Static review covers the available source and configuration. Record omitted files, missing runtime evidence and topics requiring qualified review. Treat tool output as evidence to verify.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/code-review).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/code-review).

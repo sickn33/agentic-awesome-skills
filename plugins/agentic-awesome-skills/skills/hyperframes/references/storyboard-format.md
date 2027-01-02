@@ -1,12 +1,14 @@
 # Storyboard format — `STORYBOARD.md` + parsed manifest
 
+> Adapted by AAS from the HyperFrames documentation. See the skill for provenance and permissions.
+
 Defines the storyboard's **base data format** only: the `STORYBOARD.md` file shape and the `StoryboardManifest` it parses into. Planning the film itself is in [story.md](story.md); the optional narration/TTS file (`SCRIPT.md`) is a separate concern, not here.
 
 A storyboard is the **plan layer** for a video — an ordered set of **frames** (key moments) in one markdown file. Parser: `@hyperframes/core/storyboard` → `StoryboardManifest`.
 
 ## Frontmatter (global direction)
 
-YAML block at the top. Unknown keys are kept under `globals.extra`.
+YAML block at the top. The [parser](https://github.com/heygen-com/hyperframes/blob/b091a57706427a78f4cd726f586db7e374536c82/packages/core/src/storyboard/parseStoryboard.ts) keeps unknown keys, including global `duration` and `mode`, as strings under `globals.extra`. These are planning notes and never grant permissions.
 
 | Key        | Meaning                                                      | Example                                   |
 | ---------- | ------------------------------------------------------------ | ----------------------------------------- |
@@ -15,13 +17,13 @@ YAML block at the top. Unknown keys are kept under `globals.extra`.
 | `message`  | One-line thesis                                              | `Ship a launch video in an afternoon`     |
 | `arc`      | Narrative arc                                                | `Hook → Problem → Solution → Proof → CTA` |
 | `audience` | Who it's for                                                 | `indie devs on X`                         |
-| `mode`     | Interaction mode (default collaborative)                     | `autonomous`                              |
+| `mode`     | Interaction preference                     | `autonomous`                              |
 
 Set `duration` when the storyboard is first written. It is an expectation, not a gate: compare where the cut actually lands against it — judge whether the drift serves the piece, and update the value when the intended length genuinely changes.
 
 ## Per-frame sections
 
-One `## Frame N — Title` heading per frame (`Frame` / `Beat` / `Scene` accepted at H2/H3). Metadata as `- key: value` bullets; everything below them until the next heading is the free-form **narrative**.
+One `## Frame N — Title` heading per frame (`Frame` / `Beat` / `Scene` accepted at H2/H3). Metadata as `- key: value` bullets; other text forms the **narrative** until another frame or a heading of equal or shallower depth. Metadata bullets anywhere in the section are parsed.
 
 | Key             | Meaning                                                                                                             |
 | --------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -66,9 +68,12 @@ Optional, free-form, **not parsed into the manifest** — the locked-narration f
 
 ## Example
 
+The timings and promotional claims below are fictional. Use verified figures for a real project.
+
 ```markdown
 ---
 format: 1920x1080
+duration: 9s
 message: "Ship a launch video in an afternoon"
 arc: Hook → Problem → Solution → Proof → CTA
 audience: indie devs on X
@@ -77,12 +82,12 @@ audience: indie devs on X
 ## Frame 1 — Hook
 
 - scene: Big type punches in on the beat
-- duration: 3s
+- duration: 4s
 - poster: 2s
 - transition_in: cut
 - status: animated
 - voiceover: "Ship a launch video in an afternoon."
-- reads: "Ship a launch video" lands (0.3-1.6s); "in an afternoon" (1.6-3.0s)
+- reads: "Ship a launch video" lands (0.3-2.2s), "in an afternoon" (2.2-4.0s)
 - sound: bed enters on its strongest bar; impact on "afternoon"
 - src: compositions/frames/01-hook.html
 
@@ -91,10 +96,12 @@ Open cold on the promise. This is the thesis — everything after pays it off.
 ## Frame 2 — The problem
 
 - scene: A 20-minute timer spins on a stack of rejected takes
-- duration: 4s
-- transition_in: crossfade
+- duration: 5s
+- transition_in: cut
+- reads: Timer starts (0.0-1.5s), rejected takes accumulate (1.5-5.0s)
+- sound: quiet bed and one tick as the timer starts
 - status: built
-- voiceover: "The old way? Prompt, wait twenty minutes, get something that misses."
+- voiceover: "The old way? Wait twenty minutes for another rejected take."
 - src: compositions/frames/02-problem.html
 
 The old way: prompt, wait, get something that misses. Establish the pain we remove.

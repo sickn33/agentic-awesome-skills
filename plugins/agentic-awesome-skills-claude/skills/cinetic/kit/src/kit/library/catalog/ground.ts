@@ -131,7 +131,7 @@ export const GROUND: LibraryEntry[] = [
     subject: ['frame', 'scene'],
     mood: ['bold', 'playful'],
     frames: 120,
-    summary: 'the frame split into four panels, each playing its own scene on its own loop length and phase, so the four never cut together',
+    summary: 'the frame split into four panels, each playing its own scene on its own loop length and phase, with cuts offset in the default loop',
     use: 'a showreel tile or a social loop that shows a body of work at once',
     caution: 'one panel carries the words, the others pictures or UI; spread the phases so no two cuts fall within 6 f; checked on stills only (its motion not compared frame by frame)',
     reel: { film: 'library-grounds', from: 928, to: 1047 },

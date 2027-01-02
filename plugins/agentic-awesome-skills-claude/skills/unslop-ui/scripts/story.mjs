@@ -1,53 +1,38 @@
-import { createRequire } from "node:module";
-import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+// Adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+// Render just the supplied static HTML in memory. Never serve a directory.
+import { constants, copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { localFile, launch } from "./local.mjs";
 
-const usage = "usage: node story.mjs <story.html> <out.mp4> [--wide], or node story.mjs <story.html> --play to watch it live in a browser window";
 const args = process.argv.slice(2);
-const [input, out] = args.filter((arg) => !arg.startsWith("--"));
+const positional = args.filter((arg) => !arg.startsWith("--"));
 const wide = args.includes("--wide");
 const play = args.includes("--play");
-if (!input || (!out && !play)) {
-  console.error(usage);
-  process.exit(1);
+if (positional.length !== (play ? 1 : 2) ||
+    args.length !== positional.length + Number(wide) + Number(play)) {
+  throw new Error("usage: node story.mjs <story.html> <out.mp4> [--wide], or <story.html> --play");
 }
-
-async function browserKit() {
-  for (const name of ["playwright", "playwright-core"]) {
-    try {
-      return await import(name);
-    } catch {}
-    try {
-      return createRequire(join(process.cwd(), "package.json"))(name);
-    } catch {}
-  }
-  console.error("Playwright is not installed. In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.");
-  process.exit(1);
-}
-
-try {
-  execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
-} catch {
-  console.error("ffmpeg is not installed. Install it to render the video, for example `brew install ffmpeg`.");
-  process.exit(1);
-}
-
-const file = resolve(input);
-const root = dirname(file);
+const file = localFile(positional[0], /\.html?$/i, { input: true });
+const out = play ? null : localFile(positional[1], /\.mp4$/i);
 const html = readFileSync(file, "utf8");
 const meta = (name) => new RegExp(`<meta\\s+name="${name}"\\s+content="([^"]*)"`, "i").exec(html)?.[1];
 const steps = (meta("unslop-steps") ?? "")
   .split(",")
   .map((step) => step.trim())
   .filter(Boolean);
-if (steps.length === 0) {
+if (steps.length < 3 || steps.length > 5) {
   console.error('story.html needs <meta name="unslop-steps" content="Spacing, Color, Type"> listing the steps in order');
   process.exit(1);
 }
-const [frameX = 0, frameY = 0, frameWidth = 960] = (meta("unslop-frame") ?? "0 0 960").split(/\s+/).map(Number);
+const camera = (meta("unslop-frame") ?? "0 0 960").trim().split(/\s+/).map(Number);
+const [frameX, frameY, frameWidth] = camera;
+if (camera.length !== 3 || camera.some((n) => !Number.isInteger(n) || n < 0 || n > 4096) ||
+    frameWidth < 240 || frameWidth > 1440 || frameX + frameWidth > 1440) {
+  throw new Error("Invalid camera rectangle");
+}
+if (!play) execFileSync("ffmpeg", ["-version"], { stdio: "ignore", timeout: 10000 });
 const kindOf = (text) => (/spac/i.test(text) ? "spacing" : /detail|radius|corner/i.test(text) ? "details" : null);
 
 const FRAME = wide ? { width: 1920, height: 1080 } : { width: 1080, height: 1080 };
@@ -76,7 +61,7 @@ const stage = `<!doctype html><html><head><meta charset="utf-8"><style>
   #story-layer .s-y { transform: scaleY(0); transition: transform 520ms cubic-bezier(0.65, 0, 0.35, 1), background-color 300ms ease; }
   #story-layer.s-on .s-x { transform: scaleX(1); }
   #story-layer.s-on .s-y { transform: scaleY(1); }
-  #story-layer .s-tag { font: 500 15px/30px ui-monospace, "Geist Mono", "SF Mono", Menlo, monospace; height: 30px; padding: 0 12px; border-radius: 999px; white-space: nowrap; color: #fff; background: #ff4d6a; font-variant-numeric: tabular-nums; transition: opacity 220ms ease 100ms, background-color 300ms ease, color 300ms ease; }
+  #story-layer .s-tag { font: 500 15px/30px ui-monospace, "Geist Mono", "SF Mono", Menlo, monospace; height: 30px; padding: 0 12px; border-radius: 999px; white-space: nowrap; color: #111; background: #ff4d6a; font-variant-numeric: tabular-nums; transition: opacity 220ms ease 100ms, background-color 300ms ease, color 300ms ease; }
   #story-layer.s-fixed .s-tag { background: #f5f5f5; color: #111; }
   #story-layer .s-ink { background: #ff4d6a; }
   #story-layer .s-hair { background: rgba(255,77,106,0.55); }
@@ -91,12 +76,9 @@ const stage = `<!doctype html><html><head><meta charset="utf-8"><style>
   .credit { position: absolute; right: 28px; bottom: 24px; z-index: 20; padding: 7px 12px; border-radius: 999px; font: 500 15px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.01em; color: rgba(255,255,255,0.86); background: rgba(12,12,14,0.62); box-shadow: 0 0 0 1px rgba(255,255,255,0.1); backdrop-filter: blur(8px); }
   iframe { position: absolute; left: ${left}px; top: ${top}px; border: 0; width: ${pageWidth}px; height: ${pageHeight}px; transform-origin: 0 0; transform: scale(${scale}); background: transparent; }
 </style></head><body>
-  <iframe id="page" src="/__story/${encodeURIComponent(file.slice(root.length + 1))}"></iframe>
+  <iframe id="page" sandbox="allow-same-origin" src="/story.html"></iframe>
   <div id="story-layer"></div>
   <div class="credit">unslop by @heydamir</div>
-  <script>
-    window.__stage = { conf: { scale: ${scale}, x: ${left}, y: ${top} } };
-  </script>
 </body></html>`;
 
 const runtime = `
@@ -108,7 +90,7 @@ const runtime = `
   const tint = ["color", "background-color", "border-color", "outline-color", "fill", "stroke", "stroke-dashoffset", "stroke-width", "box-shadow", "text-shadow", "border-radius", "opacity", "filter", "backdrop-filter", "clip-path", "text-decoration-color", "-webkit-text-fill-color"];
   const transition = [...layout.map((p) => p + " 700ms " + spring + " var(--wave, 0ms)"), ...tint.map((p) => p + " 900ms " + ease + " var(--wave, 0ms)")].join(", ");
   const rise = "cubic-bezier(0.17, 0.84, 0.44, 1)";
-  const steps = ${JSON.stringify(steps)};
+  const steps = Array.from({ length: ${steps.length} });
   let css = \`
     :root { interpolate-size: allow-keywords; }
     html.story-live *, html.story-live *::before, html.story-live *::after { transition: \${transition} !important; }
@@ -187,7 +169,8 @@ const runtime = `
       const wrap = put("s-fade", { ...rect(b.left - pad, b.top - pad, b.width + pad * 2, b.height + pad * 2), transitionDelay: index * 70 + "ms" });
       wrap.innerHTML = '<div class="s-box" style="position:absolute;inset:0"></div>' +
         [["left", "top"], ["right", "top"], ["left", "bottom"], ["right", "bottom"]].map(([x, y]) => '<span class="s-corner" style="position:absolute;' + x + ':-4px;' + y + ':-4px"></span>').join("") +
-        '<span class="s-tag" style="position:absolute;left:0;top:-40px">' + el.dataset.slop + "</span>";
+        '<span class="s-tag" style="position:absolute;left:0;top:-40px"></span>';
+      wrap.lastElementChild.textContent = el.dataset.slop;
     });
   }
 
@@ -343,43 +326,41 @@ const runtime = `
 })();
 `;
 
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4" };
-const server = createServer((request, response) => {
-  try {
-    const path = decodeURIComponent(new URL(request.url, "http://local").pathname);
-    if (path === "/__stage.html") {
-      response.writeHead(200, { "content-type": "text/html" });
-      return response.end(stage);
-    }
-    if (!path.startsWith("/__story/")) throw new Error("Unknown route");
-    const target = realpathSync(resolve(root, "." + path.slice("/__story".length)));
-    const rel = relative(realpathSync(root), target);
-    if (!rel || rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) throw new Error("Outside story directory");
-    const bytes = readFileSync(target);
-    response.writeHead(200, { "content-type": types[extname(target).toLowerCase()] ?? "application/octet-stream" });
-    response.end(bytes);
-  } catch {
-    response.writeHead(404);
-    response.end();
-  }
-});
-await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const base = `http://127.0.0.1:${server.address().port}`;
-
+const base = "https://story.invalid";
 const FPS = 60;
 const LENGTH = 10;
-const frames = play ? null : mkdtempSync(join(tmpdir(), "unslop-frames-"));
-
-const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
-const { chromium } = await browserKit();
-const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), headless: !play });
 const sleep = (ms) => new Promise((done) => setTimeout(done, Math.max(0, ms)));
+const browser = await launch(!play);
+let frames;
 let total = 0;
 try {
-  const page = await browser.newPage(play ? { viewport: { width: Math.round(FRAME.width * VIEW), height: Math.round(FRAME.height * VIEW) } } : { viewport: FRAME, deviceScaleFactor: 2 });
-  await page.goto(`${base}/__stage.html`, { waitUntil: "networkidle" });
-  const frame = page.frames().find((item) => item !== page.mainFrame());
-  await frame.waitForLoadState("networkidle");
+  if (!play) frames = mkdtempSync(join(tmpdir(), "unslop-frames-"));
+  const context = await browser.newContext({
+    viewport: play ? { width: Math.round(FRAME.width * VIEW), height: Math.round(FRAME.height * VIEW) } : FRAME,
+    deviceScaleFactor: play ? 1 : 2,
+    serviceWorkers: "block", acceptDownloads: false,
+  });
+  const documents = new Map([[base + "/stage.html", stage], [base + "/story.html", html]]);
+  await context.routeWebSocket("**/*", (ws) => ws.close());
+  await context.route("**/*", (route) => {
+    const req = route.request();
+    const url = req.url();
+    if (req.method() !== "GET" || !req.isNavigationRequest() || !documents.has(url)) {
+      return route.abort();
+    }
+    const body = documents.get(url);
+    documents.delete(url);
+    const policy = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; " +
+      "img-src data:; font-src data:; form-action 'none'; base-uri 'none'; " +
+      (url === base + "/stage.html" ? "frame-src 'self'" : "frame-src 'none'");
+    return route.fulfill({ contentType: "text/html; charset=utf-8", body,
+      headers: { "content-security-policy": policy, "referrer-policy": "no-referrer" } });
+  });
+  const page = await context.newPage();
+  await page.goto(base + "/stage.html", { waitUntil: "load", timeout: 15000 });
+  const frame = page.frames().find((item) => item.url() === base + "/story.html");
+  if (!frame || page.frames().length !== 2) throw new Error("Expected one static story frame");
+  await page.evaluate((conf) => { window.__stage = { conf }; }, { scale, x: left, y: top });
   await frame.evaluate(async () => {
     const families = new Set();
     for (const sheet of document.styleSheets) {
@@ -397,8 +378,11 @@ try {
     await Promise.all([...families].flatMap((family) => [400, 500, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 16px "${family}"`).catch(() => null))));
     await document.fonts.ready;
   });
-  await frame.addStyleTag({ content: `html { padding: ${padTop}px ${padRight}px 0 ${padLeft}px !important; }` });
-  await frame.addScriptTag({ content: runtime });
+  // A sandboxed frame without script permission may never dispatch the style tag load event.
+  await frame.evaluate((padding) => {
+    document.documentElement.style.setProperty("padding", padding, "important");
+  }, `${padTop}px ${padRight}px 0 ${padLeft}px`);
+  await frame.evaluate(runtime);
   await frame.evaluate(() => window.__story.install());
   await page.waitForTimeout(300);
 
@@ -430,8 +414,9 @@ try {
   plan.sort((a, b) => a.time - b.time);
 
   if (play) {
-    console.log("playing in the browser window, close it to stop");
-    while (browser.isConnected()) {
+    console.log("Playing for up to ten minutes. Close the window to stop.");
+    const until = Date.now() + 600000;
+    while (browser.isConnected() && !page.isClosed() && Date.now() < until) {
       await frame.evaluate(() => window.__story.reset());
       await sleep(400);
       const begin = Date.now();
@@ -443,21 +428,25 @@ try {
     }
   } else {
     let next = 0;
-    for (let index = 0; index <= Math.round(total * FPS); index++) {
+    for (let index = 0; index < Math.round(total * FPS); index++) {
       const now = index / FPS;
       while (next < plan.length && plan[next].time <= now + 1e-6) await plan[next++].run();
       await frame.evaluate((ms) => window.__story.tick(ms), now * 1000);
       await page.screenshot({ path: join(frames, `f-${String(index).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 });
     }
   }
+  if (!play) {
+    const video = join(frames, "story.mp4");
+    execFileSync("ffmpeg", ["-n", "-nostdin", "-loglevel", "error", "-framerate", String(FPS),
+      "-f", "image2", "-i", join(frames, "f-%05d.jpg"), "-c:v", "libx264",
+      "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", video],
+      { timeout: 600000 });
+    copyFileSync(video, out, constants.COPYFILE_EXCL);
+    console.log(`saved ${out}, ${steps.length} steps, ${total.toFixed(1)}s`);
+  }
 } catch (error) {
-  if (!play) throw error;
+  if (!play || !/Target page, context or browser has been closed/.test(error.message)) throw error;
 } finally {
   await browser.close().catch(() => {});
-  server.close();
+  if (frames) rmSync(frames, { recursive: true, force: true });
 }
-if (play) process.exit(0);
-
-execFileSync("ffmpeg", ["-n", "-loglevel", "error", "-framerate", String(FPS), "-i", join(frames, "f-%05d.jpg"), "-vf", `scale=${FRAME.width * 2}:${FRAME.height * 2}:flags=lanczos`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", resolve(out)]);
-rmSync(frames, { recursive: true, force: true });
-console.log(`saved ${resolve(out)}, ${steps.length} steps, ${total.toFixed(1)}s`);

@@ -10,8 +10,7 @@
  * The child inherits the environment and can use credentials/network and git.
  *
  * The brief is passed as a command-line argument. Keep secrets out of the
- * brief on shared hosts; point Qoder at workspace files or environment
- * variables instead.
+ * brief, checkout, logs and environment. Use a disposable isolated workspace.
  *
  * Usage:
  *   node relay.mjs --brief <file> [options]
@@ -27,8 +26,8 @@
  *   --resume-last           Continue the latest session; send a delta brief.
  *   --add-dir <dir>         Add a workspace directory. Repeatable.
  *   --permission-mode <m>   default | accept_edits | auto |
- *                           bypass_permissions | dont_ask | plan
- *                           (default: auto).
+ *                           dont_ask | plan
+ *                           (default: plan).
  *   --timeout <dur>         Relay watchdog (default: 30m; h/m/s syntax).
  *   --out-dir <dir>         Artifact directory (default: system temp).
  *   -h, --help              Show this help.
@@ -65,7 +64,6 @@ const MAX_BRIEF_BYTES = (process.platform === "win32" ? 12 : 120) * 1024;
 const PERMISSION_MODES = new Set([
   "default",
   "accept_edits",
-  "bypass_permissions",
   "dont_ask",
   "auto",
   "plan",
@@ -159,6 +157,8 @@ function applyFleetLane(opts, flagged) {
   }
   opts.laneSource = resolved.source;
   for (const [field, value] of Object.entries(resolved.dials || {})) {
+    if (!["model", "permissionMode", "timeout", "readOnly"].includes(field)) fail("unsupported lane setting");
+    if (typeof value !== (field === "readOnly" ? "boolean" : "string")) fail("invalid lane setting");
     if (flagged.has(field)) continue;
     if (field === "autonomy" && (flagged.has("autonomy") || flagged.has("sandbox") || flagged.has("readOnly"))) continue;
     if (field === "agent" && (flagged.has("agent") || flagged.has("readOnly"))) continue;
@@ -204,7 +204,7 @@ function parseArgs(argv) {
     resume: null,
     resumeLast: false,
     addDirs: [],
-    permissionMode: "auto",
+    permissionMode: "plan",
     timeout: DEFAULT_TIMEOUT,
     outDir: null,
   };
@@ -238,6 +238,13 @@ function parseArgs(argv) {
     }
   }
   applyFleetLane(opts, flagged);
+  if (opts.readOnly && opts.permissionMode !== "plan") fail("read-only lane requires plan mode");
+  if (opts.permissionMode !== "plan" && !flagged.has("permissionMode")) {
+    fail("pass an explicit --permission-mode for non-plan lanes");
+  }
+  for (const value of [opts.model, opts.resume]) {
+    if (value !== null && (/^\s*-/.test(value) || /[\p{Cc}\p{Cf}]/u.test(value))) fail("unsafe model or session value");
+  }
 
   if (opts.resumeLast && opts.resume) {
     fail("--resume-last and --resume are mutually exclusive; pass only one");
@@ -329,7 +336,7 @@ function qoderVersion(timeoutMs) {
 
 function gitTouchedFiles(cwd) {
   try {
-    const output = execFileSync("git", ["status", "--porcelain"], {
+    const output = execFileSync("git", ["status", "--porcelain", "-z"], {
       cwd,
       encoding: "utf8",
       timeout: 10_000,
@@ -337,7 +344,23 @@ function gitTouchedFiles(cwd) {
       stdio: ["ignore", "pipe", "ignore"],
       maxBuffer: 64 * 1024 * 1024,
     });
-    return output.split("\n").map((line) => line.trimEnd()).filter(Boolean);
+    // Porcelain -z emits the destination first and a separate source for R/C.
+    const fields = output.split("\0");
+    if (fields.pop() !== "") return null;
+    const lines = [];
+    for (let i = 0; i < fields.length; i++) {
+      const field = fields[i];
+      if (field.length < 4 || field[2] !== " ") return null;
+      const status = field.slice(0, 2);
+      if (/[RC]/.test(status)) {
+        const source = fields[++i];
+        if (!source) return null;
+        lines.push(`${status} ${source} -> ${field.slice(3)}`);
+      } else {
+        lines.push(field);
+      }
+    }
+    return lines;
   } catch {
     return null;
   }
@@ -399,7 +422,7 @@ function makeResultWriter(opts, version, run) {
       ...extra,
     };
     const temporary = `${run.resultPath}.${process.pid}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, "utf8");
+    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
     renameSync(temporary, run.resultPath);
     return result;
   };
@@ -465,6 +488,7 @@ function dispatch(opts, brief, run, writeResult) {
   let usage = null;
   let finalResult = "";
   let resultIsError = false;
+  let receivedResult = false;
   let resultSubtype = null;
   let qoderErrors = [];
   let permissionDenials = [];
@@ -494,7 +518,9 @@ function dispatch(opts, brief, run, writeResult) {
     }
     if (event.type === "result" || event.type === "final") {
       resultSubtype = typeof event.subtype === "string" ? event.subtype : null;
-      resultIsError = event.is_error === true || event.status === "error";
+      receivedResult = true;
+      resultIsError ||= event.is_error === true || ["error", "failed", "aborted"].includes(event.status)
+        || /^error/.test(resultSubtype ?? "");
       const resultText = event.result ?? event.final_message ?? event.finalMessage;
       if (typeof resultText === "string") finalResult = resultText;
       if (!finalResult && typeof event.message === "string") finalResult = event.message;
@@ -505,8 +531,8 @@ function dispatch(opts, brief, run, writeResult) {
         if (blocks.length) finalResult = blocks.join("\n\n");
       }
       if (event.usage && typeof event.usage === "object") usage = event.usage;
-      if (Array.isArray(event.errors)) qoderErrors = event.errors;
-      if (Array.isArray(event.permission_denials)) permissionDenials = event.permission_denials;
+      if (Array.isArray(event.errors)) qoderErrors = qoderErrors.concat(event.errors);
+      if (Array.isArray(event.permission_denials)) permissionDenials = permissionDenials.concat(event.permission_denials);
     }
   });
   const stdoutDecoder = new StringDecoder("utf8");
@@ -517,7 +543,7 @@ function dispatch(opts, brief, run, writeResult) {
     scan(stdoutDecoder.write(chunk));
   });
   child.stderr.on("data", (chunk) => {
-    process.stderr.write(chunk);
+    // Keep untrusted child stderr in the private artifact.
     appendFileSync(run.stderrPath, chunk);
     for (const line of stderrDecoder.write(chunk).split("\n")) {
       if (line.trim()) stderrTail.push(line.trimEnd());
@@ -527,7 +553,7 @@ function dispatch(opts, brief, run, writeResult) {
 
   const assembleFinal = () => {
     const message = finalResult || textChunks.join("\n\n") || deltaChunks.join("");
-    if (message) writeFileSync(run.finalPath, message, "utf8");
+    if (message && !existsSync(run.finalPath)) writeFileSync(run.finalPath, message, { mode: 0o600, flag: "wx" });
     return message;
   };
 
@@ -629,7 +655,8 @@ function dispatch(opts, brief, run, writeResult) {
     scan(stdoutDecoder.end());
     const stderrEnd = stderrDecoder.end();
     if (stderrEnd.trim()) stderrTail.push(stderrEnd.trimEnd());
-    const succeeded = code === 0 && !watchdogFired && !resultIsError;
+    const succeeded = code === 0 && !watchdogFired && receivedResult && !resultIsError
+      && qoderErrors.length === 0 && permissionDenials.length === 0;
     const mapped = code ?? (constants.signals[signal] ? 128 + constants.signals[signal] : 1);
     const exitCode = succeeded ? 0 : mapped === 0 ? 1 : mapped;
     const result = writeResult({
@@ -668,7 +695,12 @@ function printSummary(result, resultPath) {
     lines.push("touched files: git unavailable - inspect the working tree directly");
   } else {
     lines.push(`touched files: ${result.touchedFiles.length}`);
-    for (const file of result.touchedFiles.slice(0, 40)) lines.push(`  ${file}`);
+    for (const file of result.touchedFiles.slice(0, 40)) {
+      // Keep raw paths in the JSON record, but escape controls on the terminal.
+      const display = file.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu,
+        (ch) => `\\u{${ch.codePointAt(0).toString(16)}}`);
+      lines.push(`  ${display}`);
+    }
     if (result.touchedFiles.length > 40) lines.push(`  ... and ${result.touchedFiles.length - 40} more`);
   }
   if (result.stderrTail?.length) {
@@ -678,12 +710,14 @@ function printSummary(result, resultPath) {
   lines.push("", "--- qoder final report ---", result.finalMessage || "(no final message captured)", "--- end report ---", "");
   lines.push(`result: ${resultPath}`);
   lines.push("relay does not commit. Review the diff, rerun the project gates yourself, then commit from the orchestrator.");
-  process.stdout.write(`${lines.join("\n")}\n`);
+  const display = lines.join("\n").replace(/[\p{Cc}\p{Cf}]/gu, ch => ch === "\n" ? ch : "?");
+  process.stdout.write(display + "\n");
 }
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   const brief = readBrief(opts);
+  if (/^\s*-/.test(brief) || brief.includes("\0")) fail("brief must be text and cannot start with a dash");
   if (!brief.trim()) fail("empty brief (pass --brief <file> or pipe stdin)");
   const briefBytes = Buffer.byteLength(brief, "utf8");
   if (briefBytes > MAX_BRIEF_BYTES) {

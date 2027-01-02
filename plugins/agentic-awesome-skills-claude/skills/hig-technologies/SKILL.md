@@ -6,7 +6,7 @@ source: community
 date_added: '2026-02-27'
 license: MIT
 license_source: "https://github.com/raintree-technology/hig-doctor/blob/16fcffa2e8c1c41346a004fae0f7765c96bb7be1/LICENSE"
-license_attribution: "Adapted for AAS from raintree-technology/hig-doctor (.agents/skills/hig-technologies/SKILL.md). Apple HIG reference material is excluded from MIT. See LICENSE."
+license_attribution: "Adapted for AAS from raintree-technology/hig-doctor (.agents/skills/hig-technologies/SKILL.md). AAS supplies its own review scenarios. Apple documentation linked from them is outside the MIT grant. See LICENSE."
 ---
 
 # Apple HIG: Technologies
@@ -23,9 +23,13 @@ If `.claude/apple-design-context.md` exists in the authorized workspace, use it 
 
 ### Siri and Voice
 
+Map supported actions and entities to App Intents. Check for an applicable app schema first and use App Shortcuts for uncovered actions. Share only context relevant to the request and verify fallback behavior when the action is unavailable.
+
 3. **Natural, predictable, recoverable.** Clear conversational intent phrases that complete quickly and confirm results. Support App Shortcuts for proactive suggestions. Handle errors with clear fallbacks.
 
 ### Payments and Commerce
+
+Show the result and an actionable recovery path on the payment sheet. Avoid a second progress spinner. Identify both businesses when selling on behalf of another merchant.
 
 4. **Transparent and frictionless.** Standard Apple Pay button styles. Use the system Apple Pay flow when selected; do not collect raw card details in that flow. Offer other supported payment methods where appropriate, and distinguish physical-goods checkout from StoreKit digital purchases under current regional rules. Clearly describe what the user is buying, the price, and whether it's one-time or subscription.
 
@@ -43,6 +47,8 @@ If `.claude/apple-design-context.md` exists in the authorized workspace, use it 
 
 ### Machine Learning and Generative AI
 
+Compare on-device and server inference for privacy, latency, offline use and capability. Identify which inputs would leave the device before proposing a server workflow.
+
 8. **Enhance without surprising.** Smart suggestions, image recognition, text prediction. Clearly attribute AI-generated content. Controls to edit, regenerate, or dismiss. Let users correct mistakes.
 
 ### Identity and Authentication
@@ -59,13 +65,15 @@ If `.claude/apple-design-context.md` exists in the authorized workspace, use it 
 
 ### Automotive
 
-12. **Driver safety first.** Minimize interaction complexity, large touch targets, no distracting content. Confirm current category eligibility, entitlement, supported vehicle, and interaction restrictions against [Apple’s CarPlay documentation](https://developer.apple.com/carplay/). The captured category list is not exhaustive; parked-only capabilities must remain unavailable while driving.
+12. **Driver safety first.** Minimize interaction complexity, large touch targets, no distracting content. Confirm current category eligibility, entitlement, supported vehicle, and interaction restrictions against [Apple’s CarPlay documentation](https://developer.apple.com/carplay/). Keep parked-only capabilities unavailable while driving.
 
 ### Accessibility
 
 13. **Baseline requirement.** Give meaningful accessible elements suitable labels, traits, and actions; group related content, hide purely decorative elements, and preserve useful system-provided semantics without duplicate announcements. Support Dynamic Type, Switch Control, and other assistive technologies. Test entirely with VoiceOver enabled.
 
 ## Reference Index
+
+Use the scenarios as design walkthroughs with synthetic data. Report expected behavior separately from device results. The scenarios are AAS examples. Check Apple’s current rules for the specific OS, entitlement and region.
 
 | Reference | Topic | Key content |
 |---|---|---|
@@ -139,4 +147,4 @@ Read `references/healthkit.md`, verify current authorization behavior, and retur
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Ask for critical missing platform or data-use constraints; state safe assumptions for other gaps. This design review does not authorize purchases, identity scans, health-data collection, or HomeKit device actions.
-- References preserve attributed snapshots with local corrections. They do not establish redistribution rights for remote artwork or certify current legal, clinical, security, or App Review compliance. Verify binding requirements on current official sources.
+- External Apple text and artwork remain subject to their own terms. These design scenarios cannot certify legal, clinical, security, or App Review compliance. Verify binding requirements on current official sources.

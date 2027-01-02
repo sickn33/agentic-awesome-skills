@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { localPath, storeFile } from "./local-path.mjs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import * as fs from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { withFileLock } from "./config-lock.mjs";
@@ -8,9 +9,8 @@ import { globalMediaDir } from "./media-home.mjs";
  * Remembered defaults — the lightweight tier of HyperFrames user memory.
  *
  * Two files, same shape as the rest of media-use's storage split:
- * - project `.media/preferences.json` — committed with the repo, so the whole
- *   team inherits it; written every time a brief answer is confirmed.
- * - user `~/.media/preferences.json` — personal, cross-repo. A key is promoted
+ * - project `.media/preferences.json` — private, written only on explicit record.
+ * - user `~/.media/preferences.json` — opt-in, cross-repo. A key is promoted
  *   here only once the same value has been confirmed in two different projects
  *   (`PROMOTE_AT`), so a one-off choice never pollutes the global defaults.
  *   Pre-promotion evidence accumulates in the user file's `sightings` ledger —
@@ -39,11 +39,11 @@ export const PREFERENCE_KEYS = [
 export const PROMOTE_AT = 2;
 
 export function projectPrefsPath(projectDir) {
-  return join(resolve(projectDir), ".media", PREFS_FILE);
+  return localPath(projectDir, join(".media", PREFS_FILE));
 }
 
 export function userPrefsPath() {
-  return join(globalMediaDir(), PREFS_FILE);
+  return localPath(globalMediaDir(), PREFS_FILE);
 }
 
 function emptyFile() {
@@ -54,33 +54,13 @@ function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Tolerant read — a missing or malformed file counts as empty. */
+// Missing is empty. Preserve malformed and future-format files.
 function readPrefsFile(path) {
-  try {
-    if (!existsSync(path)) return emptyFile();
-    const parsed = JSON.parse(readFileSync(path, "utf8"));
-    if (!isRecord(parsed)) return emptyFile();
-    return {
-      version: 1,
-      preferences: isRecord(parsed.preferences) ? parsed.preferences : {},
-      sightings: isRecord(parsed.sightings) ? parsed.sightings : {},
-    };
-  } catch {
-    return emptyFile();
-  }
-}
-
-/** Atomic write (tmp + rename) so a crash never leaves a torn file. */
-function writePrefsFile(path, file) {
-  const tmp = `${path}.${process.pid}.tmp`;
-  try {
-    writeFileSync(tmp, `${JSON.stringify(file, null, 2)}\n`);
-    renameSync(tmp, path);
-  } finally {
-    try {
-      fs.rmSync(tmp, { force: true });
-    } catch {}
-  }
+  if (!existsSync(path)) return emptyFile();
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  if (data?.version !== 1 || !isRecord(data.preferences) || !isRecord(data.sightings ?? {}))
+    throw new Error("Unrecognized preferences. Preserve the existing file.");
+  return { ...data, sightings: data.sightings ?? {} };
 }
 
 function updatePrefsFile(path, update) {
@@ -88,7 +68,7 @@ function updatePrefsFile(path, update) {
   return withFileLock(`${path}.lock`, fs, () => {
     const file = readPrefsFile(path);
     const result = update(file);
-    writePrefsFile(path, file);
+    storeFile(path, JSON.stringify(file, null, 2) + "\n", true);
     return result;
   });
 }
@@ -99,7 +79,8 @@ export function preferenceKeyFor(key, workflow) {
 }
 
 function validEntry(entry) {
-  return isRecord(entry) && typeof entry.value === "string" && entry.value.length > 0;
+  return isRecord(entry) && typeof entry.value === "string" && entry.value.length > 0 &&
+    Array.isArray(entry.confirmed_in) && entry.confirmed_in.every((v) => typeof v === "string");
 }
 
 /**
@@ -108,9 +89,9 @@ function validEntry(entry) {
  * material (`confirmed_in`, `updated_at`).
  */
 export function mergedPreferences(projectDir) {
-  const user = readPrefsFile(userPrefsPath());
+  const user = process.env.MEDIA_USE_PERSONAL === "1" ? readPrefsFile(userPrefsPath()) : emptyFile();
   const project = readPrefsFile(projectPrefsPath(projectDir));
-  const merged = {};
+  const merged = Object.create(null);
   for (const [key, entry] of Object.entries(user.preferences)) {
     if (validEntry(entry)) merged[key] = { ...entry, source: "user" };
   }
@@ -154,7 +135,7 @@ function recordUserSighting(fullKey, value, projectName, now) {
       ...(Array.isArray(keySightings[value]) ? keySightings[value] : []),
       projectName,
     ]);
-    keySightings[value] = seenIn;
+    Object.defineProperty(keySightings, value, { value: seenIn, enumerable: true, configurable: true });
     file.sightings[fullKey] = keySightings;
     const promoted = seenIn.length >= PROMOTE_AT;
     if (promoted) {
@@ -179,6 +160,8 @@ export function recordPreference({ projectDir, key, value, workflow }) {
   if (key === "style_preset" && (!workflow || !String(workflow).trim())) {
     throw new Error("style_preset is stored per workflow — pass --workflow <w>");
   }
+  if (/[\p{Cc}]/u.test(value) || value.length > 200 ||
+      (workflow && !/^[a-zA-Z0-9_-]{1,80}$/.test(workflow))) throw new Error("Invalid preference");
   const fullKey = preferenceKeyFor(key, workflow);
   const projectName = basename(resolve(projectDir));
   const trimmed = value.trim();
@@ -189,7 +172,7 @@ export function recordPreference({ projectDir, key, value, workflow }) {
   // Best-effort — a read-only home directory must never fail a brief.
   let promoted = false;
   try {
-    promoted = recordUserSighting(fullKey, trimmed, projectName, now);
+    if (process.env.MEDIA_USE_PERSONAL === "1") promoted = recordUserSighting(fullKey, trimmed, projectName, now);
   } catch {
     // The project record already landed; promotion just waits for next time.
   }

@@ -12,7 +12,7 @@ import { loadFont } from "@remotion/google-fonts/Inter";
 loadFont("normal", { weights: ["400", "800"] });
 ```
 
-Translate to a `<link>` tag in `<head>`:
+Prefer licensed local files. Use this remote stylesheet only with permission for network access and third-party requests.
 
 ```html
 <head>
@@ -31,15 +31,15 @@ Translate to a `<link>` tag in `<head>`:
 ```
 
 Pull the family name and weights from the import path and `loadFont`
-arguments. HF's compiler inlines the Google Fonts CSS at render time, so
-you don't pay a network round-trip per render.
+arguments. Check which resources are inlined and which require network access during compilation and playback.
 
 ## Pattern: local fonts via `@font-face`
 
 ```tsx
-import { Font } from "remotion";
+import { staticFile } from "remotion";
+import { loadFont } from "@remotion/fonts";
 
-Font.loadFont("/MyFont.woff2", "MyFont");
+loadFont({ family: "MyFont", url: staticFile("MyFont.woff2") });
 ```
 
 Translate to a `@font-face` rule:
@@ -55,7 +55,7 @@ Translate to a `@font-face` rule:
 </style>
 ```
 
-Copy the font file into `hf-src/assets/` next to the HTML.
+Check redistribution rights, preserve required license notices and copy the font file into `hf-src/assets/` next to the HTML.
 
 ## Pattern: system font fallback (no font load)
 
@@ -73,18 +73,9 @@ If matching the Remotion render exactly matters for a specific
 fixture, load the same font explicitly — don't rely on system
 fallback.
 
-## When in doubt: use Inter
-
-Inter renders identically across Chromium versions and is free.
-Translate any "system sans-serif" Remotion comp to Inter when you
-need to minimize font drift in the validation harness.
-
 ## Font loading and `delayRender`
 
-Remotion uses `delayRender()` to defer the first frame until fonts
-load. HF's compiler inlines Google Fonts at compile time and waits
-on `@font-face` readiness via the Frame Adapter pattern — the
-`delayRender` call drops in translation. See [media.md](media.md).
+Use the original licensed family where available. Agree on any fallback and document the substitution. Even identical font files can rasterize differently. Remove the source wait only after checking font loading, glyph coverage, weights and styles at capture time. See [media.md](media.md).
 
 ## Multi-weight loading
 
@@ -107,6 +98,6 @@ that aren't actually used, drop them.
 
 ## Font subsetting
 
-Remotion's `loadFont` doesn't subset; HF's compiler doesn't either
-(yet). Don't try to optimize this in translation — it's lossless to
-keep the same weight set as the Remotion source.
+Preserve all required subsets for the rendered languages, accents and runtime variables. Verify actual glyphs against the source before removing any subset.
+
+<!-- AAS adapted the translation guidance and examples in January 2027. -->

@@ -43,6 +43,7 @@ export const Shove: React.FC<
   const uid = useUid('sv');
   const edges = cuts ? [0, ...cuts, (dir === 'left' || dir === 'right' ? H : W) ] : null;
   const bands = edges ? edges.length - 1 : nb;
+  if (!(Number.isInteger(bands) && bands > 0 && bands <= 256)) throw new RangeError('Invalid Shove geometry or excessive grid size');
   const D = sp(dur, speed);
   const LG = Math.max(0, Math.round(lag / speed));
   const LD = sp(land, speed);

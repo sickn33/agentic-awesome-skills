@@ -23,20 +23,20 @@ typography:
   body:        { fontFamily: "Hanken Grotesk", cqw: 0.83, weight: 400, lineHeight: 1.5 }
   body-lede:   { fontFamily: "Hanken Grotesk", cqw: 0.95, weight: 400, lineHeight: 1.5 }
   micro:       { fontFamily: "Hanken Grotesk", px: 13, weight: 600, tracking: "0.16em", upper: true }
-  micro-strong:{ fontFamily: "Hanken Grotesk", px: 16, weight: 600, tracking: "0.18em", upper: true }
+  micro-strong: { fontFamily: "Hanken Grotesk", px: 16, weight: 600, tracking: "0.18em", upper: true }
   mono-tag:    { fontFamily: "DM Mono", cqw: 0.78, weight: 400, tracking: "0.05em" }
   mono-chrome: { fontFamily: "DM Mono", px: 13, weight: 400, tracking: "0.06em" }
   # — display / hero ramp (Newsreader 400, negative tracking) —
   table-name:  { fontFamily: "Newsreader", cqw: 1.5, weight: 400, lineHeight: 1.15 }
-  row-headline:{ fontFamily: "Newsreader", cqw: 2.1, weight: 400, lineHeight: 1.05 }
+  row-headline: { fontFamily: "Newsreader", cqw: 2.1, weight: 400, lineHeight: 1.05 }
   ed-callout:  { fontFamily: "Newsreader", cqw: 2.6, weight: 400, lineHeight: 1.1, italic: true }
   headline:    { fontFamily: "Newsreader", cqw: 4.6, weight: 400, lineHeight: 0.95 }
-  headline-index:{ fontFamily: "Newsreader", cqw: 5.0, weight: 400, lineHeight: 0.95 }
-  display-quote:{ fontFamily: "Newsreader", cqw: 5.7, weight: 400, lineHeight: 1.05, tracking: "-0.005em" }
-  display-chapter:{ fontFamily: "Newsreader", cqw: 6.8, weight: 400, lineHeight: 1.0, tracking: "-0.005em" }
-  display-closing:{ fontFamily: "Newsreader", cqw: 9.4, weight: 400, lineHeight: 0.96, tracking: "-0.005em" }
-  display-hero:{ fontFamily: "Newsreader", cqw: 10.4, weight: 400, lineHeight: 0.9, tracking: "-0.008em" }
-  vbig-numeral:{ fontFamily: "Newsreader", cqw: 12.5, weight: 400, lineHeight: 0.9, tracking: "-0.015em" }
+  headline-index: { fontFamily: "Newsreader", cqw: 5.0, weight: 400, lineHeight: 0.95 }
+  display-quote: { fontFamily: "Newsreader", cqw: 5.7, weight: 400, lineHeight: 1.05, tracking: "-0.005em" }
+  display-chapter: { fontFamily: "Newsreader", cqw: 6.8, weight: 400, lineHeight: 1.0, tracking: "-0.005em" }
+  display-closing: { fontFamily: "Newsreader", cqw: 9.4, weight: 400, lineHeight: 0.96, tracking: "-0.005em" }
+  display-hero: { fontFamily: "Newsreader", cqw: 10.4, weight: 400, lineHeight: 0.9, tracking: "-0.008em" }
+  vbig-numeral: { fontFamily: "Newsreader", cqw: 12.5, weight: 400, lineHeight: 0.9, tracking: "-0.015em" }
 
 spacing:
   edge: "4cqw"          # standard frame edge inset (~80px@1920)
@@ -54,7 +54,7 @@ components:
     placement: "≈3cqw from top + bottom, inset {spacing.edge}"
     description: "Two persistent cobalt rules framing every composition."
   page-chrome:
-    typography: "{typography.pagenum}"
+    typography: "{typography.mono-chrome}"
     color: "{colors.ink}"
     placement: "page number bottom-right, nav/meta hint bottom-left, above the bottom hairline"
     description: "The only persistent chrome."
@@ -81,13 +81,15 @@ components:
     description: "Dense matrix row with ↑/↓/— delta."
   pixel-stack-bar:
     cells: "column-reverse, {colors.grid} off / {colors.ink} on"
-    baseline: "0.12cqw solid {colors.ink} + {typography.mono-tick} ticks"
+    baseline: "0.12cqw solid {colors.ink} + {typography.mono-chrome} ticks"
     description: "Data as grid-unit cells; echoes the glitch."
   vstack-label:
-    typography: "{typography.mono-tick}"
+    typography: "{typography.mono-chrome}"
     transform: "writing-mode: vertical-rl"
     description: "Catalogue chrome along a frame edge."
 ---
+
+> AAS adaptation. The preset metadata is valid YAML. For essential text, the delivery size and contrast checks in the project take priority over decorative examples.
 
 # Cobalt Grid — Frame (video / frame layer)
 

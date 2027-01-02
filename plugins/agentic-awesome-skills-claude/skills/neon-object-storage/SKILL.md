@@ -12,7 +12,7 @@ license_source: https://github.com/neondatabase/agent-skills/blob/main/LICENSE
 
 # Neon Object Storage
 
-This is a preview feature and only available in `us-east-2`. Neon Object Storage is S3-compatible object storage that branches with your projects: every branch gets its own isolated storage state, so files and database rows stay in sync across dev, preview, staging, and production.
+Neon Object Storage is S3-compatible object storage that branches with your projects: every branch gets its own isolated storage state, so files and database rows stay in sync across dev, preview, staging, and production.
 
 Use this skill to help the user store and serve files that branch alongside their database. Deliver a working bucket and upload/download flow, a branch-aware S3 client wired to the injected env vars, or a precise answer from the official Neon docs.
 
@@ -36,20 +36,24 @@ If the user has no Neon project, isn't on Postgres, and just needs a standalone 
 
 Verify current preview availability, CLI/SDK versions and project eligibility in the official docs before provisioning. Confirm the linked branch and inspect the plan before applying. Treat inherited production objects as sensitive in preview branches; descendant-capable credentials are broader than a single child branch. Protect and gitignore pulled environment files, keep credentials server-side, and use short-lived presigned URLs only for intended recipients. `public_read` is anonymous publication, requiring explicit scope.
 
+### Choose the access path
+
+Authorize the caller on the server before issuing a short-lived upload or download URL. Generate a unique object key under the verified owner’s prefix. Validate size and content type, store the key in Postgres and keep credentials and signed URLs out of logs. Only deliberately public, versioned objects belong in a long-lived public cache.
+
+For an object-created trigger, watch an input prefix such as `uploads/` and write derivatives under a different prefix. Deduplicate deliveries so retries cannot create a loop. Before creating a preview branch, check whether inherited objects and rows are suitable for its users.
+
 ## Setup
 
-Object storage is part of the `neon.ts` infrastructure-as-code config (see the `neon` skill for the branch-first workflow, `link`/`checkout`, and `neon.ts` basics). Declare buckets under `preview.buckets`, keyed by bucket name:
+Object storage is part of the `neon.ts` infrastructure-as-code config (see the `neon` skill for the branch-first workflow, `link`/`checkout`, and `neon.ts` basics). Declare buckets under `buckets`, keyed by bucket name:
 
 ```typescript
 // neon.ts
 import { defineConfig } from "@neon/config/v1";
 
 export default defineConfig({
-  preview: {
-    buckets: {
-      images: {}, // private by default
-      "public-assets": { access: "public_read" },
-    },
+  buckets: {
+    images: {}, // private by default
+    "public-assets": { access: "public_read" },
   },
 });
 ```
@@ -62,7 +66,7 @@ neon deploy   # alias for `neon config apply`
 
 ## Neon Infrastructure as Code (`neon.ts`)
 
-The `preview.buckets` block above is part of `neon.ts`, Neon's infrastructure-as-code file — one TypeScript file declares your buckets alongside every other service the branch should have (see the `neon` skill for the full reference). Reconcile the declaration against a branch the Terraform way:
+The `buckets` block above is part of `neon.ts`, Neon's infrastructure-as-code file — one TypeScript file declares your buckets alongside every other service the branch should have (see the `neon` skill for the full reference). Reconcile the declaration against a branch the Terraform way:
 
 ```bash
 neon config status   # print the branch's live config (which buckets exist)
@@ -70,13 +74,13 @@ neon config plan     # dry-run diff of what apply would change
 neon config apply    # create the declared buckets  (neon deploy is an alias)
 ```
 
-Buckets are **branch-scoped**: when a `neon.ts` is present, `neon checkout` applies the policy as it _creates_ a branch, so a fresh preview/CI branch comes up with its buckets already provisioned (and copy-on-write objects inherited from the parent). Checking out an _existing_ branch doesn't reconcile it — run `neon deploy` to apply changes. Provisioning (`config apply` / `deploy`), `link`, and `checkout` also pull the branch's S3 credentials into your local `.env.local`, so the same `env pull` step shown below happens for you on those commands.
+Buckets are **branch-scoped**: when a `neon.ts` is present, `neon checkout` applies the policy as it _creates_ a branch, so a fresh preview/CI branch comes up with its buckets already provisioned (and copy-on-write objects inherited from the parent). Checking out an _existing_ branch doesn't reconcile it — run `neon deploy` to apply changes. Branch commands may also refresh the configured environment file. If it contains unrelated `AWS_*` credentials, check whether storage variables were skipped. Do not overwrite credentials or send requests to an unverified endpoint.
 
 For typed, validated access to the injected S3 credentials, pass the same config object to `parseEnv` from `@neon/env` — it returns an `env.storage` namespace (`accessKeyId`, `secretAccessKey`, `endpoint`, `region`) derived from your `neon.ts`.
 
 ## Environment variables
 
-When `preview.buckets` is declared, Neon injects **AWS-standard** S3 env vars so the AWS SDKs work from the environment with zero extra config. Inside a deployed Neon Function these are injected automatically; locally, pull them onto disk (or inject them at runtime) via the CLI:
+When `buckets` is declared, Neon injects **AWS-standard** S3 env vars so the AWS SDKs work from the environment with zero extra config. Inside a deployed Neon Function these are injected automatically; locally, pull them onto disk (or inject them at runtime) via the CLI:
 
 ```bash
 neon env pull            # writes the branch's vars into .env (or .env.local)
@@ -178,7 +182,7 @@ The canonical pattern for pairing storage with the database on a branch: an agen
 
 ## Availability
 
-Neon Object Storage is a preview (early access) feature available only on new projects in the `us-east-2` region. Confirm the user's Neon project is a new project in `us-east-2` before proceeding; it can't be enabled on existing projects. If the user does not yet have access, point them to the private beta sign-up: https://neon.com/blog/were-building-backends#access
+Confirm project eligibility, region, pricing and quotas before provisioning. Check the [supported regions](https://neon.com/docs/get-started/backend-overview.md) for the linked project.
 
 ## Neon Documentation
 

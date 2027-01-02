@@ -23,7 +23,7 @@ navigation uses a consistent numbered hierarchy.
 
 ## Numbered Section Convention
 
-All documentation uses a hierarchical numbered section system. This enables stable cross-references
+Where the project uses numbered sections, follow its hierarchy. This enables stable cross-references
 between documents and makes navigation predictable for both humans and agents.
 
 **Rules:**
@@ -46,7 +46,7 @@ JWT tokens", it should point to the exact file and line range where that happens
 
 **Format:**
 ```
-> Sources: [`internal/auth/jwt.go:25-48`](), [`internal/types/token.go:10-15`]()
+> Sources: `internal/auth/jwt.go:25-48`, `internal/types/token.go:10-15`
 ```
 
 **Rules:**
@@ -184,7 +184,7 @@ Use `docs/STATUS.md` as a lightweight handoff file. It should be short enough to
 1. Read `AGENTS.md`.
 2. Read `docs/ECL.md`.
 3. If an active change exists, read active change files and stop treating this file as authority.
-4. If no active change exists and `harness/evolution/pending.md` exists, handle pending harness evolution before ordinary resume work unless the user task is urgent.
+4. If no active change exists and `harness/evolution/pending.md` exists, note it as optional follow-up without changing the user’s priority.
 5. If continuing recent work, read the archive summary listed above.
 6. Use `harness/changes/INDEX.json` to find older related changes by module, file, tag, or failure.
 
@@ -213,7 +213,7 @@ grounded in source, with Mermaid diagrams, and specific file+line references.
 # Architecture
 
 > Last regenerated: YYYY-MM-DD
-> Source analysis: [\`go.mod\`](), [\`cmd/\`](), [\`internal/\`]()
+> Source analysis: \`go.mod\`, \`cmd/\`, \`internal/\`
 
 ## 1 Overview
 
@@ -251,7 +251,7 @@ graph TD
     style CMD fill:#f3e5f5
 \`\`\`
 
-> Sources: [\`go.mod\`](), [\`cmd/root.go:1-15\`](), [\`internal/core/core.go:1-10\`]()
+> Sources: \`go.mod\`, \`cmd/root.go:1-15\`, \`internal/core/core.go:1-10\`
 
 ### 2.2 Layer Hierarchy
 
@@ -262,7 +262,7 @@ graph TD
 | L2 | \`internal/core/\` | L0, L1 | L3 |
 | L3 | \`cmd/\` | L0, L1, L2 | — |
 
-> Enforced by: [\`scripts/lint-deps/main.go\`]()
+> Enforced by: \`scripts/lint-deps/main.go\`
 
 ### 2.3 Forbidden Dependencies
 
@@ -272,7 +272,7 @@ These are not style suggestions — they are mechanically enforced by the linter
 - \`internal/core/\` must not import \`cmd/\`
 - Peer packages at the same layer must not import each other
 
-> Enforced by: [\`scripts/lint-deps/main.go:30-45\`]()
+> Enforced by: \`scripts/lint-deps/main.go:30-45\`
 
 ## 3 Core Components
 
@@ -300,7 +300,7 @@ classDiagram
 | \`componentAImpl\` | \`internal/core/component_a.go\` | 35 | Default implementation |
 | \`ComponentAConfig\` | \`internal/types/config.go\` | 22 | Configuration options |
 
-> Sources: [\`internal/core/component_a.go:18-65\`](), [\`internal/types/config.go:22-30\`]()
+> Sources: \`internal/core/component_a.go:18-65\`, \`internal/types/config.go:22-30\`
 
 ### 3.2 [Component B Name]
 
@@ -325,7 +325,7 @@ sequenceDiagram
     CLI-->>User: Display
 \`\`\`
 
-> Sources: [\`cmd/root.go:42-58\`](), [\`internal/core/processor.go:15-33\`]()
+> Sources: \`cmd/root.go:42-58\`, \`internal/core/processor.go:15-33\`
 
 ### 4.2 Error Handling Flow
 
@@ -370,7 +370,7 @@ go X.XX
 | \`dep-a\` | v1.2.3 | [Purpose] |
 | \`dep-b\` | v4.5.6 | [Purpose] |
 
-> Sources: [\`go.mod\`](), [\`go.sum\`]()
+> Sources: \`go.mod\`, \`go.sum\`
 
 ## See Also
 
@@ -469,7 +469,7 @@ Golden principles enforced by \`scripts/lint-quality/main.go\`.
 
 ## 1 Structured Logging
 
-> Enforced by: [\`scripts/lint-quality/main.go:28-45\`]()
+> Enforced by: \`scripts/lint-quality/main.go:28-45\`
 
 \`\`\`go
 // ✓ Good — structured, parseable, queryable
@@ -495,13 +495,13 @@ return fmt.Errorf("not found")
 // ✓ Good — preserves error chain
 return fmt.Errorf("reading config: %w", err)
 
-// ✗ Bad — loses context
+// Bare propagation preserves the error but adds no context
 return err
 \`\`\`
 
 ## 3 File Size Limits
 
-> Enforced by: [\`scripts/lint-quality/main.go:50-62\`]()
+> Enforced by: \`scripts/lint-quality/main.go:50-62\`
 
 - Maximum **1000 lines** per file
 - Split large files into focused modules
@@ -523,7 +523,7 @@ return err
 make lint-arch    # Run all architecture linters
 \`\`\`
 
-See [\`scripts/lint-quality/main.go\`]() for the complete set of enforced rules.
+See \`scripts/lint-quality/main.go\` for the complete set of enforced rules.
 ```
 
 ---
@@ -538,7 +538,7 @@ and verify the modification is sound.
 # [Component Name]
 
 > Last updated: YYYY-MM-DD
-> Primary source: [\`path/to/main/file.go\`]()
+> Primary source: \`path/to/main/file.go\`
 
 ## 1 Overview
 
@@ -555,19 +555,19 @@ graph TD
     B --> D[External Service]
 \`\`\`
 
-> Sources: [\`internal/core/component.go\`]()
+> Sources: \`internal/core/component.go\`
 
 ### 2.2 Key Interfaces
 
 \`\`\`go
 // Defined in internal/core/component.go:18
 type Component interface {
-    Method1() Result
+    Method1() (Result, error)
     Method2(input Input) (Output, error)
 }
 \`\`\`
 
-> Sources: [\`internal/core/component.go:18-24\`]()
+> Sources: \`internal/core/component.go:18-24\`
 
 ### 2.3 Key Types
 
@@ -576,7 +576,7 @@ type Component interface {
 | \`componentImpl\` | \`component.go\` | 35 | \`field1\`, \`field2\` | Default implementation |
 | \`ComponentConfig\` | \`types.go\` | 22 | \`timeout\`, \`retries\` | Configuration |
 
-> Sources: [\`internal/core/component.go:35-50\`](), [\`internal/types/types.go:22-28\`]()
+> Sources: \`internal/core/component.go:35-50\`, \`internal/types/types.go:22-28\`
 
 ## 3 Execution Flow
 
@@ -592,7 +592,7 @@ sequenceDiagram
     Comp-->>Caller: Result
 \`\`\`
 
-> Sources: [\`internal/core/component.go:55-72\`]()
+> Sources: \`internal/core/component.go:55-72\`
 
 ## 4 Configuration
 
@@ -601,7 +601,7 @@ sequenceDiagram
 | \`timeout\` | \`time.Duration\` | \`30s\` | > 0 | Request timeout |
 | \`retries\` | \`int\` | \`3\` | 0-10 | Max retry count |
 
-> Sources: [\`internal/types/config.go:15-25\`]()
+> Sources: \`internal/types/config.go:15-25\`
 
 ## 5 Error Handling
 
@@ -679,8 +679,8 @@ GET /api/v1/users?page=1&limit=20
 }
 \`\`\`
 
-> Handler: [\`api/handlers/user.go:25-48\`]()
-> Types: [\`internal/types/user.go:10-18\`]()
+> Handler: \`api/handlers/user.go:25-48\`
+> Types: \`internal/types/user.go:10-18\`
 
 ### 2.2 Get User
 
@@ -694,7 +694,7 @@ GET /api/v1/users?page=1&limit=20
 | 404 | \`NOT_FOUND\` | "Resource not found" | ID doesn't exist |
 | 500 | \`INTERNAL\` | "Internal server error" | Unexpected failure |
 
-> Error types defined in: [\`internal/types/errors.go:12-35\`]()
+> Error types defined in: \`internal/types/errors.go:12-35\`
 ```
 
 ---
@@ -705,7 +705,7 @@ GET /api/v1/users?page=1&limit=20
 # [Reference Name]
 
 > Last updated: YYYY-MM-DD
-> Extracted from: [\`path/to/source\`]()
+> Extracted from: \`path/to/source\`
 
 ## 1 Overview
 
@@ -729,13 +729,13 @@ Complete reference for [topic].
 const ConstA = "value"
 \`\`\`
 
-> Sources: [\`internal/types/types.go:15\`]()
+> Sources: \`internal/types/types.go:15\`
 
 ### 3.2 Item B
 
 [Detailed description]
 
-> Sources: [\`internal/types/types.go:22\`]()
+> Sources: \`internal/types/types.go:22\`
 
 ## See Also
 

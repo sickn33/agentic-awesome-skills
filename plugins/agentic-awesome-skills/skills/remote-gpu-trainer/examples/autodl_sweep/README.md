@@ -1,72 +1,75 @@
-# Worked example — a 3-cell ablation sweep on AutoDL
+# Worked example — three AutoDL cells
 
-A complete, end-to-end run of the 6-phase lifecycle (SKILL.md) for the deepest profile
-(`profiles/autodl.md`). Substitute your own project name, alias, and configs. Two instances run
-their own queue file in parallel; this walkthrough ships `queue_1.txt` and shows one instance. **Read `profiles/autodl.md`
-first** — it owns every path and verb used below.
+Adapt `queue_1.txt` to a reviewed project with distinct YAML basenames. The
+configs and `src.train` are project inputs. This is a walkthrough for a single
+authorized machine. No rental, upload, external tracker or destructive action
+is implicit. Set a budget and a stop plan. See `profiles/autodl.md`.
 
-The AutoDL `SCRIPT OVERRIDES` (profiles/autodl.md §8) that parameterize the templates:
+## Before renting
+
+Start with Phase 2 locally. Adapt the training command to the project’s
+interface and verify a two-batch CPU smoke for each configuration with all
+remote logging disabled. Confirm that the training entry point saves complete
+recoverable state on a periodic timer to approved durable storage and checks
+the run identity before resuming. The template copies only the best pair after
+a successful run. It cannot replace this periodic checkpoint.
+
+## Phases 0 and 1
+
+Use an independently verified SSH alias for the intended host. Check the
+mount identity, quota, bytes and inodes on scratch and durable storage. Plan
+space for weights, temporary copies, resume state and logs. Verify the GPU,
+driver, memory limit and project environment. Keep the tracker disabled.
+Use an operator-managed scoped secret only if the corresponding service has
+separate approval. Keep credentials off shared storage.
+
+## Phase 3
+
+Stage reviewed, immutable copies of the templates as `run_one.sh` and
+`run_queue.sh` beside `aggregate_to_fs.sh` and `queue_1.txt` in a new private
+directory on the authorized host. Verify their bytes. Create fresh private
+per-run directories on the two verified mounts, with no symlink ancestors.
+In an approved detached terminal on the remote host, use the actual paths.
+The following assumes an example project in `/root/myproj` and GNU coreutils.
 
 ```bash
+set -eu
+umask 077
 export PROJECT_REPO_DIR=/root/myproj
-export DATA_DIR=/root/autodl-tmp          # fast per-instance scratch (checkpoints)
-export DURABLE_DIR=/root/autodl-fs        # region-locked shared FS (survives release)
-export PROXY_HOOK='source /etc/network_turbo'
-export CRED_FILE=/root/.wandb_key
+export DATA_DIR=/root/autodl-tmp/sweep-01
+export DURABLE_DIR=/root/autodl-fs/sweep-01
+export RUN_ONE=/root/myproj/launch-01/run_one.sh
+export AGGREGATE_SCRIPT=/root/myproj/launch-01/aggregate_to_fs.sh
+export WANDB_MODE=disabled
+cd /root/myproj/launch-01
+bash run_queue.sh queue_1.txt > "$DATA_DIR/queue.log" 2>&1
+bash "$AGGREGATE_SCRIPT"
 ```
 
-### Phase 0 — Environment audit
-```bash
-ssh autodl-1 'df -h /root/autodl-tmp /root/autodl-fs / && df -i /root/autodl-fs && \
-              cat /sys/fs/cgroup/memory.max | numfmt --to=iec && nvidia-smi'
-bash scripts/gpu_health.sh 0     # run ON the box: Xid / throttle pre-flight (U22/U23)
-```
-Budget the disk: `ckpt_size × cells_in_queue + scratch`. **Verify:** `nvidia-smi` shows the expected
-GPU; `df -i /root/autodl-fs` is well under 100% (the inode cap, U7).
+## Phase 4
 
-### Phase 1 — SSH + credentials
-```bash
-# alias already in ~/.ssh/config (references/ssh_transport.md). Push the wandb key via stdin,
-# to the per-instance disk — NEVER the shared FS (U34, and AutoDL's classifier blocks it, AD-gotcha):
-printf '%s\n' "$WANDB_KEY_FROM_ENV" | ssh autodl-1 'umask 077; cat > /root/.wandb_key && chmod 600 /root/.wandb_key'
-```
-**Verify:** `ssh autodl-1 'python -c "import torch;print(torch.cuda.is_available())"'` prints `True`.
+Check the session, log timestamps, per-cell exit status and durable state.
+Reconcile `baseline`, `no_aug` and `det_baseline` against the roster. A
+failed job, early exit or missing pair blocks completion. Diagnose it and
+confirm remaining budget before any retry. The queue index counts cells
+starting at one. Use a fresh run directory for changed outputs.
 
-### Phase 2 — Wrapper + CPU-smoke gate
-```bash
-# Parameterize the templates, drop the .template suffix, smoke locally on CPU BEFORE renting time:
-cp scripts/run_one.sh.template run_one.sh && cp scripts/run_queue.sh.template run_queue.sh
-python -m src.train -c configs/ablation/baseline.yaml --task reconstruction \
-       --limit-batches 2 --epochs 1   # logger off; catches import/shape/scale bugs for free
-```
-**Verify:** the smoke exits 0 on 2 batches. (Smoke *content* → **REQUIRED:** `verifying-dl-experiments`.)
+## Phase 5
 
-### Phase 3 — Detached launch
-```bash
-# Push the parameterized wrappers + queue to the shared FS (ONE copy, all instances read it):
-scp run_one.sh run_queue.sh examples/autodl_sweep/queue_1.txt autodl-1:/root/autodl-fs/
-ssh autodl-1 "RUN_ONE=/root/autodl-fs/run_one.sh tmux new -d -s q1 \
-  'bash /root/autodl-fs/run_queue.sh /root/autodl-fs/queue_1.txt 2>&1 | tee /root/autodl-tmp/runs/logs/q1_master.log'"
-```
-**Verify within 60 s:** `ssh autodl-1 'tmux ls && tail -5 /root/autodl-tmp/runs/logs/q1_master.log'` shows
-the session alive and a `STARTING baseline` line. Never overwrite the FS wrapper mid-run (U2 / principle #6).
+On the local machine, from a private workspace containing the reviewed
+scripts, use a fresh destination on the first attempt. The download helper
+requires Bash 4+ and a current rsync with protected arguments on both ends.
 
-### Phase 4 — Durable monitoring
 ```bash
-ssh autodl-1 'grep -hE "STARTING|FINISHED|QUEUE DONE|ERROR|Traceback" /root/autodl-tmp/runs/logs/q1_master.log | tail -8'
+LOCAL_TARGET="$(pwd -P)/sweep-01" REMOTE_ALIAS=autodl-1 \
+  REMOTE_PATH=/root/autodl-fs/sweep-01/final_ckpts bash scripts/download_loop.sh
 ```
-For a multi-hour sweep deploy the four-layer architecture (`references/monitoring_patterns.md`): a remote
-self-completion marker + a session patrol loop. Flag a FINISHED at <50% typical duration (probable
-early-stop) and re-launch the **identical** config (principle #7), never a patched one. Don't blind-retry.
 
-### Phase 5 — Aggregate + verify + teardown
-```bash
-ssh autodl-1 'DATA_DIR=/root/autodl-tmp DURABLE_DIR=/root/autodl-fs bash /root/autodl-fs/aggregate_to_fs.sh'  # gated sync (U33)
-LOCAL_TARGET=/path/to/local/final_ckpts REMOTE_ALIAS=autodl-1 \
-  REMOTE_PATH=/root/autodl-fs/final_ckpts bash scripts/download_loop.sh        # resumable per-dir pull
-python scripts/verify_local.py /path/to/local/final_ckpts/                     # LOAD each best.pth
-```
-**Verify:** `verify_local.py` reports 100% OK. **Iron Law:** only AFTER every cell is pulled AND
-load-verified AND the user approves does teardown run — on AutoDL `关机` stops the meter and keeps the
-disk (the reversible exception); `release` frees it irreversibly. Reconcile against the roster, not the
-log (`references/parallel_ablation.md` §6). **REQUIRED:** `superpowers:verification-before-completion`.
+Stop on a nonzero exit. Match all three names and independently trusted
+digests before loading anything. In an isolated environment with a patched
+PyTorch, check the expected tensor dictionary, epoch and finite primary metric
+with `python scripts/verify_local.py sweep-01 --expect 3 --list-metrics`.
+Test actual model compatibility separately. Copy and restore-test the full
+resume state and any other required artifacts independently. Only then, with
+approval for the exact resource and action, use the provider’s current controls.
+Confirm remaining storage charges and retention separately.

@@ -1,13 +1,13 @@
 ---
 name: longbridge-market-data
-description: "Real-time quotes, K-line charts, order book, trade ticks, intraday capital flow, market sentiment temperature, trading session schedule, security lists, exchange rates, and IPO calendar for HK/US/A-share/SG via Longbridge. Also covers ADR premium and FX carry frameworks."
+description: "Read Longbridge quotes, K-lines, order books, trades, capital flows, IPO calendars and FX data. Check market coverage and entitlements before comparing listings or estimating FX carry."
 risk: critical
 source: https://github.com/longbridge/skills/tree/main/skills/longbridge-market-data
 source_repo: longbridge/skills
 source_type: official
 date_added: 2026-07-01
 license: MIT
-license_source: https://github.com/longbridge/skills/blob/main/LICENSE
+license_source: https://github.com/longbridge/skills/blob/66f45635ac0c7000b714ed0f34ab400b6818be74/LICENSE
 ---
 ## Bundled upstream support
 
@@ -15,14 +15,18 @@ Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](
 
 # Longbridge Market Data
 
-Real-time and historical market data for HK / US / A-share / Singapore via the Longbridge CLI.
+Real-time and historical market data for HK / US / A-share via the Longbridge CLI.
+
+> Singapore (.SG): real-time quotes, K-lines and order book are not available via Longbridge Developers (API / CLI / MCP); reference data, fundamentals, market temperature, trading sessions and the security list work. For SG quotes, point the user to the Longbridge app or desktop client.
 
 > **Response language**: match the user's input language — English / Simplified Chinese / Traditional Chinese.
 > **RULE: Response language priority**: English is the default when language is ambiguous. If the user input is only a slash command, command name, ticker / symbol, or contains no natural-language language signal, you MUST respond in English. Do not infer Chinese from trigger keywords, skill metadata, or examples.
 
+> **Tool path**: if Longbridge MCP tools are already available in this session (for example this skill was loaded from the Longbridge MCP server, or the client has no shell, as on claude.ai), call those MCP tools directly and skip the CLI steps below. Match tools by capability from the server's tool list; do not assume a fixed name prefix such as `mcp__longbridge__`, because each client names MCP tools differently. Otherwise use the `longbridge` CLI first and fall back to MCP as described below.
+
 > **Data-source scope**: prefer the configured Longbridge connection for supported data. If required timestamps, ADR ratios, benchmark rates or history are unavailable, disclose the gap; use an authorized primary source or leave the calculation incomplete. Do not fill current financial inputs from model memory.
 
-## When to use
+## When to Use
 
 Trigger when the user asks about: stock price / quote, K-line / candlestick chart, order book depth, recent trades / ticks, intraday capital flow, market sentiment index, trading session status, exchange rates, IPO calendar / subscription, security lists, ADR premium, or FX carry trade analysis.
 
@@ -75,24 +79,26 @@ Run `longbridge --help` to list all subcommands. Run `longbridge <cmd> --help` f
 
 ## Auth requirements
 
-- `quote`, `depth`, `brokers`, `trades`, `intraday`, `kline`, `static`, `calc-index`, `capital`, `market-temp`, `trading`, `security-list`, `participants`, `ah-premium`, `trade-stats`, `market-status`, `exchange-rate`, `ipo calendar/subscriptions/us-subscriptions`: Public — no login required
+Check the installed command, market, timestamp and [quote entitlements](https://open.longbridge.com/docs/quote/overview) first. Use approved read-only access. Login, installation, upgrades, new subscriptions, billing and account-private data each require explicit scope. Never place an order. Summarize only redacted errors. Apply these limits to all bundled examples. Commands with angle brackets are syntax patterns. Never paste placeholders into a shell.
+
+- `quote`, `depth`, `brokers`, `trades`, `intraday`, `kline`, `static`, `calc-index`, `capital`, `market-temp`, `trading`, `security-list`, `participants`, `ah-premium`, `trade-stats`, `market-status`, `exchange-rate`, `ipo calendar/subscriptions/us-subscriptions`: Check availability per market and account. Some quotes are delayed and depth may require a separate subscription.
 - `subscriptions`: Requires active session token
 - `ipo orders`, `ipo profit-loss`: 🔐 Requires `longbridge auth login` (Trade permission)
 
 ## Frameworks
 
 ### ADR Premium Analysis
-Cross-market pricing between US ADR, HK H-share, and A-shares. See [references/adr-premium.md](https://github.com/longbridge/skills/tree/main/skills/longbridge-market-data/references/adr-premium.md).
+Compare US depositary receipts with verified local listings. See [references/adr-premium.md](references/adr-premium.md).
 
 ### FX Carry Trade
-Carry trade opportunity analysis using spot rates, forward points, and interest rate differentials. See [references/fx-carry.md](https://github.com/longbridge/skills/tree/main/skills/longbridge-market-data/references/fx-carry.md).
+Carry trade opportunity analysis using spot rates, forward points, and interest rate differentials. See [references/fx-carry.md](references/fx-carry.md).
 
 ## Error handling
 
 | Situation | Response |
 |---|---|
-| `command not found: longbridge` | Install longbridge-terminal: `brew tap longbridge/tap && brew install longbridge/tap/longbridge-terminal` |
-| `not logged in` / `unauthorized` | Run `longbridge auth login` |
+| `command not found: longbridge` | Use an approved MCP equivalent if available or report the missing CLI |
+| `not logged in` / `unauthorized` | Leave sign-in to the user. Report missing access |
 | Empty result | "No data returned — verify the symbol format is `<CODE>.<MARKET>` (e.g. NVDA.US, 700.HK)" |
 | Other stderr | Summarize the error after removing tokens/account identifiers — do not retry silently |
 
@@ -123,7 +129,7 @@ longbridge-market-data/
     ├── ipo.md · adr-premium.md · fx-carry.md
 ```
 
-## Data checks and example
+## Example and data checks
 
 For a request such as “compare the ADR and Hong Kong listing”, return instrument identifiers, quote timestamps/time zones, currency, FX direction and timestamp, and verified depositary ratio before computing a common-unit premium. Label delayed, stale, missing and closed-market observations. A price gap is not an executable arbitrage: conversion eligibility, fees, settlement, borrowing and trading-hour overlap matter. Read-only analysis does not authorize IPO orders or trading. Account results are private.
 

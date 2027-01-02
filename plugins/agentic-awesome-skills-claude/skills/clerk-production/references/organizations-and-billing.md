@@ -64,8 +64,10 @@ What follows was proven on organization plans, by a live Q&A product (`2026-09-0
 
 Plans and features live in a JSON file in the repository, applied to each instance with Clerk's CLI and never rebuilt by hand in the dashboard. (`2026-10-23`, a monitoring product applied its file to development this way; production takes the same commands with `--instance prod`. Read on `2026-10-25` in `clerk config patch --help`, CLI 4.0.0: `--file`, `--json`, `--instance <dev|prod|id>`, `--dry-run`, `--destructive`, `--yes`.)
 
+Use a reviewed, project-pinned CLI and an explicit instance. Save only redacted billing fields to a new private file. Review the diff, customer impact and rollback with the authorized owner before applying.
+
 1. **Organizations on, with *Membership required*, before billing is enabled.**
-2. **Start the file from the instance** (`npx clerk config pull --keys billing --output <file>`). Its `billing` block holds `organization_enabled: true`, `user_enabled: false`, a `features` map and a `plans` map.
+2. **Start the file from the instance** (`clerk config pull --keys billing --output <file>`). Its `billing` block holds `organization_enabled: true`, `user_enabled: false`, a `features` map and a `plans` map.
    - **A feature's key is its slug; its `name` is only a label.** (In the dashboard the slug is generated from the name when the feature is created: § Gotchas.)
    - Each plan has `payer_type: "org"`, its prices in cents (`amount`, `annual_monthly_amount`), `publicly_visible`, and the list of feature slugs it carries.
    - Free and one paid plan, both for organizations, even before the product means to charge: the plan module and the pricing page are where the limits are stated. Leave user billing off. A plan bought by a person belongs to a person, and a person owns no workspace data.
@@ -73,9 +75,9 @@ Plans and features live in a JSON file in the repository, applied to each instan
    - **Gated features** are the slugs the code reads. One per gate, named for what the paid tier *adds* (a live Q&A product's were `rooms_10` and `participants_1000`: up to ten open rooms, up to a thousand participants per room). Each is `publicly_visible: false`, so the pricing table never shows a slug, and `include_in_jwt: true`, so `has()` sees it. Free carries none of them: Free is their absence, which is what makes the mapping fail safely. A feature named for what the free tier has inverts that.
    - **Display features** are the lines of a plan's visible copy: `publicly_visible: true`, `include_in_jwt: false`, read by no code. Copy can then be reworded without touching a slug the code gates on.
    - Hiding the gated features changes what a caller with no session can read (§ In code).
-4. **Preview, then apply:** `npx clerk config patch --file <file> --dry-run`, read what it would send, then run it without `--dry-run`. Production is the same two commands with `--instance prod`.
+4. **Preview, then apply:** `clerk config patch --file <file> --dry-run`, read what it would send, then apply the authorized change to the same instance. Require separate authorization and a fresh dry run with `--instance prod` for production.
    - **Always patch with the `plans` block.** A patch carrying only features re-attached every feature no plan listed to Free (`2026-10-23`, development). Hidden, they showed nowhere, but the instance no longer matched the file.
-5. **Read it back.** Development in a test (§ The tests that pin it). Production, which no test should hold a key to, at go-live and after every production patch: `npx clerk config pull --instance prod --keys billing` compared with the file. Record both in the integration notes, dated: the plans, each gated slug and what it unlocks, and who applied production. (`2026-10-24`, the same product went live with production's slugs never read back, because its only read-back test refused a production key.)
+5. **Read it back.** Development in a test (§ The tests that pin it). Production, which no test should hold a key to, at go-live and after every production patch: `clerk config pull --instance prod --keys billing` compared with the file. Record both in the integration notes, dated: the plans, each gated slug and what it unlocks, and who applied production. (`2026-10-24`, the same product went live with production's slugs never read back, because its only read-back test refused a production key.)
 
 Two things stay in the dashboard: connecting the production instance's Stripe account (development uses Clerk's test gateway), and granting *Manage billing* (§ Roles). **Prices are the owner's, changed in the file and applied.** A price edited in the dashboard alone fails the read-back until the file agrees.
 
@@ -84,13 +86,13 @@ Two things stay in the dashboard: connecting the production instance's Stripe ac
 - **One plan module is the single source of capacities.** It exports the slug constants, a Free and a paid capacity record, and a pure `entitlementsFrom(hasFeature)`.
   - That function maps each feature independently to its number. Holding nothing is Free, and an unknown slug grants nothing.
   - It imports nothing from Clerk, so the unit suite holds the whole table without a key.
-- **The session seam reads it.** The `has` from `auth()`, called as `has({ feature })`, is passed to `entitlementsFrom`. Signed out is Free. The authenticated harness substitutes a verifier, so a test puts a plan on a request without a checkout.
+- **The session seam reads it.** The `has` from `auth()`, called as `has({ feature })`, is passed to `entitlementsFrom`. Signed out is Free. Isolated unit tests explicitly substitute a verifier. The authenticated browser harness uses a real development session.
 - **Each quota is checked inside the transaction that creates the thing.**
   - The server passes the allowance the session proved to the SQL function, as a required parameter (for an anonymous action, the stamp on its resource: `saas-authorization`, `references/model.md`).
   - The function locks the owning workspace row `for update`, counts, and raises a named error at the limit.
   - The screen explains the limit; the database enforces it (`saas-authorization § Invariants`).
 - **A caller with no session that the app server handles** (an API token, a job on the app's own server) has no `has()`. Only when the product has such callers:
-  - read the owning organization's subscription (`clerkClient().billing.getOrganizationBillingSubscription(orgId)`) and the organization plan list (`billing.getPlanList({ payerType: "org", limit: 500 })`, cached for a few minutes). The list's page size defaults to 10 and caps at 500 (Clerk's Backend SDK reference, read `2026-10-25`), and a plan missing from the page reads as Free, so pass a `limit` above your plan count;
+  - read the owning organization's subscription (`(await clerkClient()).billing.getOrganizationBillingSubscription(orgId)`) and the organization plan list (`billing.getPlanList({ payerType: "org", limit: 500 })`, cached for a few minutes). The list's page size defaults to 10 and caps at 500 (Clerk's Backend SDK reference, read `2026-10-25`), and a plan missing from the page reads as Free, so page through all results and reject incomplete or inconsistent responses;
   - parse both with zod. A subscription whose status is not `active` is Free;
   - keep each item on an organization plan whose status is `active`, or `canceled` with `periodEnd` still ahead (a Unix timestamp in milliseconds, per `@clerk/backend` 3.26.1's own type docs, read `2026-10-25`; compare it with `Date.now()`). A cancel ends at the period's end, so dropping a canceled item cuts the paid period short;
   - **take each kept item's slugs from the plan list, matched by plan id, never from the item's own `plan.features`.** That embedded copy carried only the plan's publicly visible features, so with the gated features hidden (step 3 above) every machine call on a paid workspace read as Free;
@@ -122,7 +124,7 @@ Two things stay in the dashboard: connecting the production instance's Stripe ac
   - each plan's slugs, names and prices exactly as the file has them;
   - the paid plan carrying exactly the slugs the plan module gates on.
 
-  It refuses a production key and skips loudly without one. A red read-back while someone is editing the file is that edit racing the test, not a code failure. (`2026-10-24`, a gate went red while the file held a label the instance did not have yet.)
+  It refuses a production key and skips loudly without one. Treat any difference as unresolved until the tested revision and instance agree. (`2026-10-24`, a gate went red while the file held a label the instance did not have yet.)
 - **A caller with no session, as a unit**, fed the shape Clerk actually returns: an item whose embedded plan carries only visible features still yields the paid entitlements through the plan list, and a canceled item keeps them until `periodEnd` and loses them at it.
 - **No price in application code, as a unit:**
   - a currency-amount pattern, itself tested against sample prices, is scanned over every text file under `src/`, with no violation allowed. The billing file sits outside it;
@@ -145,7 +147,7 @@ The gate cannot prove what a payment does. Subscribe through the pricing table o
 - do the thing the paid tier adds, in the browser **and through a workspace API token**, whose next request must see the paid allowance;
 - cancel, and check that both keep the paid features until the end date Clerk shows.
 
-If the paid tier is refused, one of three things is wrong:
+If the paid tier is refused, start with these checks:
 
 - the plan sits in the *User Plans* tab instead of *Organization Plans*: check `for_payer_type` on `GET /billing/plans`;
 - a feature slug does not match: compare the slugs against the literals in the plan module;
@@ -170,10 +172,8 @@ If the paid tier is refused, one of three things is wrong:
 
 ## Webhooks and personal data
 
-- **Until the product can delete a workspace, turn off Clerk's own deletion paths**: an admin deleting the organization from Clerk's modal (`admin_delete_enabled: false` in the organization settings) and a user deleting their own account (off in the instance's user settings, read back as `user_settings.actions.delete_self` from its public settings). Either deletion cuts the members off while the workspace's rows stay stored and its public pages stay up. Set both in each instance and read them back; turn one on again only when the webhook handling below exists. (`2026-10-21` and `2026-10-24`, a monitoring product, development then production.)
-- **No Clerk webhook until the personal-data trigger fires**: before the first paying customer, or the first deletion request. Until then, `CLERK_WEBHOOK_SECRET` stays empty and no webhook route exists.
-- **When it fires, consume `user.deleted` and `organization.deleted`.** Delete or anonymize what the workspace owns, and update the permissions, flows and environment notes.
-  - Verify the signature (Clerk signs through Svix; `clerk-webhooks` has `verifyWebhook`).
-  - Handle replays idempotently, and process only events you own.
-  - Add the route to the member edge rule's excluded paths: a provider retries in bursts, and a refused webhook is a lost event (`saas-authorization § Webhooks`).
-- Record the webhooks consumed in the integration notes, with a screenshot of the endpoint and its events.
+- Before collecting personal data, define the account and organization deletion process. Preserve an accessible deletion request path. Test the full lifecycle with synthetic records before enabling self-service changes.
+- Use `CLERK_WEBHOOK_SIGNING_SECRET` with the pinned SDK’s `verifyWebhook`. Verify the original request body, signature and timestamp before processing. Reject missing configuration or invalid events.
+- Scope events to the expected instance, event type and verified resource. On `user.deleted`, remove or anonymize user-owned data under the approved retention policy. Preserve other members’ data. On `organization.deleted`, confirm ownership and scope before scheduling any workspace cleanup.
+- Accept provider requests without a member session only on the exact signed endpoint. Keep rate and body limits, deduplicate deliveries, enqueue work durably before acknowledging it, retry errors and reconcile missing or out-of-order events.
+- Test invalid signatures, replays and cross-workspace isolation. Record only redacted evidence and verify that public copies are handled as well.

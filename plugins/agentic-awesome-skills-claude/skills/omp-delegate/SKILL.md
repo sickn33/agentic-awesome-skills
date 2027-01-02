@@ -9,7 +9,7 @@ source_repo: amElnagdy/delegate-skills
 source_type: community
 date_added: '2026-08-26'
 license: MIT
-license_source: https://github.com/amElnagdy/delegate-skills/blob/master/LICENSE
+license_source: https://github.com/amElnagdy/delegate-skills/blob/3aa72d681a79e2a9d09bd9a316353003ae1cb4a7/LICENSE
 compatibility: Requires the `omp` CLI installed and authenticated (`/login` inside
   omp, or a provider API-key environment variable), Node 18+, and git. The orchestrating
   agent must be able to run shell commands and read files. Shell examples assume bash/zsh
@@ -46,12 +46,11 @@ Pi CLI is a different binary (`pi`) with a different skill (`pi-delegate`). If `
 - The `omp` CLI is not installed or authenticated.
 - The user asked for the original Pi CLI (`pi`) — use `pi-delegate`.
 - You need a sandboxed implementer. Oh My Pi has no sandbox. `--read-only` restricts the tool
-  surface; a write-capable run executes without prompts (`--yolo`).
+  surface. Enforce isolation at the host level.
 
 ## Prerequisites (check once)
 
-1. Install omp with `bun install -g @oh-my-pi/pi-coding-agent` (or the install path from
-   https://omp.sh).
+1. Use a reviewed installation. Verify the CLI path and support for `--approval-mode`, resource restrictions and the listed tools with `omp --help`. Stop on incompatibility.
 2. Authenticate: `/login` inside omp for a subscription provider, or an API-key environment
    variable for an API-key provider. Credentials live under `~/.omp/`.
 3. Confirm `omp --version` succeeds.
@@ -94,8 +93,7 @@ Run these five steps per task. Steps 1, 4, and 5 require judgment; 2 and 3 are m
 Oh My Pi sees only the text you send plus what it can inspect in the workspace - no chat history or
 shared context. Include the goal, current state, what to change, what to leave untouched, the
 project's **actual** gates, and a report contract. Tell omp not to commit. Keep one task per brief.
-omp auto-loads `AGENTS.md`/`CLAUDE.md` context files from the workspace and its parents, so repo
-instructions reach it without inlining. See
+Resource discovery is restricted. Copy verified repository rules into the brief. See
 [references/writing-the-brief.md](references/writing-the-brief.md).
 
 ### 2. Dispatch
@@ -111,7 +109,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # choose a provider:                       add --provider <name>
 # set thinking level:                      add --thinking high
 # read-only run (review/diagnosis):        add --read-only
-# trust project .omp resources:            add --approve
+# authorized edits:                       add --allow-write
 # resume the most recent session:          add --resume-last  (delta brief only)
 # resume a specific session:               add --session <id> (delta brief only)
 # hard time limit (watchdog):              add --timeout 2h  (the 30m default suits short runs; implementation briefs routinely need 1-2h)
@@ -150,17 +148,7 @@ pass and the diff holds, and commit is authorized. If rework is needed, send a d
 
 ## Autonomy and permissions
 
-Oh My Pi has **no sandbox**. Print mode has no approval UI, so a write-capable relay run always
-passes `--yolo` (`tools.approvalMode: yolo`) — otherwise a user's `always-ask` or `write` config
-would stall until the watchdog. The other controls are:
-
-1. `--read-only` restricts omp's callable tools to `--tools read,grep,glob`. It does not pass
-   `--yolo`. Installed extension code still runs with the user's host permissions if project
-   resources are trusted.
-2. The relay passes `--no-extensions --no-skills --no-rules` by default, so project `.omp`
-   extensions, skills, and rules stay undiscovered. `--approve` is the explicit opt-in for a
-   repository the user trusts.
-3. `touchedFiles` and the diff are the record of what changed. Inspect them after every run.
+Use an isolated sandbox, a trusted profile with no external MCP servers and narrowly scoped authentication. Verify cost, provider, data scope, session identity and local policies before dispatch. The default `--read-only` limits tools to read, grep and glob. Use `--allow-write` only for authorized changes. This adds edit and write tools and requests write approval mode. Run approved gates separately. If a tool needs approval in print mode, stop and inspect the tree. Never broaden permissions to force completion. The AAS delegate-setup package lacks a lane resolver, so omit `--lane` unless installed and reviewed separately.
 
 ## Authorization model
 
@@ -187,4 +175,4 @@ expanding the mandate). See [references/review-and-land.md](references/review-an
 - Runtime helper `scripts/relay.mjs` is bundled from the revision recorded in `UPSTREAM-NOTICE.md`. Requires the corresponding installed and authenticated CLI, Node 18+, and git.
 - Relay never commits — it only returns structured result JSON; you review and land the commit.
 
-> Adapted from [amElnagdy/delegate-skills](https://github.com/amElnagdy/delegate-skills) (MIT) — MIT; relay runtime bundled with local changes in UPSTREAM-NOTICE.md.
+> Adapted from [amElnagdy/delegate-skills](https://github.com/amElnagdy/delegate-skills) (MIT) — relay runtime bundled with local changes in UPSTREAM-NOTICE.md.

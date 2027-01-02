@@ -7,19 +7,20 @@ Supports environment variable loading from multiple locations.
 """
 
 import os
+import re
 import sys
 import json
 import subprocess
 from pathlib import Path
 from typing import Dict, Optional, List
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
 class EnvConfig:
     """Environment configuration container."""
     shopify_api_key: Optional[str] = None
-    shopify_api_secret: Optional[str] = None
+    shopify_api_secret: Optional[str] = field(default=None, repr=False)
     shop_domain: Optional[str] = None
     scopes: Optional[str] = None
 
@@ -39,18 +40,22 @@ class EnvLoader:
             Dictionary of environment variables
         """
         env_vars = {}
+        if filepath.absolute() != filepath.resolve():
+            raise ValueError("Refusing linked environment path")
         if not filepath.exists():
             return env_vars
 
+        if not filepath.is_file() or filepath.stat().st_nlink != 1 or filepath.stat().st_size > 65536:
+            raise ValueError("Invalid environment file")
         try:
-            with open(filepath, 'r') as f:
+            with open(filepath, encoding="utf-8") as f:
                 for line in f:
                     line = line.strip()
                     if line and not line.startswith('#') and '=' in line:
                         key, value = line.split('=', 1)
                         env_vars[key.strip()] = value.strip().strip('"').strip("'")
-        except Exception as e:
-            print(f"Warning: Failed to load {filepath}: {e}")
+        except (OSError, UnicodeError):
+            raise ValueError("Unable to load environment file") from None
 
         return env_vars
 
@@ -215,24 +220,32 @@ class ShopifyInitializer:
             app_name: Application name
             scopes: Access scopes
         """
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", app_name):
+            raise ValueError("Invalid app name")
+        if not re.fullmatch(r"[a-z_]+(?:,[a-z_]+)*", scopes):
+            raise ValueError("Expected comma-separated scopes")
+        if self.config.shop_domain and not re.fullmatch(
+                r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com", self.config.shop_domain):
+            raise ValueError("Invalid development store domain")
         for value in (app_name, scopes, self.config.shopify_api_key or '', self.config.shop_domain or ''):
             if any(c in value for c in '\r\n"\\'):
                 raise ValueError("Unsafe TOML string")
+        dev_store = f'dev_store_url = "{self.config.shop_domain}"' if self.config.shop_domain else ""
         config_content = f"""# Shopify App Configuration
 name = "{app_name}"
 client_id = "{self.config.shopify_api_key or 'YOUR_API_KEY'}"
-application_url = "https://your-app.com"
+application_url = "https://example.invalid"
 embedded = true
 
 [build]
-automatically_update_urls_on_dev = true
-dev_store_url = "{self.config.shop_domain or 'your-store.myshopify.com'}"
+automatically_update_urls_on_dev = false
+{dev_store}
 
 [access_scopes]
 scopes = "{scopes}"
 
 [webhooks]
-api_version = "2026-01"
+api_version = "2027-01"
 
 [[webhooks.subscriptions]]
 topics = ["app/uninstalled"]
@@ -256,7 +269,7 @@ uri = "/webhooks/privacy"
             extension_name: Extension name
             extension_type: Extension type
         """
-        if not __import__('re').fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', extension_name):
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', extension_name):
             raise ValueError("Invalid extension name")
         if extension_type in ('function', 'theme_app'):
             raise ValueError("Use Shopify CLI to scaffold this extension type")
@@ -265,12 +278,12 @@ uri = "/webhooks/privacy"
             'admin_action': 'admin.product-details.action.render',
             'admin_block': 'admin.product-details.block.render',
             'pos': 'pos.home.tile.render',
-            'function': 'function',
             'customer_account': 'customer-account.order-status.block.render',
-            'theme_app': 'theme-app-extension'
         }
 
-        config_content = f"""api_version = "2026-01"
+        if extension_type not in target_map:
+            raise ValueError("Unknown UI extension type")
+        config_content = f"""api_version = "2027-01"
 
 [[extensions]]
 name = "{extension_name}"
@@ -278,7 +291,7 @@ type = "ui_extension"
 handle = "{extension_name.lower().replace(' ', '-')}"
 
 [[extensions.targeting]]
-target = "{target_map.get(extension_type, 'purchase.checkout.block.render')}"
+target = "{target_map[extension_type]}"
 
 [extensions.capabilities]
 network_access = false
@@ -304,20 +317,11 @@ Shopify {project_type.capitalize()} project.
 
 ## Setup
 
-```bash
-# Install dependencies
-npm install
-
-# Start development
-{('shopify theme dev' if project_type == 'theme' else 'shopify app dev')}
-```
-
-## Deployment
-
-```bash
-# Deploy to Shopify
-{('shopify theme push --development' if project_type == 'theme' else 'shopify app deploy')}
-```
+This folder contains a configuration sketch only. Generate the missing
+source with a reviewed Shopify CLI in a separate directory and reconcile
+the settings. Use `shopify app dev` only in a complete app with permission
+to expose a development endpoint and connect to the selected test store.
+Deployment requires separate authorization.
 
 ## Resources
 
@@ -334,10 +338,10 @@ npm install
         print("\n=== Shopify App Initialization ===\n")
 
         app_name = self.prompt("App name", "my-shopify-app")
-        scopes = self.prompt("Access scopes", self.config.scopes or "read_products,write_products")
+        scopes = self.prompt("Access scopes", self.config.scopes or "read_products")
 
         project_dir = Path.cwd() / app_name
-        if not __import__('re').fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', project_dir.name):
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', app_name):
             raise ValueError("Use a lowercase alphanumeric/hyphen project name")
         if project_dir.parent != Path.cwd() or project_dir.name in ('.', '..'):
             raise ValueError("Project must be a direct child of the working directory")
@@ -354,17 +358,16 @@ npm install
             "version": "1.0.0",
             "scripts": {
                 "dev": "shopify app dev",
-                "deploy": "shopify app deploy"
+                "deploy": "shopify app deploy --no-release"
             }
         }
-        (project_dir / 'package.json').write_text(json.dumps(package_json, indent=2))
+        with (project_dir / "package.json").open("x", encoding="utf-8") as output:
+            json.dump(package_json, output, indent=2)
         print(f"✓ Created package.json")
 
         print(f"\n✓ App configuration sketch '{app_name}' written; no server scaffold was generated.")
         print(f"\nNext steps:")
-        print(f"  cd {app_name}")
-        print(f"  npm install")
-        print(f"  shopify app dev")
+        print("  Review the configuration sketch and generate the app source separately.")
 
     def init_extension(self) -> None:
         """Initialize Shopify extension project."""
@@ -375,16 +378,14 @@ npm install
             'admin_action',
             'admin_block',
             'pos',
-            'function',
             'customer_account',
-            'theme_app'
         ]
         extension_type = self.select_option("Select extension type", extension_types)
 
         extension_name = self.prompt("Extension name", "my-extension")
 
         project_dir = Path.cwd() / extension_name
-        if not __import__('re').fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', project_dir.name):
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', extension_name):
             raise ValueError("Use a lowercase alphanumeric/hyphen project name")
         if project_dir.parent != Path.cwd() or project_dir.name in ('.', '..'):
             raise ValueError("Project must be a direct child of the working directory")
@@ -397,14 +398,15 @@ npm install
 
         print(f"\n✓ Extension configuration sketch '{extension_name}' written; generate real source with Shopify CLI inside an app.")
         print(f"\nNext steps:")
-        print(f"  cd {extension_name}")
-        print(f"  shopify app dev")
+        print("  Review the example before using the matching CLI template.")
 
     def init_theme(self) -> None:
         """Initialize Shopify theme project."""
         print("\n=== Shopify Theme Initialization ===\n")
 
         theme_name = self.prompt("Theme name", "my-theme")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", theme_name):
+            raise ValueError("Invalid theme name")
 
         print(f"\nInitializing theme '{theme_name}'...")
         print("\nRecommended: Use 'shopify theme init' for full theme scaffolding")
@@ -419,7 +421,7 @@ npm install
         # Check CLI
         if not self.check_cli_installed():
             print("\n⚠ Shopify CLI not found!")
-            print("Install: npm install -g @shopify/cli@latest")
+            print("Use the project-approved pinned Shopify CLI.")
             sys.exit(1)
 
         # Select project type
@@ -451,7 +453,7 @@ def main() -> None:
 
     except KeyboardInterrupt:
         print("\n\nAborted.")
-        sys.exit(0)
+        sys.exit(130)
     except Exception as e:
         print(f"\n✗ Error: {e}", file=sys.stderr)
         sys.exit(1)

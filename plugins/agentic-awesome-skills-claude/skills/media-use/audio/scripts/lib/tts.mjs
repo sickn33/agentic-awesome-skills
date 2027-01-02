@@ -1,5 +1,6 @@
 import { helperEnv, hyperframesNpxArgs } from "../../../scripts/lib/npx-sync.mjs";
-import { fetchMedia } from "../../../scripts/lib/media-fetch.mjs";
+import { localPath, mediaFlags, storeFile } from "../../../scripts/lib/local-path.mjs";
+import { fetchMedia, readCappedBody } from "../../../scripts/lib/media-fetch.mjs";
 import { refuseUnderLimit } from "../../../scripts/lib/credit-limit.mjs";
 // tts.mjs — multi-provider TTS for the media audio engine. The provider chain
 // is documented in ../SKILL.md:
@@ -26,7 +27,7 @@ import { refuseUnderLimit } from "../../../scripts/lib/credit-limit.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { heygenAuthHeaders, heygenCredential, heygenJSON, heygenMessage } from "./heygen.mjs";
 import { pythonInvocation } from "./python.mjs";
 import { synthesizeGemini } from "./gemini-tts.mjs";
@@ -34,7 +35,7 @@ import { geminiConfigured } from "./gemini-auth.mjs";
 
 // ── provider detection ────────────────────────────────────────────────────────
 export function heygenAvailable() {
-  return heygenCredential() !== null;
+  return Boolean(heygenCredential()?.headers);
 }
 export function elevenlabsAvailable() {
   if (!process.env.ELEVENLABS_API_KEY) return false;
@@ -71,7 +72,11 @@ export { hyperframesNpxArgs as npxHyperframesArgs };
 // English public starfish voice when none is pinned. ElevenLabs/Kokoro have
 // their own defaults.
 export async function resolveVoiceId({ provider, userVoice, lang = "en" }) {
-  if (userVoice) return userVoice;
+  if (userVoice) {
+    if (typeof userVoice !== "string" || !/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,159}$/.test(userVoice))
+      throw new Error("Invalid voice identifier");
+    return userVoice;
+  }
   if (provider === "gemini") return "Kore";
   if (provider === "elevenlabs") return "21m00Tcm4TlvDq8ikWAM"; // Rachel
   if (provider === "kokoro") {
@@ -82,14 +87,7 @@ export async function resolveVoiceId({ provider, userVoice, lang = "en" }) {
   // "first English voice the API returns" drifts whenever HeyGen re-sorts the
   // public catalog. Marcia (mature, low female). Override with --voice / request.voice.
   if (lang === "en") return "05f19352e8f74b0392a8f411eba40de1"; // Marcia · English · female
-  // Non-English: no fixed default — fall back to the first matching catalog voice.
-  const payload = await heygenJSON(`/voices?engine=starfish&type=public&limit=50`, {
-    headers: heygenAuthHeaders(),
-  });
-  const voices = payload.data ?? payload.voices ?? [];
-  const pick = voices.find((v) => v.language === "English") ?? voices[0];
-  if (!pick) throw new Error("no public starfish voice to default to — pass --voice");
-  return pick.voice_id;
+  throw new Error("HeyGen non-English narration needs an explicit --voice for the chosen language");
 }
 
 // ── helpers ─────────────────────────────────────────────────────────────────
@@ -120,15 +118,15 @@ export function parseFfmpegDurationBanner(stderrText) {
 // already-successfully-synthesized TTS line, rather than "the tool for
 // measuring it is missing".
 function ffmpegDurationFallback(absPath) {
-  const r = spawnSync("ffmpeg", ["-i", absPath], { encoding: "utf8" });
+  const r = spawnSync("ffmpeg", ["-nostdin", ...mediaFlags, "-i", absPath], { encoding: "utf8", timeout: 15000 });
   return parseFfmpegDurationBanner(r.stderr);
 }
 
 export function ffprobeDuration(absPath) {
   const r = spawnSync(
     "ffprobe",
-    ["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", "--", absPath],
-    { encoding: "utf8" },
+    ["-v", "error", ...mediaFlags, "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", "--", absPath],
+    { encoding: "utf8", timeout: 15000 },
   );
   if (r.error?.code === "ENOENT") return ffmpegDurationFallback(absPath);
   if (r.status !== 0) return NaN;
@@ -220,7 +218,7 @@ export function spawnP(
     return Promise.resolve({ status: -1 });
   }
   return new Promise((resolve) => {
-    const p = spawnFn(resolved.cmd, resolved.args, resolved.opts);
+    const p = spawnFn(resolved.cmd, resolved.args, { timeout: 600_000, ...resolved.opts });
     p.on("exit", (code) => resolve({ status: code ?? -1 }));
     p.on("error", () => resolve({ status: -1 }));
   });
@@ -230,28 +228,45 @@ export function spawnP(
 function transcodeToWav(bytes, destWav) {
   const td = mkdtempSync(join(tmpdir(), "hf-tts-"));
   const tmp = join(td, "a.mp3");
-  writeFileSync(tmp, bytes);
-  mkdirSync(dirname(destWav), { recursive: true });
-  const ff = spawnSync(
-    "ffmpeg",
-    ["-y", "-loglevel", "error", "-i", tmp, "-ar", "44100", "-ac", "1", destWav],
-    { stdio: "ignore" },
-  );
-  rmSync(td, { recursive: true, force: true });
-  return ff.status === 0 && existsSync(destWav);
+  try {
+    writeFileSync(tmp, bytes, { flag: "wx" });
+    mkdirSync(dirname(destWav), { recursive: true });
+    const output = join(td, "out.wav");
+    const ff = spawnSync(
+      "ffmpeg",
+      ["-n", "-nostdin", "-loglevel", "error", ...mediaFlags, "-i", tmp,
+        "-ar", "44100", "-ac", "1", "-fs", "67108864", output],
+      { stdio: "ignore", timeout: 60000 },
+    );
+    if (ff.status !== 0 || !existsSync(output)) return false;
+    const wav = readFileSync(output);
+    if (wav.length <= 44 || wav.length >= 67108864) return false;
+    storeFile(destWav, wav);
+    return true;
+  } finally {
+    rmSync(td, { recursive: true, force: true });
+  }
 }
 
 const ELEVENLABS_PY = `
-import os, sys
+import os, sys, wave
 from elevenlabs.client import ElevenLabs
-from elevenlabs import save
 client = ElevenLabs(api_key=os.environ["ELEVENLABS_API_KEY"])
 text = open(sys.argv[1], encoding="utf-8").read()
 audio = client.text_to_speech.convert(
     text=text, voice_id=sys.argv[2],
-    model_id="eleven_multilingual_v2", output_format="mp3_44100_128",
+    model_id="eleven_multilingual_v2", output_format="pcm_24000",
 )
-save(audio, sys.argv[3])
+pcm = bytearray()
+for chunk in audio:
+    if len(pcm) + len(chunk) > 64 * 1024 * 1024:
+        raise ValueError("Oversized speech")
+    pcm.extend(chunk)
+if not pcm or len(pcm) % 2:
+    raise ValueError("Missing or incomplete speech")
+with open(sys.argv[3], "xb") as out, wave.open(out, "wb") as wav:
+    wav.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+    wav.writeframes(pcm)
 `;
 
 // ── synthesize one line ───────────────────────────────────────────────────────
@@ -271,7 +286,10 @@ export async function synthesizeOne({
   hyperframesDir,
   allowModelDownload,
 }) {
-  if (provider === "heygen") return synthesizeHeygen({ text, voiceId, lang, speed, wavAbs });
+  if (hyperframesDir) localPath(hyperframesDir, wavAbs, { fresh: true });
+  if (provider === "heygen") return synthesizeHeygen(
+    { text, voiceId, lang, speed, wavAbs }, { projectDir: hyperframesDir },
+  );
   if (provider === "gemini")
     return synthesizeGemini({ text, voiceId, model, style, speed, wavAbs });
   if (provider === "elevenlabs") {
@@ -296,7 +314,7 @@ export async function synthesizeOne({
   if (allowModelDownload !== true && process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD !== "1")
     return { ok: false, words: null, error: "Kokoro may download its model. Review --allow-model-download." };
   // kokoro — via the preinstalled CLI; --output is relative to the project dir.
-  const wavRel = relTo(hyperframesDir, wavAbs);
+  const wavRel = relative(hyperframesDir, wavAbs);
   return withTmpText(text, async (textPath) => {
     const args = [...hyperframesNpxArgs(["tts", textPath, "--voice", voiceId, "--output", wavRel])];
     if (lang !== "en") args.push("--lang", lang);
@@ -344,7 +362,8 @@ export async function synthesizeHeygen({ text, voiceId, lang, speed, wavAbs }, d
     if (!res.ok) {
       return { ok: false, words: null, error: `audio_url fetch failed: HTTP ${res.status}` };
     }
-    const bytes = Buffer.from(await res.arrayBuffer());
+    const bytes = await readCappedBody(res, 64 * 1024 * 1024, "Speech");
+    if (!bytes.length) throw new Error("Empty speech");
     // .wav output → transcode to 44.1k mono; .mp3 → raw bytes (no ffmpeg). The
     // engine always asks for .wav; the standalone heygen-tts CLI may ask for .mp3.
     if (wavAbs.endsWith(".wav")) {
@@ -357,15 +376,15 @@ export async function synthesizeHeygen({ text, voiceId, lang, speed, wavAbs }, d
       }
     } else {
       mkdirSync(dirname(wavAbs), { recursive: true });
-      writeFileSync(wavAbs, bytes);
+      storeFile(wavAbs, bytes);
     }
     const words = Array.isArray(inner.word_timestamps)
       ? inner.word_timestamps
-          .filter((w) => w && typeof w.word === "string" && isFinite(w.start) && isFinite(w.end))
+          .filter((w) => w && typeof w.word === "string" && Number.isFinite(w.start) && Number.isFinite(w.end) && w.start >= 0 && w.end > w.start)
           .filter((w) => !/^<.*>$/.test(w.word.trim())) // drop <start>/<end> sentinels
           .map((w) => ({ text: w.word, start: w.start, end: w.end }))
       : [];
-    return { ok: true, words };
+    return { ok: true, words: words.length ? words : null };
   } catch (e) {
     return { ok: false, words: null, error: heygenMessage(e) };
   }
@@ -384,7 +403,7 @@ export async function transcribeWav({
   const model = lang === "en" ? "small.en" : "small";
   const td = mkdtempSync(join(tmpdir(), "hf-trans-"));
   const args = [
-    ...hyperframesNpxArgs(["transcribe", wavRel, "--model", model, "--dir", td]),
+    ...hyperframesNpxArgs(["transcribe", wavRel, "--engine", "whisper", "--model", model, "--dir", td]),
   ];
   if (lang !== "en") args.push("--language", lang);
   const r = await spawnP("npx", args, {
@@ -418,7 +437,4 @@ async function withTmpText(text, run) {
       rmSync(td, { recursive: true, force: true });
     } catch {}
   }
-}
-function relTo(base, abs) {
-  return abs.startsWith(base + "/") ? abs.slice(base.length + 1) : abs;
 }

@@ -71,7 +71,7 @@ export async function generateMetadata({ params }) {
 
 ### Common canonical mistakes to fix:
 ```js
-// ❌ WRONG — relative URL
+// Valid if metadataBase resolves this path to the intended absolute URL
 canonical: '/blog/my-post'
 
 // ❌ WRONG — missing trailing slash inconsistency  
@@ -91,18 +91,18 @@ Find pages that are accidentally noindexed:
 # Search for noindex in metadata
 rg -n --glob '*.{js,ts,jsx,tsx}' 'noindex|robots.*noindex' app pages
 
-# Check layout.js — a noindex here affects ALL pages
+# Check the root default and look for overrides in nested layouts and pages
 grep -n "robots" app/layout.js
 ```
 
-In Next.js App Router, `robots` in the root layout applies globally. Only set it there if you want the whole site affected.
+App Router [merges metadata shallowly](https://nextjs.org/docs/app/api-reference/functions/generate-metadata#merging). A page or nested layout that defines `robots` replaces the inherited object, even if it sets only `follow`. Inspect the final robots tag on each affected route.
 
 ```js
 // app/layout.js — only set robots if you need sitewide control
 export const metadata = {
   // ✓ Allow indexing
   robots: { index: true, follow: true },
-  // ❌ This would noindex the entire site:
+  // This would noindex routes that inherit this field:
   // robots: { index: false }
 };
 ```
@@ -113,7 +113,7 @@ export const metadata = {
 
 ### Verify sitemap routes return 200 + valid XML
 ```bash
-curl -sI https://www.yourdomain.com/sitemap.xml | grep -i "content-type\|status"
+curl -sSI https://www.yourdomain.com/sitemap.xml | grep -Ei '^(HTTP/|content-type:)'
 curl -s https://www.yourdomain.com/sitemap.xml | head -20
 ```
 
@@ -123,10 +123,10 @@ curl -s https://www.yourdomain.com/sitemap.xml | head -20
 export default async function sitemap() {
   const baseUrl = 'https://www.yourdomain.com';
   
-  // Static pages
+  // Omit lastModified when the actual content update time is unknown
   const staticPages = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
-    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+    { url: baseUrl, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/about`, changeFrequency: 'monthly', priority: 0.8 },
   ];
   
   // Dynamic pages (fetch from DB or CMS)
@@ -156,17 +156,16 @@ export default async function sitemap() {
 Server-rendered/static metadata reduces rendering dependencies, but Google can render JavaScript; static generation is not a general indexing requirement. Inspect the actual response and rendered page.
 
 ```bash
-# Check build output — pages should show ● (static) not λ (dynamic)
-npm run build 2>&1 | grep -E "○|●|λ|/blog|/tools"
+# Read the route legend printed by the installed version
+npm run build
 ```
 
 ```text
 ○  /about             (static)
-●  /blog/[slug]       (SSG)  ← good
-λ  /api/data          (serverless) ← expected for APIs
+ƒ  /api/data          (dynamic, rendered on demand)
 ```
 
-If important pages are `λ` (fully dynamic with no static generation), add:
+The [Next.js CLI](https://nextjs.org/docs/app/api-reference/cli/next) marks on-demand routes with `ƒ`. If you want to prerender known blog paths at build time, supply their parameters and check the resulting build output.
 
 ```js
 // app/blog/[slug]/page.js
@@ -254,11 +253,11 @@ export default function robots() {
 - [ ] No important pages accidentally noindexed
 - [ ] Sitemap routes return 200 with valid XML
 - [ ] Sitemap submitted to Google Search Console
-- [ ] Important pages statically generated (●) in build output
+- [ ] Important pages return the intended status, content and metadata in their chosen rendering mode
 - [ ] No redirect chains (A→B→C should be A→C)
 - [ ] robots.txt allows important content
 - [ ] Every important page has ≥1 internal inbound link
-- [ ] `generateStaticParams` added for dynamic routes with known slugs
+- [ ] Where prerendering is intended, verify the paths returned by `generateStaticParams`
 
 ## Limitations
 

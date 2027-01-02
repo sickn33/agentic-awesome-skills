@@ -16,8 +16,6 @@ import Anthropic from "@anthropic-ai/sdk";
 // Default (uses ANTHROPIC_API_KEY env var)
 const client = new Anthropic();
 
-// Explicit API key
-const client = new Anthropic({ apiKey: "your-api-key" });
 ```
 
 ---
@@ -30,7 +28,8 @@ const response = await client.messages.create({
   max_tokens: 1024,
   messages: [{ role: "user", content: "What is the capital of France?" }],
 });
-console.log(response.content.filter(b => b.type === "text").map(b => b.text).join(""));
+if (response.stop_reason !== "end_turn") throw new Error("Incomplete response");
+const text = response.content.filter(b => b.type === "text").map(b => b.text).join("");
 ```
 
 ---
@@ -155,7 +154,7 @@ const response2 = await client.messages.create({
 > **Thinking:** Verify the selected model and SDK support adaptive/enabled/disabled modes and effort. Do not assume a fixed budget or adaptive option is accepted by every model.
 
 ```typescript
-// Opus 4.6: adaptive thinking (recommended)
+// Use adaptive thinking only when supported and budgeted
 const response = await client.messages.create({
   model: "claude-opus-5-5",
   max_tokens: 16000,
@@ -168,9 +167,9 @@ const response = await client.messages.create({
 
 for (const block of response.content) {
   if (block.type === "thinking") {
-    console.log("Thinking:", block.thinking);
+    continue; // preserve the block privately in history
   } else if (block.type === "text") {
-    console.log("Response:", block.text);
+    displayPrivateResult(block.text);
   }
 }
 ```
@@ -185,16 +184,18 @@ Use the SDK's typed exception classes — never check error messages with string
 import Anthropic from "@anthropic-ai/sdk";
 
 try {
-  const response = await client.messages.create({...});
+  const response = await client.messages.create(approvedRequest);
 } catch (error) {
   if (error instanceof Anthropic.BadRequestError) {
-    console.error("Bad request:", error.message);
+    console.error("Bad request");
   } else if (error instanceof Anthropic.AuthenticationError) {
     console.error("Invalid API key");
   } else if (error instanceof Anthropic.RateLimitError) {
     console.error("Rate limited - retry later");
   } else if (error instanceof Anthropic.APIError) {
-    console.error(`API error ${error.status}:`, error.message);
+    console.error("API error", error.status);
+  } else {
+    throw error;
   }
 }
 ```
@@ -240,23 +241,23 @@ const client = new Anthropic();
 const messages: Anthropic.Beta.BetaMessageParam[] = [];
 
 async function chat(userMessage: string): Promise<string> {
-  messages.push({ role: "user", content: userMessage });
+  const userTurn: Anthropic.Beta.BetaMessageParam = { role: "user", content: userMessage };
 
   const response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
     max_tokens: 4096,
-    messages,
+    messages: [...messages, userTurn],
     context_management: {
       edits: [{ type: "compact_20260112" }],
     },
   });
 
-  // Append full content — compaction blocks must be preserved
-  messages.push({ role: "assistant", content: response.content });
-
-  const textBlock = response.content.find((block) => block.type === "text");
-  return textBlock?.text ?? "";
+  if (response.stop_reason !== "end_turn") throw new Error("Incomplete or paused turn");
+  const text = response.content.filter(b => b.type === "text").map(b => b.text).join("");
+  if (!text) throw new Error("Expected a text response");
+  messages.push(userTurn, { role: "assistant", content: response.content });
+  return text;
 }
 
 // Compaction triggers automatically when context grows large
@@ -276,7 +277,7 @@ The `stop_reason` field in the response indicates why the model stopped generati
 | `end_turn`      | Claude finished its response naturally                          |
 | `max_tokens`    | Output is truncated; review and adjust within the selected model and budget limits       |
 | `stop_sequence` | Hit a custom stop sequence                                      |
-| `tool_use`      | Claude wants to call a tool — execute it and continue           |
+| `tool_use`      | Authorize complete tool calls and return all results together           |
 | `pause_turn`    | Model paused and can be resumed (agentic flows)                 |
 | `refusal`       | Claude refused for safety reasons — output may not match schema |
 
@@ -292,12 +293,11 @@ const response = await client.messages.create({
   model: "claude-opus-5-5",
   max_tokens: 1024,
   cache_control: { type: "ephemeral" },
-  system: largeDocumentText, // e.g., 50KB of context
-  messages: [{ role: "user", content: "Summarize the key points" }],
+  messages: [{ role: "user", content: largeDocumentText + "\nSummarize the key points." }],
 });
 
-// First request: full cost
-// Subsequent requests: ~90% cheaper for cached portion
+// Cache writes can cost extra. Check token thresholds and usage.
+// Only hits on reusable prefixes qualify for the cache read rate.
 ```
 
 ### 2. Use Token Counting Before Requests
@@ -309,7 +309,9 @@ const countResponse = await client.messages.countTokens({
   system: system,
 });
 
-const approvedInputPrice = Number(process.env.ANTHROPIC_INPUT_PRICE_PER_MILLION);
+const rawPrice = process.env.ANTHROPIC_INPUT_PRICE_PER_MILLION?.trim();
+if (!rawPrice) throw new Error("Missing price");
+const approvedInputPrice = Number(rawPrice);
 if (!Number.isFinite(approvedInputPrice) || approvedInputPrice < 0) throw new Error("Set approved current pricing");
 const estimatedInputCost = countResponse.input_tokens * approvedInputPrice / 1_000_000;
 console.log(`Estimated input cost: $${estimatedInputCost.toFixed(4)}`);

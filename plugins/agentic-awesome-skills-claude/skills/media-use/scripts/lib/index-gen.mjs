@@ -1,4 +1,5 @@
-import { writeFileSync, mkdirSync } from "node:fs";
+import { storeFile } from "./local-path.mjs";
+import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { currentRecords, indexPath } from "./manifest.mjs";
 
@@ -18,6 +19,11 @@ function formatDims(record) {
 }
 
 export function generateIndexContent(records) {
+  // Render manifest fields as plain text with bounded column padding.
+  const plain = (value) => String(value ?? "").replace(/[\p{Cc}<>`[\]\\]/gu, " ");
+  records = records.map((r) => Object.fromEntries(
+    Object.entries(r).map(([k, v]) => [k, v == null ? v : plain(v).slice(0, k === "description" ? 1000 : 160)]),
+  ));
   const count = records.length;
   const header = `# .media · ${count} asset${count === 1 ? "" : "s"}\n`;
   if (count === 0) return header;
@@ -58,6 +64,6 @@ export function regenerateIndex(projectDir) {
   const content = generateIndexContent(records);
   const p = indexPath(projectDir);
   mkdirSync(dirname(p), { recursive: true });
-  writeFileSync(p, content);
+  storeFile(p, content, true);
   return content;
 }

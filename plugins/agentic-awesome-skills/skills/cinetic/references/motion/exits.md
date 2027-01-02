@@ -126,8 +126,10 @@ cut, the next shot's words are in the same positions moving the same ways.
 sharp, opaque and still; the survivor holds the eye across the cut. Never a headline that rises while it fades.
 
 ```tsx
+<>
 <Words text="Say what you need" leaveAt={208} />   {/* leaveAt alone: a cut on that frame */}
 <InputBar t={theme} text="" start={0} />           {/* untouched */}
+</>
 ```
 
 ### 3.3 Losers blur out
@@ -171,8 +173,10 @@ design tool, revealing the next scene that was already underneath. A small handl
 
 ```tsx
 const s = mix(at(frame, 0, 10, ease.inOut), 1, 0.12);
+<>
 <AbsoluteFill>{next}</AbsoluteFill>
 <AbsoluteFill style={{ transformOrigin: '0 0', transform: `scale(${s})` }}>{current}</AbsoluteFill>
+</>
 ```
 
 ### 4.6 Doors part
@@ -181,8 +185,10 @@ exponentially (x1.6-2 per frame, peaking ~256 px/f) onto a card that has been pe
 
 ```tsx
 const q = accel(frame, s, 8, 1.8);
+<>
 <div style={{ transform: `translateX(${-1000 * q}px)` }}>{leftHalf}</div>
 <div style={{ transform: `translateX(${1000 * q}px)` }}>{rightHalf}</div>
+</>
 ```
 
 ### 4.7 Slot exit

@@ -15,7 +15,7 @@ A resumed run keeps the session context. Send only the delta brief with `--resum
 Use a compact, block-structured brief. State the task, what done means, the few constraints that
 matter, and the report Vibe must return.
 
-```xml
+```text
 <task>
 One or two sentences: the concrete job and where it lives. Then the specifics — current state, what to
 change, and explicitly what to leave untouched. The leave-untouched list prevents unrelated refactors.
@@ -62,9 +62,7 @@ closing summary, the edits may exist but the result is hard to review. The
 ## Discover the real gates
 
 Read the repo's `AGENTS.md`, `CLAUDE.md`, `Makefile`, `package.json`, or equivalent first and copy the
-actual commands into `<verification_loop>`. Default `accept-edits` runs cannot execute most gates
-headlessly, but naming them lets the orchestrator run the same commands after dispatch. Ask Vibe to
-run them only when the human explicitly authorized `--full-access`.
+actual commands into `<verification_loop>`. The orchestrator reviews and runs approved commands separately.
 
 ## Honor repo conventions
 
@@ -122,8 +120,7 @@ brief that starts with `-` instead of treating it as another flag.
 
 This has two consequences:
 
-- The brief is visible in the host process list (`ps`, `/proc`). Keep secrets out of it on shared
-  machines; reference workspace files or environment variables instead.
+- The brief is visible in the host process list (`ps`, `/proc`). Keep secrets out of the brief, checkout and inherited environment. Limit authentication to the approved CLI.
 - A brief over 120 KB on POSIX or 12 KB on Windows is rejected before launch because the platforms
   cap command arguments. Put large context in the workspace and tell Vibe which file to read.
 

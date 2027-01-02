@@ -2,7 +2,7 @@
 name: "unity-tilemap-2d"
 description: "Unity 6.3 LTS 2D tilemaps: the Tile Palette, Tilemap Collider 2D with a Composite Collider, Rule Tiles and runtime SetTile."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-tilemap-2d/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-tilemap-2d/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,16 +14,17 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-tilemap-2d/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-tilemap-2d). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-tilemap-2d/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-tilemap-2d). Match the project’s engine version. Test the smallest playable case before integrating.
 
-Author and script tile-based 2D levels in Unity 6.3 LTS (6000.3) with `Grid` and `Tilemap`,
-merged colliders and runtime painting, and check the result by reading the map back.
+Author and script tile-based 2D levels in Unity 6.7 LTS (6000.7) and 6.3 LTS (6000.3) with
+`Grid` and `Tilemap`, merged colliders and runtime painting, and check the result by reading
+the map back.
 
 > **Package note:** `Grid`, `Tilemap`, `Tile` and `TilemapCollider2D` are built in. The Tile
 > Palette window and default brush come from the 2D Tilemap Editor package
 > (`com.unity.2d.tilemap`, included in the 2D templates). Rule Tiles, Animated Tiles and the
 > extra brushes (Random, Line, GameObject, Group) are in **2D Tilemap Extras**
-> (`com.unity.2d.tilemap.extras`, the 6.0.x line for Unity 6.3).
+> (`com.unity.2d.tilemap.extras`: the 10.0.x line for Unity 6.7, the 6.0.x line for 6.3).
 
 ## When to use
 
@@ -76,5 +77,3 @@ public class TilePainter : MonoBehaviour
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Verify · Gotchas · Related skills

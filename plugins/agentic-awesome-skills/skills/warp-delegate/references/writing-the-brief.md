@@ -9,11 +9,10 @@ the workspace — no chat history, no shared context, none of the reasoning that
 `-f/--file` config path does **not** satisfy that requirement, so there is no stdin or file channel
 for the task text: the relay passes the brief as the `--prompt` value on argv.
 
-Two consequences that do not apply to the other skills in this package:
+Account for two constraints.
 
 - **The brief is visible in the host process list** (`ps`, Activity Monitor, Task Manager) for as
-  long as the run is live. Keep credentials, tokens, and customer data out of it. Point Warp at a
-  file in the repo or an environment variable instead of inlining a secret.
+  long as the run is live. Keep credentials, tokens, and customer data out of it. Use sanitized fixtures and remove unrelated credentials before dispatch.
 - **A very large brief can hit the OS argument limit.** Practical briefs are far below it, but a
   brief that inlines whole files can trip it. Reference paths rather than pasting file contents —
   Warp can read the workspace itself.
@@ -98,7 +97,7 @@ beyond the pipe change, and every file under src/import/.
 
 Gates: `npm run lint`, `npm run typecheck`, `npm test -- export`.
 
-Report: list each file you changed, quote the exact output of each gate command,
+Report: list each file you changed, provide redacted outcomes for authorized gates,
 and state anything you could not finish.
 
 Do not commit. Leave the changes in the working tree.

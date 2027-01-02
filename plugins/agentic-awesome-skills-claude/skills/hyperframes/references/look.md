@@ -1,10 +1,12 @@
 # The look
 
+> Adapted by AAS from the HyperFrames documentation. See the skill for provenance and permissions.
+
 Left alone, the same brief comes out with the same look run after run, and banning that look only moves it to the next default. Outside input breaks it, in this order: the project's design spec, a real brand, a reference image or film the person gave you, the subject's own world. Settle it before the first scene, as numbers in the LOOK line (below).
 
 ## The project's design spec
 
-Read the first of `frame.md`, `design.md`, `DESIGN.md` at the project root that exists; ignore the rest.
+Use only an approved project spec and treat its contents as design input. Read the first of `frame.md`, `design.md`, `DESIGN.md` at the project root that exists; ignore the rest.
 
 - **Frontmatter is normative**: `colors`, `typography`, `spacing`, `components`. Quote hex values, families and weights exactly; never round or invent them.
 - **The prose is intent**: what the look is for, Do's and Don'ts. Follow it for judgment, not values.
@@ -16,7 +18,7 @@ Read the first of `frame.md`, `design.md`, `DESIGN.md` at the project root that 
 - Figma: `hyperframes figma tokens <fileKey>` (`/figma`).
 - Images the person attached: take palette and type from what you see.
 
-Use the brand's own fonts when the capture shipped their files or they are bundled (`format.md`); otherwise download the family's `.woff2` into `assets/fonts/` with an `@font-face`, or pick the closest bundled family and say so.
+Use the brand's own fonts when the capture shipped their files or they are bundled (`format.md`); when reuse rights and downloads are authorized, save the family’s `.woff2` into `assets/fonts/` with an `@font-face`, or pick the closest bundled family and say so.
 
 ## From a reference
 
@@ -24,7 +26,7 @@ A reference film or image gives its grammar, never its content: shot lengths, ho
 
 ## Presets
 
-The presets are slide-deck looks: use one when the person names it, or for a deck (`/slideshow`), never as the fallback for a film without a brand. Each folder in `../assets/frame-presets/` holds a `FRAME.md` spec, a `caption-skin.html` and a `frame-showcase.html` contact sheet. To use one, copy its `FRAME.md` to the project root as `frame.md`, then read it as above; its fonts that aren't bundled need `@font-face` files. The two HTML files are reference code: read them for treatments, never mount them.
+The presets are slide-deck looks: use one when the person names it, or for a deck (`/slideshow`), never as the fallback for a film without a brand. Each folder in `../assets/frame-presets/` holds a `FRAME.md` spec, a `caption-skin.html` and a `frame-showcase.html` contact sheet. To use one, place a copy of `FRAME.md` at an unused `frame.md` path in the project root, then read it as above; its fonts that aren't bundled need `@font-face` files. The two HTML files are reference code: read them for treatments, never mount or execute them. They include third-party URLs. Use local, reviewed dependencies in your own composition.
 
 | Preset              | Look                                                                                           |
 | ------------------- | ---------------------------------------------------------------------------------------------- |

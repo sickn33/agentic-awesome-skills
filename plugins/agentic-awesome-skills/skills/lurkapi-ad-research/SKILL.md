@@ -3,7 +3,7 @@ name: lurkapi-ad-research
 description: "Tear down the ads a brand or market runs in the Meta, Google, LinkedIn and TikTok ad libraries via LurkAPI: live ads, long-running winners, angles, hooks, offers and tests."
 category: marketing
 risk: critical
-source: "https://github.com/mesmerlord/lurkapi-claude-plugin/tree/3bf0959a706d8e966cb372b2694f3dc4466250a3/skills/ad-research"
+source: "https://github.com/mesmerlord/lurkapi-claude-plugin/tree/e77df3535120a3f7b92f8c43d1528014195aa0b5/skills/ad-research"
 source_repo: mesmerlord/lurkapi-claude-plugin
 source_type: official
 date_added: "2026-11-04"
@@ -30,7 +30,7 @@ Compared with nearby skills: `apify-facebook-ads-library-scraper` covers Meta al
 
 ## Prerequisites
 
-- A LurkAPI account. New accounts get 100 free credits with no card, and a balance under 25 is topped back up to 25 once a UTC day. Most calls cost 1 credit; packs start at $9 for 10,000 credits.
+- A LurkAPI account. New accounts get 100 free credits with no card, and a balance under 20 is topped back up to 20 once a UTC day. Most calls cost 1 credit; packs start at $9 for 10,000 credits.
 - Either the LurkAPI MCP server connected (`https://api.lurkapi.com/mcp`, Streamable HTTP, browser sign-in; Claude Code: `claude mcp add --transport http lurkapi https://api.lurkapi.com/mcp`, then `/mcp` to sign in), or an API key in the `LURKAPI_API_KEY` environment variable for plain HTTP.
 - Network access to `api.lurkapi.com`. Every call sends its parameters (brand names, domains, keywords) to LurkAPI and spends credits.
 
@@ -47,7 +47,7 @@ Ask for the brand (or the market keyword), its website if known, and which count
 | LinkedIn | About the last year | B2B and hiring brands. |
 | TikTok | Ads shown in the EU, the UK, Switzerland and Turkey only | Targeting and reach, which no other library shows. |
 
-With MCP, call the tools by name. Without MCP, every tool is `GET https://api.lurkapi.com` plus its REST path (table at the end), with the same parameters as a query string and the key in the `x-api-key` header:
+With MCP, inspect the exposed schema first. A platform can expose a single tool with an `endpoint` selector. For example, `tiktok_profile` maps to `tiktok` with `endpoint: "profile"` and the handle. For `call_endpoint` use the full endpoint name. Without MCP, every tool is `GET https://api.lurkapi.com` plus its REST path (table at the end), with the same parameters as a query string and the key in the `x-api-key` header:
 
 ```bash
 curl -s "https://api.lurkapi.com/v1/facebook/adLibrary/search/companies?query=allbirds" \
@@ -127,7 +127,7 @@ Expected result (illustrative): a table of live ads per library, the longest-run
 
 ## Sources and related skills
 
-- Upstream: `skills/ad-research/SKILL.md` in https://github.com/mesmerlord/lurkapi-claude-plugin (MIT), commit `3bf0959a706d8e966cb372b2694f3dc4466250a3`, adapted to this repository's template.
+- Upstream: `skills/ad-research/SKILL.md` in https://github.com/mesmerlord/lurkapi-claude-plugin (MIT), commit `e77df3535120a3f7b92f8c43d1528014195aa0b5`, adapted to this repository's template.
 - LurkAPI docs: https://lurkapi.com/docs. Every tool's parameters and a real response: https://lurkapi.com/docs/facebook/company-ads and the pages linked from there.
 - Related skills: `competitor-ad-intelligence`, `apify-facebook-ads-library-scraper`.
 

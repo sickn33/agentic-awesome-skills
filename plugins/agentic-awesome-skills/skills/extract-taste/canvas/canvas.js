@@ -334,7 +334,7 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
     const flush = () => {
       clearTimeout(saveTimer)
       saveTimer = 0
-      const pos = {}
+      const pos = Object.create(null)
       for (const it of items) if (it.moved) pos[it.id] = [Math.round(it.x * 100) / 100, Math.round(it.y * 100) / 100]
       try {
         localStorage.setItem(key, JSON.stringify({ v: 2, cam: { x: cam.x, y: cam.y, z: cam.z }, pos }))
@@ -373,7 +373,7 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
     // moving an item by its handle
     let moving = null
     function startMove(e, it) {
-      if (e.button !== 0 || spaceHeld || panning) return
+      if (e.button !== 0 || spaceHeld || panning || moving) return
       e.preventDefault()
       e.stopPropagation()
       moving = { it, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, req: 0 }

@@ -5,11 +5,11 @@ Modified for the AAS catalog: corrected bundled workflow, validation and packagi
 Skill Packager - Creates a .skill ZIP; host compatibility is not guaranteed
 
 Usage:
-    python utils/package_skill.py <path/to/skill-folder> [output-directory]
+    python3 scripts/package_skill.py <path/to/skill-folder> [output-directory]
 
 Example:
-    python utils/package_skill.py skills/public/my-skill
-    python utils/package_skill.py skills/public/my-skill ./dist
+    python3 scripts/package_skill.py skills/public/my-skill
+    python3 scripts/package_skill.py skills/public/my-skill ./dist
 """
 
 import sys
@@ -23,7 +23,13 @@ def safe_user_path(path_value, base_dir="."):
     if base_dir != ".":
         raise ValueError("Custom base directories are not supported for CLI paths")
     base_path = Path.cwd().resolve()
-    resolved_path = Path(path_value).expanduser().resolve()
+    supplied = Path(path_value).expanduser().absolute()
+    for part in (supplied, *supplied.parents):
+        if part == base_path:
+            break
+        if part.is_symlink() or getattr(part, "is_junction", lambda: False)():
+            raise ValueError(f"Refusing a linked path: {path_value}")
+    resolved_path = supplied.resolve()
     try:
         resolved_path.relative_to(base_path)
     except ValueError as exc:
@@ -34,17 +40,23 @@ from quick_validate import validate_skill
 
 def should_include(file_path: Path, skill_path: Path) -> bool:
     relative = file_path.relative_to(skill_path)
-    if any(part in {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache"} for part in relative.parts):
+    if any(part.casefold() in {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "build", "dist"} for part in relative.parts):
         return False
-    if file_path.name == ".env" or file_path.name.startswith(".env.") or file_path.suffix.lower() in {".pem", ".key", ".pyc", ".skill"}:
+    if any("\\" in part or ":" in part or any(ord(c) < 32 for c in part) for part in relative.parts):
         return False
-    if file_path.is_symlink():
+    name = file_path.name.casefold()
+    if name in {".env", ".netrc", ".npmrc", ".pypirc", "id_rsa", "id_ed25519"} or name.startswith(".env.") or file_path.suffix.lower() in {".pem", ".key", ".pyc", ".skill", ".p12", ".pfx"}:
         return False
+    current = skill_path
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink() or getattr(current, "is_junction", lambda: False)():
+            return False
     try:
         file_path.resolve(strict=True).relative_to(skill_path.resolve(strict=True))
     except (OSError, ValueError):
         return False
-    return file_path.is_file()
+    return file_path.is_file() and file_path.stat().st_nlink == 1
 
 
 def package_skill(skill_path, output_dir=None):
@@ -71,7 +83,7 @@ def package_skill(skill_path, output_dir=None):
 
     # Validate SKILL.md exists
     skill_md = skill_path / "SKILL.md"
-    if not skill_md.exists():
+    if not should_include(skill_md, skill_path):
         print(f"❌ Error: SKILL.md not found in {skill_path}")
         return None
 
@@ -88,12 +100,12 @@ def package_skill(skill_path, output_dir=None):
     skill_name = skill_path.name
     if output_dir:
         output_path = safe_user_path(output_dir).resolve()
-        output_path.mkdir(parents=True, exist_ok=True)
     else:
         output_path = Path.cwd()
 
     if output_path == skill_path or skill_path in output_path.parents:
         raise ValueError("Archive output must be outside the skill directory")
+    output_path.mkdir(parents=True, exist_ok=True)
     skill_filename = output_path / f"{skill_name}.skill"
     if skill_filename.exists() or skill_filename.is_symlink():
         raise FileExistsError(f"Refusing to overwrite archive: {skill_filename}")
@@ -123,11 +135,11 @@ def package_skill(skill_path, output_dir=None):
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python utils/package_skill.py <path/to/skill-folder> [output-directory]")
+    if len(sys.argv) not in (2, 3):
+        print("Usage: python3 scripts/package_skill.py <path/to/skill-folder> [output-directory]")
         print("\nExample:")
-        print("  python utils/package_skill.py skills/public/my-skill")
-        print("  python utils/package_skill.py skills/public/my-skill ./dist")
+        print("  python3 scripts/package_skill.py skills/public/my-skill")
+        print("  python3 scripts/package_skill.py skills/public/my-skill ./dist")
         sys.exit(1)
 
     skill_path = safe_user_path(sys.argv[1])

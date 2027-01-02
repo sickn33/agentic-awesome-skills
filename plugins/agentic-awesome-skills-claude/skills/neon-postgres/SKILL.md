@@ -69,10 +69,10 @@ Before starting setup, inspect the user's codebase and environment:
 Offer to inspect existing connected Neon projects or create new ones using the Neon CLI or MCP server. If neither is set up, first explain installation, API-key creation and host configuration changes and obtain authorization for that scope. Review a pinned CLI release and its current help before using the `--agent` flag. Auth is handled automatically. If the user is not logged in, it opens their browser for OAuth and waits for completion before proceeding.
 
 ```bash
-npx -y neon@latest init --agent <agent-name>
+npx "neon@${NEON_VERSION:?Set the reviewed exact version}" init --agent "$AGENT_NAME"
 ```
 
-Supported `--agent` values: `cursor`, `copilot`, `claude`, `claude-desktop`, `codex`, `opencode`, `cline`, `gemini-cli`, `goose`, `zed`.
+Set `AGENT_NAME` to the intended client before running the example. Supported `--agent` values: `cursor`, `copilot`, `claude`, `claude-desktop`, `codex`, `opencode`, `cline`, `gemini-cli`, `goose`, `zed`.
 
 This installs the Neon extension (for Cursor/VS Code) or MCP server (for other agents), creates an API key, and adds the `neon-postgres` agent skill to the project.
 
@@ -130,7 +130,7 @@ Link: https://neon.com/docs/connect/choose-connection.md
 Optionally pair Neon with an ORM such as **Drizzle** for easy schema management and migrations. Pick the driver based on how the runtime treats your code:
 
 - **Long-running or shared-runtime environments → node-postgres (`pg`).** Neon Functions, and any host where the function runtime is shared across requests / runs on fluid compute (e.g. **Vercel** with Fluid compute), keep a module-scope process alive across many requests. Open a `pg` pool **once at module scope** and reuse it across requests.
-- **Fully isolated serverless (Lambda-style) → Neon's serverless driver (`@neondatabase/serverless`).** Do not assume a host destroys every instance per request; check reuse and concurrency for the actual deployment. the serverless driver queries over HTTP and is built for this.
+- **Fully isolated serverless (Lambda-style) → Neon's serverless driver (`@neondatabase/serverless`).** Do not assume a host destroys every instance per request; check reuse and concurrency for the actual deployment. The serverless driver queries over HTTP and is built for this.
 
 **Neon Functions / Vercel / fluid compute — Drizzle + node-postgres:**
 
@@ -181,7 +181,7 @@ Link: https://neon.com/docs/reference/javascript-sdk.md
 
 ## Developer Tools
 
-Use this for local development enablement with `npx -y neon@latest init --agent <agent-name>`, VSCode extension setup, and Neon MCP server configuration.
+Use this for local development enablement with `npx "neon@${NEON_VERSION:?Set the reviewed exact version}" init --agent "$AGENT_NAME"`, VSCode extension setup, and Neon MCP server configuration.
 
 | Tool             | URL                                             |
 | ---------------- | ----------------------------------------------- |
@@ -307,6 +307,12 @@ If this skill is not installed you can use the following command to install it:
 ```bash
 npx skills add neondatabase/agent-skills --skill neon-postgres-branches
 ```
+
+## Egress optimization
+
+For a transfer spike, separate Postgres results from Function responses and object downloads. Compare the same branch and time window. Check projected columns, pagination, repeated reads, large payloads and fan-out. Re-measure bytes after each change. Cache only data safe for every caller sharing the key, with a bounded lifetime and explicit invalidation.
+
+If telemetry is enabled, `pg_endpoint` logs may include both Postgres and PgBouncer messages. Filter for the relevant component and redact query values and identifiers. Missing messages alone cannot establish that a query never ran.
 
 ## Autoscaling
 

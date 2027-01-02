@@ -47,7 +47,7 @@ export const CornerLine: React.FC<{
   const L = useTextLayout(text, style);
   const words = text.split(/\s+/).filter(Boolean);
   const T = words.map((_, i) => times?.[i] ?? Math.round(at + i * gap));
-  if (!L.ready || L.words.length < words.length || frame < T[0] || (leaveAt !== undefined && frame >= leaveAt)) return null;
+  if (!L.ready || !text.trim() || L.words.length < words.length || frame < T[0] || (leaveAt !== undefined && frame >= leaveAt)) return null;
   const cx = x ?? width / 2;
   const cy = y ?? height / 2;
   const tau = 2.4;

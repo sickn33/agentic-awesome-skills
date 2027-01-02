@@ -8,7 +8,8 @@
 // A cue that matches nothing is skipped (recorded as an anomaly); SFX never
 // blocks a render. Every cue sits at volume ~0.35, under voice + BGM.
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { localPath } from "../../../scripts/lib/local-path.mjs";
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { downloadTo } from "./heygen.mjs";
@@ -33,9 +34,9 @@ const slug = (s) =>
 const r3 = (x) => Number(x.toFixed(3));
 
 // Lookups by manifest key, file basename, and slug of either, so a cue can name
-// "whoosh", "whoosh.mp3", or "ui click" (→ slug match). { error } when unusable.
+// "whoosh", "whoosh.mp3", or "click soft" (→ slug match). { error } when unusable.
 function loadBundledLibrary(sfxLibDir) {
-  const manifestPath = join(sfxLibDir, "manifest.json");
+  const manifestPath = localPath(sfxLibDir, "manifest.json");
   if (!existsSync(manifestPath)) return { error: `no bundled SFX library at ${sfxLibDir}` };
   let manifest;
   try {
@@ -45,7 +46,8 @@ function loadBundledLibrary(sfxLibDir) {
   }
   const byKey = new Map();
   for (const [key, entry] of Object.entries(manifest)) {
-    if (!entry?.file || !isFinite(entry.duration)) continue;
+    if (!/^[\w-]{1,80}\.mp3$/i.test(entry?.file ?? "") || !Number.isFinite(entry.duration) ||
+        entry.duration <= 0 || entry.duration > 30) return { error: "invalid bundled sound" };
     const rec = { key, file: entry.file, duration: entry.duration };
     byKey.set(key, rec);
     byKey.set(entry.file, rec);
@@ -60,7 +62,7 @@ function loadBundledLibrary(sfxLibDir) {
 export async function resolveSfx({ cues, hyperframesDir, sfxLibDir = BUNDLED_SFX_DIR, allowOpenverse = false }) {
   const sfx = [];
   const anomalies = [];
-  const destDir = join(hyperframesDir, "assets", "sfx");
+  const destDir = localPath(hyperframesDir, "assets/sfx", { dir: true });
   // Each effect's file this run: one effect named twice gets one file, and two effects never share one.
   const fileFor = new Map();
   const taken = () => new Set(fileFor.values());
@@ -80,9 +82,11 @@ export async function resolveSfx({ cues, hyperframesDir, sfxLibDir = BUNDLED_SFX
   });
 
   async function fromOpenverse({ id, name }) {
-    const key = `openverse:${slug(name)}`;
+    const key = `openverse:${name}`;
+    if (openverseFor.get(key) === null) return null;
     let entry = openverseFor.get(key);
     if (!entry) {
+      openverseFor.set(key, null);
       const sound = await searchOpenverseSfx(name);
       if (!sound) return null;
       const file = agentWritePath(hyperframesDir, `assets/sfx/${slug(name)}${sound.ext}`, {
@@ -125,34 +129,34 @@ export async function resolveSfx({ cues, hyperframesDir, sfxLibDir = BUNDLED_SFX
       return null;
     }
     mkdirSync(destDir, { recursive: true });
-    const src = join(sfxLibDir, hit.file);
+    const src = localPath(sfxLibDir, hit.file);
     const bytes = existsSync(src) ? readFileSync(src) : null;
     const isLibraryCopy = (rel) =>
       bytes &&
       existsSync(join(hyperframesDir, rel)) &&
-      readFileSync(join(hyperframesDir, rel)).equals(bytes);
+      readFileSync(localPath(hyperframesDir, rel)).equals(bytes);
     const destRel =
       fileFor.get(hit.file) ??
       agentWritePath(hyperframesDir, `assets/sfx/${hit.file}`, {
         anomalies,
         taken: taken(),
         // An unrecorded copy of the library file is one an engine run made before the manifest had it.
-        reusable: (rel) => !latestRecordFor(hyperframesDir, rel) && isLibraryCopy(rel),
+        reusable: (rel) => [undefined, "bundled"].includes(latestRecordFor(hyperframesDir, rel)?.source) && isLibraryCopy(rel),
       });
     const dest = join(hyperframesDir, destRel);
     // Some installs of the skill ship manifest.json without the mp3s. An entry
     // pointing at a file we never copied would silently drop downstream, so
     // skip the cue with a loud anomaly instead.
-    if (bytes) {
-      if (!isLibraryCopy(destRel)) copyFileSync(src, dest);
-    } else if (!existsSync(dest)) {
+    if (bytes?.length) {
+      if (!isLibraryCopy(destRel)) copyFileSync(src, dest, constants.COPYFILE_EXCL);
+    } else {
       anomalies.push(
         `sfx "${name}" (id ${id}): bundled file ${hit.file} missing from the offline ` +
           `library (${sfxLibDir}) — skipped. Ask the person to reinstall the media-use ` +
           `skill to restore assets/sfx/*.mp3.`,
       );
       return null;
-    } // else the engine's earlier copy at dest stands in for the file this install lacks
+    }
     fileFor.set(hit.file, destRel);
     return {
       id,

@@ -10,7 +10,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/jakubkrehel/skills/blob/60bf140e43c98b248e6594487384ec967e89d98a/LICENSE
 author: jakubkrehel
-upstream_commit: 60bf140e43c98b248e6594487384ec967e89d98a
+upstream_commit: 46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6
 date_added: "2026-11-06"
 ---
 ## When to Use
@@ -27,6 +27,8 @@ Reviews are read-only unless implementation is requested. Preserve unrelated wor
 This skill takes one described piece of UI and builds three versions that differ on purpose. They go behind a picker in the real page, so you can flip between them and choose.
 
 It produces candidates and never ranks them. Reviewing existing UI is `interface-review` and `better-interface`, stress testing one component is `break` and working through a component's states is `state-machine`.
+
+If the user is choosing from an existing picker, go straight to **Keep the chosen variant and remove the picker**.
 
 ## Different answers, not different tints
 
@@ -89,7 +91,7 @@ This step is done when no two variants share a position and you can state each o
 
 Host the variants on the page that will actually contain the piece, with the real chrome, the real neighbours and realistic data.
 
-Select with a URL search param such as `?__variant=quiet`, so every variant is a link you can send someone. A grouped list beside the piece sets it. Where there is no room beside the piece, it moves above it as a select with the same groups. [picker.md](picker.md) holds the spec.
+Select with a URL search param such as `?__variant=quiet`, so the user can revisit each variant locally. [picker.md](picker.md) holds the spec.
 
 Render one variant at a time, full size. Thumbnails distort spacing and scale, and spacing is usually the thing you are choosing between.
 
@@ -114,25 +116,26 @@ Say where the picker is running, which key flips it and which width you judged a
 
 Never mark a favourite in the table. Asked directly, answer from how often the piece is seen and from the product's personality, not from which one you enjoyed building.
 
-## 6. Promote one, delete the rest
+End with "Reply `keep <name>` to use that version and remove the picker and the other variants."
 
-On a choice, build that variant properly where it belongs, following the project's own conventions. Then delete the other variants, the picker and the hosting page's import of the variants. Search for the variant names and the `__variant` param, and check the diff leaves nothing of the harness behind.
+## 6. Keep the chosen variant and remove the picker
 
-Asked for another round instead, keep the harness and run **Name the axis before writing code** again, taking new positions around the direction you leaned toward.
+Confirm that the user wants to apply the choice and remove the comparison UI. Remove only files created for this comparison. Preserve pre-existing files and unrelated changes.
+
+Keep the picker while the user browses, hides it with `H` or asks for tweaks. For another round, run **Name the axis before writing code** again, taking new positions around the direction the user leaned toward.
+
+Use an explicit selection, such as "keep Quiet" or "let's go with Dense". For "keep this one" or "remove the switcher", read `__variant` from the user's current URL. If you can't tell which variant they mean, ask which to keep.
+
+Render the chosen version directly where it belongs, keeping its latest edits and following the project's conventions. Remove the other variants and the picker, including their imports, wrappers, styles, keyboard handlers and URL handling. Check the diff and verify the chosen version works without `__variant`.
 
 ## Before you finish
 
 | Mistake | Fix |
 | --- | --- |
-| Variants differ only in accent color or copy | Move one to a different position on the primary axis, or cut it |
-| Every axis varies at once | Vary one; let the rest follow from it |
-| Judged on a blank route | Host them on the page that will contain the piece |
+| Variants differ only in accent color or a few words | Move one to a different position on the primary axis, or cut it |
 | Lorem ipsum, three rows, "Jane Doe" | Real copy and the item count the page will really carry |
-| The boldest variant skips keyboard or focus | Clear the floor or drop the direction |
-| A favourite marked in the table | State each variant's cost and let the user choose |
-| Picker restyled with the project's tokens | Keep it visibly outside the design system |
-| One long row of tabs, one per variant | A grouped list beside the piece that scrolls on its own; a select above it where the list does not fit |
-| Harness left behind after promotion | Delete it and search for the names and the param |
+| `var(--` or a project class in the picker's CSS | Keep it visibly outside the design system |
+| `__variant`, `variant-picker` or discarded variant names after a choice | Remove leftover picker code and unused variant files |
 
 
 ## Examples
@@ -145,4 +148,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `60bf140e43c98b248e6594487384ec967e89d98a` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.

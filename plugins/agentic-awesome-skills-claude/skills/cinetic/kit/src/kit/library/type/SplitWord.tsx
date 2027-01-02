@@ -7,7 +7,8 @@
 // word's subject.
 // Catalogue: ../catalog/type.ts; props and recipe: references/library-type.md.
 import React from 'react';
-import { Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { localMedia } from '../../media';
+import { Img, useCurrentFrame, useVideoConfig } from 'remotion';
 import { fonts } from '../../fonts';
 import { ease, mix, at as prog } from '../../motion';
 import { useTextLayout } from '../../type';
@@ -77,7 +78,7 @@ export const SplitWord: React.FC<{
       {frame >= at + stagger && <span style={{ ...style, position: 'absolute', left: bX, top, whiteSpace: 'pre', color, clipPath: `inset(-20% -20% -20% ${Math.max(0, cx - bX)}px)` }}>{B}</span>}
       <span style={{ ...style, position: 'absolute', left: aX, top, whiteSpace: 'pre', color, clipPath: `inset(-20% ${Math.max(0, aX + LA.width - cx)}px -20% -20%)` }}>{A}</span>
       <div style={{ position: 'absolute', left: cx - pw / 2, top: midY - ph / 2, width: pw, height: ph, overflow: 'hidden', background: '#CFCCC6' }}>
-        <Img src={staticFile(pic)} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: smear ? `url(#${id})` : undefined, transform: smear ? 'scale(1.08)' : undefined }} />
+        <Img src={localMedia(pic)} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: smear ? `url(#${id})` : undefined, transform: smear ? 'scale(1.08)' : undefined }} />
       </div>
     </>
   );

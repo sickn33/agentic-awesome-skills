@@ -9,21 +9,21 @@ source_type: community
 date_added: "2026-11-01"
 author: Emil Kowalski
 license: MIT
-license_source: https://github.com/emilkowalski/skills/blob/a81dbca07f2217b7103e510c0f13f8d5b017afc9/LICENSE
+license_source: https://github.com/emilkowalski/skills/blob/3ee2f065beba5b627beba0217d79d17b9c2a8423/LICENSE
 ---
 
 # Animation Vocabulary
 
 
-AAS adaptation of [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/a81dbca07f2217b7103e510c0f13f8d5b017afc9/skills/animation-vocabulary) at `a81dbca07f2217b7103e510c0f13f8d5b017afc9`. Copyright Emil Kowalski; MIT license retained in LICENSE.
+AAS adaptation of [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/animation-vocabulary) at `3ee2f065beba5b627beba0217d79d17b9c2a8423`. Copyright Emil Kowalski; MIT license retained in LICENSE.
 
 ## Initial Response
 
-When this skill is first invoked without a specific question, respond only with:
+If the user runs this skill on its own, with no request attached, reply only with:
 
 > I'm ready to put a name to any motion effect you describe, my knowledge comes from Emil Kowalski's animation philosophy.
 
-Do not provide any other information until the user asks a question.
+Otherwise, start on the request.
 
 Turn a vague description of a motion or effect into the precise term, so the user knows what to ask for.
 
@@ -41,7 +41,7 @@ If several terms could fit, list the best match first, then 1–2 alternates wit
 
 1. **Read for intent, not keywords.** Users describe what they *see* or *feel* ("springy", "slides off", "draws itself in"), not the technical name. Map the sensation to the glossary below.
 2. **Quote the glossary verbatim.** Its descriptions are authoritative — use them as-is, don't paraphrase.
-3. **Disambiguate close terms.** When two compete (*Clip-path* vs *Mask*, *Pop in* vs *Bounce*, *Shared element transition* vs *Layout animation*), contrast them so the user can pick.
+3. **Disambiguate close terms.** When two compete (*Clip-path* vs *Mask*, *Pop in* vs *Bounce*, *Shared element transition* vs *Layout animation*, *Number ticker* vs *Count-up*), contrast them so the user can pick.
 4. **When nothing matches exactly,** name the closest term and say plainly it's an approximation, or describe the effect in the glossary's vocabulary (e.g. "that's a *stagger* of *scale-in* entrances").
 5. **Stay within this glossary.** If a term genuinely isn't here, say so rather than inventing one — though you may explain the concept using these words.
 6. **Keep it tight.** A naming question wants a name, not an essay. Lead with the term; expand only if asked.
@@ -74,8 +74,6 @@ Output:
 ```
 
 ## Glossary
-
-_A curated snapshot mirroring the project's `/vocabulary` page; keep the two in sync when either changes._
 
 ### Entrances & Exits — how elements appear and disappear
 - **Fade in / Fade out** — Element appears or disappears by changing opacity.
@@ -111,6 +109,7 @@ _A curated snapshot mirroring the project's `/vocabulary` page; keep the two in 
 - **Morph** — One shape smoothly turns into another shape, e.g. Dynamic Island.
 - **Shared element transition** — An element travels and transforms from one position into another, like a thumbnail expanding into a card.
 - **Layout animation** — When an element's size or position changes, it animates to the new spot instead of snapping.
+- **Sliding tab indicator** — One highlight moves from the old tab to the one you picked, instead of disappearing and showing up again. Also called a sliding pill, and often built as a layout animation.
 - **Accordion / Collapse** — A section smoothly expands and collapses its height to show or hide content.
 - **Direction-aware transition** — Content slides one way going forward and the opposite way going back, so navigation has a sense of direction.
 
@@ -147,7 +146,7 @@ _A curated snapshot mirroring the project's `/vocabulary` page; keep the two in 
 - **Damping** — How quickly a spring settles. Lower damping means more bounce and oscillation.
 - **Mass** — How heavy the animated element feels. More mass makes it slower and more sluggish.
 - **Bounce** — A spring that overshoots and settles, adding playfulness.
-- **Perceptual duration** — How long a spring feels finished, even though it keeps micro-settling underneath.
+- **Perceptual duration** — How long a spring takes to look finished, even though it keeps micro-settling underneath.
 - **Momentum** — Motion that carries velocity, especially after a drag or interruption.
 - **Velocity** — How fast and in which direction an element is moving. A spring carries it into the next animation when interrupted, so a flicked element keeps its speed.
 - **Interruptible animation** — An animation that can be smoothly redirected mid-flight instead of finishing first.
@@ -169,7 +168,8 @@ _A curated snapshot mirroring the project's `/vocabulary` page; keep the two in 
 - **Line drawing** — An SVG path that draws itself in, like an invisible pen tracing it.
 - **Text morph** — Text that animates character by character when it changes, drawing attention to the new value.
 - **Skeleton / Shimmer** — A placeholder with a moving sheen shown while content loads.
-- **Number ticker** — Digits rolling or counting up to a value.
+- **Number ticker** — Each digit rolls up or down to its new value, like an odometer or a slot machine.
+- **Count-up** — A number runs through the values in between until it lands on the final one. The digits change in place, they don't roll.
 - **Tabular numbers** — Fixed-width digits so numbers don't shift around as they change. Essential for tickers, timers, and counters.
 - **Typewriter** — Text appearing one character at a time, as if being typed.
 
@@ -179,7 +179,7 @@ _A curated snapshot mirroring the project's `/vocabulary` page; keep the two in 
 - **Dropped frame** — A frame the browser missed its deadline to draw, causing a tiny hitch in motion.
 - **Compositing** — Letting the GPU move or fade an element on its own layer without redoing layout or paint.
 - **will-change** — A CSS hint that an element is about to animate, so the browser can promote it to its own layer ahead of time.
-- **Layout thrashing** — Animating properties like width, height, top, or left that force the browser to recalculate layout every frame, causing jank.
+- **Layout thrashing** — Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, repeatedly, forcing the browser to recalculate layout synchronously each time.
 
 ### Principles to Know — concepts that guide when and how to animate
 - **Purposeful animation** — Motion should serve a function — orient, give feedback, show relationships — not just decorate.

@@ -1,6 +1,6 @@
 # Signs of slop
 
-Go through every group and note each sign you find with where it lives. Each line pairs the sign with its fix.
+Treat these as suggestions subject to brand approval, accessibility and existing product behavior. Each line pairs the sign with its fix.
 
 ## Surfaces and color
 
@@ -8,7 +8,7 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Gradient text in headings, numbers or the logo → solid primary text color
 - Colored glows, like `shadow-[0_0_20px_rgba(139,92,246,0.5)]`, `drop-shadow` on emoji or glowing pills → remove, depth from surface steps and hairlines
 - Radial color washes or blurred blobs behind content → remove
-- Neon or high contrast colored borders → hairline at 6 to 10% opacity
+- Purely decorative borders → hairline at 6 to 10% opacity. Preserve focus and required control contrast
 - Many near identical tints of the same hue for text, like five lavenders → three text roles from one neutral ramp
 - Every element highlighted, so nothing stands out → one accent used once or twice per screen
 - Glass cards with a white inner highlight and a colored shadow → plain raised surface with a hairline
@@ -46,7 +46,7 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Wordy placeholders, like `Search anything...` → `Search`
 - Hype words, like supercharge, seamless, unlock, magic, revolutionize → what the thing actually does
 - Trailing periods on labels and buttons → none
-- Fake looking data, like `$123,456` or `[X]` → plausible numbers
+- Placeholder data in mockups → clearly labeled synthetic examples. Never fabricate live figures
 
 ## Components
 

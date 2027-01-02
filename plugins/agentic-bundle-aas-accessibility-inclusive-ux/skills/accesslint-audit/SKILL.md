@@ -108,7 +108,7 @@ Include rule IDs in every entry. Quote the `Fix:` directive verbatim for `mechan
 
 `Source:` lines come from React DevTools fibers and only appear in live-DOM audits against React dev builds. Static audits won't have them — fall back to selectors.
 
-When unsure about a rule, call `explain_rule({ id: "<rule-id>" })` for guidance and `browserHint`.
+For rule details, read `ruleId`, `description`, `wcag` and `level` in the CLI JSON. If the engine omits a field, report the gap.
 
 ## When to bail (fix mode)
 

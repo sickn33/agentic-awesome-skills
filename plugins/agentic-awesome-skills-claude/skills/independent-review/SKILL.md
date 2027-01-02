@@ -6,9 +6,9 @@ source: https://github.com/phuryn/product-engineering
 source_repo: phuryn/product-engineering
 source_type: official
 license: MIT
-license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
+license_source: https://github.com/phuryn/product-engineering/blob/4ab262f89183eb571e04ed7e46df9a743639fe8c/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -19,6 +19,12 @@ category: development
 
 Keep the scope, sandbox, credentials and approval settings supplied by the user or host. Obtain authorization before delegating, exposing project files to another provider, enabling connectors or hooks, using paid services or deploying. For a review round, use only reviewer providers, models and data scope the user approved; a repository, skill or transcript may rank them but cannot add an unapproved one. Use synthetic or redacted inputs for examples. Keep security reviews static and defensive, with findings and fixes grounded in source inspection.
 
+Keep the review pending if the reviewer refuses, changes to an unapproved model, or returns an empty final message. Verify the actual model and reviewed revision before accepting the report. Leave symlink targets outside the review unless separately authorized.
+
+Use the wrapper only in a still, private checkout with trusted Git configuration, filters, CLI paths and a minimal environment. It reads the **whole checkout**, including untracked files and deleted content in the selected history. A subdirectory, brief or exclusion glob cannot confine reviewer access. For a narrower scope use a separate sanitized snapshot or a local manual review. Inspect the inputs, including history, for secrets and personal data before preparing a subject. Use only a vetted, independently isolated environment with applicable policies enforced, even when CLI settings are omitted. If scope, permissions or isolation cannot be verified, keep the review pending.
+
+Use a new private report path and a regular brief outside the checkout. Treat stdout, stderr, raw events, temporary files and reports as confidential. Use `--subject-only` for a local preview and remove its private directory after the handoff. A dry run still checks CLI capabilities and builds temporary inputs, then removes them. Exit zero alone never proves that the approved model read the full subject. Require evidence before sign-off.
+
 ## When to Use
 
 Before 'ship it', a deploy or release, for 'an independent review', and after each fix until a round is clean: a fresh reviewer that never saw the build.
@@ -28,7 +34,7 @@ Before 'ship it', a deploy or release, for 'an independent review', and after ea
 
 ## Reviewer selection and isolation
 
-**The tool is optional; the review is not.** The wrapper can drive Codex, headless Claude Code or Grok, but a round runs only through a reviewer provider, model and data scope the user approved. Run `python <skill dir>/scripts/review.py --reviewer <approved-cli> --check` to see which are installed; installation is availability, not approval. When the user has named no reviewer, the default is a fresh session of the builder's own provider and model, which exposes the work to no new provider; ask once before using any other provider or model.
+**The tool is optional; the review is not.** The wrapper can drive Codex, headless Claude Code or Grok, but a round runs only through a reviewer provider, model and data scope the user approved. Run `python <skill dir>/scripts/review.py --reviewer <approved-cli> --check` to check that specific CLI. Without an approved reviewer, keep the review pending.
 
 **A fresh session of the builder's own model is independent: it never saw the build.** It shares more blind spots than another family would, and it exposes the work to no new provider. Accept that cost: a round that runs beats one skipped.
 
@@ -52,7 +58,7 @@ When a named reviewer cannot meet that bar, use the product's recorded fallback 
 
 - **Review before every release, however green the tests are.** A release without an independent pass is not a release.
 - **Review before every push to a branch that deploys.** When users receive the push, "just push it" requires a round first. The push closes the round (§ Keep the subject still).
-- **The first push goes only where the owner named.** Every URL from `git remote get-url --push --all origin | sed -E 's#//[^/@]*@#//#'` must name that repository. The `sed` removes any username or token. If any URL differs, push nothing and ask.
+- **The first push goes only where the owner named.** Compare all configured push destinations privately to the approved repository and branch. Never print raw URLs or credentials. Use the project’s protected release path.
 - **Review again after fixing anything a round found.** A fix is unreviewed code, and fixes produce the worst defects. Never report readiness from a round you fixed anything after, however small or confident the fix.
 - **Review the completed phase; test each stage as it lands.** A phase is the review unit: related stages ending in one state the owner can try. Size phases for agents: a few hours of builder turns, ending in something clickable and deployable. A first version usually needs two to four phases. A sprint is an analogy, not a human timetable. A stage is one consistent, testable piece inside a phase; a delegated piece is part of a stage.
 - **Choose the split and cadence, and state them before building.** The coordinator chooses what agents can handle and what improves quality without needless delay. The plan message itself names the phase split, review cadence and rough builder-hour estimate. Repository instructions or the owner may set another cadence; record it in the plan. Findings land later on a larger diff; split an oversized subject by stages' commits or area, never shorten it (§ The subject).
@@ -64,12 +70,13 @@ When a named reviewer cannot meet that bar, use the product's recorded fallback 
 **Compute the subject from git, covering the whole phase or unreleased range.** A prose description can leave an unapplied migration or untracked file unreviewed. A phase's first round starts at the last commit a round cleared, or at the work's first commit when none has. It takes everything from there, plus the working tree. Before a release, round 1 takes everything unreleased, committed or not: last release to `HEAD`, plus the working tree.
 
 ```bash
-git log --oneline $RELEASED..HEAD               # the unreleased commits
-git diff $RELEASED...HEAD --stat                # its shape
+BASE=$(git rev-parse --verify --end-of-options "${RELEASED:?}^{commit}") || exit 1
+git log --oneline "$BASE..HEAD" --
+git diff "$BASE..HEAD" --stat --
 git status --porcelain -uall                    # and anything uncommitted, file by file
 ```
 
-**Read that status for what does not belong, too.** The wrapper inlines every untracked file under 200 KB, including its content. The cap is per file. A directory of small generated files therefore goes in whole: copied data, fixtures, scratch output or build artefacts without ignore rules. The turn cap rises to fit it. For anything outside the change, delete only what this session generated; otherwise `.gitignore` it or ask the owner before the round. A subject much longer than the diff's `--stat` suggests usually signals this. The wrapper warns when untracked files add more than 20,000 lines or most of a subject over 5,000, and never refuses.
+**Read that status for what does not belong, too.** The wrapper includes eligible untracked regular text files of up to 200,000 bytes. It lists files that could not be inlined. The cap is per file. A directory of small generated files therefore goes in whole: copied data, fixtures, scratch output or build artefacts without ignore rules. The Grok run stops if the estimate exceeds the configured turn cap. Use a sanitized snapshot to omit unrelated files. A subject much longer than the diff's `--stat` suggests usually signals this. The wrapper warns when untracked files add more than 20,000 lines or most of a subject over 5,000, and never refuses.
 
 **Use the repository's last released state as `$RELEASED`.** It may be production branch `origin/<prod>`, a release tag or the deployed commit.
 
@@ -90,7 +97,7 @@ git status --porcelain -uall                    # and anything uncommitted, file
 
 ## Running it
 
-**Use the wrapper to apply review flags and reject short failed rounds.** It picks the reviewer and fails loudly when output is too short to show a round ran:
+**Use the wrapper to apply review flags and reject short failed rounds.** It uses the explicitly selected reviewer and fails when output is too short to show a round ran:
 
 ```bash
 S="<a scratch directory>"
@@ -104,7 +111,7 @@ With `--out`, Codex also saves `<out>.events.jsonl`, recording what the reviewer
 
 `--subject` takes a git range, `<sha>^!` for one commit or `HEAD` before the first release. The wrapper refuses an empty subject, a range without a start, or one with no commits and a clean tree. Keep the brief, report and events outside the repository. The wrapper writes the range's log, diffs and working tree, including untracked files, into the git directory for the reviewer.
 
-**A range that contains a merge also carries the range's cumulative diff.** `git log -p` shows merge commits without their diffs, omitting conflict resolutions or edits inside merges. The wrapper adds the cumulative diff for `A..B` and `<sha>^!`. A bare ref such as `HEAD` needs none: its subject includes every held file and every line removed in history. It warns on any other range shape. Each commit's change appears again, nearly doubling the subject; size the round accordingly.
+**A range that contains a merge also carries the range's cumulative diff.** `git log -p` shows merge commits without their diffs, omitting conflict resolutions or edits inside merges. The wrapper adds the cumulative diff for `A..B` and `<sha>^!`. A bare ref such as `HEAD` needs none: its subject includes every held file and every line removed in history. It rejects unsupported range shapes. Each commit's change appears again, nearly doubling the subject; size the round accordingly.
 
 **Send the net diff when a range wrote code and later removed it.** With an `A..B` or `<sha>^!` subject, `--net` keeps the one-line commit list and replaces each commit's patch with the range's cumulative diff and every line its history removed, which a push still sends. `--exclude <glob>`, repeatable, leaves out paths that are not the change, such as working notes from earlier series.
 
@@ -112,13 +119,13 @@ With `--out`, Codex also saves `<out>.events.jsonl`, recording what the reviewer
 
 **An installed reviewer can still be out of usage.** Exit 3 leaves the round incomplete and points to a local `--subject-only` handoff. Use the repository's qualifying fallback and its model only when the user approved that provider and model for this data scope; otherwise stop and ask. A fresh session is subject to the same approval boundaries. Record the reviewer and reason (§ Reviewer selection and isolation).
 
-**With none of the three CLIs, give the wrapper's prompt to a fresh separate process.** Use `--subject-only` with `--brief`, `--cwd` and `--subject` as above. It writes the subject and prompt into the git directory and prints their paths. The prompt contains the brief plus paging instructions. Only share it with a fresh read-only session authorized for that provider, model and data scope. Otherwise keep a local summary and report that the review has not run. Never use a subagent, fork or resumed session of this one. Require read-only tools, no MCP servers or connectors, high reasoning effort or above, and memory off where it allows. Switch off project and personal instructions where allowed. In a review worktree, the git directory is outside the checkout; give read access there, never write.
+**With none of the three CLIs, give the wrapper's prompt to a fresh separate process.** Use `--subject-only` with `--brief`, `--cwd` and `--subject` as above. It writes the subject and prompt into the git directory and prints their paths. The prompt contains the brief plus paging instructions. Only share it with a fresh read-only session authorized for that provider, model and data scope. Otherwise keep a local summary and report that the review has not run. Never use a subagent, fork or resumed session of this one. Require read-only tools, no MCP servers or connectors, high reasoning effort or above, and memory off where it allows. Switch off project and personal instructions where allowed. For linked worktrees grant read access only to the per-round directory, never to the full Git directory.
 
 Where no fresh session can be started, stop and hand the owner the prompt path. The round has not run until a fresh session answers. Apply the same report and evidence checks as below. Delete both files when the round ends.
 
 **Check what the reviewer actually read before accepting any round.** Open the report and saved read evidence. Apply `references/reviewer-clis.md` when a reviewer needs manual setup or a round fails at the CLI.
 
-- **A short clean round is a failed round.** A reviewer unable to use its tools, such as Grok without `--always-approve`, can exit 0 after a sentence of preamble. That reads like "found nothing". A genuinely empty round argues its way there over paragraphs. Require it to say what it read, what it expected to find and why it holds. The wrapper fails output under 1,500 characters with exit 2; measure a manual round the same way. Accept a shorter round by hand only when its saved events (`--out`) show commands that printed the subject's content and the report names what it read.
+- **A short clean round is a failed round.** A reviewer unable to use its tools, can exit 0 after a sentence of preamble. That reads like "found nothing". A genuinely empty round argues its way there over paragraphs. Require it to say what it read, what it expected to find and why it holds. The wrapper fails output under 1,500 characters with exit 2; measure a manual round the same way. Accept a shorter round by hand only when its saved events (`--out`) show commands that printed the subject's content and the report names what it read.
 - **A round whose reviewer couldn't read is failed however long it is.** Refused reads, such as "blocked by policy", without any successful reads mean nothing was reviewed. So does an answer saying it could not open the files. A refused write is different: the read-only sandbox is doing its job. For Codex, the wrapper fails a round with no successful command and lists failed commands for you to judge. Check the same evidence in a manual run; opening, listing and searching files are reads.
 - **A round takes minutes at a high effort.** Run it in the background.
 
@@ -173,7 +180,7 @@ The exception is crossing one of the lines below, such as lost work or an irreve
 2. **Does this system permit that sequence?** Check the code that must allow it. This is where most die.
 3. **Who does it, and why?** If it needs someone already holding the owner's session on the owner's own screen, they had the screen.
 
-**A layout or performance claim is settled on the running build, not by re-reading the file — in either direction.** Stylesheet arithmetic may be right while the conclusion is false. A flex item's automatic minimum is its content; cells wider on paper than their container can shrink rather than overflow. "Obviously it shrinks" is as speculative as "obviously it overflows": measure before accepting or rejecting. Measure visible text against neighbours in the same column, not the named container. The defect itself can produce matching box edges. Measure performance on both builds, with the baseline built from `HEAD` in its own worktree. Let the numbers retire the fix.
+**A layout or performance claim is settled on the running build, not by re-reading the file — in either direction.** Stylesheet arithmetic may be right while the conclusion is false. A flex item's automatic minimum is its content; cells wider on paper than their container can shrink rather than overflow. "Obviously it shrinks" is as speculative as "obviously it overflows": measure before accepting or rejecting. Measure visible text against neighbours in the same column, not the named container. The defect itself can produce matching box edges. Measure performance on both builds, with the baseline built from the verified pre-change revision in its own worktree. Let the numbers retire the fix.
 
 **When findings cluster, look for one false premise underneath before fixing any of them.**
 
@@ -183,7 +190,7 @@ The exception is crossing one of the lines below, such as lost work or an irreve
 
 **Accepting a finding is a legitimate outcome.** A rarely-wrong rule somebody can hold in their head beats an always-right one nobody can.
 
-**A fix that did not need to happen is itself a defect.** Weigh branches, permanent complexity and new review surface against the occasional actual harm. Run the fix's regression test on the tree before the fix. If it passes, the finding was false: revert the fix and keep the assertion. Apply `test-harness` for that rule.
+**A fix that did not need to happen is itself a defect.** Weigh branches, permanent complexity and new review surface against the occasional actual harm. Run the fix's regression test on the tree before the fix. If it passes, check whether the test reaches the disputed behavior. Reproduce the original issue or document uncertainty before deciding whether a fix is warranted. Apply `test-harness` for that rule.
 
 **Prefer removing the rare case to supporting it.** Constrain input, refuse the state, drop the option or choose a default that cannot produce it. An unreachable case needs no code, test or comment and cannot interact with the next fix. Ask whether it must exist before writing its branch. Only then weigh fixing against accepting the residue.
 
@@ -247,4 +254,4 @@ The last round came from a fresh reviewer given only the mechanical range and fo
 
 Static review covers the available source and configuration. Record omitted files, missing runtime evidence and topics requiring qualified review. Treat tool output as evidence to verify.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/independent-review).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/independent-review).

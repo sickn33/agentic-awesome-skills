@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Landing Page Scaffolder — Generate landing pages as HTML or Next.js TSX from config.
 
-Creates production-ready landing pages with hero sections, features,
+Creates draft landing pages with hero sections, features,
 testimonials, pricing, CTAs, and responsive design.
 
 Usage:
@@ -26,7 +26,10 @@ def safe_user_path(path_value, base_dir="."):
     if base_dir != ".":
         raise ValueError("Custom base directories are not supported for CLI paths")
     base_path = Path.cwd().resolve()
-    resolved_path = Path(path_value).expanduser().resolve()
+    supplied = Path(path_value)
+    if supplied.is_symlink():
+        raise ValueError("Choose a local file instead of a symlink")
+    resolved_path = supplied.resolve()
     try:
         resolved_path.relative_to(base_path)
     except ValueError as exc:
@@ -51,13 +54,22 @@ def tsx_value(value: object) -> str:
 
 def safe_href(value: object) -> str:
     raw = str(value).strip()
-    if not raw or any(ord(c) < 32 or ord(c) == 127 for c in raw):
+    if not raw or raw.startswith("//") or "\\" in raw or any(ord(c) < 32 or ord(c) == 127 for c in raw):
         return "#"
     try:
         scheme = urlsplit(raw).scheme.lower()
     except ValueError:
         return "#"
     return raw if not scheme or scheme in {"http", "https", "mailto", "tel"} else "#"
+
+
+def monthly_price(plan: Dict[str, Any]) -> str:
+    price = plan.get("price")
+    if price is None:
+        return "Custom"
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]{1,2})?", str(price)):
+        raise ValueError("Use a nonnegative monthly USD amount or null for custom pricing")
+    return f"${price}/mo"
 
 
 def html_href(value: object) -> str:
@@ -76,7 +88,7 @@ DESIGN_STYLES = {
     "dark-saas": {
         "bg": "bg-gray-950", "text": "text-white",
         "accent": "violet", "card_bg": "bg-gray-900 border border-gray-800",
-        "btn": "bg-violet-600 hover:bg-violet-500 text-white",
+        "btn": "bg-violet-700 hover:bg-violet-800 text-white",
         "btn_secondary": "border border-gray-700 text-gray-300 hover:bg-gray-800",
         "section_alt": "bg-gray-900/50", "muted": "text-gray-400",
         "border": "border-gray-800",
@@ -86,15 +98,15 @@ DESIGN_STYLES = {
         "accent": "blue", "card_bg": "bg-gray-50 border border-gray-200 rounded-2xl",
         "btn": "bg-blue-600 hover:bg-blue-700 text-white",
         "btn_secondary": "border border-gray-300 text-gray-700 hover:bg-gray-50",
-        "section_alt": "bg-gray-50", "muted": "text-gray-500",
+        "section_alt": "bg-gray-50", "muted": "text-gray-600",
         "border": "border-gray-200",
     },
     "bold-startup": {
         "bg": "bg-white", "text": "text-gray-900",
         "accent": "orange", "card_bg": "shadow-xl rounded-3xl bg-white",
-        "btn": "bg-orange-500 hover:bg-orange-600 text-white",
-        "btn_secondary": "border-2 border-orange-500 text-orange-600 hover:bg-orange-50",
-        "section_alt": "bg-orange-50/30", "muted": "text-gray-500",
+        "btn": "bg-orange-700 hover:bg-orange-800 text-white",
+        "btn_secondary": "border-2 border-orange-700 text-orange-800 hover:bg-orange-50",
+        "section_alt": "bg-orange-50/30", "muted": "text-gray-600",
         "border": "border-gray-200",
     },
     "enterprise": {
@@ -102,7 +114,7 @@ DESIGN_STYLES = {
         "accent": "slate", "card_bg": "bg-white border border-slate-200 shadow-sm",
         "btn": "bg-slate-900 hover:bg-slate-800 text-white",
         "btn_secondary": "border border-slate-300 text-slate-700 hover:bg-slate-100",
-        "section_alt": "bg-white", "muted": "text-slate-500",
+        "section_alt": "bg-white", "muted": "text-slate-600",
         "border": "border-slate-200",
     },
 }
@@ -122,10 +134,10 @@ def tsx_nav(config: Dict[str, Any], style: Dict[str, str]) -> str:
     )
     return f'''function Navbar() {{
   return (
-    <nav className="sticky top-0 z-50 {style["bg"]} border-b {style["border"]} backdrop-blur-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <nav className="md:sticky md:top-0 z-50 {style["bg"]} border-b {style["border"]} backdrop-blur-sm">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
         <a href="#" className="text-xl font-bold {style["text"]}">{tsx_value(brand)}</a>
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="flex flex-wrap items-center gap-4 md:gap-8">
           {links_jsx}
           <a href={tsx_href(cta.get("url", "#"))} className="rounded-lg {style["btn"]} px-5 py-2.5 text-sm font-semibold transition-colors">
             {tsx_value(cta.get("text", "Get Started"))}
@@ -235,14 +247,14 @@ def tsx_pricing(pricing: Dict[str, Any], style: Dict[str, str]) -> str:
     for p in plans:
         featured = p.get("featured", False)
         border_cls = f"border-2 border-{accent}-500 ring-4 ring-{accent}-500/20" if featured else f"border {style['border']}"
-        badge = f'\n            <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-{accent}-600 px-4 py-1 text-xs font-semibold text-white">Featured plan</div>' if featured else ""
+        badge = f'\n            <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-{accent}-700 px-4 py-1 text-xs font-semibold text-white">Featured plan</div>' if featured else ""
         features_jsx = "\n              ".join(
             f'<li className="flex items-center gap-2 py-2"><span className="text-{accent}-500 font-bold">&#10003;</span> {tsx_value(feat)}</li>'
             for feat in p.get("features", [])
         )
-        cards.append(f'''<div className="relative rounded-2xl {border_cls} {style["card_bg"]} p-8 text-center">{badge}
+        cards.append(f'''<div className="relative rounded-2xl {border_cls} {style["card_bg"]} p-8 text-center break-words">{badge}
             <h3 className="mb-2 text-xl font-semibold {style["text"]}">{tsx_value(p.get("name", ""))}</h3>
-            <div className="my-6 text-5xl font-extrabold {style["text"]}">${tsx_value(p.get("price", "0"))}<span className="text-base font-normal {style["muted"]}">/mo</span></div>
+            <div className="my-6 text-5xl font-extrabold {style["text"]}">{tsx_value(monthly_price(p))}</div>
             <p className="{style["muted"]} mb-6">{tsx_value(p.get("description", ""))}</p>
             <ul className="mb-8 space-y-1 text-left {style["muted"]}">
               {features_jsx}
@@ -270,12 +282,12 @@ def tsx_cta(cta: Dict[str, Any], style: Dict[str, str]) -> str:
     accent = style["accent"]
     return f'''function CTASection() {{
   return (
-    <section className="bg-{accent}-600 px-6 py-24 text-center text-white">
+    <section className="bg-{accent}-700 px-6 py-24 text-center text-white">
       <div className="mx-auto max-w-3xl">
         <h2 className="mb-4 text-4xl font-bold">{tsx_value(cta.get("headline", "Ready to get started?"))}</h2>
         <p className="mb-10 text-xl opacity-90">{tsx_value(cta.get("subheadline", ""))}</p>
-        <a href={tsx_href(cta.get("url", "#"))} className="rounded-lg bg-white px-8 py-3 text-lg font-semibold text-{accent}-600 transition-colors hover:bg-gray-100">
-          {tsx_value(cta.get("text", "Start Free Trial"))}
+        <a href={tsx_href(cta.get("url", "#"))} className="rounded-lg bg-white px-8 py-3 text-lg font-semibold text-{accent}-800 transition-colors hover:bg-gray-100">
+          {tsx_value(cta.get("text", "Get Started"))}
         </a>
       </div>
     </section>
@@ -386,7 +398,7 @@ def generate_css(config: Dict[str, Any]) -> str:
 
     return f"""
     * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-    body {{ font-family: {font}; color: {text_color}; background: {bg}; line-height: 1.6; }}
+    body {{ overflow-wrap: anywhere; font-family: {font}; color: {text_color}; background: {bg}; line-height: 1.6; }}
     .container {{ max-width: 1200px; margin: 0 auto; padding: 0 24px; }}
     nav {{ padding: 16px 0; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; background: {bg}; z-index: 100; }}
     nav .container {{ display: flex; justify-content: space-between; align-items: center; }}
@@ -434,7 +446,9 @@ def generate_css(config: Dict[str, Any]) -> str:
     @media (max-width: 768px) {{
         .hero h1 {{ font-size: 2.25rem; }}
         .hero-cta {{ flex-direction: column; align-items: center; }}
-        .nav-links {{ display: none; }}
+        nav {{ position: static; }}
+        nav .container, .nav-links {{ flex-wrap: wrap; gap: 12px; }}
+        .nav-links {{ order: 3; width: 100%; }}
         .features-grid {{ grid-template-columns: 1fr; }}
         .pricing-grid {{ grid-template-columns: 1fr; }}
     }}
@@ -521,7 +535,7 @@ def render_pricing(pricing: Dict[str, Any]) -> str:
     cards = "\n".join(f"""
         <div class="pricing-card {'featured' if p.get('featured') else ''}">
             <div class="pricing-name">{escape(p.get('name', ''))}</div>
-            <div class="pricing-price">${escape(str(p.get('price', '0')))}<span>/mo</span></div>
+            <div class="pricing-price">{escape(monthly_price(p))}</div>
             <p>{escape(p.get('description', ''))}</p>
             <ul class="pricing-features">
                 {"".join(f'<li>{escape(f)}</li>' for f in p.get('features', []))}
@@ -540,7 +554,7 @@ def render_cta(cta: Dict[str, Any]) -> str:
     <section class="cta-section"><div class="container">
         <h2>{escape(cta.get('headline', 'Ready to get started?'))}</h2>
         <p>{escape(cta.get('subheadline', ''))}</p>
-        <a href="{html_href(cta.get('url', '#'))}" class="btn-white">{escape(cta.get('text', 'Start Free Trial'))}</a>
+        <a href="{html_href(cta.get('url', '#'))}" class="btn-white">{escape(cta.get('text', 'Get Started'))}</a>
     </div></section>"""
 
 
@@ -592,8 +606,19 @@ def main():
 
     args = parser.parse_args()
 
-    with open(args.input) as f:
-        config = json.load(f)
+    source = safe_user_path(args.input)
+    if source.suffix.lower() != ".json" or not source.is_file() or source.stat().st_nlink != 1:
+        parser.error("Choose a regular, unlinked workspace JSON file")
+    with source.open("rb") as stream:
+        raw = stream.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024:
+        parser.error("Config exceeds 1 MiB")
+    try:
+        config = json.loads(raw.decode("utf-8"))
+    except (ValueError, RecursionError):
+        parser.error("Invalid UTF-8 JSON config")
+    if not isinstance(config, dict):
+        parser.error("Config must be a JSON object")
 
     if args.format == "json":
         output = json.dumps({
@@ -609,7 +634,10 @@ def main():
         output = generate_html(config)
 
     if args.output:
-        with safe_user_path(args.output).open("x", encoding="utf-8") as f:
+        target = safe_user_path(args.output)
+        if target.suffix.lower() != "." + args.format:
+            parser.error("Output extension must match the requested format")
+        with target.open("x", encoding="utf-8") as f:
             f.write(output)
         print(f"Landing page written to {args.output}")
     else:

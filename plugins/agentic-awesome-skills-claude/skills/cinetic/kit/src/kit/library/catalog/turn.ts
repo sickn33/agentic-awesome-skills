@@ -95,9 +95,9 @@ export const TURN: LibraryEntry[] = [
     subject: ['frame', 'scene'],
     mood: ['bold', 'technical'],
     frames: 8,
-    summary: 'a few frames where the picture breaks and the next scene flickers through, one broken state a frame, cut hard',
+    summary: 'a channel split held for four frames on each side of a single cut',
     use: 'carries nothing: the hard cut on a hit in the music, broken for a few frames, once',
-    caution: 'once a film at most, on a hit in the music; never as the default cut',
+    caution: 'keep the effect stable and check the whole sequence for flashes',
     reel: { film: 'library-turns', from: 741, to: 808 },
   },
   {
@@ -239,9 +239,9 @@ export const TURN: LibraryEntry[] = [
     subject: ['frame', 'scene', 'line'],
     mood: ['bold', 'technical'],
     frames: 7,
-    summary: 'old and new alternate on single frames (the old scene as its own mosaic, the new one building) for seven frames, then the new scene holds',
+    summary: 'three frames of the old scene as a mosaic, then four of the new scene',
     use: 'carries the old scene\'s own material (its texture frames), on the rhythm of the music; for a hit in the music between two scenes of one material',
-    caution: 'once a film; the texture frame is the old scene, never a flash or an inverted frame; checked on a frame sheet only, never on join images; its texture is coarse',
+    caution: 'avoid alternating scenes and check the whole sequence for flashes',
     reel: { film: 'library-turns', from: 1700, to: 1767 },
   },
   {

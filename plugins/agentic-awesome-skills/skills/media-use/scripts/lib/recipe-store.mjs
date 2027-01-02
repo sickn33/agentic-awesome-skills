@@ -1,21 +1,31 @@
 import {
-  cpSync,
+  constants,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   renameSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
+import { localPath } from "./local-path.mjs";
 import { basename, join, resolve } from "node:path";
 import { globalMediaDir } from "./media-home.mjs";
 import { appendRecord, mediaDir, nextId } from "./manifest.mjs";
 import { regenerateIndex } from "./index-gen.mjs";
 import { mergedPreferences } from "./prefs-store.mjs";
 
-// A filter keeps Node 22 off its native copy, which writes nothing under a non-ASCII path on Windows.
-const NON_ASCII_SAFE_DIR_COPY = { recursive: true, force: true, filter: () => true };
+const allowPersonal = () => process.env.MEDIA_USE_PERSONAL === "1";
+function copyRecipe(src, dest) {
+  const files = ["recipe.json", "frame.md", "storyboard-skeleton.md", "brief-skeleton.md"];
+  const sources = files.map((name) => localPath(src, name));
+  if (sources.slice(0, 3).some((file) => !existsSync(file))) throw new Error("Incomplete recipe");
+  if (existsSync(dest)) throw new Error("Preserve the existing recipe and choose a new name");
+  mkdirSync(dest, { recursive: true, mode: 0o700 });
+  for (const file of sources) {
+    if (existsSync(file)) copyFileSync(file, join(dest, basename(file)), constants.COPYFILE_EXCL);
+  }
+}
 
 /**
  * Recipes — the heavyweight tier of HyperFrames user memory.
@@ -30,8 +40,7 @@ const NON_ASCII_SAFE_DIR_COPY = { recursive: true, force: true, filter: () => tr
  * is an evolving bundle with a `version`, so re-freezing the same name bumps
  * the version and archives the old folder as `<name>@v<N>`. Two tiers, same
  * split as everything else in media-use: project `.media/recipes/<name>/`
- * (committed) and user `~/.media/recipes/<name>/` (a freeze is already a
- * confirmed bundle, so it promotes immediately — no two-project rule here).
+ * (private) and opt-in user `~/.media/recipes/<name>/`.
  */
 
 /** Frontmatter keys that describe THIS video, not the reusable type. */
@@ -57,11 +66,11 @@ const FRAME_CONTENT_KEYS = new Set([
 const FRAME_HEADING_RE = /^(#{2,3})\s+(?:frame|beat|scene)\s+\d+/i;
 
 export function projectRecipesDir(projectDir) {
-  return join(mediaDir(projectDir), "recipes");
+  return localPath(mediaDir(projectDir), "recipes", { dir: true });
 }
 
 export function userRecipesDir() {
-  return join(globalMediaDir(), "recipes");
+  return localPath(globalMediaDir(), "recipes", { dir: true });
 }
 
 export function slugifyRecipeName(name) {
@@ -173,7 +182,7 @@ export function skeletonizeStoryboard(source) {
 /** The run's workflow as BRIEF.md records it — the source of truth a freeze
  * must not contradict. Undefined when no BRIEF.md (or no `workflow:`) exists. */
 function briefWorkflow(root) {
-  const brief = join(root, "BRIEF.md");
+  const brief = localPath(root, "BRIEF.md");
   if (!existsSync(brief)) return undefined;
   const lines = readFileSync(brief, "utf8").split(/\r?\n/);
   if (lines[0]?.trim() !== "---") return undefined;
@@ -186,8 +195,8 @@ function briefWorkflow(root) {
 
 function readRecipeJson(dir) {
   try {
-    const parsed = JSON.parse(readFileSync(join(dir, "recipe.json"), "utf8"));
-    if (typeof parsed !== "object" || parsed === null || typeof parsed.name !== "string") {
+    const parsed = JSON.parse(readFileSync(localPath(dir, "recipe.json"), "utf8"));
+    if (!parsed || parsed.name !== basename(dir) || !Number.isSafeInteger(parsed.version) || parsed.version < 1) {
       return null;
     }
     return parsed;
@@ -202,8 +211,7 @@ function prefValue(prefs, key) {
 
 /**
  * Freeze the current project's approved run as a named recipe. Writes the
- * project-tier folder + a manifest record, then copies to the user tier (a
- * freeze is already confirmed — it promotes immediately).
+ * project folder and a manifest record. The personal tier requires opt-in.
  */
 export function freezeRecipe({ projectDir, name, workflow, blocks }) {
   const slug = slugifyRecipeName(name);
@@ -215,23 +223,23 @@ export function freezeRecipe({ projectDir, name, workflow, blocks }) {
   if (!resolvedWorkflow) {
     throw new Error("no workflow found — BRIEF.md names none and no --workflow was given");
   }
-  const frameSpec = join(root, "frame.md");
-  const storyboard = join(root, "STORYBOARD.md");
+  const frameSpec = localPath(root, "frame.md");
+  const storyboard = localPath(root, "STORYBOARD.md");
   if (!existsSync(frameSpec)) throw new Error("no frame.md to freeze — run the design step first");
   if (!existsSync(storyboard)) throw new Error("no STORYBOARD.md to freeze");
 
-  const dir = join(projectRecipesDir(root), slug);
+  const dir = localPath(projectRecipesDir(root), slug, { dir: true });
   let version = 1;
   const previous = existsSync(dir) ? readRecipeJson(dir) : null;
+  if (existsSync(dir) && !previous) throw new Error("Existing recipe is invalid");
+  const userDir = allowPersonal() ? localPath(userRecipesDir(), slug, { dir: true, fresh: true }) : null;
+  const prefs = mergedPreferences(root);
   if (previous) {
-    version = (Number.isInteger(previous.version) ? previous.version : 1) + 1;
-    const archive = `${dir}@v${previous.version ?? 1}`;
-    rmSync(archive, { recursive: true, force: true });
+    version = previous.version + 1;
+    const archive = localPath(projectRecipesDir(root), `${slug}@v${previous.version}`, { dir: true, fresh: true });
     renameSync(dir, archive);
   }
-  mkdirSync(dir, { recursive: true });
-
-  const prefs = mergedPreferences(root);
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
   const recipe = {
     version,
     name: slug,
@@ -250,7 +258,7 @@ export function freezeRecipe({ projectDir, name, workflow, blocks }) {
   };
 
   writeFileSync(join(dir, "recipe.json"), `${JSON.stringify(recipe, null, 2)}\n`);
-  cpSync(frameSpec, join(dir, "frame.md"));
+  copyFileSync(frameSpec, join(dir, "frame.md"), constants.COPYFILE_EXCL);
   writeFileSync(
     join(dir, "storyboard-skeleton.md"),
     `${skeletonizeStoryboard(readFileSync(storyboard, "utf8")).trimEnd()}\n`,
@@ -258,7 +266,7 @@ export function freezeRecipe({ projectDir, name, workflow, blocks }) {
 
   // Best-effort fourth artifact — projects briefed before BRIEF.md existed
   // (or by workflows that don't write one) freeze fine without it.
-  const brief = join(root, "BRIEF.md");
+  const brief = localPath(root, "BRIEF.md");
   const briefSkeleton = existsSync(brief);
   if (briefSkeleton) {
     writeFileSync(
@@ -278,15 +286,7 @@ export function freezeRecipe({ projectDir, name, workflow, blocks }) {
   });
   regenerateIndex(root);
 
-  // User tier — best-effort, like every other promotion.
-  try {
-    const userDir = join(userRecipesDir(), slug);
-    mkdirSync(userDir, { recursive: true });
-    cpSync(dir, userDir, NON_ASCII_SAFE_DIR_COPY);
-    if (!briefSkeleton) rmSync(join(userDir, "brief-skeleton.md"), { force: true });
-  } catch {
-    // The project-tier freeze already landed.
-  }
+  if (userDir) copyRecipe(dir, userDir);
 
   return {
     id,
@@ -313,7 +313,7 @@ function scanRecipesDir(dir, source) {
 /** Two-tier merged listing (project wins), newest approval first. */
 export function listRecipes({ projectDir, workflow }) {
   const merged = new Map();
-  for (const recipe of scanRecipesDir(userRecipesDir(), "user")) merged.set(recipe.name, recipe);
+  if (allowPersonal()) for (const recipe of scanRecipesDir(userRecipesDir(), "user")) merged.set(recipe.name, recipe);
   for (const recipe of scanRecipesDir(projectRecipesDir(resolve(projectDir)), "project")) {
     merged.set(recipe.name, recipe);
   }
@@ -326,24 +326,25 @@ export function listRecipes({ projectDir, workflow }) {
 
 /**
  * Adopt a recipe into the current project: import the folder from the user
- * tier when the project doesn't have it, copy its frame.md over the project's,
+ * tier when the project doesn't have it, copy its frame.md to a fresh path,
  * and hand back the values + the skeleton path for the storyboard draft.
  */
 export function useRecipe({ projectDir, name }) {
   const slug = slugifyRecipeName(name);
   const root = resolve(projectDir);
-  let dir = join(projectRecipesDir(root), slug);
+  const dir = localPath(projectRecipesDir(root), slug, { dir: true });
+  const output = localPath(root, "frame.md", { fresh: true });
 
   if (!readRecipeJson(dir)) {
-    const userDir = join(userRecipesDir(), slug);
+    if (!allowPersonal() || existsSync(dir)) throw new Error("No usable project recipe");
+    const userDir = localPath(userRecipesDir(), slug, { dir: true });
     if (!readRecipeJson(userDir)) {
       const known = listRecipes({ projectDir: root }).map((r) => r.name);
       throw new Error(
         `no recipe named "${slug}"${known.length ? ` (known: ${known.join(", ")})` : ""}`,
       );
     }
-    mkdirSync(dir, { recursive: true });
-    cpSync(userDir, dir, NON_ASCII_SAFE_DIR_COPY);
+    copyRecipe(userDir, dir);
     const imported = readRecipeJson(dir);
     appendRecord(root, {
       id: nextId(root, "recipe"),
@@ -357,14 +358,16 @@ export function useRecipe({ projectDir, name }) {
   }
 
   const recipe = readRecipeJson(dir);
-  cpSync(join(dir, "frame.md"), join(root, "frame.md"));
+  if (!existsSync(localPath(dir, "storyboard-skeleton.md"))) throw new Error("Missing storyboard");
+  const hasBrief = existsSync(localPath(dir, "brief-skeleton.md"));
+  copyFileSync(localPath(dir, "frame.md"), output, constants.COPYFILE_EXCL);
   return {
     recipe,
     dir,
     frameSpecPath: "frame.md",
     skeletonPath: `.media/recipes/${slug}/storyboard-skeleton.md`,
     // Recipes frozen before BRIEF.md existed have no brief skeleton — degrade.
-    briefSkeletonPath: existsSync(join(dir, "brief-skeleton.md"))
+    briefSkeletonPath: hasBrief
       ? `.media/recipes/${slug}/brief-skeleton.md`
       : undefined,
   };

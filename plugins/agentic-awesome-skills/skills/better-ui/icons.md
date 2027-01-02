@@ -17,7 +17,7 @@ The widths are rendered pixels. A 24px-grid icon drawn at 16px scales its stroke
 <button className="flex items-center gap-2 font-semibold">
   <Plus size={16} strokeWidth={2} absoluteStrokeWidth />
   New project
-</button>
+</button>;
 
 // Bad: 1.5px stroke against a bold label
 <button className="flex items-center gap-2 font-bold">
@@ -26,7 +26,7 @@ The widths are rendered pixels. A 24px-grid icon drawn at 16px scales its stroke
 </button>
 ```
 
-- **One library per surface.** Never mix icon libraries on one toolbar. Where the library has no stroke variants, keep its native stroke and use size or color for emphasis.
+- Where the library has no stroke variants, keep its native stroke and use size or color for emphasis.
 - **Size inline icons at `1em`–`1.25em`** of the adjacent font size, so the pair scales together.
 
 ## One SVG, recolored per state
@@ -40,15 +40,17 @@ Draw every icon with `currentColor` and let CSS state drive the color. Strip har
 ```css
 /* Use the project's color tokens */
 .icon-button { color: var(--icon-muted); }
-.icon-button:hover { color: var(--icon-strong); }
+@media (hover: hover) {
+  .icon-button:hover { color: var(--icon-strong); }
+}
 .icon-button[aria-pressed="true"] { color: var(--icon-active); }
 .icon-button:disabled { opacity: 0.4; }
 ```
 
-```html
-<!-- Tailwind, with the project's token names -->
-<button class="text-icon-muted hover:text-icon-strong aria-pressed:text-icon-active disabled:opacity-40">
-  <BookmarkIcon />
+```tsx
+// Tailwind 4 with the project’s token names
+<button type="button" aria-label="Bookmark" aria-pressed="false" className="text-icon-muted hover:text-icon-strong aria-pressed:text-icon-active disabled:opacity-40">
+  <BookmarkIcon aria-hidden="true" />
 </button>
 ```
 
@@ -63,13 +65,13 @@ Where an icon set offers outline and filled variants, use them as a state pair, 
 
 ```tsx
 // Good: variant communicates state
-<TabIcon variant={isActive ? "solid" : "outline"} />
+<TabIcon variant={isActive ? "solid" : "outline"} />;
 
 // Bad: filled everywhere, so the active tab has no state signal
 <TabIcon variant="solid" />
 ```
 
-Cross-fade the swap with the values in [icon-transitions.md](icon-transitions.md) only where the change is infrequent, such as a bookmark or a like. An active tab swaps instantly.
+For the transition, see [icon transitions](icon-transitions.md).
 
 ## Design at render size
 

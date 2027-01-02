@@ -17,11 +17,6 @@ using Anthropic;
 
 // Default (uses ANTHROPIC_API_KEY env var)
 AnthropicClient client = new();
-
-// Explicit API key (use environment variables — never hardcode keys)
-AnthropicClient client = new() {
-    ApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")
-};
 ```
 
 ---
@@ -35,10 +30,14 @@ var parameters = new MessageCreateParams
 {
     Model = Model.ClaudeOpus4_6,
     MaxTokens = 1024,
-    Messages = [new() { Role = Role.User, Content = "What is the capital of France?" }]
+    Messages = [new UserMessageParam("What is the capital of France?")]
 };
 var message = await client.Messages.Create(parameters);
-Console.WriteLine(message);
+if (message.StopReason?.Raw() != "end_turn") throw new InvalidOperationException("Incomplete response");
+foreach (var block in message.Content)
+{
+    if (block.TryPickText(out var text)) Console.Write(text.Text);
+}
 ```
 
 ---
@@ -52,7 +51,7 @@ var parameters = new MessageCreateParams
 {
     Model = Model.ClaudeOpus4_6,
     MaxTokens = 1024,
-    Messages = [new() { Role = Role.User, Content = "Write a haiku" }]
+    Messages = [new UserMessageParam("Write a haiku")]
 };
 
 await foreach (RawMessageStreamEvent streamEvent in client.Messages.CreateStreaming(parameters))

@@ -2,19 +2,19 @@
 name: "unity-csharp-scripting"
 description: "Writes and fixes Unity 6.3 LTS C# gameplay scripts: MonoBehaviour lifecycle, serialization, .meta/GUID discipline and command-line tests."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-csharp-scripting/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
 license: "Apache-2.0"
-license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/LICENSE"
 ---
 
 # Unity C# Scripting (MonoBehaviour)
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-csharp-scripting/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-csharp-scripting). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Write correct gameplay scripts for Unity 6.3 LTS (6000.3), C# 9 on .NET Standard 2.1, keep the
 project's `.meta` files intact, and prove the result compiles and behaves without opening the
@@ -33,6 +33,8 @@ input → `unity-input-system`; shared data assets and config → `unity-scripta
 Animator parameters → `unity-animation`; building players → `unity-build-pipeline`.
 
 ## Workflow
+
+The Python tools below live in the pinned upstream repository. Review them before use. If they are unavailable, report the checks left open.
 
 1. **Read the project's versions first.** `ProjectSettings/ProjectVersion.txt` gives the
    Editor version; `Packages/manifest.json` the packages; any `*.asmdef` files tell you which
@@ -56,13 +58,14 @@ Animator parameters → `unity-animation`; building players → `unity-build-pip
 5. **Run the checker:** `python scripts/check_unity_project.py <project-dir>` (`--json` for
    machine-readable output). Fix every `ERROR` (duplicate or malformed GUIDs, files moved
    without their `.meta`, missing script references) and re-run until it exits 0. Run it from
-   this skill's directory or resolve the installed path first; it needs Python 3.10+ only,
+   the reviewed upstream directory; it needs Python 3.10+ only,
    reads text-serialized assets and never writes. `--help` lists the checks and exit codes.
 6. **Compile.** With the Unity CLI and a ready Editor, `unity recompile --project-path
    <project>`; otherwise a batch-mode import and `grep -E "error CS[0-9]{4}"` on its log.
-7. **Prove the behavior** with an EditMode or PlayMode test, or by reading the value back from
-   the running Editor with `unity command script eval`. Read
-   [`references/agent-checks.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-csharp-scripting/references/agent-checks.md) for the exact commands, the test `.asmdef` and how to read the
+7. **Prove the behavior.** Use EditMode for pure logic and PlayMode for behavior that
+   depends on frame progression. Confirm that the intended test ran and the expected
+   gameplay effect occurred. Check NUnit XML for missing, skipped or failed tests. Read
+   [`references/agent-checks.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/references/agent-checks.md) for the exact commands, the test `.asmdef` and how to read the
    results. Report which checks ran and which could not.
 
 ## Continue the workflow

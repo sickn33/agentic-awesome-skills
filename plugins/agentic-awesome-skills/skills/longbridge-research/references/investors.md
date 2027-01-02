@@ -4,6 +4,8 @@ Scope: read-only research template; verify current CLI flags/entitlements, cite 
 
 Prompt-only skill. Provides a **fund-manager–centric** view of SEC 13F filings via the Longbridge CLI — who the biggest players are, what a specific manager holds, and how their portfolio changed quarter over quarter.
 
+Use the [SEC Form 13F guidance](https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f). Disclosures cover reportable holdings, exclude short positions and may be amended. Do not equate reported value with total assets under management or infer a trade date from quarter-end changes.
+
 ## CLI
 
 Run `longbridge investors --help` to verify exact flags before use. Common calls:
@@ -12,7 +14,7 @@ Run `longbridge investors --help` to verify exact flags before use. Common calls
 # Top-50 active fund managers by AUM (includes CIK for each)
 longbridge investors --format json
 
-# Full portfolio snapshot for a specific manager
+# Reported holdings for a specific manager
 longbridge investors <CIK> --format json
 longbridge investors 0001067983 --format json    # Berkshire Hathaway (Buffett)
 longbridge investors 0001364742 --format json    # BlackRock
@@ -42,42 +44,21 @@ Well-known CIKs (verify via the top-50 list first):
 3. **Fetch data** concurrently where possible.
 4. **Present results**:
    - Ranking: table of rank / manager name / AUM / CIK.
-   - Portfolio snapshot: table of symbol / shares / market value / % of portfolio; note filing date and reporting period.
+   - Portfolio snapshot: table of symbol / shares / market value / % of disclosed holdings. Note filing date and reporting period.
    - Changes: group by action (NEW / ADDED / REDUCED / EXITED); show symbol, shares delta, value delta.
 5. Cite **Longbridge Securities / SEC 13F**; add disclaimer.
 
 ## Output
 
-**Ranking** — _Top-50 institutional investors_
+**Ranking** — label the metric, date, reported holdings value and any separate AUM source.
 
-```
-Rank | Manager                   | AUM (USD B) | CIK
-  1  | BlackRock                 | 10,200      | 0001364742
-  2  | Vanguard Group            | 8,400       | 0000102909
-  …
-```
+**Holdings** — report manager, CIK, quarter end, filing date and amendments. For each security give shares, reported value, currency and percentage of disclosed holdings only.
 
-**Portfolio snapshot** — _Berkshire Hathaway as of {filing date}_
+**Changes** — compare like securities and reporting entities. Identify adjustments for splits, mergers, amended filings and confidentiality. State which changes remain unexplained.
 
-```
-Symbol     | Shares (M) | Market Value (USD M) | % Portfolio
-AAPL.US    | 905.6      | 174,300              | 47.2%
-BAC.US     | 1,032.8    | 35,100               | 9.5%
-…
-```
-
-**Changes** — _Berkshire Hathaway: Q4 2024 → Q1 2025_
-
-```
-NEW:     OXY.US (+18.9M shares, +$1.1B)
-ADDED:   AAPL.US (+3.2M, +$620M)
-REDUCED: BYD.US (−5.0M, −$280M)
-EXITED:  HPQ.US (−7.2M, −$195M)
-```
-
-⚠️ 13F 数据滞后约 45 天，仅供参考，不构成投资建议。  
-⚠️ 13F 數據滯後約 45 天，僅供參考，不構成投資建議。  
-⚠️ 13F filings lag ~45 days. For reference only. Not investment advice.
+⚠️ 13F 为季度披露，注明报告期与申报日期，仅供参考。
+⚠️ 13F 為季度披露，註明報告期與申報日期，僅供參考。
+⚠️ Check the actual filing date. The usual deadline is 45 days after quarter end. For reference only.
 
 ## Error handling
 
@@ -85,5 +66,5 @@ EXITED:  HPQ.US (−7.2M, −$195M)
 | ------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `command not found: longbridge` | 回退到 MCP；如也不可用，请安装 longbridge-terminal。                        | 回退到 MCP；如也不可用，請安裝 longbridge-terminal。/ Fall back to MCP; if unavailable, install longbridge-terminal. |
 | `investors` returns empty       | "暂无 13F 数据，CIK 可能有误，请用 `longbridge investors` 列出前50名确认。" | "暫無 13F 數據，請確認 CIK。" / "No 13F data — verify CIK via `longbridge investors`."                               |
-| CIK not found in top-50         | 提示用户运行 `longbridge investors --format json` 获取完整 CIK 列表。       | 提示用戶查看完整 CIK 列表。/ Ask user to run `longbridge investors` for the full CIK list.                           |
-| Other stderr                    | 直接显示原始错误，不静默重试。                                              | 顯示原始錯誤。/ Surface a redacted error summary — do not retry silently.                                                            |
+| CIK not found in top-50 | 请核对 SEC EDGAR。 | 請核對 SEC EDGAR。/ Check EDGAR for the reporting entity. A top-50 list is incomplete. |
+| Other stderr                    | 仅提供脱敏错误摘要，不静默重试。                                              | 僅提供脫敏錯誤摘要，不靜默重試。/ Surface a redacted error summary — do not retry silently.                                                            |

@@ -51,8 +51,10 @@ export const TrackedType: React.FC<{
   const b = bend * mix(prog(frame, at, dur, ease.out), 1.3, 1) + Math.sin(t * 0.09) * bend * 0.04;
   const half = L.width / 2;
   // each letter: its centre on the arc, its angle the arc's slope, a little larger toward the ends
+  if (!Number.isInteger(paths) || paths < 0 || paths > 256) throw new RangeError('Invalid path count');
+  const codepoints = Array.from(text);
   const letters = L.chars
-    .map((g, i) => ({ g, i, ch: Array.from(text)[i] }))
+    .map((g, i) => ({ g, i, ch: codepoints[i] ?? '' }))
     .filter((q) => q.ch.trim())
     .map((q) => {
       const u = (q.g.cx - half) / half; // -1..1
@@ -70,7 +72,7 @@ export const TrackedType: React.FC<{
   for (let k = 0; k < paths && letters.length > 1; k++) {
     const a = letters[Math.floor(hash(k, seed) * letters.length)];
     let c = letters[Math.floor(hash(k + 9, seed) * letters.length)];
-    if (c === a) c = letters[(letters.indexOf(a) + 2) % letters.length];
+    if (c === a) c = letters[(letters.indexOf(a) + 1) % letters.length];
     const up = hash(k + 3, seed) > 0.5 ? -1 : 1;
     const lift = size * (0.9 + hash(k + 5, seed) * 1.6) * up;
     const p0 = [a.lx, a.ly];

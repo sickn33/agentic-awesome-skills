@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { parseMixkitItem, text } from './assets.mjs';
-import { fingerprint, sanitizeSvg } from './logos.mjs';
+import { fingerprint, sanitizeSvg, pathPoints, rgbOf, verification, parseArgs, indexSource } from './logos.mjs';
 
 test('preserves the visual fingerprints of the bundled logos', () => {
   const directory = new URL('../public/logos/', import.meta.url);
@@ -41,4 +41,14 @@ test('requires a rendition URL from the requested Mixkit clip', () => {
   assert.equal(parseMixkitItem(page, 45).renditions[0].url, url);
   assert.equal(parseMixkitItem('', '45', { known: url }).renditions[0].url, url);
   assert.deepEqual(parseMixkitItem(page, 46, { known: url }).renditions, []);
+});
+
+test('limits malformed paths, corrections and logo metadata', () => {
+  assert.throws(() => pathPoints('M0 0Z7'));
+  assert.deepEqual(rgbOf('rgb(100% 0% 50%)'), [255, 0, 127.5]);
+  assert.throws(() => parseArgs(['get', 'test', '--allow-network=false']));
+  assert.equal(verification({page: 'https://example.org', verified: '2099-01-01'}, {}, Date.UTC(2027, 0, 1)).ok, false);
+  assert.throws(() => indexSource({ about: 'Written by scripts/logos.mjs.', logos: {
+    sample: {name: 'Sample', files: {mark: {path: 'logos/sample.svg', aspect: 'zero'}}},
+  } }));
 });
