@@ -1,0 +1,37 @@
+TOPIC: Reminders stop or come late
+KIND: problem
+REVIEWS: 1, 2, 6, 8
+QUOTE 1: Since the update the reminders never come.
+QUOTE 2: Seit dem letzten Update kommt keine Erinnerung mehr
+
+TOPIC: The calendar closes the app
+KIND: problem
+REVIEWS: 4, 6
+QUOTE 4: I open the calendar and it just closes.
+
+TOPIC: The yearly price went up
+KIND: problem
+REVIEWS: 12
+QUOTE 12: The yearly price went up by half.
+
+TOPIC: Share the plant list
+KIND: wish
+REVIEWS: 5, 14
+QUOTE 5: Please let me share the plant list with my partner.
+
+TOPIC: Widget for the home screen
+KIND: wish
+REVIEWS: 10
+QUOTE 10: Ein Widget für den Startbildschirm wäre toll.
+
+TOPIC: Recognizes plants from a photo
+KIND: praise
+REVIEWS: 3, 11
+QUOTE 3: it knew my orchid from one photo
+
+TOPIC: Reminders on time
+KIND: praise
+REVIEWS: 15
+QUOTE 15: The reminders arrive to the minute.
+
+NO TOPIC: 7, 9, 13, 16
