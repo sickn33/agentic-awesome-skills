@@ -40,7 +40,35 @@ No API key, OAuth flow, or local package installation is required. Configure you
 - **Discovery manifests:** `https://seal.run/.well-known/mcp/server-card.json` and `https://seal.run/.well-known/mcp.json`
 - **OpenAPI 3.1 spec:** `https://seal.run/openapi.json`
 
-### MCP Client Configuration (JSON)
+### MCP Client Configuration
+
+**Claude Code (`.mcp.json`):**
+
+```json
+{
+  "mcpServers": {
+    "seal-gxp": {
+      "type": "http",
+      "url": "https://seal.run/api/mcp"
+    }
+  }
+}
+```
+
+**VS Code / GitHub Copilot (`.vscode/mcp.json`):**
+
+```json
+{
+  "servers": {
+    "seal-gxp": {
+      "type": "http",
+      "url": "https://seal.run/api/mcp"
+    }
+  }
+}
+```
+
+**Cursor (`mcp.json`):**
 
 ```json
 {
@@ -52,7 +80,7 @@ No API key, OAuth flow, or local package installation is required. Configure you
 }
 ```
 
-### MCP Client Configuration (TOML)
+**TOML-based MCP Clients (e.g., Codex):**
 
 ```toml
 [mcp_servers.seal-gxp]
@@ -124,10 +152,13 @@ MCP Tool Call:
 {
   "tool": "lookup_fda_company_dossier",
   "arguments": {
-    "q": "Catalent"
+    "q": "Catalent",
+    "limit": 25
   }
 }
 ```
+
+> **Truncation note:** `lookup_fda_company_dossier` defaults to 10 records per regulatory database (max 25 via `limit`). For large multi-site sponsors with more matching records, a single call can omit older entries; run narrower facility/FEI queries or verify the complete record set directly on `fda.gov` and `eudragmdp.ema.europa.eu`.
 
 ### Example 2: Balanced GxP Software Stack Shortlist
 
@@ -178,4 +209,4 @@ MCP Tool Calls:
 - **Read-only public intelligence:** Tools query public regulatory snapshots and deterministic models; they do not access private QMS/eBR tenants, submit regulatory filings, or execute Part 11 electronic signatures.
 - **Not legal or formal regulatory advice:** Outputs support QA, RA, and engineering analysis but cannot replace formal Quality Unit / Qualified Person review, legal counsel, or site-specific Computer Software Assurance (CSA) validation.
 - **Snapshot latency & network dependency:** Calling `https://seal.run/api/mcp` requires outbound HTTPS access and reflects the most recent published dataset snapshot (`lastUpdated`) rather than unpublished FDA inspection records.
-- **Proprietary / confidential data:** Never send patient PII, confidential clinical records, or proprietary batch formulas to any public remote MCP endpoint.
+- **Proprietary / confidential data:** Never send patient PII/PHI, confidential clinical records, or any confidential manufacturing, batch, assay, process-parameter, formulation, or validation data to any public remote MCP endpoint; use only public or synthetic inputs with remote calculators.
