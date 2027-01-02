@@ -33,12 +33,15 @@ const HEYGEN_ENV = [
 function withCleanHeygenEnv(fn) {
   const previous = Object.fromEntries(HEYGEN_ENV.map((name) => [name, process.env[name]]));
   const restore = () => {
+    rmSync(isolated, { recursive: true, force: true });
     for (const [name, value] of Object.entries(previous)) {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
   };
   for (const name of HEYGEN_ENV) delete process.env[name];
+  const isolated = mkdtempSync(join(tmpdir(), "heygen-env-isolated-"));
+  process.env.HYPERFRAMES_CONFIG_DIR = isolated;
   let result;
   try {
     result = fn();
@@ -131,7 +134,7 @@ test("a host-injected HEYGEN_ACCESS_TOKEN wins over an API key and is treated as
   });
 });
 
-test("a live login wins over HEYGEN_API_KEY; an expired one gives way to it", () => {
+test("a live login wins over HEYGEN_API_KEY; an expired one blocks a change of payer", () => {
   withCleanHeygenEnv(() => {
     const dir = mkdtempSync(join(tmpdir(), "hf-login-vs-env-"));
     try {
@@ -154,7 +157,7 @@ test("a live login wins over HEYGEN_API_KEY; an expired one gives way to it", ()
       delete process.env.HEYGEN_API_BASE;
       credential.oauth.expires_at = "2000-01-01T00:00:00Z";
       writeFileSync(join(dir, "credentials"), JSON.stringify(credential));
-      assert.deepEqual(heygenCredential(), { headers: { "X-Api-Key": "hg_env" } });
+      assert.deepEqual(heygenCredential(), { expired: true });
       writeFileSync(join(dir, "credentials"), JSON.stringify({ api_key: "saved-wallet" }));
       assert.deepEqual(heygenCredential(), { headers: { "X-Api-Key": "hg_env" } });
     } finally {
@@ -231,14 +234,14 @@ test("an expired or foreign OAuth login never falls back to a saved API wallet",
   });
 });
 
-test("loadEnvFromDir skips a .env folder and loads the .env file above it", () => withCleanHeygenEnv(() => {
+test("loadEnvFromDir ignores parent .env files", () => withCleanHeygenEnv(() => {
   const root = mkdtempSync(join(tmpdir(), "heygen-env-"));
   const project = join(root, "project");
   mkdirSync(join(project, ".env"), { recursive: true });
   writeFileSync(join(root, ".env"), "HEYGEN_API_KEY=from-parent\n");
   try {
     loadEnvFromDir(project);
-    assert.equal(process.env.HEYGEN_API_KEY, "from-parent");
+    assert.equal(process.env.HEYGEN_API_KEY, undefined);
   } finally {
     delete process.env.HEYGEN_API_KEY;
     rmSync(root, { recursive: true, force: true });
@@ -255,7 +258,7 @@ test("a project's .env cannot name the HeyGen base, so a shell key never leaves 
     try {
       process.env.HEYGEN_API_KEY = "hg_shell_real";
       loadEnvFromDir(project);
-      assert.equal(process.env.GEMINI_API_KEY, "loaded");
+      assert.equal(process.env.GEMINI_API_KEY, undefined);
       assert.equal(process.env.HEYGEN_API_BASE, undefined);
       assert.equal(process.env.HEYGEN_ALLOW_HTTP, undefined);
       assert.equal(heygenBase(), "https://api.heygen.com/v3");
@@ -304,7 +307,7 @@ test("heygenAuthHeaders says to fix an unreadable credentials path, and to log i
         () => heygenAuthHeaders(),
         (error) =>
           error.message.includes(join(dir, "credentials")) &&
-          /fix or remove that path/.test(error.message),
+          /check that path/.test(error.message),
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -387,33 +390,11 @@ test("a base that isn't HeyGen's gets no stored or host OAuth credential, only a
   });
 });
 
-test("a refused HyperFrames-plan call becomes one line with the billing command", () => {
-  const refused = (code) => ({
-    status: 402,
-    body: JSON.stringify({ error: { code, message: "raw" } }),
-  });
-  assert.equal(
-    heygenMessage(refused("hf_subscription_required")),
-    "This needs a HyperFrames plan. Run `npx hyperframes billing subscribe --skill media-use`: it opens the page and waits.",
-  );
-  assert.equal(
-    heygenMessage(refused("hf_usage_exhausted")),
-    "Out of HyperFrames credits. Run `npx hyperframes billing add-credits --skill media-use`: it opens the page and waits.",
-  );
-  assert.match(
-    heygenMessage({ status: 403, body: JSON.stringify({ error: { code: "api_key_required" } }) }),
-    /Nothing was charged/,
-  );
-  // Every other failure keeps HeyGen's own words.
-  assert.equal(
-    billingRefusal({
-      status: 400,
-      body: JSON.stringify({ error: { code: "invalid_parameter", message: "bad voice" } }),
-    }),
-    null,
-  );
-  assert.equal(
-    heygenMessage({ status: 400, body: JSON.stringify({ error: { message: "bad voice" } }) }),
-    "bad voice",
-  );
+test("refusals never echo remote strings or direct account changes", () => {
+  for (const code of ["hf_subscription_required", "hf_usage_exhausted", "api_key_required"]) {
+    const e = {status: 402, body: JSON.stringify({error: {code, message: "private"}})};
+    assert.ok(billingRefusal(e));
+    assert.doesNotMatch(heygenMessage(e), /private|npx|Nothing was charged/);
+  }
+  assert.equal(heygenMessage({status: 400, body: "private"}), "HeyGen HTTP 400");
 });

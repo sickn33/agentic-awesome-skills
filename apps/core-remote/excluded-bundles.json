@@ -1464,8 +1464,8 @@
     "reason": "Paid physical mail and check delivery disclose real addresses."
   },
   "media-use": {
-    "fingerprint": "sha256-88c5d387e485d3b0ab0e707da1a39d20736c4f4a15a810a027272a5dd359ad12",
-    "reason": "Invokes paid external media providers with API credentials, file downloads, and voice synthesis workflows."
+    "fingerprint": "sha256-df83cbeaf56fc958f393a612ac962411339858cc1bcd598b15153c27877f876c",
+    "reason": "Hosted narration, voice cloning and avatar generation send personal recordings to metered services and require adult speaker consent, account authority and control over spending."
   },
   "membridge": {
     "fingerprint": "sha256-95828f33a9ffd5b77b591a1adb8bd5e0d3d029b22edb69d3c8717d2926f01cf5",

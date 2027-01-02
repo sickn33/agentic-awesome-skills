@@ -2,9 +2,9 @@
 
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
-import { dirname, extname, resolve } from "node:path";
-import { text } from "node:stream/consumers";
+import { privateFile, mediaFlags, stage } from "./lib/local-path.mjs";
+import { existsSync, mkdirSync, linkSync } from "node:fs";
+import { dirname, extname } from "node:path";
 import { parseArgs } from "node:util";
 import {
   ERROR_DIFFUSION_ALGORITHMS,
@@ -70,11 +70,14 @@ try {
 
 async function run() {
   if (!args.input || !args.out) throw new Error("--input and --out are required");
-  const inputPath = resolve(args.input);
-  const outPath = resolve(args.out);
+  const inputPath = privateFile(args.input, { max: 2 * 1024 ** 3 });
+  const outPath = privateFile(args.out, { fresh: true });
+  if (outPath.includes("%")) throw new Error("Use a literal output filename");
   if (!existsSync(inputPath)) throw new Error(`input file not found: ${inputPath}`);
   if (inputPath === outPath) throw new Error("--out must differ from --input");
 
+  if (!IMAGE_EXTENSIONS.has(extname(inputPath).toLowerCase()) && !/\.mp4$/i.test(inputPath))
+    throw new Error("Expected an image or MP4");
   const metadata = probe(inputPath);
   if (metadata.colorTransfer === "smpte2084" || metadata.colorTransfer === "arib-std-b67") {
     throw new Error(
@@ -117,10 +120,15 @@ async function run() {
   };
 }
 
+function inputFlags(filePath) {
+  return IMAGE_EXTENSIONS.has(extname(filePath).toLowerCase())
+    ? ["-protocol_whitelist", "file", "-f", "image2", "-pattern_type", "none"]
+    : mediaFlags;
+}
 function probe(filePath) {
   const raw = execFileSync(
     "ffprobe",
-    ["-v", "error", "-print_format", "json", "-show_streams", "-show_format", "--", filePath],
+    ["-v", "error", "-print_format", "json", "-show_streams", "-show_format", ...inputFlags(filePath), "--", filePath],
     { encoding: "utf8", timeout: 10_000 },
   );
   const parsed = JSON.parse(raw);
@@ -128,6 +136,9 @@ function probe(filePath) {
   if (!video?.width || !video?.height)
     throw new Error(`no readable video/image stream: ${filePath}`);
   const fps = usableFrameRate(video.avg_frame_rate) ?? usableFrameRate(video.r_frame_rate) ?? "30";
+  if (video.width * video.height > 16777216 || video.width > 8192 || video.height > 8192 ||
+      frameRateNumber(fps) > 240 || Number(parsed.format?.duration) > 600)
+    throw new Error("Input exceeds the frame or duration limit");
   return {
     width: video.width,
     height: video.height,
@@ -145,7 +156,7 @@ function processImage(inputPath, outPath, metadata, options) {
       "-loglevel",
       "error",
       "-nostdin",
-      "-i",
+      ...inputFlags(inputPath), "-i",
       inputPath,
       "-frames:v",
       "1",
@@ -155,18 +166,19 @@ function processImage(inputPath, outPath, metadata, options) {
       "rgba",
       "-",
     ],
-    { maxBuffer: frameBytes + 1024 },
+    { timeout: 60000, maxBuffer: frameBytes + 1024 },
   );
   if (rgba.length !== frameBytes)
     throw new Error(`decoded ${rgba.length} bytes; expected ${frameBytes}`);
   applyErrorDiffusionRgba(rgba, metadata.width, metadata.height, options);
 
-  const temporary = temporaryOutput(outPath);
+  const temp = stage(outPath);
+  const temporary = temp.file + extname(outPath);
   try {
     execFileSync(
       "ffmpeg",
       [
-        "-y",
+        "-n",
         "-hide_banner",
         "-loglevel",
         "error",
@@ -182,16 +194,17 @@ function processImage(inputPath, outPath, metadata, options) {
         "1",
         temporary,
       ],
-      { input: rgba, maxBuffer: frameBytes + 1024 },
+      { input: rgba, timeout: 60000, maxBuffer: frameBytes + 1024 },
     );
-    renameSync(temporary, outPath);
+    linkSync(temporary, outPath);
   } finally {
-    rmSync(temporary, { force: true });
+    temp.close();
   }
 }
 
 async function processVideo(inputPath, outPath, metadata, options) {
-  const temporary = temporaryOutput(outPath);
+  const temp = stage(outPath);
+  const temporary = temp.file + extname(outPath);
   const frameBytes = metadata.width * metadata.height * 4;
   const keyframeInterval = String(Math.max(1, Math.round(frameRateNumber(metadata.fps))));
   const errors = new Float32Array(
@@ -202,7 +215,7 @@ async function processVideo(inputPath, outPath, metadata, options) {
     "-loglevel",
     "error",
     "-nostdin",
-    "-i",
+    ...inputFlags(inputPath), "-i",
     inputPath,
     "-map",
     "0:v:0",
@@ -211,9 +224,9 @@ async function processVideo(inputPath, outPath, metadata, options) {
     "-pix_fmt",
     "rgba",
     "-",
-  ]);
+  ], { timeout: 900000 });
   const encoder = spawn("ffmpeg", [
-    "-y",
+    "-n",
     "-hide_banner",
     "-loglevel",
     "error",
@@ -227,14 +240,14 @@ async function processVideo(inputPath, outPath, metadata, options) {
     metadata.fps,
     "-i",
     "-",
-    "-i",
+    ...inputFlags(inputPath), "-i",
     inputPath,
     "-map",
     "0:v:0",
     "-map",
     "1:a?",
     "-map_metadata",
-    "1",
+    "-1",
     "-c:v",
     "libx264",
     "-preset",
@@ -267,9 +280,10 @@ async function processVideo(inputPath, outPath, metadata, options) {
     "-movflags",
     "+faststart",
     temporary,
-  ]);
-  const decoderError = text(decoder.stderr);
-  const encoderError = text(encoder.stderr);
+  ], { timeout: 900000 });
+  decoder.stderr.resume();
+  encoder.stderr.resume();
+  encoder.stdin.on("error", () => decoder.kill());
   const decoderDone = once(decoder, "close").then(([code]) => code ?? 1);
   const encoderDone = once(encoder, "close").then(([code]) => code ?? 1);
 
@@ -293,15 +307,15 @@ async function processVideo(inputPath, outPath, metadata, options) {
       throw new Error(`decoder returned a partial RGBA frame (${frameOffset} bytes)`);
     encoder.stdin.end();
     const [decoderCode, encoderCode] = await Promise.all([decoderDone, encoderDone]);
-    if (decoderCode !== 0) throw new Error(`FFmpeg decode failed: ${(await decoderError).trim()}`);
-    if (encoderCode !== 0) throw new Error(`FFmpeg encode failed: ${(await encoderError).trim()}`);
-    renameSync(temporary, outPath);
+    if (decoderCode !== 0) throw new Error("FFmpeg decode failed");
+    if (encoderCode !== 0) throw new Error("FFmpeg encode failed");
+    linkSync(temporary, outPath);
   } catch (error) {
     decoder.kill("SIGKILL");
     encoder.kill("SIGKILL");
     throw error;
   } finally {
-    rmSync(temporary, { force: true });
+    temp.close();
   }
 }
 
@@ -320,9 +334,4 @@ function usableFrameRate(value) {
 function frameRateNumber(value) {
   const [numerator, denominator = "1"] = value.split("/");
   return Number(numerator) / Number(denominator);
-}
-
-function temporaryOutput(outPath) {
-  const extension = extname(outPath);
-  return `${outPath.slice(0, -extension.length)}.part-${process.pid}${extension}`;
 }

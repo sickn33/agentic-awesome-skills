@@ -6,7 +6,7 @@ Usage:
 
 Requires:
     $GOOGLE_API_KEY or $GEMINI_API_KEY environment variable (treated as aliases).
-    Install google-genai and python-dotenv into a separate approved Python
+    Use google-genai from a separate approved Python
     environment and point HYPERFRAMES_PYTHON at it. media-use never installs
     packages automatically; if dependencies are missing it stops gracefully with
     setup guidance instead of falling back silently.
@@ -18,6 +18,7 @@ import argparse
 import asyncio
 import os
 import sys
+import tempfile
 import wave
 from pathlib import Path
 
@@ -36,7 +37,7 @@ SAMPLE_WIDTH = 2  # 16-bit
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Generate BGM via Google Lyria RealTime.")
+    p = argparse.ArgumentParser(allow_abbrev=False, description="Generate BGM via Google Lyria RealTime.")
     p.add_argument("--output", required=True, help="Output WAV path.")
     p.add_argument("--duration", type=float, required=True, help="Target duration in seconds.")
     p.add_argument("--prompt", default=DEFAULT_PROMPT, help="Mood / instrumentation prompt.")
@@ -46,10 +47,23 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--density", type=float, default=0.5, help="0-1, higher = fuller mix.")
     p.add_argument(
         "--scale",
-        default="MAJOR",
-        help="MAJOR / MINOR / PENTATONIC / etc. — see google.genai.types.Scale. Pass empty string for none.",
+        default="",
+        help="Optional google.genai.types.Scale name, e.g. C_MAJOR_A_MINOR.",
     )
-    return p.parse_args()
+    args = p.parse_args()
+    if not (0 < args.duration <= 600 and 60 <= args.bpm <= 200 and
+            0 <= args.brightness <= 1 and 0 <= args.density <= 1):
+        p.error("Expected 0 < seconds <= 600, BPM 60-200, brightness and density 0-1")
+    out = Path(args.output)
+    if ".." in out.parts or out.suffix != ".wav":
+        p.error("Expected a fresh WAV inside this project")
+    out = out.absolute()
+    if not out.is_relative_to(Path.cwd()) or out.resolve() != out or out.exists() or out.is_symlink():
+        p.error("Choose a fresh, unlinked project WAV")
+    if os.path.lexists(".hyperframes/credit-limit.json"):
+        p.error("Cannot price this job against the project credit limit")
+    args.output = out
+    return args
 
 
 async def generate_bgm(args: argparse.Namespace) -> dict:
@@ -68,7 +82,7 @@ async def generate_bgm(args: argparse.Namespace) -> dict:
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    target_bytes = int(args.duration * SAMPLE_RATE * CHANNELS * SAMPLE_WIDTH)
+    target_bytes = max(1, round(args.duration * SAMPLE_RATE)) * CHANNELS * SAMPLE_WIDTH
 
     cfg: dict = {"bpm": args.bpm, "temperature": 1.0}
     if args.density is not None:
@@ -76,9 +90,7 @@ async def generate_bgm(args: argparse.Namespace) -> dict:
     if args.brightness is not None:
         cfg["brightness"] = args.brightness
     if args.scale:
-        scale_enum = getattr(types.Scale, args.scale, None)
-        if scale_enum:
-            cfg["scale"] = scale_enum
+        cfg["scale"] = types.Scale[args.scale]
 
     prompts = [types.WeightedPrompt(text=args.prompt, weight=1.0)]
     if args.negative_prompt:
@@ -107,17 +119,19 @@ async def generate_bgm(args: argparse.Namespace) -> dict:
                                 return
                 await asyncio.sleep(1e-6)
 
-        try:
-            await asyncio.wait_for(collect(), timeout=timeout)
-        except TimeoutError:
-            print(f"Timeout after {timeout:.0f}s, collected {len(buf)} bytes", file=sys.stderr)
+        await asyncio.wait_for(collect(), timeout=timeout)
 
+    if len(buf) < target_bytes:
+        raise RuntimeError("Incomplete audio")
     audio = bytes(buf[:target_bytes])
-    with wave.open(str(out_path), "wb") as wf:
-        wf.setnchannels(CHANNELS)
-        wf.setsampwidth(SAMPLE_WIDTH)
-        wf.setframerate(SAMPLE_RATE)
-        wf.writeframes(audio)
+    with tempfile.TemporaryDirectory(dir=out_path.parent) as tmp:
+        staged = Path(tmp) / "complete.wav"
+        with wave.open(str(staged), "wb") as wf:
+            wf.setnchannels(CHANNELS)
+            wf.setsampwidth(SAMPLE_WIDTH)
+            wf.setframerate(SAMPLE_RATE)
+            wf.writeframes(audio)
+        os.link(staged, out_path)
 
     actual_duration = len(audio) / (SAMPLE_RATE * CHANNELS * SAMPLE_WIDTH)
     print(f"BGM: {out_path} ({actual_duration:.2f}s)")
@@ -127,9 +141,9 @@ async def generate_bgm(args: argparse.Namespace) -> dict:
 def main() -> None:
     args = parse_args()
     try:
-        asyncio.run(generate_bgm(args))
-    except RuntimeError as exc:
-        print(f"BGM generation failed: {exc}", file=sys.stderr)
+        asyncio.run(asyncio.wait_for(generate_bgm(args), timeout=args.duration + 60))
+    except Exception:
+        print("RuntimeError: Lyria failed. Check account, scale, duration and job status before retrying.", file=sys.stderr)
         sys.exit(1)
 
 

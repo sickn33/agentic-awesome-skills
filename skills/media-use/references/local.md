@@ -1,6 +1,6 @@
 # Local media commands
 
-These run on this machine, free, and write into the project.
+Operate on a private copy. Verify the installed CLI, approve setup or model downloads separately and check the diff before applying or clearing existing treatment settings.
 
 ## Grade and style footage and images
 
@@ -22,4 +22,4 @@ These run on this machine, free, and write into the project.
 
 - Match loudness: `hyperframes normalize-audio --reference <id> --target <id> --write`, or `--lufs=-16` (the default target; write a negative value with `=`) without a reference. `--write` edits the volume in the HTML.
 - Beat grid: `hyperframes beats --json` reads the local music `<audio>` (marked `data-timeline-role="music"`, or an id containing music, bgm or soundtrack) and writes `beats/<path>.json`, which Studio shows as its beat grid. A beat time minus a scene's `data-start` is its time inside that scene.
-- Local transcription, or importing `.srt`, `.vtt` or Whisper JSON: `hyperframes transcribe <file> --json`. The default model translates non-English speech: see `../../hyperframes/references/captions.md`.
+- Local transcription, or importing `.srt`, `.vtt` or Whisper JSON: `hyperframes transcribe <file> --json`. Select a multilingual model explicitly for non-English audio. See [transcription](../audio/references/transcribe.md).

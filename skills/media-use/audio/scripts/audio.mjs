@@ -40,7 +40,10 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { heygenAuthHeaders, heygenCredential, loadEnvFromDir } from "./lib/heygen.mjs";
+import { parseArgs } from "node:util";
+import { localPath } from "../../scripts/lib/local-path.mjs";
+import { refuseUnderLimit } from "../../scripts/lib/credit-limit.mjs";
+import { heygenAuthHeaders, heygenCredential } from "./lib/heygen.mjs";
 import {
   ffprobeDuration,
   pickProvider,
@@ -56,12 +59,17 @@ import { openAudioMeta } from "./lib/audio-meta.mjs";
 import { recordInManifest, voicePaths, writtenAssets } from "./lib/media-record.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const flag = (name, def) => {
-  const i = argv.indexOf(`--${name}`);
-  return i >= 0 && i + 1 < argv.length ? argv[i + 1] : def;
-};
-const has = (name) => argv.includes(`--${name}`);
+const options = Object.fromEntries([
+  "request", "hyperframes", "out", "only", "provider", "bgm-mode", "bgm-provider",
+  "voice", "speed", "lang", "seed-seconds", "tts-model", "style",
+].map((name) => [name, { type: "string" }]));
+for (const name of ["allow-openverse", "no-bgm", "allow-model-download", "allow-package-fetch"])
+  options[name] = { type: "boolean" };
+const { values, tokens } = parseArgs({ options, tokens: true });
+if (new Set(tokens.map((t) => t.name)).size !== tokens.length)
+  throw new Error("Duplicate flags");
+const flag = (name, def) => values[name] ?? def;
+const has = (name) => values[name] === true;
 const die = (m) => {
   console.error(`✗ audio engine: ${m}`);
   process.exit(1);
@@ -76,13 +84,17 @@ const r3 = (x) => Number(x.toFixed(3));
 // model per subprocess, so firing every line at once multiplies that cost by
 // the line count. mapWithConcurrency caps how many run at once — still
 // parallel, just bounded.
-const ttsConcurrency = Math.max(1, Number(process.env.HYPERFRAMES_TTS_CONCURRENCY) || 4);
+const ttsConcurrency = Number(process.env.HYPERFRAMES_TTS_CONCURRENCY ?? "4");
+if (!Number.isInteger(ttsConcurrency) || ttsConcurrency < 1 || ttsConcurrency > 8)
+  die("HYPERFRAMES_TTS_CONCURRENCY must be an integer from 1 to 8");
 
 const hyperframesDir = resolve(flag("hyperframes", "."));
-const requestPath = resolve(flag("request", join(hyperframesDir, "audio_request.json")));
-const outPath = resolve(flag("out", join(hyperframesDir, "audio_meta.json")));
-const sfxLibDir = resolve(flag("sfx-lib", BUNDLED_SFX_DIR));
-const lyriaRecipe = resolve(flag("lyria-recipe", join(HERE, "lyria-recipe.py")));
+const requestPath = localPath(hyperframesDir, flag("request", "audio_request.json"), { max: 1_048_576 });
+const outPath = localPath(hyperframesDir, flag("out", "audio_meta.json"));
+if (requestPath.toLowerCase() === outPath.toLowerCase() || !outPath.endsWith(".json"))
+  die("Use a separate JSON metadata output.");
+const sfxLibDir = BUNDLED_SFX_DIR;
+const lyriaRecipe = join(HERE, "lyria-recipe.py");
 const onlyArg = flag("only", "tts,bgm,sfx");
 const only = new Set(
   onlyArg
@@ -97,7 +109,11 @@ const noBgm = has("no-bgm");
 const voiceOverride = flag("voice", null);
 const speedOverride = flag("speed", null);
 const langOverride = flag("lang", null);
-const seedSeconds = Number(flag("seed-seconds", "28")) || 28;
+const seedSeconds = Number(flag("seed-seconds", "28"));
+if (!Number.isFinite(seedSeconds) || seedSeconds < 10 || seedSeconds > 30) die("Invalid seed duration");
+if (!/^(none|(tts|sfx|bgm)(,(tts|sfx|bgm))*)$/.test(onlyArg) || only.size !== onlyArg.split(",").length)
+  die("Invalid --only");
+if (noBgm && (bgmModeOverride || bgmProviderOverride)) die("Conflicting music flags");
 const allowModelDownload = has("allow-model-download") || process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD === "1";
 if (has("allow-package-fetch")) process.env.MEDIA_USE_ALLOW_NPX_FETCH = "1";
 
@@ -106,9 +122,30 @@ let request;
 try {
   request = JSON.parse(readFileSync(requestPath, "utf8"));
 } catch (e) {
-  die(`audio_request.json parse: ${e.message}`);
+  die("Invalid request JSON");
 }
-const lines = Array.isArray(request.lines) ? request.lines : [];
+if (!request || typeof request !== "object" || Array.isArray(request) ||
+    (request.lines !== undefined && !Array.isArray(request.lines))) die("Invalid audio request");
+const lines = request.lines ?? [];
+if (lines.length > 100) die("Review a smaller batch of up to 100 lines");
+const ids = new Set();
+for (const line of lines) {
+  const id = String(line?.id ?? "").toLowerCase();
+  if (!["string", "number"].includes(typeof line?.id) || !/^[a-z0-9_-]{1,80}$/.test(id) || ids.has(id))
+    die("Every line needs a unique, simple ID");
+  ids.add(id);
+  if (only.has("tts") && (typeof line.text !== "string" || !line.text.trim() || line.text.length > 5000))
+    die("Expected 1 to 5000 characters per spoken line. Use --only sfx for cues alone.");
+  if (line.sfx != null && (!Array.isArray(line.sfx) || line.sfx.length > 10 ||
+      line.sfx.some((name) => typeof name !== "string" || !name.trim() || name.length > 150)))
+    die("Invalid sound cues");
+  if (line.style != null && (typeof line.style !== "string" || line.style.length > 1000)) die("Invalid style");
+}
+for (const field of [request.style, request.bgm?.query, request.bgm?.prompt, request.bgm?.blob,
+  request.bgm?.archetype, request.bgm?.arc, values.style]) {
+  if (field != null && (typeof field !== "string" || field.length > 2000 || field.includes("\0")))
+    die("Invalid audio direction");
+}
 // A request file can come from an untrusted project. It describes content,
 // never installation authority, credentials or consent to contact a provider.
 if (request.allow_package_fetch === true && process.env.MEDIA_USE_ALLOW_NPX_FETCH !== "1")
@@ -129,7 +166,10 @@ if (bgmMode === "retrieve" && bgmModeOverride !== "retrieve")
   die("A request file cannot authorize HeyGen retrieval. Review --bgm-mode retrieve separately.");
 if (bgmMode === "generate" && bgmProvider === "lyria" && bgmProviderOverride !== "lyria")
   die("A request file cannot authorize Lyria. Review --bgm-provider lyria separately.");
+if (bgmMode === "generate" && !["musicgen", "lyria"].includes(bgmProvider)) die("Unknown music provider");
+if (bgmMode !== "generate" && bgmProviderOverride) die("Music provider requires generation");
 const lang = langOverride || request.lang || "en";
+if (typeof lang !== "string" || !/^[a-z]{2,3}(-[A-Za-z]{2,8})?$/.test(lang)) die("Invalid language");
 const speedInput = speedOverride ?? request.speed ?? 1;
 const speed = Number(speedInput);
 if (!(speed > 0 && speed <= 3))
@@ -137,12 +177,31 @@ if (!(speed > 0 && speed <= 3))
 
 if ((wantsTts && ["heygen", "gemini", "elevenlabs"].includes(providerOverride))
     || bgmMode === "retrieve" || (bgmMode === "generate" && bgmProvider === "lyria")) {
-  loadEnvFromDir(hyperframesDir);
+  refuseUnderLimit(hyperframesDir, "a remote audio operation");
 }
 
 // ── merge base: preserve sections not selected by --only ──────────────────────
 const audioMeta = openAudioMeta(outPath);
 const prev = audioMeta.value;
+if (!prev || typeof prev !== "object" || Array.isArray(prev) ||
+    (existsSync(outPath) && !["voices", "sfx", "bgm"].some((k) => Object.hasOwn(prev, k))) ||
+    !Array.isArray(prev.voices ?? []) || !Array.isArray(prev.sfx ?? []) ||
+    (prev.voices ?? []).some((v) => !Number.isFinite(v?.duration_s) || v.duration_s <= 0))
+  die("Expected valid previous audio metadata. Preserve the existing file.");
+for (const file of [...(prev.voices ?? []).map((v) => v.path), prev.bgm?.path,
+  ...(prev.sfx ?? []).map((cue) => cue.file)]) {
+  if (file != null) localPath(hyperframesDir, file, { max: 256 * 1024 * 1024 });
+}
+if (prev.bgm_pending && only.has("bgm"))
+  die("Resolve the previous music job and choose a new output before starting another.");
+if (only.has("tts") && !lines.length && prev.voices?.length)
+  die("An empty request cannot clear existing narration.");
+if (wantsTts && providerOverride === "elevenlabs" && speed !== 1)
+  die("This ElevenLabs adapter requires speed 1");
+if (only.has("sfx")) localPath(hyperframesDir, "assets/sfx/CREDITS.md");
+if (bgmMode !== "none") localPath(hyperframesDir, "assets/bgm", { dir: true });
+localPath(hyperframesDir, ".media/manifest.jsonl");
+localPath(hyperframesDir, ".media/index.md");
 const anomalies = [];
 
 // ── TTS ───────────────────────────────────────────────────────────────────────
@@ -211,6 +270,7 @@ if (wantsTts) {
   for (const v of voices)
     console.error(`  voice ${v.id}: ${v.path} (${v.duration_s}s, ${v.words.length} words)`);
 }
+const missingVoice = wantsTts && voices.length !== lines.length;
 const hasVoice = voices.length > 0;
 const totalDuration = r3(voices.reduce((a, v) => a + (v.duration_s || 0), 0));
 
@@ -229,7 +289,8 @@ const bgmFields = {
 if (only.has("bgm")) {
   bgm = null;
   Object.keys(bgmFields).forEach((k) => (bgmFields[k] = k === "bgm_pending" ? false : null));
-  let mode = bgmMode;
+  let mode = missingVoice ? "none" : bgmMode;
+  if (missingVoice && bgmMode !== "none") anomalies.push("Music skipped after incomplete speech");
   if (mode === "retrieve" && !heygenCredential()) {
     anomalies.push(
       "bgm: retrieve requires a HeyGen credential — skipped (no generate fallback for an explicit retrieve)",
@@ -326,13 +387,18 @@ audioMeta.write(meta);
 const written = writtenAssets({ only, lines, voices, ttsProvider, bgm, bgmFields, sfx });
 anomalies.push(...recordInManifest(hyperframesDir, written));
 
-console.log(`✓ audio engine → ${outPath}`);
+const missingCues = only.has("sfx") && sfx.length !== lines.reduce(
+  (count, line) => count + new Set((line.sfx ?? []).map((name) => name.trim())).size, 0,
+);
+const incomplete = missingVoice || missingCues || (bgmMode !== "none" && !bgm);
+if (incomplete) process.exitCode = 1;
+console.log(`${incomplete ? "Incomplete audio" : "Audio metadata"} → ${outPath}`);
 console.log(`  ran: ${[...only].join(",")}`);
 console.log(
   `  voices: ${voices.length}  ·  bgm: ${bgm ? `${bgmFields.bgm_provider}${bgmFields.bgm_pending ? " (pending)" : ""}` : "none"}  ·  sfx: ${sfx.length}`,
 );
 console.log(`  total voice duration: ${totalDuration}s`);
 if (anomalies.length) {
-  console.log(`\nanomalies (non-fatal):`);
+  console.log(`\ndiagnostics:`);
   for (const a of anomalies) console.log(`  - ${a}`);
 }

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { privateFile, mediaFlags, stage } from "./lib/local-path.mjs";
+import { mkdtempSync, mkdirSync, readFileSync, linkSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { compileCutList } from "./lib/cutlist.mjs";
 import { fadeFilterFor } from "./lib/transcriptCutFade.mjs";
@@ -13,6 +14,7 @@ const { values: args } = parseArgs({
   options: {
     input: { type: "string" },
     transcript: { type: "string" },
+    duration: { type: "string" },
     remove: { type: "string" },
     "remove-words": { type: "string" },
     "remove-fillers": { type: "string" },
@@ -42,7 +44,7 @@ Options:
   --cut-silence       Remove inter-word gaps longer than this many seconds
   --keep              Inverse mode: direct kept ranges, mutually exclusive with removal
   --copy              Use stream copy for faster, keyframe-snapped cuts
-  --plan              Print kept segment JSON and exit without ffmpeg
+  --plan              Preview kept segments. Supply --input or --duration for the full tail
   --out               Output file
   --json              Output JSON status
   --help, -h          Show this help`);
@@ -66,8 +68,14 @@ try {
 
 function run() {
   if (!args.transcript) throw new Error("--transcript is required");
-  const transcript = JSON.parse(readFileSync(resolve(args.transcript), "utf8"));
+  const transcript = JSON.parse(readFileSync(privateFile(args.transcript), "utf8"));
+  const inputPath = args.input && privateFile(args.input, { max: 2 * 1024 ** 3 });
+  if (args.duration && inputPath) throw new Error("Use --duration only for planning without an input");
+  const totalSeconds = inputPath ? probeDuration(inputPath) : Number(args.duration);
+  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0 || totalSeconds > 3600)
+    throw new Error("Provide an input or a positive planning duration up to one hour");
   const segments = compileCutList(transcript, {
+    duration: totalSeconds,
     remove: args.remove,
     removeWords: args["remove-words"],
     removeFillers: args["remove-fillers"],
@@ -75,6 +83,8 @@ function run() {
     keep: args.keep,
   });
 
+  if (segments.length > 200 || segments.some((seg) => seg.end - seg.start < 0.01))
+    throw new Error("Inspect very short cuts or split the plan into fewer segments");
   if (args.plan) {
     console.log(JSON.stringify(segments));
     return;
@@ -84,12 +94,12 @@ function run() {
     throw new Error("--input and --out are required unless --plan is set");
   if (segments.length === 0) throw new Error("cut list has no kept segments");
 
-  const inputPath = resolve(args.input);
-  const outPath = resolve(args.out);
+  const outPath = privateFile(args.out, { fresh: true });
+  if (!/\.(mp4|mov|wav|mp3|m4a|aac|flac)$/i.test(outPath) || outPath.includes("%"))
+    throw new Error("Use a supported single-file output");
   mkdirSync(dirname(outPath), { recursive: true });
   const tmpDir = mkdtempSync(join(tmpdir(), "media-use-cut-"));
   const keptSeconds = sumDurations(segments);
-  const totalSeconds = probeDuration(inputPath);
 
   try {
     const parts = segments.map((segment, index) => {
@@ -118,11 +128,12 @@ function run() {
     const listPath = join(tmpDir, "list.txt");
     writeFileSync(
       listPath,
-      parts.map((part) => `file '${escapeConcatPath(part)}'`).join("\n") + "\n",
+      parts.map((part) => `file '${basename(part)}'`).join("\n") + "\n",
     );
     // Encode to a sibling temp (same extension so ffmpeg picks the right muxer),
     // then atomic-rename so a SIGKILL mid-encode can't leave a truncated outPath.
-    const tmpOut = `${outPath}.part${extname(outPath) || ".mp4"}`;
+    const temp = stage(outPath);
+    const tmpOut = temp.file + extname(outPath);
     // --copy already produced final-codec segments, so concat can stream-copy.
     // Otherwise the PCM intermediates are encoded here, once, for the whole file.
     const concatCodecs = args.copy
@@ -130,14 +141,16 @@ function run() {
       : isAudioOnly(outPath)
         ? encodeArgsFor(extname(outPath).toLowerCase())
         : ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"];
-    execFileSync(
-      "ffmpeg",
-      ["-y", "-f", "concat", "-safe", "0", "-i", listPath, ...concatCodecs, tmpOut],
-      {
-        stdio: "ignore",
-      },
-    );
-    renameSync(tmpOut, outPath);
+    try {
+      execFileSync(
+        "ffmpeg",
+        ["-n", "-nostdin", "-f", "concat", "-safe", "1", "-protocol_whitelist", "file",
+          "-i", listPath, "-map_metadata", "-1", ...concatCodecs, tmpOut],
+        { stdio: "ignore", timeout: 600_000 },
+      );
+      probeDuration(tmpOut);
+      linkSync(tmpOut, outPath);
+    } finally { temp.close(); }
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -183,14 +196,16 @@ function run() {
 
 function cutSegment(inputPath, segment, outPath, copy, fade) {
   const argv = [
-    "-y",
+    "-n",
     "-nostdin",
+    ...mediaFlags,
     "-ss",
     seekTime(segment.start),
     "-i",
     inputPath,
-    "-to",
+    "-t",
     seekTime(segment.end - segment.start),
+    "-map_metadata", "-1",
   ];
   if (copy) {
     argv.push("-c", "copy", "-avoid_negative_ts", "make_zero");
@@ -212,7 +227,7 @@ function cutSegment(inputPath, segment, outPath, copy, fade) {
     argv.push("-c:a", "pcm_s16le");
   }
   argv.push(outPath);
-  execFileSync("ffmpeg", argv, { stdio: "ignore" });
+  execFileSync("ffmpeg", argv, { stdio: "ignore", timeout: 600_000 });
 }
 
 // Codec set per output container. Audio-only outputs must not get the
@@ -246,6 +261,7 @@ function probeDuration(filePath) {
     [
       "-v",
       "error",
+      ...mediaFlags,
       "-show_entries",
       "format=duration",
       "-of",
@@ -253,7 +269,7 @@ function probeDuration(filePath) {
       "--",
       filePath,
     ],
-    { encoding: "utf8" },
+    { encoding: "utf8", timeout: 15000 },
   );
   const duration = Number(raw.trim());
   if (!Number.isFinite(duration) || duration <= 0)
@@ -261,9 +277,6 @@ function probeDuration(filePath) {
   return duration;
 }
 
-function escapeConcatPath(filePath) {
-  return filePath.replace(/'/g, "'\\''");
-}
 
 function sumDurations(segments) {
   return segments.reduce((sum, segment) => sum + (segment.end - segment.start), 0);

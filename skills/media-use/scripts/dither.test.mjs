@@ -1,8 +1,9 @@
+import { realpathSync } from "node:fs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +13,7 @@ const HAS_FFMPEG =
   spawnSync("ffprobe", ["-version"], { stdio: "ignore" }).status === 0;
 
 function fixture() {
-  const dir = mkdtempSync(join(tmpdir(), "media-use-dither-"));
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "media-use-dither-"));
   return { dir, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
@@ -21,7 +22,7 @@ function ffmpeg(args) {
 }
 
 function run(args) {
-  return spawnSync(process.execPath, [SCRIPT, ...args, "--json"], { encoding: "utf8" });
+  return spawnSync(process.execPath, [SCRIPT, ...args, "--json"], { encoding: "utf8", cwd: dirname(args[1]) });
 }
 
 test("processes an image into the requested ordered palette", { skip: !HAS_FFMPEG }, (t) => {

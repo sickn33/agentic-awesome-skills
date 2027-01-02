@@ -1,8 +1,5 @@
-// Media downloads use public HTTP(S) URLs. Validate every redirect target;
-// a provider result must meet the same host policy as a direct ingest URL.
-// Public HTTPS-to-HTTP redirects are allowed, matching direct HTTP support.
-// This is a literal-host policy, not DNS pinning: DNS resolution remains trusted.
-
+// HTTPS downloads only. Check redirects. A literal host check still needs
+// trusted DNS and a restricted provider egress policy in the calling host.
 import { BlockList, isIP } from "node:net";
 
 const blocked = new BlockList();
@@ -38,10 +35,10 @@ for (const [network, prefix] of [
 export function isPublicMediaUrl(value) {
   try {
     const url = new URL(value);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    if (url.protocol !== "https:" || url.port || url.username || url.password) return false;
     const host = url.hostname.replace(/\.$/, "");
     if (
-      host === "localhost" ||
+      !host.includes(".") || host === "localhost" ||
       host.endsWith(".localhost") ||
       host.endsWith(".local") ||
       host.endsWith(".internal")
@@ -49,17 +46,17 @@ export function isPublicMediaUrl(value) {
       return false;
     const address = host.replace(/^\[|\]$/g, "");
     const family = isIP(address);
-    return family === 0 || !blocked.check(address, family === 4 ? "ipv4" : "ipv6");
+    return family === 0 || (family === 4 && !blocked.check(address, "ipv4"));
   } catch {
     return false;
   }
 }
 
-export async function fetchMedia(url, { method = "GET", signal, fetchImpl = fetch } = {}) {
+export async function fetchMedia(url, { method = "GET", signal = AbortSignal.timeout(60000), fetchImpl = fetch } = {}) {
   let current = String(url);
   for (let hop = 0; hop <= 5; hop++) {
     if (!isPublicMediaUrl(current))
-      throw new Error("Media download blocked: URL is not public HTTP(S)");
+      throw new Error("Media download blocked: URL is not public HTTPS");
     const response = await fetchImpl(current, { method, signal, redirect: "manual" });
     if (!(response.status >= 300 && response.status < 400)) return response;
     const location = response.headers.get("location");
@@ -72,6 +69,7 @@ export async function fetchMedia(url, { method = "GET", signal, fetchImpl = fetc
 
 // Stream and abort once the cap is crossed, so a lying or chunked body can't buffer past it.
 export async function readCappedBody(res, maxBytes, label) {
+  if (!res.body) return Buffer.alloc(0);
   const declared = Number(res.headers.get("content-length"));
   if (declared > maxBytes) throw new Error(`${label}: ${declared} bytes exceeds ${maxBytes} cap`);
   const chunks = [];

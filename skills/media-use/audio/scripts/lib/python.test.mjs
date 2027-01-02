@@ -69,9 +69,9 @@ test("HYPERFRAMES_PYTHON wins over python3 on PATH when it runs", () => {
   assert.deepEqual(resolvePythonCommand("win32", probeFor(VENV, "python", "py"), env), [VENV]);
 });
 
-test("a HYPERFRAMES_PYTHON that doesn't run falls through to the PATH probe", () => {
+test("an invalid HYPERFRAMES_PYTHON blocks fallback", () => {
   const env = { HYPERFRAMES_PYTHON: "/nope/python" };
-  assert.deepEqual(resolvePythonCommand("linux", probeFor("python3"), env), ["python3"]);
+  assert.throws(() => resolvePythonCommand("linux", probeFor("python3"), env), /HYPERFRAMES_PYTHON/);
 });
 
 test("an empty HYPERFRAMES_PYTHON is ignored without being probed", () => {
@@ -126,11 +126,11 @@ test("defaultProbe rejects a command that doesn't exist", () => {
 test("pythonInvocation prepends the resolved prefix ahead of caller args", () => {
   assert.deepEqual(pythonInvocation(["-c", "import x"], ["python"]), {
     cmd: "python",
-    args: ["-c", "import x"],
+    args: ["-I", "-c", "import x"],
   });
   // The py launcher's -3 must stay ahead of the caller's own arguments.
   assert.deepEqual(pythonInvocation(["-c", "import x"], ["py", "-3"]), {
     cmd: "py",
-    args: ["-3", "-c", "import x"],
+    args: ["-3", "-I", "-c", "import x"],
   });
 });

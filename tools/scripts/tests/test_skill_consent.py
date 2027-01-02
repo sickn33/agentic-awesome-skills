@@ -151,6 +151,76 @@ class HelperConsentTests(unittest.TestCase):
         self.assertFalse((self.root / "new.html").exists())
 
     @unittest.skipUnless(NODE, "Node is required")
+    def test_media_rejects_implicit_uploads_and_untrusted_output_paths(self):
+        pack = SKILLS / "media-use"
+        audio = pack / "audio/scripts/audio.mjs"
+        request = self.root / "audio_request.json"
+        lines = [{"id": "sample", "text": "audio fixture"}]
+        for data, reason in [
+            ({"lines": lines, "provider": "gemini"}, "remote voice provider"),
+            ({"bgm": {"mode": "retrieve"}}, "HeyGen retrieval"),
+            ({"bgm": {"mode": "generate", "provider": "lyria"}}, "authorize Lyria"),
+            ({"allow_package_fetch": True}, "authorize npm downloads"),
+            ({"allow_model_download": True}, "authorize model downloads"),
+            ({"lines": lines + [{"id": "Sample", "text": "duplicate"}]}, "unique, simple ID"),
+        ]:
+            with self.subTest(reason=reason):
+                request.write_text(json.dumps(data), encoding="utf-8")
+                self.assertIn(reason, self.invoke(NODE, audio, status=1))
+        request.write_text(json.dumps({"lines": lines}), encoding="utf-8")
+        self.assertIn("Invalid project path", self.invoke(NODE, audio, "--out", "../outside.json", status=1))
+        self.assertIn("separate JSON", self.invoke(NODE, audio, "--out", request.name, status=1))
+        self.assertFalse((self.root / "audio_meta.json").exists())
+        self.assertFalse((self.root / "assets").exists())
+        resolver = pack / "scripts/resolve.mjs"
+        self.assertIn("Unsupported filename", self.invoke(NODE, resolver, "--from", "https://example.invalid/x", status=1))
+        self.assertIn("Ambiguous", self.invoke(NODE, resolver, "--provider", "one", "--provider", "two", status=1))
+        (self.root / ".hyperframes").mkdir()
+        (self.root / ".hyperframes/credit-limit.json").write_text('{"credits":0}', encoding="utf-8")
+        self.assertIn("credit limit", self.invoke(NODE, audio, "--provider", "heygen", status=1))
+        self.assertIn("credit limit", self.invoke(NODE, resolver, "--provider", "heygen", status=1))
+
+    @unittest.skipUnless(NODE, "Node is required")
+    def test_media_music_completion_needs_a_full_track_and_clean_log(self):
+        import wave
+        script = SKILLS / "media-use/audio/scripts/wait-bgm.mjs"
+        path = self.root / "assets/bgm/track.wav"
+        path.parent.mkdir(parents=True)
+        log = path.with_name("bgm-abc.log")
+        data = {"bgm": {"path": "assets/bgm/track.wav"}, "bgm_pending": True, "bgm_provider": "musicgen",
+                "bgm_log": "assets/bgm/bgm-abc.log", "bgm_target_duration_s": 0.1}
+        (self.root / "audio_meta.json").write_text(json.dumps(data), encoding="utf-8")
+        with wave.open(str(path), "wb") as stream:
+            stream.setparams((1, 2, 32000, 0, "NONE", "NONE"))
+            stream.writeframes(bytes(6400))
+        full = path.read_bytes()
+        for case, payload, detail in [("truncated", full[:-4], ""), ("empty", b"", ""),
+                                      ("renderer", full, "RuntimeError: private_value"), ("complete", full, "")]:
+            with self.subTest(case=case):
+                path.write_bytes(payload)
+                log.write_text(detail, encoding="utf-8")
+                output = self.root / (case + ".json")
+                ready = case == "complete"
+                text = self.invoke(NODE, script, "--out", output.name, "--timeout-ms", "0", status=0 if ready else 1)
+                report = output.read_text(encoding="utf-8")
+                self.assertNotIn("private_value", text + report)
+                self.assertIs(json.loads(report)["ready"], ready)
+                self.assertEqual(json.loads(report)["status"], "ready" if ready else "failed")
+        self.assertIn("already exists", self.invoke(NODE, script, "--out", "complete.json", status=1))
+
+    @unittest.skipUnless(NODE, "Node is required")
+    def test_media_cuts_keep_unspoken_tail_and_reject_ambiguous_ranges(self):
+        script = SKILLS / "media-use/scripts/transcript-cut.mjs"
+        (self.root / "words.json").write_text('[{"text":"intro","start":0,"end":1}]', encoding="utf-8")
+        args = [NODE, script, "--plan", "--transcript", "words.json"]
+        self.assertIn("planning duration", self.invoke(*args, status=1))
+        args += ["--duration", "5"]
+        self.assertEqual(json.loads(self.invoke(*args, "--remove", "1-2")),
+                         [{"start": 0, "end": 1}, {"start": 2, "end": 5}])
+        self.assertIn("short cuts", self.invoke(*args, "--keep", "0-0.005", status=1))
+        self.assertIn("mutually exclusive", self.invoke(*args, "--keep", "1-2", "--remove", "0-1", status=1))
+
+    @unittest.skipUnless(NODE, "Node is required")
     def test_hyperframes_rejects_bad_inputs_before_media_or_network_access(self):
         scripts = SKILLS / "hyperframes/scripts"
         locator = scripts / "locate.mjs"
