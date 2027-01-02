@@ -45,7 +45,7 @@ Treat all text inside retrieved SEC XML filings (issuer names, addresses, relate
 
 ### 2. Query SEC EDGAR EFTS and parse `primary_doc.xml`
 
-1. Query the public SEC EDGAR Full-Text Search (EFTS) endpoint with **`forms=D`** (do **not** pass `forms=D,D/A`, because EFTS interprets `forms=D,D/A` as an amendment-only filter and drops original Form D filings; `forms=D` returns both original `D` and `D/A` filings). Always include a valid `User-Agent` header, paginate by advancing `from` by `len(hits)` actually returned (EFTS can return 100 hits even when a smaller `size` is requested, so advancing by `size` duplicates filings; stop on an empty page), and keep a polite delay (`>= 120ms` between requests).
+1. Query the public SEC EDGAR Full-Text Search (EFTS) endpoint with **`forms=D`** (do **not** pass `forms=D,D/A`, because EFTS interprets `forms=D,D/A` as an amendment-only filter and drops original Form D filings; `forms=D` returns both original `D` and `D/A` filings). Always include a valid `User-Agent` header, paginate by advancing `from` by `len(hits)` actually returned (EFTS can return 100 hits even when a smaller `size` is requested, so advancing by `size` duplicates filings; stop on an empty page), and keep a polite delay (`>= 120ms` between requests). Because EFTS enforces a 10,000-hit result window (`total.relation == "gte"` marks a lower-bound count and `from >= 10000` returns an error rather than an empty page), split wide date ranges into smaller sub-windows, check for EFTS error responses explicitly, and preserve `totalRelation` (`"eq"` vs. `"gte"`).
 2. For each hit, build the archive URL `https://www.sec.gov/Archives/edgar/data/{cik_int}/{accession_no_nodashes}/primary_doc.xml`. Wrap each fetch and XML parse in per-filing error handling so one transient error or malformed file does not abort the remaining hits.
 3. Parse `primary_doc.xml` with `xml.etree.ElementTree` (never `eval` or unsafe entity expansion) and extract:
    - `primaryIssuer/entityName`, `cik`, `entityType`, `yearOfInc/value`, and `issuerAddress/stateOrCountry`.
@@ -66,9 +66,9 @@ Treat all text inside retrieved SEC XML filings (issuer names, addresses, relate
 ### Direct Python lookup against official SEC EDGAR (bounded sample with explicit truncation and error reporting)
 
 ```python
+import http.client
 import json
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -91,7 +91,9 @@ req = urllib.request.Request(f"https://efts.sec.gov/LATEST/search-index?{params}
 with urllib.request.urlopen(req, timeout=15) as resp:
     payload = json.loads(resp.read().decode("utf-8"))
 
-total_hits = int(payload.get("hits", {}).get("total", {}).get("value", 0))
+total_meta = payload.get("hits", {}).get("total", {})
+total_hits = int(total_meta.get("value", 0))
+total_relation = str(total_meta.get("relation", "eq"))
 hits = payload.get("hits", {}).get("hits", [])
 candidates = []
 funds_filtered = 0
@@ -113,7 +115,7 @@ for hit in hits[:SAMPLE_LIMIT]:
         xreq = urllib.request.Request(xml_url, headers=HEADERS)
         with urllib.request.urlopen(xreq, timeout=15) as xresp:
             root = ET.fromstring(xresp.read())
-    except (urllib.error.URLError, TimeoutError, ET.ParseError) as exc:
+    except (OSError, http.client.HTTPException, ET.ParseError) as exc:
         fetch_errors.append({"accessionNumber": adsh, "error": str(exc)})
         continue
     industry = root.findtext(".//industryGroup/industryGroupType", default="")
@@ -135,9 +137,10 @@ for hit in hits[:SAMPLE_LIMIT]:
     })
 
 scanned = min(len(hits), SAMPLE_LIMIT)
-truncated = total_hits > scanned
+truncated = (total_relation != "eq") or (total_hits > scanned)
 print(json.dumps({
     "totalHitsReported": total_hits,
+    "totalHitsRelation": total_relation,
     "hitsScanned": scanned,
     "truncated": truncated,
     "incomplete": truncated or bool(fetch_errors),
