@@ -152,7 +152,7 @@
     "reason": "The anti-debugging playbook includes bypass and patching guidance beyond safe introductory material."
   },
   "antigravity-maintainer-batch-release": {
-    "fingerprint": "sha256-2916df0d214c6599fe57caa04942d8d65d111895b107b77abe90a8f14d423458",
+    "fingerprint": "sha256-39bb98df32107e309e54a85ba18abddc0f8e175cb5bd63dd599d71f1a3bc24de",
     "reason": "Protected merges, branch removal and public release procedures require repository owner authority."
   },
   "antigravity-transcript-audit": {

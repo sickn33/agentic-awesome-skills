@@ -26,12 +26,17 @@ assert.doesNotThrow(()=>assertSubmissionReady([record],{body:valid}));
 const {describeFailure}=require('../../lib/maintenance-failures');
 for(const [details,code,action] of [
  [{body:''},'SUBMISSION_INCOMPLETE',/attributed replacement PR with your own evidence/],
+ [{body:'',isDraft:true},'DRAFT_PR',/Leave the draft unmerged/],
  [{body:valid,isDraft:true},'DRAFT_PR',/Leave the draft unmerged/],
 ]) {
  assert.throws(()=>assertSubmissionReady([record],details),error=>{
   const result=describeFailure(error);
   assert.equal(result.failureCode,code);
   assert.match(result.nextAction,action);
+  if (code==='SUBMISSION_INCOMPLETE') {
+   assert.match(result.nextAction,/ordinary review, the contributor completes the evidence/);
+   assert.match(result.nextAction,/authorized sweep, verify defects yourself without waiting/);
+  } else assert.doesNotMatch(result.nextAction,/replacement PR/);
   assert.doesNotMatch(error.message+' '+result.nextAction,/ask the author/i);
   return true;
  });

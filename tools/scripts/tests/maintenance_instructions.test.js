@@ -45,6 +45,7 @@ assert.equal(repairSection(intake[1]),repairSection(intake[0]));
 for(const text of intake) {
  assert.match(text,/In ordinary review, contributors correct submission defects/);
  assert.match(repairSection(text),/preserve authorship, coauthors, licenses and notices/);
+ assert.match(repairSection(text),/Do not prepare replacements for drafts/);
  assert.match(repairSection(text),/provide your own evidence/);
  assert.match(repairSection(text),/record the specific blocker and continue independent work/);
  assert.match(text,/Do not manufacture tests, rewrite contributor bodies/);

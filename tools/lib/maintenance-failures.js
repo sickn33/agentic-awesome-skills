@@ -1,7 +1,7 @@
 "use strict";
 // Failure handling is deliberately conservative: retries are only for reads.
 const ACTIONS = {
-  SUBMISSION_INCOMPLETE: "All three evidence sections remain mandatory. During an authorized sweep, verify defects yourself. For eligible work use an attributed replacement PR with your own evidence. Do not edit the contributor body or wait for replies.",
+  SUBMISSION_INCOMPLETE: "All three evidence sections remain mandatory. Never edit the contributor body. In ordinary review, the contributor completes the evidence. During an authorized sweep, verify defects yourself without waiting for replies. For eligible non-draft work use an attributed replacement PR with your own evidence.",
   DRAFT_PR: "Leave the draft unmerged. Continue independent work and recheck admission if it becomes ready.",
   PR_NOT_OPEN: 'Refresh PR state and exclude closed PRs from preparation. For a merged PR, resume merge to verify ancestry without another write; do not repeat its content review.',
   REVIEW_REQUIRED: 'Review this exact full head and complete changed bundle/code, then supply --reviewed-head. This does not waive any required checks or protection.',
