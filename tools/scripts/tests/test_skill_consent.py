@@ -150,6 +150,45 @@ class HelperConsentTests(unittest.TestCase):
         self.assertEqual(existing.read_bytes(), b"keep")
         self.assertFalse((self.root / "new.html").exists())
 
+    @unittest.skipUnless(NODE, "Node is required")
+    def test_hyperframes_rejects_bad_inputs_before_media_or_network_access(self):
+        scripts = SKILLS / "hyperframes/scripts"
+        locator = scripts / "locate.mjs"
+        for name in ("ffprobe", "ffmpeg"):
+            self.stub(name, 'echo "$0" >> "$HOME/unexpected"\nexit 91\n')
+        (self.root / "empty.png").touch()
+        (self.root / "sample.png").write_bytes(b"fixture")
+        for args, reason in [
+            (["auto", "sample.png"], "usage:"),
+            (["overlay", "../sample.png"], "local path"),
+            (["overlay", "empty.png"], "PNG or JPEG"),
+            (["overlay", "sample.png", "--n", "25", "--out", "frames"], "Grid size"),
+            (["overlay", "sample.png", "--n", "4", "--n", "2"], "duplicate"),
+            (["final", "sample.png", "--region", "0,0,,1"], "x0,y0"),
+        ]:
+            with self.subTest(args=args):
+                self.assertIn(reason, self.invoke(NODE, locator, *args, status=1))
+        self.assertFalse((self.root / "frames").exists())
+        self.assertIn("--allow-network", self.invoke(NODE, scripts / "bake-basemap.mjs", status=1))
+
+    def test_hyperframes_caption_presets_and_map_dependencies(self):
+        bundle = SKILLS / "hyperframes"
+        presets = list((bundle / "assets/frame-presets").glob("*/FRAME.md"))
+        self.assertTrue(presets)
+        for preset in presets:
+            with self.subTest(preset=preset.parent.name):
+                guide = preset.read_text(encoding="utf-8")
+                styles = yaml.safe_load(guide.split("---\n", 2)[1])
+                for group, key in re.findall(r"\{(\w+)\.([\w-]+)\}", guide):
+                    self.assertIn(key, styles[group])
+                skin = (preset.parent / "caption-skin.html").read_text(encoding="utf-8")
+                self.assertRegex(skin, r'gsap@[0-9.]+/dist/gsap.min.js" integrity="sha384-[A-Za-z0-9+/]{64}" crossorigin="anonymous"')
+                self.assertIn("Number(group.end)", skin)
+        renderer = (bundle / "scripts/bake-basemap.mjs").read_text(encoding="utf-8")
+        self.assertNotIn("--no-sandbox", renderer)
+        self.assertEqual(renderer.count('integrity="sha384-'), 3)
+        self.assertIn('integrity:"sha384-', renderer)
+
     def test_unslop_inert_preview_and_story_policy(self):
         scripts = SKILLS / "unslop-ui/scripts"
         snapshot = (scripts / "snapshot.mjs").read_text(encoding="utf-8")

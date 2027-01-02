@@ -1,5 +1,7 @@
 # Composition format
 
+> Adapted by AAS from the HyperFrames documentation. See the skill for provenance and permissions.
+
 The detail behind the contract in `SKILL.md`. Full references: `hyperframes docs compositions`, `docs data-attributes`, `docs troubleshooting`.
 
 ## Shape of a project
@@ -11,7 +13,7 @@ The detail behind the contract in `SKILL.md`. Full references: `hyperframes docs
 >
   <body>
     <div
-      id="root"
+      id="film"
       data-composition-id="main"
       data-start="0"
       data-duration="12"
@@ -20,6 +22,7 @@ The detail behind the contract in `SKILL.md`. Full references: `hyperframes docs
     >
       <div
         id="intro"
+        class="clip"
         data-composition-id="intro"
         data-composition-src="compositions/intro.html"
         data-start="0"
@@ -30,6 +33,7 @@ The detail behind the contract in `SKILL.md`. Full references: `hyperframes docs
       ></div>
     </div>
     <script>
+      window.__timelines ??= {};
       window.__timelines["main"] = gsap.timeline({ paused: true });
     </script>
   </body>
@@ -58,12 +62,13 @@ The detail behind the contract in `SKILL.md`. Full references: `hyperframes docs
       { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" },
       0.4,
     );
+    window.__timelines ??= {};
     window.__timelines["intro"] = tl;
   </script>
 </template>
 ```
 
-- Give the host, the scene root and the timeline key the same id. A host id that differs from its scene's makes each render wait 45 s per scene, then show static frames. Styles and scripts outside `<template>` are dropped.
+- Match both `data-composition-id` values and the timeline key. The scene uses a scoped DOM `id="root"`. Load a reviewed local copy of GSAP before the scripts. A host id that differs from its scene's makes each render wait 45 s per scene, then show static frames. Styles and scripts outside `<template>` are dropped.
 - Size the scene root with `inset: 0`, never hard-coded pixels; the canvas is `data-width` × `data-height`.
 - Keep ids unique across the assembled page (prefix them: `#intro-title`). A scene's timeline can't reach elements outside its file.
 - Use `fromTo`, not `from`, inside a scene: the host re-seeks the scene each time it shows, and `from` records its start state once, so it drifts on seek-back.
@@ -95,7 +100,7 @@ The detail behind the contract in `SKILL.md`. Full references: `hyperframes docs
 
 - Bundled, so they resolve by name: Inter, Montserrat, Outfit, Nunito, Oswald, League Gothic, Archivo Black, Space Mono, IBM Plex Mono, JetBrains Mono, EB Garamond, Playfair Display, Source Code Pro, Noto Sans JP, Roboto, Open Sans, Lato, Poppins. Common system fonts (Helvetica, Arial, Times, Menlo and the like) are swapped for the nearest of these.
 - The bundle only has Latin text at a few weights per family (Inter: 400, 700, 900). The compiler still fetches each of these families from Google Fonts for the other weights and scripts, and caches the result in `~/.cache/hyperframes/fonts`.
-- Any other family needs `@font-face` in the file that uses it, or lint fails `font_family_without_font_face`: `src: url('assets/fonts/x.woff2')` for a file in the project (a capture's own fonts, or one you download there), A `local('Exact Name')`-only face draws the font installed on this machine; a cloud render has no copy of it (lint warns `font_face_local_only`), so ship the file instead when the video may render in the cloud.
+- Any other family needs `@font-face` in the file that uses it, or lint fails `font_family_without_font_face`: `src: url('assets/fonts/x.woff2')` for a file in the project (a capture's own fonts whose license permits that use). A `local('Exact Name')`-only face draws the font installed on this machine; a cloud render has no copy of it (lint warns `font_face_local_only`), so ship the file instead when the video may render in the cloud.
 
 ## Timing and the timeline
 

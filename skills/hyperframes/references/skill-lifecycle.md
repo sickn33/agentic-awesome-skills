@@ -32,7 +32,7 @@ The person's install and update commands, to name when you relay a stale result:
 
 ```bash
 hyperframes skills update           # the person runs this
-hyperframes skills update <name>    # the person runs this
+hyperframes skills update "${SKILL_NAME:?choose the skill first}"  # the person runs this
 hyperframes skills                  # the person runs this
 ```
 

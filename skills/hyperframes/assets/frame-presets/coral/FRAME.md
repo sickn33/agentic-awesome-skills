@@ -35,7 +35,7 @@ typography:
   bar-title:     { fontFamily: "Bebas Neue", cqw: 2.3, weight: 400, lineHeight: 1.0, tracking: "2px", upper: true }
   card-stat:     { fontFamily: "Bebas Neue", cqw: 2.5, weight: 400, lineHeight: 1.0, upper: true }
   column-title:  { fontFamily: "Bebas Neue", cqw: 3.7, weight: 400, lineHeight: 1.0, tracking: "2px", upper: true }
-  section-headline:{ fontFamily: "Bebas Neue", cqw: 4.2, weight: 400, lineHeight: 1.0, tracking: "2px", upper: true }
+  section-headline: { fontFamily: "Bebas Neue", cqw: 4.2, weight: 400, lineHeight: 1.0, tracking: "2px", upper: true }
   stat-numeral:  { fontFamily: "Bebas Neue", cqw: 5.0, weight: 400, lineHeight: 1.0, upper: true }
   hero-title:    { fontFamily: "Bebas Neue", cqw: 6.5, weight: 400, lineHeight: 0.9, tracking: "4px", upper: true }
   jumbo-feature: { fontFamily: "Bebas Neue", cqw: 9.0, weight: 400, lineHeight: 1.0, tracking: "12px", upper: true }
@@ -74,10 +74,10 @@ components:
     description: "4px coral LEFT border is the only chrome."
   card-icon:
     backgroundColor: "{colors.coral}"
-    textColor: "{colors.white}"
+    textColor: "{colors.black}"
     size: "2.5cqw square"
     rounded: "0"
-    description: "The card mark — one white Bebas glyph centered."
+    description: "The card mark — one ink Bebas glyph centered."
   accent-line:
     backgroundColor: "{colors.coral}"
     size: "4cqw × 0.25cqw (60×4 closing variant)"
@@ -104,6 +104,8 @@ components:
     shadow: "none"
     description: "Footer band beneath a feature region — Bebas title left, Inter meta right."
 ---
+
+> AAS adaptation. The preset metadata is valid YAML. For essential text, the delivery size and contrast checks in the project take priority over decorative examples.
 
 # Coral — Frame (video / frame layer)
 

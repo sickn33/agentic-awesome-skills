@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// AAS modification: local files only, validated grid sizes and exclusive output. No provider upload.
 /* locate.mjs — find "X" in an image WITHOUT any detector API or key.
  *
  * You (the author model) are weak at regressing pixel coordinates but strong at
@@ -21,7 +22,38 @@
  *        redo step 2/3 with corrected strips. Never skip this.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, copyFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
+
+// Use a private workspace without concurrent writers. Restrict FFmpeg to single local images.
+function local(name, kind) {
+  if (!name || name.split(/[\\/]/).includes("..") || /[%\0-\x1f]/.test(name)) {
+    throw new Error("Missing or invalid local path.");
+  }
+  const path = resolve(name);
+  const rel = relative(process.cwd(), path);
+  if (isAbsolute(rel) || rel.includes(":") || rel.split(sep).includes("..")) {
+    throw new Error("Expected a project-local path.");
+  }
+  let dir = process.cwd();
+  for (const part of rel.split(sep).slice(0, -1)) {
+    dir = join(dir, part);
+    if (!lstatSync(dir).isDirectory()) throw new Error("Invalid parent directory.");
+  }
+  const st = lstatSync(path, { throwIfNoEntry: false });
+  if (kind === "directory") {
+    if (!st) mkdirSync(path, { mode: 0o700 });
+    else if (!st.isDirectory()) throw new Error("Invalid output directory.");
+  } else if (kind === "image") {
+    if (!st?.isFile() || st.nlink !== 1 || !st.size || st.size > 32 * 1024 * 1024 || !/\.(png|jpe?g)$/i.test(path)) {
+      throw new Error("Choose an unlinked local PNG or JPEG up to 32 MiB.");
+    }
+  } else if (st || !/\.png$/i.test(path)) {
+    throw new Error("Choose a fresh PNG output.");
+  }
+  return path;
+}
+const singleImage = ["-protocol_whitelist", "file", "-f", "image2", "-pattern_type", "none"];
 
 const N1 = 9,
   PAD1 = 0.4; // stage 1: strips per axis, padding in STRIP units
@@ -31,10 +63,15 @@ const GREEN = "0x3CDC5A",
   BLUE = "0x3C82FF",
   RED = "0xFF3232";
 
-const ff = (args) =>
-  execFileSync("ffmpeg", ["-v", "error", "-y", ...args], {
-    stdio: ["ignore", "ignore", "inherit"],
+function ff(args) {
+  const dst = local(args.pop(), "output");
+  const png = execFileSync("ffmpeg", ["-v", "error", "-nostdin", ...singleImage, ...args,
+    "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "pipe:1"], {
+    maxBuffer: 96 * 1024 * 1024, timeout: 30000,
   });
+  if (!png.length) throw new Error("No frame decoded.");
+  writeFileSync(dst, png, { mode: 0o600, flag: "wx" });
+}
 function probe(img) {
   const out = execFileSync("ffprobe", [
     "-v",
@@ -45,29 +82,25 @@ function probe(img) {
     "stream=width,height",
     "-of",
     "csv=p=0",
-    "--",
-    img,
-  ])
+    ...singleImage,
+    "-i", img,
+  ], { timeout: 15000 })
     .toString()
     .trim();
   const [w, h] = out.split(",").map(Number);
+  if (![w, h].every((v) => Number.isInteger(v) && v >= 32 && v <= 8192) || w * h > 16777216) {
+    throw new Error("Expected image sides of 32–8192 px and at most 16 megapixels.");
+  }
   return { w, h };
 }
 function font() {
-  const dst = "/tmp/locate-font.ttf";
-  if (!existsSync(dst)) {
-    for (const c of [
-      "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-      "/System/Library/Fonts/Supplemental/Arial.ttf",
-      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    ]) {
-      if (existsSync(c)) {
-        copyFileSync(c, dst);
-        break;
-      }
-    }
-  }
-  return dst;
+  const file = [
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  ].find(existsSync);
+  if (!file) throw new Error("An installed Arial or DejaVu Sans font is required.");
+  return file;
 }
 function gridFilters(w, h, n, axis, fz) {
   const F = font(),
@@ -90,29 +123,54 @@ function gridFilters(w, h, n, axis, fz) {
   }
   return fs;
 }
-const ids = (s) => String(s).split(",").filter(Boolean).map(Number);
+function grid(s) {
+  const n = Number(s);
+  if (!Number.isInteger(n) || n < 2 || n > 24) throw new Error("Grid size must be 2–24.");
+  return n;
+}
+function ids(s, n) {
+  const list = String(s).split(",").map(Number);
+  if (list.length > n || list.some((i) => !Number.isInteger(i) || i < 1 || i > n)) {
+    throw new Error("Use valid strip numbers.");
+  }
+  return list;
+}
+function rectangle(s) {
+  const parts = String(s).split(",");
+  const a = parts.map(Number);
+  if (a.length !== 4 || parts.some((v) => !v.trim()) || !a.every((v) => v >= 0 && v <= 1)
+      || a[0] >= a[2] || a[1] >= a[3]) throw new Error("Expected x0,y0,x1,y1 in [0,1].");
+  return a;
+}
 const regionOf = (v, h, n, pad) => [
   Math.max(Math.min(...v) - 1 - pad, 0) / n,
   Math.max(Math.min(...h) - 1 - pad, 0) / n,
   Math.min(Math.max(...v) + pad, n) / n,
   Math.min(Math.max(...h) + pad, n) / n,
 ];
-const r4 = (x) => Math.round(x * 1e4) / 1e4;
+const roundCoord = (x) => Math.round(x * 1e7) / 1e7;
 const out = (o) => console.log(JSON.stringify(o));
 
-// --- tiny arg parsing: locate.mjs <cmd> <img?> --k v ---
-const [cmd, ...rest] = process.argv.slice(2);
-const pos = rest.filter((a) => !a.startsWith("--"));
-const opt = {};
-for (let i = 0; i < rest.length; i++)
-  if (rest[i].startsWith("--")) opt[rest[i].slice(2)] = rest[i + 1];
-const img = pos[0];
+const [cmd, image, ...rest] = process.argv.slice(2);
+const flags = {
+  overlay: ["out", "n"], region: ["out", "n", "nf", "vids", "hids"],
+  final: ["region", "nf", "vids", "hids"], mark: ["out", "box"],
+};
+if (!Object.hasOwn(flags, cmd)) throw new Error("usage: locate.mjs overlay|region|final|mark <image> …");
+const opt = Object.create(null);
+for (let i = 0; i < rest.length; i += 2) {
+  const [key, value] = [rest[i].slice(2), rest[i + 1]];
+  if (!rest[i].startsWith("--") || !flags[cmd].includes(key) || key in opt || !value || value.startsWith("--")) {
+    throw new Error("Invalid or duplicate option.");
+  }
+  opt[key] = value;
+}
+const img = local(image, "image");
 
 if (cmd === "overlay") {
-  const dir = opt.out || ".";
-  mkdirSync(dir, { recursive: true });
-  const n = Number(opt.n || N1);
+  const n = grid(opt.n || N1);
   const { w, h } = probe(img);
+  const dir = local(opt.out || ".", "directory");
   const fz = Math.max(16, Math.round(Math.min(w, h) / 22));
   ff(["-i", img, "-vf", gridFilters(w, h, n, "v", fz).join(","), `${dir}/gv.png`]);
   ff(["-i", img, "-vf", gridFilters(w, h, n, "h", fz).join(","), `${dir}/gh.png`]);
@@ -122,107 +180,72 @@ if (cmd === "overlay") {
     n,
     vertical: `${dir}/gv.png`,
     horizontal: `${dir}/gh.png`,
-    next: "READ gv.png + gh.png, then: locate.mjs region <img> --vids .. --hids .. --out " + dir,
+    next: `Read both grids, then use region with --n ${n}, --vids and --hids in the same directory.`,
   });
 } else if (cmd === "region") {
-  const dir = opt.out || ".";
-  mkdirSync(dir, { recursive: true });
-  const n = Number(opt.n || N1),
-    nf = Number(opt.nf || N2);
-  const reg = regionOf(ids(opt.vids), ids(opt.hids), n, PAD1);
+  const n = grid(opt.n || N1),
+    nf = grid(opt.nf || N2);
+  const reg = regionOf(ids(opt.vids, n), ids(opt.hids, n), n, PAD1);
   const { w, h } = probe(img);
-  const cx = Math.floor(reg[0] * w),
-    cy = Math.floor(reg[1] * h);
-  const cw = Math.max(2, Math.floor((reg[2] - reg[0]) * w)),
-    ch = Math.max(2, Math.floor((reg[3] - reg[1]) * h));
+  const cx = Math.min(w - 2, Math.floor(reg[0] * w)),
+    cy = Math.min(h - 2, Math.floor(reg[1] * h));
+  const cw = Math.max(2, Math.ceil(reg[2] * w) - cx),
+    ch = Math.max(2, Math.ceil(reg[3] * h) - cy);
+  // Return the pixels actually cropped, including rounding at the edges.
+  const cropped = [cx / w, cy / h, (cx + cw) / w, (cy + ch) / h].map(roundCoord);
   const uw = Math.max(cw, 640),
     uh = Math.round((ch * uw) / cw);
+  if (uh < 2 || uh > 8192 || uw * uh > 16777216) throw new Error("Crop exceeds limits.");
+  const dir = local(opt.out || ".", "directory");
   const fz = Math.max(15, Math.round(Math.min(uw, uh) / 16));
   ff([
     "-i",
     img,
     "-vf",
     [
-      `crop=${cw}:${ch}:${cx}:${cy}`,
+      `crop=${cw}:${ch}:${cx}:${cy}:exact=1`,
       `scale=${uw}:${uh}`,
       ...gridFilters(uw, uh, nf, "both", fz),
     ].join(","),
     `${dir}/gc.png`,
   ]);
   out({
-    region: reg.map(r4),
+    region: cropped,
     crop_grid: `${dir}/gc.png`,
     nf,
-    next: `READ gc.png, then: locate.mjs final <img> --region ${reg.map(r4).join(",")} --vids .. --hids ..`,
+    next: `READ gc.png, then: locate.mjs final <img> --region ${cropped.join(",")} --nf ${nf} --vids .. --hids ..`,
   });
 } else if (cmd === "final") {
-  const nf = Number(opt.nf || N2);
-  const reg = opt.region.split(",").map(Number);
-  const rl = regionOf(ids(opt.vids), ids(opt.hids), nf, PAD2);
+  const nf = grid(opt.nf || N2);
+  const reg = rectangle(opt.region);
+  const rl = regionOf(ids(opt.vids, nf), ids(opt.hids, nf), nf, PAD2);
   const [x0, y0, x1, y1] = reg;
   const box = [
     x0 + rl[0] * (x1 - x0),
     y0 + rl[1] * (y1 - y0),
     x0 + rl[2] * (x1 - x0),
     y0 + rl[3] * (y1 - y0),
-  ].map(r4);
+  ].map(roundCoord);
+  rectangle(box.join(","));
   out({
     box,
-    center: [r4((box[0] + box[2]) / 2), r4((box[1] + box[3]) / 2)],
+    center: [roundCoord((box[0] + box[2]) / 2), roundCoord((box[1] + box[3]) / 2)],
     next:
       "VERIFY: locate.mjs mark <img> --box " +
       box.join(",") +
       " --out <dir>/check.png — then READ it",
   });
 } else if (cmd === "mark") {
-  const box = opt.box.split(",").map(Number);
+  const box = rectangle(opt.box);
   const { w, h } = probe(img);
-  const bx = Math.round(box[0] * w),
-    by = Math.round(box[1] * h);
-  const bw = Math.max(2, Math.round((box[2] - box[0]) * w)),
-    bh = Math.max(2, Math.round((box[3] - box[1]) * h));
+  const bx = Math.min(w - 2, Math.floor(box[0] * w)),
+    by = Math.min(h - 2, Math.floor(box[1] * h));
+  const bw = Math.max(2, Math.ceil(box[2] * w) - bx),
+    bh = Math.max(2, Math.ceil(box[3] * h) - by);
   const dst = opt.out || "./check.png";
   ff(["-i", img, "-vf", `drawbox=x=${bx}:y=${by}:w=${bw}:h=${bh}:color=${RED}@1:t=6`, dst]);
   out({
     marked: dst,
     next: "READ it — red box on the target? If off, redo region/final with corrected strips.",
   });
-} else if (cmd === "auto") {
-  // OPTIONAL fast path — only if a strong detector key happens to exist. Never assume it.
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) {
-    console.error(
-      "auto needs GEMINI_API_KEY; use the grid loop instead (overlay→region→final→mark)",
-    );
-    process.exit(1);
-  }
-  const target = pos[1];
-  const b64 = execFileSync("base64", ["-i", img]).toString().replace(/\n/g, "");
-  const mime = img.match(/\.png$/i) ? "image/png" : "image/jpeg";
-  const body = {
-    contents: [
-      {
-        parts: [
-          { inline_data: { mime_type: mime, data: b64 } },
-          {
-            text: `Detect "${target}". Return ONLY {"box_2d":[ymin,xmin,ymax,xmax]} integers 0-1000.`,
-          },
-        ],
-      },
-    ],
-    generationConfig: { temperature: 0, response_mime_type: "application/json" },
-  };
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
-  );
-  const t = (await res.json()).candidates[0].content.parts[0].text;
-  let bb = JSON.parse(t.match(/\{[\s\S]*\}/)[0]).box_2d;
-  if (Array.isArray(bb[0])) bb = bb[0];
-  const s = Math.max(...bb) > 1.5 ? 1000 : 1;
-  const box = [bb[1] / s, bb[0] / s, bb[3] / s, bb[2] / s].map(r4);
-  out({ box, center: [r4((box[0] + box[2]) / 2), r4((box[1] + box[3]) / 2)] });
-} else {
-  console.error("usage: locate.mjs overlay|region|final|mark|auto … (see header comment)");
-  process.exit(1);
 }

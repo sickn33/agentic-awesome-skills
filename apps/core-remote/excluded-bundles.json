@@ -1196,8 +1196,8 @@
     "reason": "The /hunt workflow discovers and validates vulnerabilities in the xxe category."
   },
   "hyperframes": {
-    "fingerprint": "sha256-39c8ceb86faf8c46ea9063bd896497b09308cd3e825c6eebcd57b6188dec653d",
-    "reason": "The map renderer still loads remote assets in a browser with its sandbox disabled. The six local fonts match their OFL notices, but the networked renderer requires a trusted environment."
+    "fingerprint": "sha256-97ba3acf25730ebdd3c0c2ae2a4863abc29b52cbf1c85aa5ed5f3d1d5709df18",
+    "reason": "Rendering can execute project JavaScript, disclose an area to external map services and involve paid voice or avatar generation. It needs a trusted workspace, provider authorization and rights to the media."
   },
   "ida-reverse": {
     "fingerprint": "sha256-1806e33db5462d9406933937734d7527aeb370d33970840ff84314f0e887ebc4",
