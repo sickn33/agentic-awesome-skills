@@ -161,6 +161,8 @@ class HelperConsentTests(unittest.TestCase):
         self.assertIn("script-src 'none'", story)
         self.assertIn("textContent = el.dataset.slop", story)
         self.assertIn("COPYFILE_EXCL", story)
+        self.assertNotIn(".addStyleTag(", story)
+        self.assertIn('style.setProperty("padding"', story)
 
     @unittest.skipUnless(NODE, "Node is required")
     def test_taste_rejects_bad_inputs_before_browser_or_overwrite(self):

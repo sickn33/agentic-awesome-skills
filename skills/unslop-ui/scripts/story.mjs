@@ -378,7 +378,10 @@ try {
     await Promise.all([...families].flatMap((family) => [400, 500, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 16px "${family}"`).catch(() => null))));
     await document.fonts.ready;
   });
-  await frame.addStyleTag({ content: `html { padding: ${padTop}px ${padRight}px 0 ${padLeft}px !important; }` });
+  // A sandboxed frame without script permission may never dispatch the style tag load event.
+  await frame.evaluate((padding) => {
+    document.documentElement.style.setProperty("padding", padding, "important");
+  }, `${padTop}px ${padRight}px 0 ${padLeft}px`);
   await frame.evaluate(runtime);
   await frame.evaluate(() => window.__story.install());
   await page.waitForTimeout(300);
