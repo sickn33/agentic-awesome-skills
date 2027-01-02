@@ -19,7 +19,7 @@ longbridge <subcommand> TSLA.US --format json   # run --help for available flags
 
 ## Workflow
 
-1. **Resolve symbol** to `<CODE>.<MARKET>` (rules in `longbridge-quote`). Multiple symbols → route to `longbridge-peer-comparison`.
+1. **Resolve symbol** to `<CODE>.<MARKET>` (check the security listing). Multiple symbols → see [compare.md](compare.md).
 2. **Concurrently call** CLI commands above. If `longbridge` is not installed, fall back to MCP (see MCP fallback section).
 3. Optional intraday correction (only when needed): run `longbridge --help` to find the subcommand for live intraday valuation — note that the standard valuation subcommand is often EOD only.
 
@@ -32,7 +32,7 @@ longbridge <subcommand> TSLA.US --format json   # run --help for available flags
    | Industry premium         | `(current PE − industry median PE) / industry median PE`                                                       |
    | Industry rank            | bucket from industry valuation distribution data                                                               |
 
-   If history is sparse (< 1y) or the industry has fewer than 5 peers, **degrade gracefully** — show snapshot + relative-to-industry only, drop the percentile claim.
+   If history is sparse (< 1y) or the industry has fewer than 5 peers, **degrade gracefully** — show snapshot + relative-to-industry only, omit unsupported percentiles. Use positive, comparable PE and PB inputs and a positive industry median for premiums.
 
 5. **Output the three sections** (template below). Cite **Longbridge Securities**.
 
@@ -83,4 +83,4 @@ Energy / chemicals / steel / shipping / banks / property are cyclical: PE invert
 | stderr `not logged in`          | Tell user to run `longbridge auth login`.                                            |
 | Valuation data returns empty    | "{symbol} has no valuation data (likely an obscure or newly listed name)."           |
 | history < 1 year                | Degrade to snapshot + industry-only                                                  |
-| Industry < 5 peers              | Caveat: "industry sample sparse; industry percentile is indicative only"             |
+| Industry < 5 peers              | Caveat: "industry sample sparse; omit industry percentile"             |

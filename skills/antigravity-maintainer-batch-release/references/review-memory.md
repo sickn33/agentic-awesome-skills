@@ -10,7 +10,7 @@ Keep all previous review and merge requirements.
 
 ## Optional private storage
 
-Use the [dedicated free monitor project](exa-intelligence-radar.md#optional-private-maintenance-archive)
+Use the [dedicated free monitor project](https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/maintainers/exa-intelligence-radar.md#optional-private-maintenance-archive)
 on a trusted maintainer machine. From the reviewed official main checkout,
 install `tools/scripts/review_memory.py` and `tools/scripts/maintenance_evidence.py`
 together into the configured private directory `~/.local/share/aas-maintenance`

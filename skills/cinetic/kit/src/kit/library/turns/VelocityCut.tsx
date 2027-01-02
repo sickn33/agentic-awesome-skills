@@ -51,13 +51,13 @@ export const VelocityCut: React.FC<
   else if (frame < cut) {
     // after k frames of build: (r^k - 1) / (r^D - 1) of the travel, the last step the largest
     const k = frame - start + 1;
-    off = (sign * travel * span * (Math.pow(r, k) - 1)) / (Math.pow(r, D) - 1);
+    off = r === 1 ? sign * travel * span * k / D : (sign * travel * span * (Math.pow(r, k) - 1)) / (Math.pow(r, D) - 1);
     sm = smear * Math.pow(r, k - D);
     node = from;
   } else if (frame < cut + L) {
     const k = frame - cut;
     const tail = Math.pow(q, L);
-    off = (-sign * enter * span * (Math.pow(q, k) - tail)) / (1 - tail);
+    off = q === 1 ? -sign * enter * span * (1 - k / L) : (-sign * enter * span * (Math.pow(q, k) - tail)) / (1 - tail);
     sm = smear * Math.pow(q, k);
     node = to;
   } else node = to;

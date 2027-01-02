@@ -48,6 +48,7 @@ export const DotRing: React.FC<{
   const cx = x ?? W / 2;
   const cy = y ?? H / 2;
   const R = radius * Math.min(W, H);
+  if (!Number.isInteger(count) || count < 2 || count > 512 || !(R > 0)) throw new RangeError('Invalid DotRing count or radius');
   const rot = (t * 2 * Math.PI) / 180 - Math.PI / 2;
   const slot = (i: number) => rot + (i / count) * Math.PI * 2;
   const close = ease.inOut(clamp((t - 23) / 7));
@@ -94,7 +95,7 @@ export const DotRing: React.FC<{
       els.push(<path key={`l${k}`} d={arcPath(cx, cy, R, a1 - 0.034, a1)} stroke={light} strokeOpacity={(1 - k / 30) * 0.9} strokeWidth={stroke} fill="none" />);
     }
   }
-  const typed = label && t >= 26 ? label.slice(0, Math.min(label.length, t - 25)) : '';
+  const typed = label && t >= 26 ? Array.from(label).slice(0, t - 25).join('') : '';
   return (
     <AbsoluteFill>
       <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>

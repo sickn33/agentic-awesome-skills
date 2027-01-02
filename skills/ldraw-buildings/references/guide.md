@@ -1,5 +1,7 @@
 # ldraw-buildings
 
+AAS updated the output paths on 2027-01-01. Use a reviewed upstream checkout and new output directories for each run. The generator writes three plan files and can replace existing plans.
+
 ## Architecture brief
 
 Record massing, storey heights, entrance hierarchy, roof shapes, recessed glazing, supported projections and the street/landscape relationship. Keep quieter walls beside focal details. Choose one focal feature and its detail vocabulary for your own model; Copper Lane is one worked example, not a universal design.
@@ -9,8 +11,8 @@ Record massing, storey heights, entrance hierarchy, roof shapes, recessed glazin
 `examples/copper-lane/`: the Leaf and Letter botanical bookshop (three storeys, tan/green) beside the quieter sand-green Rose House (two storeys), with green-and-white awnings, a gold BOOKS sign, arched flower windows, embossed masonry, a dormer, a stepped clock pediment, layered leaf trees and fluted lamps. 1,655 physical placements across nineteen FILE blocks; five furnished storeys lift off for access.
 
 ```sh
-.venv/bin/python examples/copper-lane/generate.py
-./ldraw-agent build examples/copper-lane/scene.plan.json --output output/copper-lane.mpd --detail summary
+.venv/bin/python examples/copper-lane/generate.py --outdir output/copper-lane-plans
+./ldraw-agent build output/copper-lane-plans/scene.plan.json --output output/copper-lane.mpd --detail summary
 ./ldraw-agent render output/copper-lane.mpd --outdir output/copper-lane-review
 ./ldraw-agent compare-bom output/copper-lane.mpd --csv output/copper-lane-review/leocad-bom.csv
 .venv/bin/python examples/copper-lane/generate.py --floors 4 --outdir output/four-storeys

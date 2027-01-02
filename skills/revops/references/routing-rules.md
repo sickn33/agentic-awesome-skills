@@ -96,7 +96,7 @@ Customize this tree for your business. The key principle: **route to the most sp
 |---------|-------------|------|
 | SMB | 1-50 employees | Inside sales |
 | Mid-market | 51-500 employees | Mid-market AEs |
-| Enterprise | 501-5000 employees | Enterprise AEs |
+| Enterprise | 501-4999 employees | Enterprise AEs |
 | Strategic | 5000+ employees | Strategic account team |
 
 ### By Industry
@@ -133,11 +133,11 @@ Lead arrives
 
 1. **Define target account list** (typically 50-500 accounts)
 2. **Assign account owners** in CRM (1 rep per account)
-3. **Match logic:** Any lead from a target account domain routes to account owner
+3. **Match logic:** Route confirmed matches to the account owner. Queue ambiguous domains for review.
 4. **Matching rules:**
    - Email domain match (primary)
    - Company name fuzzy match (secondary, requires manual review)
-   - IP-to-company resolution (tertiary, for anonymous visitors)
+   - Leave anonymous visits unassigned. Avoid inferring a person from shared network addresses.
 
 ### ABM Routing Rules
 
@@ -165,6 +165,8 @@ Measure qualification and conversion by response-time cohort, channel and busine
 
 ### Implementing Speed-to-Lead
 
+The five-minute example assumes staffed direct requests. Apply the agreed clock per intent tier and retain the original start time on reassignment.
+
 1. **Instant notification** — Push notification + email to rep on MQL creation
 2. **Auto-task with timer** — Create task with 5-minute SLA countdown
 3. **Escalation chain:**
@@ -176,7 +178,7 @@ Measure qualification and conversion by response-time cohort, channel and busine
 
 ### Speed-to-Lead Automation
 
-**Trigger:** New MQL created
+**Trigger:** Eligible direct request received
 **Actions:**
 1. Assign to rep via routing rules (instant)
 2. Send push notification + email to rep
@@ -189,8 +191,8 @@ Measure qualification and conversion by response-time cohort, channel and busine
 ### Measuring Speed-to-Lead
 
 Track these metrics weekly:
-- **Average time to first contact** (from MQL creation to first call/email)
+- **Time to first human attempt** from the agreed clock start, including queue time. Report untouched overdue leads as misses.
 - **Median time to first contact** (less skewed by outliers)
 - **% of leads contacted within SLA** (target: 90%+)
 - **Contact rate by time of day** (identify coverage gaps)
-- **Conversion rate by response time** (prove the ROI of speed)
+- **Conversion rate by response time** (compare like intent and coverage without claiming causation)

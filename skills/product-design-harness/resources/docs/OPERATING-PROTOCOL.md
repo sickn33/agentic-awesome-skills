@@ -29,7 +29,7 @@ It is a human decision about coherence, restraint, trust, dignity, timing, and
 meaning.
 
 Product organization, issuer, stakeholder effects, and accountable owner are
-required before a handoff can authorize execution.
+required for handoff. Execution requires independent user authorization.
 
 ## Stage-Specific Logic
 

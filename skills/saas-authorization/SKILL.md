@@ -42,7 +42,7 @@ For each capability and actor, record the expected outcome and which layer must 
 Read `references/model.md` for each full rule, reason and receipt.
 
 1. **Everything belongs to a workspace, and the product keys on its own row.** Every domain table hangs off a workspace or off something that does. Only the `workspaces` table holds the identity provider's org or user id, with one exception, authorship (who wrote a note, who labelled a row), which gets one table of its own: a member row holding only the workspace, the provider's user id and the product's own member id, made on the member's first write, never read for authorization and never a copy of a name, an email or a role; author columns reference that row, so a change of provider is two tables.
-2. **Two credentials, never mixed.** A member session, verified server-side on every request and never decoded and trusted. An anonymous token (a cookie: random, one row per token, hash stored), only when the product has an anonymous public. Member routes never trust the token; public routes never read session claims; no route carries both.
+2. **Two credentials, never mixed.** A member session, verified server-side on every request and never decoded and trusted. An anonymous token (a cookie: random, one row per token, hash stored), only when the product has an anonymous public. Member routes never trust the token; public routes never read session claims; each route selects one authentication mechanism even if the browser sends both.
 3. **Deterministic code decides whatever crosses a trust boundary or can't be taken back.** This includes authorization, money, sending, deleting, changing someone's records. A screen, a client, a prompt or a model may *propose* the action; a tool, a constraint, a hook or the orchestration code decides it. A two-way door can rest on judgement. A one-way door cannot.
 4. **Three functions carry the model; no route reads raw claims.** `resolve<Thing>(publicId)` → the thing and its workspace. `requireVisitor(thingId, cookie)` → the anonymous visitor row. `requireWorkspaceAccess(workspaceId, auth, permission)` → throws unless the caller holds that permission in *that* workspace.
 5. **Check permissions, not roles.** Permissions are strings; roles map to them. A screen gates a control on the *same* permission its action checks, not on a neighbouring one the same roles hold today.
@@ -57,9 +57,9 @@ Read `references/model.md` for each full rule, reason and receipt.
 
 | Class | The rule | Depth |
 |---|---|---|
-| Untrusted text | Plain text unless rich text is needed, and then a server-side allowlist sanitizer. Validate shape on client and server, and escape on render. A CSP header. An origin check on every mutation, reading `Sec-Fetch-Site` first. Every route handler reads its body through one helper that has its own byte ceiling, counted while the body streams | `references/threat-model.md § Untrusted text` |
+| Untrusted text | Plain text unless rich text is needed, and then a server-side allowlist sanitizer. Validate shape on client and server, and escape on render. A CSP header. An origin check on cookie-authenticated browser mutations, reading `Sec-Fetch-Site` first. Bound bodies while streaming and retain raw bytes for signed webhooks | `references/threat-model.md § Untrusted text` |
 | Abuse and floods | Per-IP flood limits at the host's edge (one rule per surface: member, public). Per-actor budgets in the app, answered by `429` + `Retry-After` or a structured delay. One client wrapper for refused calls. Turnstile only where abuse shows | `§ Abuse and floods` |
-| Cross-tenant access | Every query scoped by workspace through the three functions, and a cross-tenant test on every route that touches data | `§ Cross-tenant access` |
+| Cross-tenant access | Every protected query scoped by workspace through the three functions, and a synthetic cross-tenant test on every private data route | `§ Cross-tenant access` |
 | Origin bypass | A secret header from the proxy, checked by the app. It needs a host that accepts a proxy. Until then, trust no forwarded header | `§ Origin bypass` |
 | Leaked tokens | `prefix_<kid>.<secret>`, stored as `kid` + `HMAC(pepper, owner ‖ secret)`. Shown once, compared in constant time, revoked by tombstone. Scoped and workspace-owned | `§ Leaked tokens and credentials` |
 | Leaked database | Ids and hashes, not identities: no emails, no profile copies, no IPs. Logs hold ids, never bodies | `§ Leaked database` |
@@ -81,7 +81,7 @@ Read `references/model.md` for each full rule, reason and receipt.
 
 ## Authorization tests for data routes
 
-- **Prove cross-tenant access is refused on every data route.** A member of workspace A, holding B's ids, is refused with the same 404 as a missing id.
+- **Prove cross-tenant access is refused on every private data route.** A member of workspace A, holding B's ids, is refused with the same 404 as a missing id.
 - **Run mechanism-specific tests where the feature uses or changes that mechanism.** Prove once-only and quota invariants, including a race, where they apply. Prove script tags render as text where untrusted text is rendered, repeated runs act once where requests or jobs can replay, and tokens are confined to their scope and workspace where accepted. Use `references/documents-and-tests.md § Authorization test matrix`.
 
 **A denial test must prove it reached the check it claims to test.** A `404` from a function that does not exist passes for an ownership check that works (`references/documents-and-tests.md § Rules that came from bugs`). Which harness runs each test is `test-harness`.

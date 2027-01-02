@@ -8,7 +8,7 @@ Run the walkthrough, the rendered-screen pass against `screens.md` § What to ve
 
 ### The newcomer walkthrough
 
-**Give a fresh session only the ordered screenshots and the user's job.** Never give the brief or code; alternatively, ask a person new to the domain. Ask the same questions for every screen: what is it for, what would you press next, and what is unclear? Fix any screen it cannot explain or next step it cannot find. Capture every route and dialog with a Playwright crawl at 1280 and 390. Crop pages taller than about 3,000px into ordered parts for reading without downscaling. For Clerk's test-user sign-in recipe, apply the `clerk-production` skill (`references/authenticated-mile.md`); other providers use their development test sessions.
+Review the ordered synthetic screenshots against the job. Share only redacted material with an explicitly authorized reviewer. Ask the same questions for every screen: what is it for, what would you press next, and what is unclear? Fix any screen it cannot explain or next step it cannot find. Capture approved local fixture routes and dialogs with Playwright at 1280 and 390. Crop pages taller than about 3,000px into ordered parts for reading without downscaling. For Clerk's test-user sign-in recipe, apply the `clerk-production` skill (`references/authenticated-mile.md`); other providers use their development test sessions.
 (`2026-11-04`, an evals product: a fresh `claude -p` session using this recipe found in about 20 minutes that no screen said how often each failure happened, a gap three review rounds missed.)
 
 ## The owner's look review
@@ -24,7 +24,7 @@ That split is what let an owner answer seven questions in one message rather tha
 
 ## First: does every builder load the method?
 
-Check that **every agent that builds the product's screens loads the method from `app-stack` installed in it** (`SKILL.md § Where the method lives`), never from a link. An older copy inside the product (`.claude/skills/design/` or `ui-design/`, or the method pasted into its design README) is stale: what it says that the pack doesn't is sorted as `SKILL.md § Where the method lives` says, and the copy is deleted.
+Check which version of the method each builder can read. Report conflicts. Preserve local copies and overrides.
 
 A monitoring product's design README said the method "applies unchanged" and pointed at it in another repository, which no agent working in the product ever opened. The method already said "Cancel is always the secondary", and the product still shipped borderless Cancels in five places (`2026-10-22`). A rule another product already paid for costs the full price again when this one only points at it.
 
@@ -53,7 +53,7 @@ A monitoring product's design README said the method "applies unchanged" and poi
 6. **Build a specimen for every recommendation.**
    - Before and after, side by side, in the product's real token values.
    - Each specimen is scoped (one class prefix, its own variables), so a set of them assembles into one page.
-   - Publish that page where the owner can open it on a phone, as an artifact. Specimens decide faster than prose.
+   - Provide a private local preview. Publishing requires explicit approval of the destination and contents.
 7. **Sort fixes from owner's calls.** The test: does the change contradict something written, or is it taste? If either, it's the owner's call. Give each one a recommendation (do it / try it / don't) and what it goes against, and ask for the answers in one message, by number.
 8. **Build the fixes, and hold each rule with a test** where one can be written: a source scan, as the colour-literal guard is, or a pinned pair in the token test. Write a rule for this product only into its kit README, and a general one as a change for this collection that names the file `SKILL.md § When something is learned` gives it (`method.md`, `screens.md` or `review.md`), each with its receipt; an edit to the installed pack is lost at its next update. A rule that only exists in a review report is gone by the next product.
 9. **Review the change independently**, like any other code. Presentation changes misstate state.
@@ -74,12 +74,6 @@ Write `report.md` in this order:
 
 Put the specimens in `mockups.md`, rendered together in one HTML page. Put the screenshots in `shots/`, named `<screen>-<light|dark>-<desktop|phone>.png`.
 
-## Delegating it
+## Optional independent review
 
-- The reviewer is the strongest model available. This is judgement work.
-- Give the reviewer the owner's screenshots, the repository, the product's design README, the questions in the owner's words, the location of a running dev server (read-only), and the no-writes rule for shared data.
-- The session agent:
-  - verifies the key numbers with `scripts/color.py`;
-  - builds the owner-facing page from the specimens;
-  - delegates the fixes as a separate build;
-  - runs the independent review on that build.
+Delegate only with explicit authorization for the reviewer, cost and data. Share the minimum redacted fixtures and questions through the approved channel. Keep the review read-only, verify the measurements locally and separate any authorized implementation from the report.

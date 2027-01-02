@@ -29,8 +29,8 @@ export const lookLight = (accent = '#2B5BFF', ground = '#EEF0F3'): Look => ({
   ground,
   surface: '#FFFFFF',
   ink: '#111318',
-  muted: '#6A7079',
-  faint: '#A3A8B0',
+  muted: '#5D636C',
+  faint: '#636872',
   line: 'rgba(17,19,24,0.07)',
   fill: '#F2F3F5',
   accent,
@@ -44,7 +44,7 @@ export const lookDark = (accent = '#4F7BFF', ground = '#0C0D10'): Look => ({
   surface: '#1B1C21',
   ink: '#F3F4F6',
   muted: '#9EA3AD',
-  faint: '#6B707A',
+  faint: '#999FA9',
   line: 'rgba(255,255,255,0.08)',
   fill: '#26282E',
   accent,
@@ -341,7 +341,7 @@ export const InkTyped: React.FC<{ text: string; times: number[]; color: string; 
   const frame = useUiFrame();
   return (
     <>
-      {text.split('').map((c, i) =>
+      {Array.from(text).map((c, i) =>
         frame >= times[i] ? (
           <span key={i} style={{ color: mixColor(born, color, at(frame, times[i], cool, ease.linear)) }}>
             {c}

@@ -9,8 +9,7 @@ Copy, fill, delete what doesn't apply. Order matters: the goal comes first becau
 
 ## Where things stand
 <What is known, with the evidence compressed: three lines of log, the failing
- test's name, the file and line you suspect. Paste the artifact, not a
- description of it. Name what you already ruled out and why. For a feature that
+ test's name, the file and line you suspect. Include only a permitted, redacted excerpt. Name what you already ruled out and why. For a feature that
  guesses from real-world input, the numbers from running today's code on a
  real corpus. Prior art from another product that solved the same surface:
  what it learned, the files to read (read-only), and what doesn't apply here.>
@@ -45,9 +44,7 @@ development data at a time; coordinate the window with the session agent.
 Hand new migrations to the session agent to apply to development before
 running the tests that need them. Run tests on development with dedicated
 test accounts, fixing failures before handoff.
-<For a Codex build running tests: --sandbox danger-full-access runs without
- a sandbox; these instructions are its boundary. The owner may choose
- another boundary; record any checks handed back and their concrete blocker.>
+<Keep the configured sandbox and approval policy. Use only approved test fixtures and accounts. Report blocked checks and their concrete cause.>
 
 ## What stays with me
 <Deploys, promotions, pushes, applied migrations, persistent servers, workers,
@@ -71,7 +68,7 @@ test accounts, fixing failures before handoff.
 
 ## Scope
 <The files or area it may change. The range under review, named as a git
- range (`<last-reviewed>..HEAD`), never a pinned commit in a reusable brief.>
+ range (`<last-reviewed>..HEAD`), with resolved full SHAs recorded separately for each run.>
 
 ## Added while you build
 <Dated, appended when a fact changes mid-build; never a side message.>

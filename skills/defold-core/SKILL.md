@@ -19,7 +19,7 @@ Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/a
 Structure, wire and verify a Defold game: editor resource files, the Lua script lifecycle,
 addressing and messages, runtime spawning and world loading, and a Bob build-and-run check.
 Examples target **Defold 1.14.1**; they were built with Bob 1.14.1 and run on the 1.14.1
-headless engine. An existing project keeps its Defold version (see [Version](#version)).
+headless engine. An existing project keeps its Defold version (see [Version](references/guide.md#version)).
 
 ## When to use
 
@@ -33,7 +33,7 @@ handled by the related skills below.
 
 ## Workflow
 
-The Python tools below live in the pinned upstream repository. Review them before use. If they are unavailable, report the checks left open.
+Use a trusted project copy and a verified local toolchain. Isolate engine services from external networks. Review library URLs before resolving dependencies and get approval before downloading or sending native extensions to a build service.
 
 1. **Inspect first.** Read `game.project` (`[bootstrap] main_collection`, `[input]
    game_binding`, `[project] dependencies`), the main collection, and the scripts near the
@@ -44,11 +44,12 @@ The Python tools below live in the pinned upstream repository. Review them befor
    (game objects), `.gui_script` (GUI) or shared `.lua` modules. Editor files are
    protobuf text: keep their structure, and copy shapes from
    [`references/file-formats.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/defold-core/references/file-formats.md) instead of guessing fields.
-3. **Check references.** Run `python scripts/check_defold_project.py <project-dir>` (path
-   relative to the upstream skill folder; Python 3.10+, no Defold install needed). Fix every `ERROR`
-   (missing or wrong-case `/paths`, a `game.project` path without the compiled `c` suffix,
-   a `require` whose file does not exist). Warnings cover files nothing uses yet, unfetched
-   library dependencies and runtime-loaded files. Re-run until it exits 0.
+3. **Check references.** Trace the bootstrap collection and input binding from
+   `game.project` to the corresponding source files. Strip the compiled `c` suffix
+   only for that lookup. Match the exact case of each referenced prototype,
+   component and script. Resolve dotted Lua imports such as `modules.util` to
+   `/modules/util.lua`. Record missing library dependencies separately from
+   project errors. Check dynamic paths during the smoke test.
 4. **Build with Bob.** `java -jar bob.jar --root . --variant headless --archive resolve
    build` needs JDK 25 and a `bob.jar` matching the project's Defold version. Exit 1 plus
    an `ERROR:` line means a broken reference or a Lua syntax error (with file and line);

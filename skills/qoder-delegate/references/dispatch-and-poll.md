@@ -11,7 +11,7 @@ qodercli --version
 qodercli --list-models
 ```
 
-Install and authenticate using Qoder's
+For separately authorized setup of a compatible qodercli version, consult Qoder's
 [official Quick Start](https://docs.qoder.com/en/cli/quick-start). Use `qodercli login` interactively or
 `QODER_PERSONAL_ACCESS_TOKEN` for automation.
 
@@ -31,18 +31,18 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 | `--resume <id>` | Resume one Qoder session with a delta brief. |
 | `--resume-last` | Continue the most recent Qoder session with a delta brief. |
 | `--add-dir <dir>` | Add a workspace directory; repeatable. |
-| `--permission-mode <mode>` | `default`, `accept_edits`, `auto`, `bypass_permissions`, `dont_ask`, or `plan`; defaults to `auto`. |
+| `--permission-mode <mode>` | `plan` by default. Explicit options include `default`, `accept_edits`, `auto` and `dont_ask`. |
 | `--timeout <dur>` | Relay watchdog; also bounds version preflight to at most 10s. Defaults to `30m`, using h/m/s syntax. |
 | `--out-dir <dir>` | New artifact directory (must not exist); defaults to a private fresh system-temp directory. |
 | `-h`, `--help` | Print relay help. |
 
 `--resume` and `--resume-last` are mutually exclusive. Relative `--add-dir` values resolve against
-`--cd`.
+`--cd`. Review each extra root explicitly. The installed AAS delegate-setup package lacks a lane resolver. For non-Plan lanes the caller must explicitly supply the authorized permission mode. Begin briefs with a task description, never an option.
 
 ## Model and context behavior
 
 Qoder's catalog is account- and time-dependent. The relay deliberately accepts a model string rather
-than maintaining a stale allowlist. It validates only that the value is non-empty; Qoder remains the
+than maintaining a stale allowlist. It requires a nonempty value without a leading dash or control characters; Qoder remains the
 authority on availability.
 
 The relay validates context windows as positive integers and forwards the value unchanged. Qoder
@@ -51,10 +51,10 @@ model behavior.
 
 ## Permission behavior
 
-Print mode cannot ask for approval. `auto` is the implementation default: Qoder makes
+Print mode cannot ask for approval. With explicitly authorized `auto` mode, Qoder makes
 non-interactive allow/deny decisions. `accept_edits` allows workspace edits but may deny shell actions;
 `dont_ask` fails closed; `plan` maps to `default` plus Qoder's Plan work state; and
-`bypass_permissions` is only for an explicitly trusted broad run.
+the relay rejects permission bypass. Plan is the default and is required for a read-only lane. Keep host restrictions active.
 
 Outside a trusted directory, Qoder falls back from any non-default request to `default`. Compare
 `permissionMode` with `actualPermissionMode` in `result.json`. No mode replaces diff review.
@@ -91,12 +91,12 @@ creating artifacts; missing Qoder exits 127 with `qoder_unavailable`.
 
 ## Failures
 
-- **`qoder_unavailable`:** install Qoder CLI, authenticate, and re-dispatch.
+- **`qoder_unavailable`:** verify a compatible installation and account within the authorized scope.
 - **Preflight `failed` or `timeout`:** `qodercli --version` failed or exceeded its bound; Qoder was
   not dispatched. Fix the installation before retrying.
-- **`failed`:** read `qoderErrors`, `permissionDenials`, `stderrTail`, `stderr.txt`, and the tail of
+- **`failed`:** missing final events, errors and permission denials fail the run. Inspect locally and redact before sharing. Read `qoderErrors`, `permissionDenials`, `stderrTail`, `stderr.txt`, and the tail of
   `events.jsonl`. Fix auth, model/context compatibility, permissions, or the brief, then re-dispatch.
-- **`timeout`:** increase `--timeout` or split the task. The relay terminates Qoder's process tree.
+- **`timeout`:** increase `--timeout` or split the task. The relay attempts termination. Verify child processes and partial work before any retry.
 - **`aborted`:** the orchestrator stopped the relay; review any touched files before re-dispatching.
 - **No result after the relay disappears:** treat the run as aborted and inspect the working tree and
   `events.jsonl`. Native Windows cannot deliver Node a catchable `SIGTERM`.
@@ -109,8 +109,8 @@ use the event log to scope any redo, not as proof that edits or gates completed.
 
 ## What the relay runs
 
-```bash
-qodercli --output-format stream-json --permission-mode auto \
+```text
+qodercli --output-format stream-json --permission-mode plan \
   [--model <name>] [--context-window <n>] [--resume <id> | -c] \
   [--add-dir <dir> ...] -p <brief>
 ```

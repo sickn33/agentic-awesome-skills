@@ -63,7 +63,7 @@ Before restructuring a system, inventory it.
 
 1. **Collect every literal.** Grep for hex, `rgb(`, `hsl(`, `oklch(` and the project's utility-class prefixes. Include SVG `fill` and `stroke`, chart configs and email templates.
 2. **Sort by perceived lightness within each hue family.** Duplicates surface immediately as near-identical neighbors.
-3. **Collapse near-duplicates.** Two colors within `0.02` of each other in OKLab ΔE are one color that drifted. Keep the one used most and retire the others. Never average them.
+3. **Review near-duplicates.** Flag pairs within `0.02` in OKLab ΔE for comparison. Preserve distinct roles and deliberate state differences. Recheck contrast and states before proposing consolidation.
 4. **Assign each survivor a role** from the table above. A color matching no role is a missing token or a mistake. Decide which, and say so in the finding.
 5. **Count what is left.** More ramps than **What a system needs** lists means the palette outgrew its structure, not that the product needs more color.
 

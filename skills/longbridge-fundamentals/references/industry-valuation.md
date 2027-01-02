@@ -36,6 +36,7 @@ longbridge industry-valuation --help
    | **Multi-metric view**           | Repeat for PB, PS, dividend yield — note when metrics diverge                                                                             |
    | **Cross-currency caveat**       | If peers span markets (USD / HKD / CNY), each ratio needs numerator/denominator in compatible currency, same share basis and period; normalize absolute market caps, and check ADR ratios/accounting differences |
 
+   Use comparable positive multiples and a positive median for premiums. Omit industry percentiles for fewer than five comparable peers and state the coverage.
 5. **Flag cyclical industries** (energy, materials, shipping, banks, property): PE can invert near cycle peaks/troughs — add caveat.
 6. Output structured report; cite **Longbridge Securities**; end with disclaimer.
 
@@ -80,7 +81,7 @@ Industry: {industry_name}  |  Peers in sample: N  |  Currency: {currency}
 | `command not found: longbridge`    | 回退到 MCP；如 MCP 也不可用，请用户安装 longbridge-terminal。 | 回退到 MCP；如也不可用，請安裝 longbridge-terminal。/ Fall back to MCP; if also unavailable, tell user to install longbridge-terminal. |
 | stderr `not logged in`             | 请运行 `longbridge auth login` 登录。                         | 請執行 `longbridge auth login`。/ Run `longbridge auth login`.                                                                         |
 | `industry-valuation` returns empty | "{symbol} 暂无行业估值数据（可能为新上市或行业覆盖不足）。"   | "{symbol} 暫無行業估值數據。" / "{symbol} has no industry valuation data (newly listed or insufficient coverage)."                     |
-| Industry sample < 5 peers          | 注明"同业样本较少，百分位仅供参考"。                          | 注明"同業樣本不足"。/ Caveat: "industry sample sparse; percentile is indicative only."                                                 |
+| Industry sample < 5 peers          | 同业样本不足，省略百分位。                          | 同業樣本不足，省略百分位。/ Sparse sample. Omit industry percentiles.                                                 |
 | `dist` returns empty               | 跳过百分位分析，仅展示对比矩阵。                              | 跳過百分位分析。/ Skip percentile analysis; show matrix only.                                                                          |
 | Cross-currency peers               | 添加汇率差异提示，不对市值类指标做绝对比较。                  | 添加匯率差異提示。/ Flag FX differences; do not compare market-cap metrics absolutely.                                                 |
-| Other stderr                       | 直接显示原始错误，不静默重试。                                | 顯示原始錯誤。/ Surface a redacted error summary — do not retry silently.                                                                              |
+| Other stderr                       | 仅提供脱敏错误摘要，不静默重试。                                | 僅提供脫敏錯誤摘要。/ Surface a redacted error summary — do not retry silently.                                                                              |

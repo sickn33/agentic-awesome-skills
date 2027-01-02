@@ -97,7 +97,7 @@ Climb only as far as the change requires. Exception: if you'd mark more than a f
 | `toast.promise` stuck on loading | It needs a promise (or a function returning one) as its first argument, and the promise must actually resolve/reject. |
 | Swipe-to-dismiss goes the wrong way / doesn't work | Directions derive from `position`. Override with `swipeDirections` on the Toaster. |
 | Toast shows up in every toaster | Multiple toasters need targeting: give each Toaster an `id` and pass `toasterId` in the `toast()` call. |
-| Toasts too close to the screen edge on mobile | `offset` (desktop, default 32px) and `mobileOffset` (<600px, default 16px) — numbers, CSS strings, or per-side objects. |
+| Toasts too close to the screen edge on mobile | `offset` (desktop, check the installed version for its default) and `mobileOffset` (<600px, default 16px) — numbers, CSS strings, or per-side objects. |
 
 ## When to Use
 

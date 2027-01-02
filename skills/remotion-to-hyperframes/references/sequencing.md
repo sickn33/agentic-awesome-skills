@@ -7,7 +7,7 @@ scene in the root, each with its own paused GSAP timeline in local time.
 
 Remotion's `<Sequence from={F} durationInFrames={D}>` is a coordinate
 transform: it shifts `useCurrentFrame()` by `F` and clips the child
-component to the window `[F, F+D]`. HF doesn't have a per-element
+component to the window `[F, F+D)`. HF doesn't have a per-element
 "current frame" — there's a single composition seek time and the
 runtime hides/shows elements based on their `data-start` / `data-duration`.
 
@@ -33,7 +33,7 @@ own sub-composition file.
   id="stage"
   data-composition-id="MyVideo"
   data-start="0"
-  data-duration="10"      <!-- 300/30 -->
+  data-duration="10"
   data-fps="30"
   data-width="1280"
   data-height="720"
@@ -52,11 +52,11 @@ playback; missing it triggers a lint warning).
 ```
 
 ```html
-<div style="position:absolute;inset:0;background-color:#0a0a0a;">...children...</div>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;background-color:#0a0a0a;">...children...</div>
 ```
 
 `AbsoluteFill` is just a styled div in Remotion. Translate to a div with
-`position:absolute; inset:0` and copy through any other style props.
+`position:absolute; inset:0; display:flex; flex-direction:column` and copy through any other style props.
 
 ## `<Sequence>` → sub-composition host
 
@@ -90,6 +90,7 @@ gets one readable row per scene and the lint has no nested structure to flag.
     <!-- TitleCard children -->
     <script>
       const tl = gsap.timeline({ paused: true });
+      window.__timelines ??= {};
       window.__timelines["scene-1"] = tl;
     </script>
   </div>
@@ -115,7 +116,7 @@ Remotion adds offsets when sequences nest:
 </Sequence>
 ```
 
-The inner sequence's effective window is `[60+30, 60+30+60] = [90, 150]`.
+Add the offsets and intersect the requested interval with every ancestor and the composition. Here the inner interval [90, 150) fits inside [60, 180). If clipped at the start, preserve the skipped local frames when seeking. Omit an empty interval.
 
 Translate by computing the sum and emitting one host with the resolved
 window; the scene's children go in its sub-composition file:
@@ -146,7 +147,7 @@ window; the scene's children go in its sub-composition file:
 </Series>
 ```
 
-Each `Sequence.Sequence` lives in the next time slot. Emit siblings
+Each `Series.Sequence` lives in the next time slot. Emit siblings
 with `data-start` accumulating (each host mounts its scene file):
 
 ```html
@@ -189,11 +190,12 @@ tl.set(scene1, { opacity: 0 }, 2); // hard cut at 2s
 tl.set(scene2, { opacity: 1 }, 2);
 ```
 
-For a 0.5 s crossfade:
+For a default 0.5 s linear fade, use the following instead. Start the second host at 1.5 s above the first in CSS. The overlap is [1.5, 2).
 
 ```js
-tl.to(scene1, { opacity: 0, duration: 0.5 }, 1.5);
-tl.to(scene2, { opacity: 1, duration: 0.5 }, 1.5);
+const tl = gsap.timeline({ paused: true });
+tl.fromTo(scene2, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none" }, 1.5);
+tl.set(scene1, { opacity: 0 }, 2);
 ```
 
 For Remotion `<TransitionSeries>` translations see [transitions.md](transitions.md).
@@ -212,17 +214,15 @@ the time available at its insertion point:
 ```js
 const cycleDuration = 1;
 const availableDuration = compositionDuration - 3;
-const repeat = Math.max(0, Math.floor(availableDuration / cycleDuration) - 1);
-const spinTl = gsap.timeline({ paused: true, repeat, repeatRefresh: false });
-spinTl.to(spinner, { rotate: 360, duration: 1.0, ease: "none" });
-// Embed in the main composition timeline at the right offset:
-mainTl.add(spinTl, 3);
+if (availableDuration > 0) {
+  const repeat = Math.ceil(availableDuration / cycleDuration) - 1;
+  const spinTl = gsap.timeline({ repeat, repeatRefresh: false });
+  spinTl.to(spinner, { rotate: 360, duration: cycleDuration, ease: "none" });
+  mainTl.add(spinTl, 3);
+}
 ```
 
-This is fragile — Remotion's `<Loop>` resets internal state every iteration,
-which GSAP repeat does too, but if the looped child has its own animation,
-you need to be careful that GSAP's `repeatRefresh` is on or off as needed.
-The finite count is required because HyperFrames seeks a bounded composition frame-by-frame.
+Use a paused parent timeline. Let the parent drive the child. Bound the clip with an explicit composition duration and cut the final partial turn at that boundary. GSAP repeats transform values. Recheck stateful children and seeks on both sides of each loop boundary.
 
 ## `<Freeze>`
 
@@ -232,9 +232,7 @@ The finite count is required because HyperFrames seeks a bounded composition fra
 </Freeze>
 ```
 
-Drop the wrapper. `<Freeze>` pins `useCurrentFrame()` at a constant for
-the children — but in HF, the children's animation is already driven by
-explicit GSAP tweens, so freeze translates to "don't tween this element".
+Pin every child to local frame 30 (one second at 30 fps), including nested animations and media. Capture that state once or seek a separate paused timeline to it. Verify any audio mute and resume behavior against the original.
 
 ## Multiple parallel tracks
 
@@ -242,10 +240,12 @@ When you have a background video + overlay text + audio playing
 simultaneously, use distinct `data-track-index` values:
 
 ```html
-<div data-track-index="0">background video</div>
-<div data-track-index="1">overlay text</div>
-<audio data-track-index="2" ...></audio>
+<video id="bg" class="clip" data-start="0" data-duration="3" data-track-index="0" muted playsinline src="assets/bg.mp4" style="position:absolute;inset:0;z-index:0"></video>
+<div id="caption" class="clip" data-start="0" data-duration="3" data-track-index="1" style="position:absolute;z-index:1">overlay text</div>
+<audio id="score" class="clip" data-start="0" data-duration="3" data-track-index="2" data-volume="1" src="assets/score.wav"></audio>
 ```
 
-The runtime picks track ordering from the index. See [media.md](media.md)
+The index chooses a Studio lane. CSS controls paint order. See [media.md](media.md)
 for media-specific track conventions.
+
+<!-- AAS adapted the translation guidance and examples in January 2027. -->

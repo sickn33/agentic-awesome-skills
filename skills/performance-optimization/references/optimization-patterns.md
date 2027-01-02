@@ -6,16 +6,20 @@ Checklists, measurement commands, TTFB diagnosis, and caching read/write strateg
 
 ## N+1 Queries (Backend)
 
+These independent snippets assume synthetic data. Derive `permittedTasks` from the authenticated user’s allowed scope. Validate positive, bounded page numbers and prefer a unique cursor for changing datasets.
+
 ```typescript
 // BAD: N+1 — one query per task for the owner
-const tasks = await db.tasks.findMany();
-for (const task of tasks) {
+const unbatched = await db.tasks.findMany();
+for (const task of unbatched) {
   task.owner = await db.users.findUnique({ where: { id: task.ownerId } });
 }
 
-// GOOD: Single query with join/include
+// GOOD: Eager loading. Inspect the emitted SQL to check the actual query count.
 const tasks = await db.tasks.findMany({
-  include: { owner: true },
+  where: permittedTasks,
+  take: 20,
+  select: { id: true, owner: { select: { id: true } } },
 });
 ```
 
@@ -28,6 +32,7 @@ const allTasks = await db.tasks.findMany();
 // GOOD: Paginated with limits. The unique `id` breaks ties, so rows that share a
 // createdAt are not repeated on one page and missing from the next.
 const tasks = await db.tasks.findMany({
+  where: permittedTasks,
   take: 20,
   skip: (page - 1) * 20,
   orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -36,7 +41,7 @@ const tasks = await db.tasks.findMany({
 
 ## Queries That Ignore Their Index
 
-"Add an index" is the guess. The query plan is the measurement:
+Use a disposable database with synthetic data. Start with EXPLAIN. EXPLAIN ANALYZE executes the statement. Run it or make schema changes only with explicit authorization for that target.
 
 ```sql
 EXPLAIN ANALYZE
@@ -48,9 +53,9 @@ Three things in the output decide the fix:
 
 | What you see | What it means |
 |---|---|
-| `Seq Scan` on a large table where you expected an index | No usable index for this predicate |
-| Estimated `rows=` off from actual by an order of magnitude | Stale statistics; the planner is choosing on bad information |
-| A `Sort` node above the scan | The index covers the filter but not the `ORDER BY` |
+| `Seq Scan` on a large table where you expected an index | Check selectivity, available indexes, costs and statistics |
+| Estimated `rows=` off from actual by an order of magnitude | Investigate estimates, data skew, correlated columns and statistics |
+| A `Sort` node above the scan | Check whether any usable index supplies the requested ordering |
 
 Index for the **shape of the query**, not the column in isolation. In a composite index, equality columns come first, then the range or sort column:
 
@@ -67,7 +72,7 @@ CREATE INDEX idx_tasks_owner_created ON tasks (owner_id, created_at DESC);
 | Function on the column (`WHERE lower(email) = ?`) | The plain column index is unusable; index the expression instead |
 | Write-heavy table | Every index is a tax on every `INSERT`/`UPDATE`; measure the write cost, not just the read gain |
 
-Re-run `EXPLAIN ANALYZE` after. An index that did not change the plan is a revert (Step 4), and it is not free: it still costs on every write.
+Re-run `EXPLAIN ANALYZE` after. Evaluate read and write costs across workloads. Keep constraint-backed indexes. Require review and a rollback plan for any index removal.
 
 ## Connection Pool Exhaustion
 
@@ -154,8 +159,8 @@ const pool = new Pool({
 ## Unnecessary Re-renders (React)
 
 ```tsx
-// BAD: Creates new object on every render, causing children to re-render
-function TaskList() {
+// BAD: A new object on every render can defeat child memoization
+function UnstableTaskList() {
   return <TaskFilters options={{ sortBy: 'date', order: 'desc' }} />;
 }
 
@@ -179,7 +184,7 @@ function TaskStats({ tasks }: Props) {
 
 ## Large Bundle Size
 
-```typescript
+```tsx
 // Modern bundlers (Vite, webpack 5+) handle named imports with tree-shaking automatically,
 // provided the dependency ships ESM and is marked `sideEffects: false` in package.json.
 // Profile before changing import styles — the real gains come from splitting and lazy loading.
@@ -212,7 +217,7 @@ Cache what is expensive to produce and read far more often than it changes. Cach
 | CDN / edge | Everyone, per URL | Responses are public and identical for a given key | Invalidation is the hard part; assume you cannot recall a bad response quickly |
 
 ```typescript
-// Cache frequently-read, rarely-changed data
+// Only for a single global, public configuration shared by all viewers
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 let cachedConfig: AppConfig | null = null;
 let cacheExpiry = 0;
@@ -221,7 +226,9 @@ async function getAppConfig(): Promise<AppConfig> {
   if (cachedConfig && Date.now() < cacheExpiry) {
     return cachedConfig;
   }
-  cachedConfig = await db.config.findFirst();
+  const config = await db.config.findFirst();
+  if (!config) throw new Error("Missing global configuration");
+  cachedConfig = config;
   cacheExpiry = Date.now() + CACHE_TTL;
   return cachedConfig;
 }
@@ -234,8 +241,8 @@ app.use('/static', express.static('public', {
 
 // API response that depends on the viewer: `private` keeps it out of CDNs and proxies
 app.get('/api/me', authenticate, (req, res) => {
-  res.set('Cache-Control', 'private, max-age=300'); // 5 minutes, in this user's browser
-  res.json(req.user);
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ displayName: req.user.displayName });
 });
 
 // Same response for every viewer: `public` lets a CDN share it, even if the request was authenticated

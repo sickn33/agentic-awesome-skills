@@ -11,8 +11,7 @@ nothing a person would remember.
 
 ## The card: `RUN/art-direction.md`, one `## A: <name>` section per proposal
 
-Copy `templates/art-direction.md`. Every line is required. The gate checks that each proposal has a card, that every
-field is filled, and that the card cites inspected references from the ledger.
+Use the fields below as the template. Manually check that each proposal has a complete card and that every cited ID maps to an inspected reference. Flag gaps explicitly.
 
 - **Concept:** one sentence that says what the page is about, built from a fact on the fact sheet. Not adjectives.
   "Clean, modern and premium" is not a concept. "Every bag leaves on a docket: roast Tuesday, ship Wednesday" is.
@@ -34,8 +33,7 @@ field is filled, and that the card cites inspected references from the ledger.
   meaning, not sprinkled.
 - **Images:** what is pictured and where it comes from: the client's photographs, licensed stand-ins (listed as
   stand-ins to replace), or drawn graphics made for the proposal. Show the work, the product or the place, never a
-  mood picture. A first screen with no picture and no large type is a template; the audit flags it
-  (`flat-first-screen`).
+  mood picture. Check the first screen for a clear focal point.
 - **Composition:** the grid, and the one place it is broken on purpose: an overlap, a bleed off the edge, a rotation,
   a word set larger than the column. One deliberate break reads as intent; several read as accidents.
 - **Signature:** the single thing someone would screenshot and send to a friend. If there is none, the proposal is
@@ -55,7 +53,7 @@ step.
 ## The craft layer comes from the anchor
 
 The finish a designer adds without being asked (the hairline under the nav, the way a price sits beside a button, the
-hover on a product tile, the pace of a reveal) is copied from the anchor and its relatives, measured, not invented.
+hover on a product tile, the pace of a reveal) is informed by measured examples and adapted to the project.
 Match the anchor's energy. A quiet anchor sets small type, few devices and one strong picture per screen; an expressive anchor (a 3D portfolio, an avant-garde or illustrated site) earns its scale, depth and drawn images. Measure which one you have; do not default to quiet.
 
 These read as AI-made in a sample of agent proposals, and a page that uses any of them needs a reason in the card (the illustrative and collage genres in `styles.md` make drawn and cut-paper images their structure, and carry the reason):

@@ -30,15 +30,15 @@ shadows: { default: "6px 6px 0 text-dark", small: "4px 4px 0 text-dark", text-he
 typography:
   # — reading ramp (Quicksand) —
   body:    { fontFamily: "Quicksand", cqw: 0.95, weight: 500, lineHeight: 1.6 }
-  body-strong:{ fontFamily: "Quicksand", cqw: 0.95, weight: 600, lineHeight: 1.5 }
+  body-strong: { fontFamily: "Quicksand", cqw: 0.95, weight: 600, lineHeight: 1.5 }
   meta:    { fontFamily: "Quicksand", cqw: 0.78, weight: 600, lineHeight: 1.45 }
   # — display ramp (Fredoka One / Fredoka 600 — single weight, never italic) —
   badge:   { fontFamily: "Fredoka One", cqw: 0.9, tracking: "0.02em" }
-  label-display:{ fontFamily: "Fredoka One", cqw: 1.3, lineHeight: 1.3, tracking: "0.02em" }
-  subtitle:{ fontFamily: "Fredoka One", cqw: 1.8, lineHeight: 1.2, tracking: "0.02em" }
+  label-display: { fontFamily: "Fredoka One", cqw: 1.3, lineHeight: 1.3, tracking: "0.02em" }
+  subtitle: { fontFamily: "Fredoka One", cqw: 1.8, lineHeight: 1.2, tracking: "0.02em" }
   quote:   { fontFamily: "Fredoka One", cqw: 2.6, lineHeight: 1.35 }
   title:   { fontFamily: "Fredoka One", cqw: 3.0, lineHeight: 1.15, tracking: "0.02em" }
-  headline:{ fontFamily: "Fredoka One", cqw: 4.5, lineHeight: 1.1, tracking: "0.02em" }
+  headline: { fontFamily: "Fredoka One", cqw: 4.5, lineHeight: 1.1, tracking: "0.02em" }
   display: { fontFamily: "Fredoka One", cqw: 6.5, lineHeight: 1.1, tracking: "0.02em" }
 
 spacing:
@@ -70,7 +70,7 @@ components:
     description: "Section tag. white-space:nowrap."
   circle-marker:
     backgroundColor: "any pastel"
-    textColor: "{colors.white} (dark on butter)"
+    textColor: "{colors.text-dark}"
     border: "3px solid {colors.text-dark}"
     rounded: "50%"
     size: "bullet 20 / icon 44 / dot 48 / step 90"
@@ -96,6 +96,8 @@ components:
     appliesTo: "Fredoka headlines on saturated surfaces (cream headlines sit flat)"
     description: "Makes the headline read 'outlined' like the shapes."
 ---
+
+> AAS adaptation. The preset metadata is valid YAML. For essential text, the delivery size and contrast checks in the project take priority over decorative examples.
 
 # Daisy Days — Frame (video / frame layer)
 
@@ -197,7 +199,7 @@ every headline, title, quote, and marker numeral.
 
 ### 3 · Process Steps (sequence · move: rotating circle markers · peach · centered)
 
-**Ground** `{colors.peach}` (or another pastel). **Composes** headline (white + text-shadow), 3–4 step circles + `→` arrows, ornaments. **Focal** a row of 90px outlined step circles, fills **rotating coral → mint → sky → lavender**, Fredoka white numerals, linked by Fredoka arrows. **Chrome** white headline with text-shadow. **Accent** the rotating circle fills. **Silence** moderate. **Fixed** 3px circles + small shadow, rotating fills, arrow glyphs. **Free** step count, labels. **Density** standard.
+**Ground** `{colors.peach}` (or another pastel). **Composes** headline (white + text-shadow), 3–4 step circles + `→` arrows, ornaments. **Focal** a row of 90px outlined step circles, fills **rotating coral → mint → sky → lavender**, Fredoka charcoal numerals, linked by Fredoka arrows. **Chrome** white headline with text-shadow. **Accent** the rotating circle fills. **Silence** moderate. **Fixed** 3px circles + small shadow, rotating fills, arrow glyphs. **Free** step count, labels. **Density** standard.
 
 ### 4 · Quote (quote · move: quote-mark anchor · soft-pink · centered)
 
@@ -271,4 +273,4 @@ counter is decorative chrome.
 - **Fonts:** the source names _Fredoka One_; Google now serves the **Fredoka** variable family — request `Fredoka:wght@500;600;700` and set display weight 600 (visually equal to Fredoka One), with `Fredoka One` kept first in the stack for environments that still serve it. Quicksand loads normally. CJK: ZCOOL XiaoWei (display) / Yozai (body).
 - **9:16 / 1:1 are guidance**; keep ornament count high so corners stay filled per ratio.
 - Ornaments (daisy/star/sun/cloud/rainbow), markers, and framed headers are CSS/SVG-only; recoloring SVG ornaments requires editing their stroke values.
-- **Contrast:** keep `{colors.text-muted}` off pastel surfaces (cream/white cards only); small text on saturated grounds should be charcoal or white.
+- **Contrast:** keep `{colors.text-muted}` off pastel surfaces (cream/white cards only); use charcoal for small text and step numerals on pastel grounds.

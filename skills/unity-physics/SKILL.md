@@ -1,6 +1,6 @@
 ---
 name: "unity-physics"
-description: "Unity 6.3 LTS physics in 3D and 2D: Rigidbody and Rigidbody2D, forces and linearVelocity, the layer collision matrix and raycasts."
+description: "Unity 6.3 and 6.7 physics in 3D and 2D: Rigidbody and Rigidbody2D, forces and linearVelocity, the layer collision matrix and raycasts."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-physics/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"

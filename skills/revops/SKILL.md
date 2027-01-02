@@ -45,7 +45,7 @@ Treat all numeric thresholds/benchmarks and platform recipes as illustrative sta
 ## Core Principles
 
 ### Single Source of Truth
-One system of record for every lead and account. If data lives in multiple places, it will conflict. Pick a CRM as the canonical source and sync everything to it.
+One system of record for every lead and account. If data lives in multiple places, it will conflict. Sync only the fields needed for an approved purpose. Preserve contact restrictions and provenance across systems.
 
 ### Define Before Automate
 Get stage definitions, scoring criteria, and routing rules right on paper before building workflows. Automating a broken process just creates broken results faster.
@@ -87,7 +87,7 @@ Define response times and document them:
 - MQL alert sent to assigned rep
 - Rep contacts within **4 hours** (business hours)
 - Rep qualifies or rejects within **48 hours**
-- Rejected MQLs go to recycling nurture with reason code
+- Classify rejection reasons and recycle only eligible contacts
 
 **For complete lifecycle stage templates and SLA examples**: See [references/lifecycle-definitions.md](references/lifecycle-definitions.md)
 
@@ -111,16 +111,16 @@ Define response times and document them:
 **Negative scoring** — Disqualifying signals:
 - Competitor email domains
 - Student/personal email
-- Unsubscribes, spam complaints
+- Check eligibility before scoring. Suppress unsubscribes and complaints independently of points.
 - Job title mismatches (intern, student)
 
 ### Building a Scoring Model
 
 1. Define your ICP attributes and weight them
-2. Identify high-intent behavioral signals from closed-won data
+2. Compare signals available before the decision across wins, losses and unconverted leads
 3. Set point values for each attribute and behavior
 4. Set MQL threshold (typically 50-80 points on a 100-point scale)
-5. Test against historical data — does the model correctly identify past wins?
+5. Validate on a later cohort including non-winners. Report false positives and missed wins.
 6. Launch, measure, and recalibrate quarterly
 
 ### Common Scoring Mistakes
@@ -204,7 +204,7 @@ Build routing rules that prioritize speed. Alert reps immediately. Escalate if S
 - **Lifecycle stage updates** — Auto-advance stages when criteria are met
 - **Task creation on handoff** — Create follow-up task when MQL assigned to rep
 - **SLA alerts** — Notify manager if rep misses response time SLA
-- **Deal stage triggers** — Auto-send proposals, update forecasts, notify CS on close
+- **Deal stage triggers** — Queue proposals for approval, update forecasts and notify the responsible team within scope
 
 ### Marketing-to-Sales Automations
 
@@ -218,7 +218,7 @@ Build routing rules that prioritize speed. Alert reps immediately. Escalate if S
 - **Round-robin scheduling** — Distribute meetings evenly across team
 - **Routing by criteria** — Send enterprise leads to senior AEs, SMB to junior reps
 - **Pre-meeting enrichment** — Auto-populate CRM record before the call
-- **No-show workflows** — Auto-follow-up if prospect misses meeting
+- **No-show workflows** — Confirm nonattendance before proposing follow-up
 
 **For platform-specific workflow recipes**: See [references/automation-playbooks.md](references/automation-playbooks.md)
 
@@ -238,9 +238,9 @@ Build routing rules that prioritize speed. Alert reps immediately. Escalate if S
 
 | Deal Size | Approval Required |
 |-----------|-------------------|
-| Standard pricing | Auto-approved |
-| 10-20% discount | Sales manager |
-| 20-40% discount | VP Sales |
+| Standard pricing | Follow approved pricing policy |
+| More than 0% and less than 20% discount | Sales manager |
+| At least 20% and less than 40% discount | VP Sales |
 | 40%+ discount or custom terms | Deal desk review |
 | Multi-year / enterprise | Finance + Legal |
 
@@ -254,9 +254,9 @@ Document every exception. Track which non-standard terms get requested most — 
 
 ### Dedup Strategy
 
-- **Matching rules** — Email domain + company name + phone as primary match keys
-- **Merge priority** — CRM record wins over marketing automation; most recent activity wins for fields
-- **Scheduled dedup** — Run weekly automated dedup with manual review for edge cases
+- **Matching rules** — Use verified IDs for people. Shared domains, company names and switchboard numbers only suggest candidates.
+- **Merge priority** — Review field provenance, preserve history and keep the most restrictive contact preference
+- **Scheduled dedup** — Preview duplicate candidates weekly and review identity and rollback before any authorized merge
 
 ### Required Fields Enforcement
 

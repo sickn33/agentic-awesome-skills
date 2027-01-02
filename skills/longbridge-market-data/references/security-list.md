@@ -15,7 +15,7 @@ Catalog lookups: the securities of a market (US / HK / CN / SG), and the HK brok
 
 ## Usage rules
 
-- For "how many" questions, reply with the array length; do **not** dump the full payload.
+- For "how many" questions, use a verified total or count distinct symbols across all pages in a consistent snapshot. Label a single page as partial.
 - For broker_id translation, find the matching row instead of dumping the whole directory.
 - For "list all stocks" requests, page through `security-list <MARKET>` rather than dumping it, or ask the user to narrow scope (industry, name search).
 
@@ -34,4 +34,4 @@ longbridge participants       --format json
 
 ## Error handling
 
-If `longbridge` is missing, fall back to MCP (`security_list`). If an older CLI says _"Only US market is supported for security-list"_, ask the user to update the CLI (`longbridge update`). Other stderr messages relay verbatim.
+If `longbridge` is missing, fall back to MCP (`security_list`). If an older CLI says _"Only US market is supported for security-list"_, ask the user to update the CLI (`longbridge update`). Other stderr messages must be redacted before summarizing.

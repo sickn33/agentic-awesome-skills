@@ -16,8 +16,15 @@ Avoid frame hitches when loading large scenes/assets:
 ```gdscript
 const PATH := "res://levels/big_level.tscn"
 
+func _ready() -> void:
+    set_process(false)
+    begin_load()
+
 func begin_load() -> void:
-    ResourceLoader.load_threaded_request(PATH)
+    var result := ResourceLoader.load_threaded_request(PATH)
+    set_process(result == OK)
+    if result != OK:
+        push_error("Could not start load")
 
 func _process(_delta: float) -> void:
     var progress := []
@@ -74,11 +81,11 @@ Prefer letting the editor manage UIDs; avoid hand-editing `.uid` files.
 ## Common API
 
 ```gdscript
-res.duplicate(deep := false)      # copy; deep copies arrays/dicts + embedded sub-resources
+res.duplicate(true)       # deep copy of arrays/dicts + embedded sub-resources
 res.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)  # also copies sub-resources saved to files
 res.take_over_path("res://x.tres")
 res.resource_path                 # where it loaded from ("" if in-memory)
-ResourceLoader.exists(path, type_hint := "")
-ResourceLoader.load(path, type_hint := "", cache_mode := CACHE_MODE_REUSE)
-ResourceSaver.save(res, path, flags := 0)   # FLAG_COMPRESS, FLAG_BUNDLE_RESOURCES, ...
+ResourceLoader.exists(path, "")
+ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REUSE)
+ResourceSaver.save(res, path, 0)   # FLAG_COMPRESS, FLAG_BUNDLE_RESOURCES, ...
 ```

@@ -11,6 +11,7 @@ from typing import List, Dict, Tuple
 import argparse
 import sys
 import math
+from pathlib import Path
 
 class RICECalculator:
     """Calculate RICE scores for feature prioritization"""
@@ -217,19 +218,28 @@ def format_output(features: List[Dict], analysis: Dict, roadmap: List[Dict]) -> 
 def load_features_from_csv(filepath: str) -> List[Dict]:
     """Load features from CSV file"""
     features = []
-    with open(filepath, 'r', newline='', encoding='utf-8-sig') as f:
+    path = Path(filepath).resolve(strict=True)
+    if not path.is_relative_to(Path.cwd()) or not path.is_file() or path.stat().st_size > 5 * 1024 * 1024:
+        raise ValueError("Choose a regular CSV in the task directory up to 5 MiB")
+    with path.open('r', newline='', encoding='utf-8-sig') as f:
         reader = csv.DictReader(f)
         required = {"name", "reach", "impact", "confidence", "effort"}
         if not required <= set(reader.fieldnames or []):
             raise ValueError("Missing required CSV columns")
+        if len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError("Duplicate CSV column")
         for row in reader:
+            if None in row or any(not (row.get(key) or "").strip() for key in required):
+                raise ValueError(f"Invalid columns or empty required value at line {reader.line_num}")
+            if any(not value.isprintable() for value in row.values() if value):
+                raise ValueError(f"Unexpected control character at line {reader.line_num}")
             feature = {
                 'name': row.get('name', ''),
                 'reach': int(row.get('reach', 0)),
                 'impact': row.get('impact', 'medium'),
                 'confidence': row.get('confidence', 'medium'),
                 'effort': row.get('effort', 'm'),
-                'description': row.get('description', '')
+                'description': row.get('description') or ''
             }
             features.append(feature)
     return features
@@ -306,7 +316,7 @@ def main():
                 row = dict(feature)
                 for key in ('name', 'description'):
                     value = str(row.get(key, ''))
-                    if value.lstrip().startswith(('=', '+', '-', '@', '\t', '\r')):
+                    if key in row and value.lstrip().startswith(('=', '+', '-', '@', '\t', '\r')):
                         row[key] = "'" + value
                 writer.writerow(row)
 

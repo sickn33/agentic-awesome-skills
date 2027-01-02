@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Reel illustration, tide</title>
+  <rect width="1600" height="900" fill="#B46040"/>
+  <circle cx="856" cy="247" r="172" fill="#FFD294"/>
+  <path d="M0 434 Q480 472 860 405 T1600 443 V900 H0Z" fill="#EEC799"/>
+  <path d="M0 594 Q530 588 935 605 T1600 630 V900 H0Z" fill="#286A7B"/>
+  <path d="M0 730 Q420 705 970 760 T1600 662 V900 H0Z" fill="#B46040"/>
+</svg>

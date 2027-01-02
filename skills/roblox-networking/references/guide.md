@@ -54,9 +54,11 @@ attack.OnServerEvent:Connect(function(player: Player, target: unknown)
     local root = character and character:FindFirstChild("HumanoidRootPart")
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
     if not targetHumanoid or not targetRoot or not root or not humanoid then return end
+    if target == character or not root:IsA("BasePart") or not targetRoot:IsA("BasePart") then return end
     if humanoid.Health <= 0 or targetHumanoid.Health <= 0 then return end
-    if (root.Position - targetRoot.Position).Magnitude > RANGE then return end
-    if not serverCombatStateAllowsAttack(player, now) then return end
+    local distance = (root.Position - targetRoot.Position).Magnitude
+    if not (distance <= RANGE) then return end
+    if not serverCombatStateAllowsAttack(player, target, now) then return end
 
     targetHumanoid:TakeDamage(serverDamageFor(player))
 end)
@@ -66,7 +68,7 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 ```
 
-One distance check is not security. A real melee system also needs server-known attack windows,
+Supply server-only, non-yielding helpers for attack eligibility and damage before connecting the event. Reject unknown targets and missing state. A real melee system also needs server-known attack windows,
 shape or line-of-sight checks, team rules, and a lag policy.
 
 **Hit validation for ranged weapons.** The client may report "I fired at time T toward D". The
@@ -95,9 +97,12 @@ local function consume(player: Player, cost: number): boolean
     buckets[player] = bucket
     return true
 end
+game:GetService("Players").PlayerRemoving:Connect(function(player)
+    buckets[player] = nil
+end)
 ```
 
-Assign cost by server impact. Reject cheaply before DataStore calls, cloning, raycasts, or broad
+Use a finite positive cost set by the server. Reject cheaply before DataStore calls, cloning, raycasts, or broad
 replication. Log aggregate abuse signals, not one warning per rejected packet. Clear the bucket on
 `PlayerRemoving`.
 
@@ -159,9 +164,10 @@ a side effect of another task; report it as an option instead.
 
 ## Resources
 
-- Read `references/validation-and-testing.md` when writing or changing a remote contract, or
-  investigating an exploit or desync: payload rules, validation order, and the full multi-client
-  abuse matrix.
+In a private two-client test, check an allowed request, malformed input, a stale
+target after respawn, an out-of-range target, and a replay of the allowed request within the
+cooldown. Only the allowed request should change state. Confirm that a private
+reply appears only for its intended player. Check the counters after disconnect.
 
 ## Related skills
 

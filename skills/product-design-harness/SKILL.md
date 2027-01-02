@@ -41,7 +41,7 @@ Load in this order:
    rules.
 4. `resources/prompts/start-review.md`.
 
-Then fill `resources/templates/product-brief.md`, select the smallest responsible mode,
+Then fill a separate copy of `resources/templates/product-brief.md`, select the smallest responsible mode,
 and return `resources/schemas/review-result.schema.json`.
 
 Validate every review result with `resources/scripts/check_review.py`. JSON Schema checks
@@ -57,7 +57,7 @@ the worst-verdict, weakest-flow, and headline-tier semantic checks.
 | UX3 Council | High uncertainty, external evidence, meaningful risk, multiple reviewers, or human-owned trade-off. |
 
 Handoff is not a review mode. When a prior review already returned continue,
-reuse its context pack instead of running a new review.
+reuse its validated context pack only for unchanged scope with current evidence and authorization.
 
 Reversibility lowers mode, not the review requirement.
 
@@ -128,8 +128,8 @@ outvote a weak one.
 
 | Verdict | Required next step |
 |---|---|
-| continue | Create resources/templates/context-pack.md within the execution boundary. |
-| verify | Run one proof step only. |
+| continue | Use a copy of resources/templates/context-pack.md within the execution boundary. Preserve the installed templates. |
+| verify | Propose one proof step only within existing authorization. |
 | stop_reframe | Stop execution and return a better product question. |
 
 Use triggered rule IDs for detail instead of duplicating every rule in prompts.
@@ -150,7 +150,7 @@ resources/docs/CONTRACTS.md for output rules, and resources/examples/ for worked
 
 ## Examples
 
-From the installed `product-design-harness` directory, with Python 3 and the
+From the installed `product-design-harness` directory, with Python 3.11+ and the
 existing `jsonschema` dependency available, validate the bundled Quick Gate
 review and its linked handoff together:
 
@@ -165,12 +165,12 @@ together. Passing a fixture does not authorize implementation of another task.
 ## Limitations
 
 - Review does not authorize implementation. A continue verdict requires a valid
-  context pack within its execution boundary; verify authorizes only its proof step.
+  context pack within its execution boundary; verify recommends only its proof step.
 - Missing issuer or accountable owner blocks implementation. Human-owned taste,
   risk, strategy, ethics, and meaning remain accountable human decisions.
 - Schema and semantic checks validate the review contract, not the truth of
   external evidence. Provider and external-tool outputs are evidence receipts,
   not final verdicts or additional execution authority.
-- The bundled checker requires Python 3 and `jsonschema`; this skill does not
+- The bundled checker requires Python 3.11+ and `jsonschema`; this skill does not
   install dependencies or configure providers. The local validation example
   does not invoke a model or establish host-model performance.

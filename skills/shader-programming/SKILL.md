@@ -51,7 +51,7 @@ per-pixel cost in a profiler (`gamedev-performance-optimization`).
 
 ## Patterns
 
-GLSL fragment snippets for desktop `#version 330`; each compiles with `glslangValidator` under
+GLSL fragment snippets for desktop `#version 330`; check each with `glslangValidator` under
 that header. For GLSL ES 3.00 (WebGL 2, three.js `ShaderMaterial`, PixiJS filters) add
 `precision highp float;` and set uniform defaults from code: ES rejects `uniform float edge =
 0.05;` with "cannot initialize this type of qualifier", while Godot's shading language accepts

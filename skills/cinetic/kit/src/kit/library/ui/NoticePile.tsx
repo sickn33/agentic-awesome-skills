@@ -2,7 +2,7 @@
 // can fold back.
 // Numbers: the first lands 1.30 to 1.0 over 12 f; later ones rise 120 px in 6 f; gaps hold, 18, 11, 8, 6, 5, 4, 4, 3;
 // collapse 9 f each, 2 f apart.
-// Caution: hold the first one 30-45 f; keep every item's text real and different.
+// Caution: hold the first one 30-45 f; keep every item's text fictional or cleared and distinct.
 // Catalogue: ../catalog/ui.ts; props and recipe: references/library-ui.md.
 import React from 'react';
 import { useVideoConfig } from 'remotion';
@@ -53,6 +53,7 @@ const NoticePileInner: React.FC<{
   const frame = start + (useUiFrame() - start) * speed;
   const T = (times ?? pileTimes(items.length, hold)).map((t) => t + start);
   // the notice's height: padding plus the taller of the glyph and the text block
+  if (!items.length) return null;
   const n0 = items[0];
   const textH = (n0?.app ? size * 1.2 : 0) + size * 1.25 + (n0?.body ? size * 1.36 : 0);
   const h = size * 0.85 * 2 + Math.max(size * 2.35, textH);

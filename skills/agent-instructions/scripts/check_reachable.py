@@ -21,6 +21,7 @@ scope is reachable, 1 when some are not, 2 on a usage error. Standard library
 only; it reads files and writes nothing.
 """
 import argparse
+import os
 import re
 import sys
 from collections import deque
@@ -45,9 +46,22 @@ def candidates(text):
         yield m.group(1)
 
 
+def checked_path(root, path):
+    normalized = Path(os.path.abspath(path))
+    if not normalized.is_relative_to(root):
+        raise ValueError("outside project")
+    if any(part in SKIP_DIRS for part in normalized.relative_to(root).parts):
+        raise ValueError("excluded directory")
+    if normalized.resolve() != normalized:
+        raise ValueError("linked path")
+    if normalized.is_file() and normalized.stat().st_nlink != 1:
+        raise ValueError("linked file")
+    return normalized
+
+
 def resolve(raw, here, root):
     """Resolve one reference to existing files, or nothing."""
-    ref = raw.split("#", 1)[0].split("?", 1)[0].strip().strip(",;:.)(\"'")
+    ref = raw.split("#", 1)[0].split("?", 1)[0].strip().strip(",;:)(\"'")
     if not ref or "://" in ref or ref.startswith("mailto:") or "<" in ref or "*" in ref:
         return []
     if ref.startswith("/"):
@@ -58,8 +72,8 @@ def resolve(raw, here, root):
     out = []
     for base in bases:
         try:
-            target = (base / ref).resolve()
-        except (OSError, ValueError):
+            target = checked_path(root, base / ref)
+        except (OSError, ValueError, RuntimeError):
             continue
         if root not in target.parents and target != root:
             continue
@@ -68,7 +82,7 @@ def resolve(raw, here, root):
             break
         if target.is_dir():
             index = [target / n for n in INDEX_NAMES if (target / n).is_file()]
-            out.extend(index or sorted(target.glob("*.md")))
+            out.extend(checked_path(root, p) for p in index or sorted(target.glob("*.md")) if p.is_file())
             break
     return out
 
@@ -81,10 +95,7 @@ def walk(root, entries):
         current = queue.popleft()
         if current.suffix.lower() != ".md":
             continue
-        try:
-            text = current.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
+        text = current.read_text(encoding="utf-8")
         for raw in candidates(text):
             for target in resolve(raw, current.parent, root):
                 if target not in reached:
@@ -96,16 +107,16 @@ def walk(root, entries):
 def in_scope(root, scopes, excludes):
     files = []
     for scope in scopes:
-        base = (root / scope).resolve()
-        if not base.exists():
-            continue
+        base = checked_path(root, root / scope)
+        if not base.is_dir():
+            raise ValueError("missing scope")
         for path in base.rglob("*.md"):
             rel = path.relative_to(root)
             if any(part in SKIP_DIRS for part in rel.parts):
                 continue
             if any(rel.match(pattern) or fnmatch(rel.as_posix(), pattern) for pattern in excludes):
                 continue
-            files.append(path.resolve())
+            files.append(checked_path(root, path))
     return sorted(set(files))
 
 
@@ -131,14 +142,17 @@ def main():
         print(f"not a directory: {root}", file=sys.stderr)
         return 2
     names = args.entry or ["AGENTS.md", "CLAUDE.md"]
-    entries = [(root / n).resolve() for n in names if (root / n).is_file()]
+    entries = [checked_path(root, root / n) for n in names]
+    if args.entry and any(not p.is_file() for p in entries):
+        ap.error("missing explicit entry")
+    entries = [p for p in entries if p.is_file()]
     if not entries:
         print(f"no entry file found among {names} in {root}", file=sys.stderr)
         return 2
     reached = walk(root, entries)
 
     if args.why:
-        target = (root / args.why).resolve()
+        target = checked_path(root, root / args.why)
         if target in reached:
             print(chain(target, reached, root))
             return 0
@@ -162,4 +176,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ValueError, RuntimeError, OSError):
+        print("Invalid, linked or unreadable project path.", file=sys.stderr)
+        sys.exit(2)

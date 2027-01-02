@@ -2,9 +2,15 @@
 
 <!-- registry-items: allow=max-width,data-composition-src,hyperframes-registry,blend-mode,caption-style,font-family -->
 
-**The live search is the source of truth for what the registry has.** The table(s) below are a hand-maintained sample and under-cover by design: run `hyperframes catalog --query "<what you want>" --json` — it needs nothing installed — before concluding the registry lacks something. Item names here are checked against `registry/registry.json` by `bun run lint:skills`.
+Use the registry examples below for orientation. A live search requires a
+trusted installation and permission to send that query. Keep confidential
+transcript text local. Check any component and dependencies before installing.
 
-Before authoring: confirm the transcript came from the right Whisper model. CLI default `small.en` silently translates non-English audio — see [`../transcribe.md`](../transcribe.md) → "Language Rule" and [`transcript-handling.md`](transcript-handling.md) for the mandatory quality check.
+Confirm that the engine matches the source language. Whisper `.en` checkpoints
+are English-only. See [model selection](../transcribe.md) and
+[transcript checks](transcript-handling.md). Insert words as text only.
+Offer readable static captions for reduced motion. Check contrast and timing
+throughout, including the busiest and brightest frames.
 
 Analyze spoken content to determine caption style. If user specifies a style, use that. Otherwise, detect tone from the transcript.
 
@@ -36,9 +42,9 @@ Read the full transcript before choosing. Four dimensions:
 Scan for words deserving distinct treatment:
 
 - **Brand/product names** — larger size, unique color
-- **ALL CAPS** — scale boost, flash, accent color
+- **ALL CAPS** — bold weight, accent color
 - **Numbers/statistics** — bold weight, accent color
-- **Emotional keywords** — exaggerated animation (overshoot, bounce)
+- **Emotional keywords** — underline or a single gentle accent
 - **Call-to-action** — highlight, underline, color pop
 - **Marker highlight** — for beyond-color emphasis (highlight sweep, circle, burst, scribble, sketchout), search the registry (`/hyperframes-registry`).
 
@@ -62,7 +68,7 @@ Break on sentence boundaries, 150ms+ pauses, or max word count.
 
 ## Positioning
 
-- **Landscape (1920x1080):** Bottom 80-120px, centered
+- **Landscape (1920x1080):** Bottom 110-120px, centered
 - **Portrait (1080x1920):** Lower middle ~600-700px from bottom, centered
 - Never cover the subject's face
 - `position: absolute` — never relative
@@ -92,7 +98,9 @@ CSS safety nets: `max-width` on container, `overflow: visible` (**not** `hidden`
 Every group **must** have a hard kill after exit animation:
 
 ```js
-tl.to(groupEl, { opacity: 0, scale: 0.95, duration: 0.12, ease: "power2.in" }, group.end - 0.12);
+if (group.end - group.start >= 0.5) {
+  tl.to(groupEl, { opacity: 0, scale: 0.95, duration: 0.12, ease: "power2.in" }, group.end - 0.12);
+}
 // `tl.set` is an instant flip, not a tween — safe to set `visibility` here (core's "no animating
 // visibility" rule applies to tweens, which can't smoothly interpolate non-numeric values anyway).
 tl.set(groupEl, { opacity: 0, visibility: "hidden" }, group.end);
@@ -117,7 +125,7 @@ tl.seek(0);
 
 ## Pre-Built Caption Components
 
-Before building caption styles from scratch, check the registry — 15 ready-to-use caption components cover the most common styles. Install with `hyperframes add <name>` and wire as a sub-composition via `data-composition-src` (see `hyperframes-registry`).
+These 15 names are examples. After separate approval for retrieval and installation, review a pinned copy in isolation and wire it as a sub-composition via `data-composition-src`. Reject flashing effects.
 
 ```bash
 hyperframes catalog --tag caption-style   # list all caption components
@@ -142,7 +150,7 @@ hyperframes add caption-highlight         # install a specific one
 | Lava texture              | `caption-texture`            | Bold, dramatic               |
 | Weight shift              | `caption-weight-shift`       | Elegant, typographic         |
 
-Related: `caption-blend-difference` (tagged `text` / `blend-mode`, not `caption-style`, so it won't appear under the filter above) auto-inverts text against any background via `mix-blend-mode: difference` — useful when the background is busy or unpredictable.
+Related: `caption-blend-difference` (tagged `text` / `blend-mode`, not `caption-style`, so it won't appear under the filter above) auto-inverts text against any background via `mix-blend-mode: difference` but can disappear against mid-gray. Prefer an opaque contrast layer and test actual frames.
 
 Browse all with previews: [hyperframes.heygen.com/catalog](https://hyperframes.heygen.com/catalog)
 

@@ -115,7 +115,7 @@ const Z_LOCK = 2.5; // the sentence at 75 px on screen: the size it keeps throug
 const body: React.CSSProperties = { ...serif, fontSize: BODY_FS, lineHeight: `${BODY_LH}px` };
 const strong: React.CSSProperties = { ...body, fontWeight: 520 };
 
-const OLD = 'Our quarterly results were generally quite positive in most of the areas we looked at.';
+const OLD = 'Revenue was up 34 % this quarter and we beat our plan in each region.';
 const OLD_W = OLD.split(' ');
 const NEW_LINES = [['Revenue', 'grew', '34 %.'], ['Every', 'region', 'beat', 'plan.']];
 const NEW_T = [[T.n[0], T.n[1], T.n[2]], [...T.rest]];
@@ -326,7 +326,7 @@ const HostMail: React.FC<{ t: number }> = () => {
         </div>
         <div style={{ ...ui, left: 80, top: 132, fontSize: 40, display: 'flex', alignItems: 'center', gap: 22 }}>
           <span style={{ color: '#5E5E5E' }}>To</span>
-          <span style={{ background: '#E9EEF6', borderRadius: 999, padding: '4px 24px' }}>board@northwind.co</span>
+          <span style={{ background: '#E9EEF6', borderRadius: 999, padding: '4px 24px' }}>board@example.invalid</span>
         </div>
         <div style={{ position: 'absolute', left: 80, right: 0, top: 206, height: 1.5, background: '#E3E3E3' }} />
         <div style={{ ...ui, left: 80, bottom: 40, display: 'flex', alignItems: 'center', gap: 38 }}>
@@ -408,10 +408,10 @@ const DRAFT_FS = 112; // a draft, 3 words
 const SP_FS = 132; // a rewrite, 3-4 words
 type Item = { mark: { name: string; file?: string }; doc: string; draft: string; line: string; key: string };
 const ITEMS: Item[] = [
-  { mark: { name: 'gmail' }, doc: 'Launch update', draft: 'Sometime in May?', line: 'Ship date: May 12.', key: 'May 12' },
-  { mark: { name: 'notion' }, doc: 'Hiring plan', draft: 'A few roles, maybe', line: 'Two senior hires.', key: 'Two' },
-  { mark: { name: 'googledocs', file: 'logos/google-docs.svg' }, doc: 'Pricing review', draft: 'Around twelve-ish', line: 'Plans start at $12.', key: '$12' },
-  { mark: { name: 'obsidian' }, doc: 'support-notes.md', draft: 'Fairly quickly', line: 'Replies within 2 hours.', key: '2 hours' },
+  { mark: { name: 'gmail' }, doc: 'Launch update', draft: 'Ship on May 12', line: 'Ship date: May 12.', key: 'May 12' },
+  { mark: { name: 'notion' }, doc: 'Hiring plan', draft: 'Hire two seniors', line: 'Two senior hires.', key: 'Two' },
+  { mark: { name: 'googledocs', file: 'logos/google-docs.svg' }, doc: 'Pricing review', draft: 'From twelve dollars', line: 'Plans start at $12.', key: '$12' },
+  { mark: { name: 'obsidian' }, doc: 'support-notes.md', draft: 'Within two hours', line: 'Replies within 2 hours.', key: '2 hours' },
 ];
 
 /** A line with one key phrase in the light accent; every other letter born light blue and drying to the paper colour. */
@@ -630,6 +630,9 @@ export const InkwellFilm: React.FC = () => {
       {f >= T.page && <Bookend />}
       {/* main hit T.hA at 112, unchanged: startFrom stays 5.57 */}
       <Music src="music/coffee-or-tea.mp3" startFrom={5.57} volume={1} breaths={[T.rewrite, T.hA]} breathLen={6} fadeOut={40} />
+      {f < T.page && (
+        <div style={{ ...ui, top: 44, right: 80, fontSize: 34, background: PAPER, padding: '10px 20px' }}>Fictional example</div>
+      )}
       <Cues cues={cues} />
     </AbsoluteFill>
   );

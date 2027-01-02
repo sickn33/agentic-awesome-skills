@@ -15,7 +15,7 @@
 - **Check cheap to expensive:** squared distance, then the view cone (`dot(forward, dir) >
   cos(half_angle)`), then one raycast. Only survivors pay for the ray; stagger rays across frames.
 - **One ray to the target's origin** fails behind low cover (origin at the feet) or passes through
-  a gap at the waist. Cast to two or three points (head, chest) and accept any hit.
+  a gap at the waist. Cast to two or three points (head, chest) and require at least one unobstructed ray to the intended target.
 - **Omniscient AI feels like cheating.** Chase the last-known position, then search, instead of
   reading the player's live position after sight is lost. Delay the first reaction by roughly
   0.2-0.5 s, or fill an awareness meter faster at close range, so players can react.
@@ -33,8 +33,8 @@
   `velocity` and `velocity_computed` when avoidance is on; Unity: see `unity-navmesh`).
 
 **Pathfinding**
-- **Inadmissible heuristic** returns fast but longer paths: octile assumes diagonal steps cost
-  √2; if diagonals cost 1 use Chebyshev; terrain weights below 1 break every grid heuristic.
+- **Inadmissible heuristic** can return longer paths: octile assumes diagonal steps cost
+  √2; if diagonals cost 1 use Chebyshev; scale distance by the minimum terrain weight.
 - **Diagonal corner cutting** through wall corners: only allow a diagonal when both orthogonal
   neighbors are open. Godot `AStarGrid2D` defaults to `DIAGONAL_MODE_ALWAYS`, which cuts
   corners; set `DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES` (or `NEVER` for 4-way with Manhattan).

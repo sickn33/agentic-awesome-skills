@@ -17,38 +17,46 @@ Players.PlayerAdded:Connect(function(player)
         return store:GetAsync(key)
     end)
     if not ok then
-        warn("Load failed for", player.UserId, data)  -- network failure, not a new player
+        warn("Profile load failed")  -- network failure, not a new player
         player:SetAttribute("DataLoaded", false)
         return
     end
-    player:SetAttribute("DataLoaded", true)
     applyToLeaderstats(player, data or table.clone(DEFAULT))  -- nil means a genuinely new player
+    player:SetAttribute("DataLoaded", true)
 end)
 ```
 
 ### Save with UpdateAsync (session ownership still required)
 
-This callback ignores `old`, so on its own it can overwrite newer progress from another server.
-Before shipping, add the session check from `references/sessions-and-limits.md` inside the
-callback, or use a vetted profile library.
+The example requires a project session manager. Acquire the lock atomically with the initial load instead of using the read-only example above. Serialize saves per key. Capture the owned token and expected revision before yielding. On a conflict, stop and reconcile. The example uses an existing envelope with `session`, `revision` and `profile` fields.
 
 ```lua
 local function savePlayer(player)
-    -- `~= true` also covers a player who left while GetAsync was still in flight.
     if player:GetAttribute("DataLoaded") ~= true then return end
     local key = "Player_" .. player.UserId
-    local newData = gatherDataFor(player)    -- plain, JSON-serializable table
-
-    local ok, err = pcall(function()
-        store:UpdateAsync(key, function(old)
-            -- Must not yield and may run more than once. Return nil to cancel the write
-            -- when this session no longer owns the key.
-            return newData
+    local token, revision = sessionManager:snapshot(key)
+    if not token or type(revision) ~= "number" then return end
+    local newData = gatherDataFor(player)
+    local ok, saved = pcall(function()
+        return store:UpdateAsync(key, function(old, info)
+            if not info or type(old) ~= "table" or old.session ~= token or old.revision ~= revision then
+                return nil
+            end
+            local nextValue = table.clone(old)
+            nextValue.profile = newData
+            nextValue.revision = revision + 1
+            return nextValue, info:GetUserIds(), info:GetMetadata()
         end)
     end)
-    if not ok then warn("Save failed for", player.UserId, err) end
+    if not ok or not saved then
+        warn("Save failed or cancelled. Reconcile before retrying.")
+        return
+    end
+    sessionManager:acknowledge(key, token, saved.revision)
 end
 ```
+
+The project supplies non-yielding snapshot and data capture helpers, revision tracking, lease renewal and a final save-and-release operation. Use a reviewed profile library if these are missing.
 
 ### Save on leave and on shutdown
 
@@ -83,7 +91,7 @@ end
 ```
 
 A failed write does not prove the write did not happen; the server may only have missed the
-response. Re-running an `UpdateAsync` that writes the full state is harmless; re-running
+response. Blindly retrying a full snapshot can revert a newer write. Repeating
 `IncrementAsync` can add twice. When the outcome matters, confirm with an uncached read
 (`DataStoreGetOptions` with `UseCache = false`) before retrying.
 
@@ -105,14 +113,15 @@ session needs no recovery.
 
 ```lua
 local board = DataStoreService:GetOrderedDataStore("Coins")
-pcall(function() board:SetAsync("Player_" .. player.UserId, coins) end)  -- on change, throttled
+local written = pcall(function() board:SetAsync("Player_" .. player.UserId, coins) end)
+if not written then warn("Leaderboard update failed") end
 
 local ok, pages = pcall(function()
     return board:GetSortedAsync(false, 10)   -- false = descending, highest first
 end)
 if ok then
     for rank, entry in pages:GetCurrentPage() do
-        print(rank, entry.key, entry.value)
+        print(rank, entry.value)
     end
 end
 ```

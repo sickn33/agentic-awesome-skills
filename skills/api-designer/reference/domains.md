@@ -2,7 +2,7 @@
 
 Starting resource lists per domain. Use them to make sure no obvious resource is missing, then adapt to what the user described.
 
-Conventions (same as SKILL.md): every path starts with `/api/v1/`, collections are plural nouns, children are nested (`/hotels/{id}/rooms`), list endpoints take `page`, `limit`, `sort`, `filter` and return the pagination envelope, user routes use `Authorization: Bearer <JWT>`, server-to-server routes use `X-Api-Key`, admin routes return `403` for non-admins. Paths below omit the `/api/v1` prefix for brevity; add it in the output.
+Illustrative conventions to adapt to the actual service: every path starts with `/api/v1/`, collections are plural nouns, children are nested (`/hotels/{id}/rooms`), list endpoints take `page`, `limit`, `sort`, `filter` and return the pagination envelope, user routes use `Authorization: Bearer <JWT>`, server-to-server routes use `X-Api-Key`, admin routes return `403` for non-admins. Paths below omit the `/api/v1` prefix for brevity; add it in the output.
 
 "CRUD" in a row means `GET /things`, `POST /things`, `GET /things/{id}`, `PATCH /things/{id}`, `DELETE /things/{id}`. Only list the extra actions.
 
@@ -87,7 +87,7 @@ Often forgotten: blocks and mutes, reports (moderation queue), privacy settings,
 |---|---|---|
 | Organizations (tenants) | own everything below | `GET /orgs/{orgId}`, `PATCH /orgs/{orgId}` |
 | Members | user + org + role | `GET /orgs/{orgId}/members`, `PATCH /orgs/{orgId}/members/{userId}`, `DELETE /orgs/{orgId}/members/{userId}` |
-| Invitations | email + org + role | `POST /orgs/{orgId}/invitations`, `POST /invitations/{token}/accept` |
+| Invitations | email + org + role | `POST /orgs/{orgId}/invitations`, `POST /invitations/accept` with a single-use token in the protected request body |
 | Teams | belong to org | CRUD on `/orgs/{orgId}/teams` |
 | Projects / workspaces | belong to org | CRUD on `/orgs/{orgId}/projects` |
 | Plans / subscriptions | org to plan | `GET /orgs/{orgId}/subscription`, `POST /orgs/{orgId}/subscription/change` |

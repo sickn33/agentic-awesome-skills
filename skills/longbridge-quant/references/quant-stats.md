@@ -57,7 +57,7 @@ result = coint_johansen(df, det_order=0, k_ar_diff=1)
 # trace statistic vs critical values at 90%/95%/99%
 ```
 
-Report: test statistic, p-value, critical values, and cointegrating vector.
+For I(1) inputs report the [Engle-Granger statistic and p-value](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html). For [Johansen](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.JohansenTestResult.html), compare the trace and maximum eigenvalue statistics to their rank-specific critical values. Do not invent p-values. State how any reported vector was estimated.
 
 ### Step 4 — GARCH Volatility Modelling
 
@@ -92,7 +92,7 @@ After running OLS (`statsmodels.api.OLS`), check:
 | Jarque-Bera   | Normality of residuals              | `statsmodels.stats.stattools.jarque_bera(resid)`                 |
 | VIF           | Multicollinearity                   | `statsmodels.stats.outliers_influence.variance_inflation_factor` |
 
-Interpret Durbin-Watson: ~2.0 = no autocorrelation; < 1.5 = positive autocorrelation; > 2.5 = negative autocorrelation.
+A Durbin-Watson statistic near 2 suggests little first-order residual autocorrelation. Avoid universal decision cutoffs.
 
 ### Step 6 — Bootstrap Confidence Intervals
 
@@ -116,12 +116,12 @@ sharpe_lo, sharpe_hi = bootstrap_ci(returns, lambda x: x.mean() / x.std() * np.s
 
 | Test                | Use case                                    | Function                                     |
 | ------------------- | ------------------------------------------- | -------------------------------------------- |
-| t-test (one sample) | Is mean IC > 0?                             | `scipy.stats.ttest_1samp(ic_series, 0)`      |
-| t-test (two sample) | Is long portfolio return > short portfolio? | `scipy.stats.ttest_1samp(long_ret - short_ret, 0)` (paired dates; adjust for serial dependence) |
+| t-test (one sample) | Is mean IC > 0?                             | `scipy.stats.ttest_1samp(ic_series, 0, alternative="greater")`      |
+| Paired t-test | Is long portfolio return > short portfolio? | `scipy.stats.ttest_1samp(long_ret - short_ret, 0, alternative="greater")` (paired dates; adjust for serial dependence) |
 | F-test / ANOVA      | Are returns different across deciles?       | `scipy.stats.f_oneway(*decile_returns)`      |
 | Mann-Whitney U      | Non-parametric alternative to t-test        | `scipy.stats.mannwhitneyu(a, b)`             |
 
-Report the null, sample/lag/trend choices, statistic, p-value, degrees of freedom where defined and confidence interval. Predeclare the significance threshold, account for multiple testing and serial dependence, and distinguish statistical significance from profitability.
+Use the [one-sided alternative](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_1samp.html) only for a prespecified direction. Standard t-tests require independent observations or paired differences. Use dependence-aware inference for overlapping windows and repeated dates, including shared decile samples. Report the null, sample/lag/trend choices, statistic, p-value, degrees of freedom where defined and confidence interval. Predeclare the significance threshold, account for multiple testing and serial dependence, and distinguish statistical significance from profitability.
 
 ## CLI
 
@@ -135,9 +135,9 @@ longbridge kline <SYMBOL> --period day --count 252 --format json
 For each test present:
 
 1. Test name and null hypothesis.
-2. Test statistic and p-value.
+2. Test statistic and p-value when available.
 3. Critical values (where applicable).
-4. Conclusion at 5% significance.
+4. Conclusion at the prespecified level.
 5. Practical implication for the user's use case.
 
 ## Error handling

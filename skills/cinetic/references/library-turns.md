@@ -40,7 +40,7 @@ it rises. Hard colour flips on a beat were tried and dropped: they read as a sud
 | [WhipGate](#whipgate) | join | 22 f | an accelerating whip, a two-frame gate inside the blur, and the next scene arriving at whip speed, its smear clearing | carries the motion: a fast whip between two scenes on one ground tone |
 | [Shove](#shove) | join, exit | 24 f | the old scene is cut into bands shoved off one after another while the next slides in underneath and lands | carries the motion: the old scene is shoved off in bands as the next slides in under it; for a statement giving way to the product |
 | [ShapeMatch](#shapematch) | join | 14 f | one shape detaches and travels to where the same shape sits in the next scene, changing size, radius and colour | carries a shape: an icon tile, a chip or a dot that is in both scenes travels to its next place (a match cut on shape) |
-| [GlitchCut](#glitchcut) | join | 8 f | a few frames where the picture breaks and the next scene flickers through, one broken state a frame, cut hard | carries nothing: the hard cut on a hit in the music, broken for a few frames, once |
+| [GlitchCut](#glitchcut) | join | 8 f | a channel split held for four frames on each side of a single cut | carries nothing: the hard cut on a hit in the music, broken for a few frames, once |
 | [WindowOpen](#windowopen) | join | 14 f | a window opens out of the button that was pressed, the next scene's window drawn whole inside the growing rectangle | carries the press: the pressed button grows into the window or panel it opens; the commonest hand-built join, take this one |
 | [DotIris](#dotiris) | join | 9 f | a dot appears at one point (the gap between two words, a button) and opens by a constant ratio a frame into the next scene, playing inside it at its own scale | carries the line being read and the point it opens from (the gap between two words, a button), the line drawn at the same place in both scenes; for a line that opens onto a lighter or darker world |
 | [ChipBloom](#chipbloom) | join | 7 f | a picture chip inside a sentence grows, pushing the words apart, then opens to the full frame in two frames: its picture is the next scene | carries the object: the chip's own picture becomes the frame; for a sentence that names the thing the next scene shows |
@@ -52,7 +52,7 @@ it rises. Hard colour flips on a beat were tried and dropped: they read as a sud
 | [CrossFall](#crossfall) | join | 12 f | the old line dims and recedes in place while the next title falls in on top, huge and blurred, and settles sharp | carries the line's place: the title lands where the old line was being read; for a run of statements and a name on one dark ground |
 | [PixelStair](#pixelstair) | join | 26 f | the next scene advances in large square cells: a skyline on twos with hot cells on its edge, or a scatter of loose cells that accelerates | carries a colour field: the next ground arrives as the cells; for a picture or a board giving way to a flat ground, a digital product |
 | [TileFlood](#tileflood) | join | 30 f | isometric diamond tiles spawn from two corners and thicken into a checker until the next ground fills the frame, the objects on top throughout | carries a held layer: the objects stay while the ground floods behind them; for an isometric diagram whose ground changes while its objects stay |
-| [Interleave](#interleave) | join | 7 f | old and new alternate on single frames (the old scene as its own mosaic, the new one building) for seven frames, then the new scene holds | carries the old scene's own material (its texture frames), on the rhythm of the music; for a hit in the music between two scenes of one material |
+| [Interleave](#interleave) | join | 7 f | three frames of the old scene as a mosaic, then four of the new scene | carries the old scene's own material (its texture frames), on the rhythm of the music; for a hit in the music between two scenes of one material |
 | [StampHop](#stamphop) | join | 7 f | a flat box hops one word a frame along the line; under it the line is replaced and the box hops on over the new words | carries the line's place and size: only the words change under the box; for a rhythmic swap of two short lines on the music |
 | [CollapsePill](#collapsepill) | join | 9 f | the chosen row blurs its content away into its own surface, then collapses (height far faster than width) into a small pill at its next place, which sharpens with its label | carries a shape: the row's box becomes the pill; for a request, comment or result that becomes the job that runs it (a status, a progress, a send) |
 | [StepTear](#steptear) | join | 16 f | the paper is torn away in held steps with a ragged pixel-stepped edge (a corner, the opposite corner, most, all), each step adding one word to the line in place | carries the line (one word a step, in place) and the next picture under the tear; for a statement built over a picture, an editorial or collage voice |
@@ -95,9 +95,11 @@ A shape grows out of an object on screen until it is the next scene, covering ev
 is solved for the farthest corner). Inside it the next scene settles from smaller, so the opening reads as a push through.
 For a button, a pill or a card that opens into what it promises.
 ```tsx
+<>
 <GrowIris from={buttonScene} to={nextScene} at={T.open} x={960} y={540} r0={70} dur={6} inner={0.58} rim={ACCENT} />
-<GrowIris ... shape="rounded" box={{ w: 1000, h: 150, r: 36 }} dur={8} />   // a card grows into the frame
-<GrowIris ... shape="ellipse" aspect={1.3} />                                  // a letter's counter
+<GrowIris from={buttonScene} to={nextScene} at={T.open} x={960} y={540} shape="rounded" box={{ w: 1000, h: 150, r: 36 }} dur={8} />  {/* a card grows into the frame */}
+<GrowIris from={buttonScene} to={nextScene} at={T.open} x={960} y={540} shape="ellipse" aspect={1.3} />  {/* a letter's counter */}
+</>
 ```
 - Numbers: 6 f from the object's size to the corners; the radius is 34, 49, 59, 79, 100 % of the way on frames 1-5
   (`1 - (1 - t)^1.35`); the scene inside goes 0.58 to 1 on expo out; a 6 px soft edge.
@@ -183,16 +185,14 @@ cuts in around it as it lands. The shape's own copy is cut out of the old scene,
 - Caution: draw the shape in both scenes at exactly `a` and `b`; let the next scene's other parts arrive after the cut.
 
 ### GlitchCut
-A few frames where the picture breaks and the next scene flickers through, one state a frame, cut hard: bands of both
-scenes displaced (each band wraps, so no empty edge), the old scene crushed to a mosaic under a fine cell grid, rows torn
-into horizontal streaks, the channels pulled apart, clean frames of either scene between them.
+Hold one channel split on each side of a single cut. For reduced motion, cut directly.
 ```tsx
-<GlitchCut from={a} to={b} at={T.glitch} steps={['slice', 'from', 'grid-from', 'to', 'scan-to', 'slice', 'to', 'rgb-to']} hold={1} seed={7} shift={130} />
+<GlitchCut from={a} to={b} at={T.glitch} steps={['rgb-from', 'rgb-to']} hold={4} seed={7} shift={130} />
 ```
 - States: `slice`, `grid-from` / `grid-to`, `scan-from` / `scan-to`, `rgb-from` / `rgb-to`, `from`, `to`.
-- Numbers: 8 states of 1 f (`hold={2}` on a slow film); bands 30-150 px tall shifted up to 130 px, a fifth of them
+- Numbers: 2 states of 4 f by default. Optional effects include; bands 30-150 px tall shifted up to 130 px, a fifth of them
   stretched 1.4-2.4x; channel split 10 px; grid cells 18 px; scan rows 14 px torn with a 60 px streak. `glitchCutEnd(at, steps, hold)`.
-- Caution: once a film at most, on a hit in the music; never as the default cut.
+- Caution: avoid alternating scenes. Check the full sequence for flashes.
 
 ### DotIris
 A dot appears at one point of the old frame (the gap between two words, a button, a sparkle) and opens into the next
@@ -304,8 +304,10 @@ A stepped pixel wipe in large square cells. `front="skyline"`: the next scene ad
 twos, the cells just ahead of its edge glowing in `tints`; `front="scatter"`: loose cells run ahead of an accelerating
 front, on ones.
 ```tsx
+<>
 <PixelStair from={photoScene} to={greyField} at={T.wipe} tints={['#FFD27A', '#FFA48C', '#FFE9B8']} />
 <PixelStair from={board} to={brandField} at={T.wipe} front="scatter" />
+</>
 ```
 - Carries: a colour field: the next ground arrives as the cells.
 - Numbers: skyline 26 f, cells 1/42 of the width, angle 35 deg from the top-left, half the frame by f10, a long tail;
@@ -324,16 +326,14 @@ thicken until the next scene is the frame; the objects on `front` stay on top th
 - Caution: keep the subject on `front`; a flood that carries nothing reads as a wipe.
 
 ### Interleave
-Single-frame alternation: each frame shows one whole state, the old scene, the next scene (building itself) or a texture of
-the old scene (by default its own mosaic), for about seven frames; then the next scene holds. No blend, no fade, no white
-or inverted frame.
+Hold one mosaic of the old scene, then show the new scene. For reduced motion, cut directly.
 ```tsx
-<Interleave from={line} to={pile} at={T.hit} pattern={['alt', 'to', 'alt', 'to', 'alt', 'to', 'alt']} cell={18} />
+<Interleave from={line} to={pile} at={T.hit} pattern={['alt', 'alt', 'alt', 'to', 'to', 'to', 'to']} cell={18} />
 ```
 - Carries: the old scene's own material (its texture frames), on the rhythm of the music.
 - Numbers: 7 f; the default texture is the old scene as an 18 px mosaic (pass `alt` for a lattice or a dot version);
-  a second form alternates `from` and `to` for 5 f. `interleaveEnd(at, steps)`.
-- Caution: once a film, on a hit in the music; the texture frame is the old scene's own material, never a flash.
+  three mosaic frames lead into four clean frames. `interleaveEnd(at, steps)`.
+- Caution: avoid alternating scenes. Check the full sequence for flashes.
 
 ### StampHop
 A flat box hops along the line one word a frame, covering each word in turn; on the frame after the last word the new line

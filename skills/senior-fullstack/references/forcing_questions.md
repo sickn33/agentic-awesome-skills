@@ -1,111 +1,37 @@
-# Fullstack Engineer — Forcing-Question Library
+# Full-stack architecture questions
 
-## Contents
+Adapted from Alireza Rezvani's full-stack reference, which credits Matt Pocock's *grill-me* questioning technique (MIT). Use these questions for a stack choice or a scaling decision. For an existing feature, first check whether the current architecture already supports the change.
 
-- [Q1 — "What is your team size today, and what is the credible 12-month engineer headcount?"](#q1--what-is-your-team-size-today-and-what-is-the-credible-12-month-engineer-headcount)
-- [Q2 — "What is your target deployment cadence — per-PR, daily, weekly, or quarterly?"](#q2--what-is-your-target-deployment-cadence--per-pr-daily-weekly-or-quarterly)
-- [Q3 — "Customer-facing product, internal tool, or marketing site? Pick exactly one."](#q3--customer-facing-product-internal-tool-or-marketing-site-pick-exactly-one)
-- [Q4 — "What is your one-year p50 and p99 traffic forecast in RPS or daily-active users?"](#q4--what-is-your-one-year-p50-and-p99-traffic-forecast-in-rps-or-daily-active-users)
-- [Q5 — "Are you hiring against your stack, or training your existing team into it?"](#q5--are-you-hiring-against-your-stack-or-training-your-existing-team-into-it)
-- [Q6 — "What is the year-one monthly cloud + SaaS budget ceiling?"](#q6--what-is-the-year-one-monthly-cloud--saas-budget-ceiling)
-- [Q7 — "What does *done* look like? Name the verifiable success criteria — three measurable metrics, each with a target."](#q7--what-does-done-look-like-name-the-verifiable-success-criteria--three-measurable-metrics-each-with-a-target)
-- [How to use this library in a conversation](#how-to-use-this-library-in-a-conversation)
+Use evidence from project files and the brief. Ask only about gaps that could change the decision. Keep sensitive staffing and budget details out of shared notes. Save notes only when authorized and use a private location.
 
-**Discipline (Matt Pocock, derived from `engineering/grill-me`, MIT):** walk these one at a time. Do not skip ahead. Do not bundle. Answers must be written down. If the user cannot answer one, **that is your next investigation** — stop and surface the gap.
+## 1. Who will operate the system?
 
-These seven questions are the Matt Pocock grill that gates every meaningful fullstack decision (stack pick, scale step, build-vs-buy, monolith-vs-microservices). Each has a recommended answer with canon citation and a **kill criterion** — the condition under which the plan fails the question and the work should stop until the gap is closed.
+Record current capacity, likely growth and which teams own releases, incidents and schema changes. A range is useful when hiring is uncertain. Before adding a service, identify the operational problem it solves and how it can be tested, deployed and rolled back independently. Compare that cost with a module in the current application.
 
----
+## 2. How often do changes reach users?
 
-## Q1 — "What is your team size today, and what is the credible 12-month engineer headcount?"
+Compare the desired and observed cadence. Trace one recent delivery from change to verification. If review, testing or approval is the bottleneck, assess whether a change to the delivery process would help before proposing a new runtime or service boundary.
 
-**Recommended answer:** a single integer for today plus a single integer for month 12 (e.g., "4 engineers today, 9 in 12 months, hiring funded through Series A close"). Not a range. Not "growing."
+## 3. Which journeys and audiences matter?
 
-**Why it's the first question:** every other architecture question collapses on this number. A team of 4 cannot operate a microservice fleet; a team of 80 cannot share a monorepo without tooling. Will Larson is explicit: *org structure is the binding constraint on architecture*, not the other way around.
+Map public, internal and marketing journeys separately when they coexist. Preserve accessibility, privacy, authorization and usable performance for every audience. Decide whether static pages, authenticated workflows and common design components can share a deployment by comparing ownership, isolation and change frequency.
 
-**Kill criterion:** "we're starting microservices day one" with no 30+ engineer plan in 12 months — STOP. Re-plan as modular monolith. (Sam Newman's "MonolithFirst" rule, 2021.)
+## 4. What traffic must the system serve?
 
-**Canon:** Will Larson, *An Elegant Puzzle* (2019); Sam Newman, *Building Microservices* 2e (2021); Melvin Conway, *How Do Committees Invent?* (1968).
+Name units, sampling interval and source. For example, a measured p50 of 12 and p99 of 45 requests per second over one-minute windows would project to 36 and 135 at three times the traffic if the distribution stayed proportional. Label the multiplier as a scenario. Check peaks, regional skew, storage growth and concurrency before choosing capacity. Use authorized test environments for load checks.
 
----
+## 5. Which technologies can the team support?
 
-## Q2 — "What is your target deployment cadence — per-PR, daily, weekly, or quarterly?"
+List experience, training needs, hiring assumptions and available support. For each new dependency, identify a maintainer and an exit path. Use a small prototype to evaluate uncertain integration costs without committing the project to a migration.
 
-**Recommended answer:** a specific cadence with named bottleneck (e.g., "daily; bottleneck is QA sign-off, fix that first"). The cadence forces every downstream choice: CI/CD spend, environment count, feature-flag investment, observability budget.
+## 6. What operating budget has been approved?
 
-**Why it matters:** the *Accelerate* program's research (Forsgren/Humble/Kim, 2018) shows elite-cadence teams (per-PR or daily) outperform low-cadence teams on every business metric. But a quarterly-cadence team buying microservice infrastructure has bought the cost without the benefit.
+Use the team's actual service plans and usage estimates. Include fixed fees, seats, storage, transfer and variable requests in the same currency and time period. Show a baseline and a peak scenario. Flag unknown pricing and require approval before provisioning or incurring charges.
 
-**Kill criterion:** quarterly cadence with a microservice fleet, or weekly cadence with no feature-flag strategy → STOP. Fix the bottleneck before the architecture investment.
+## 7. How will success be verified?
 
-**Canon:** Forsgren, Humble & Kim, *Accelerate* (2018); DORA State of DevOps Reports (2014–2024).
+Pair each criterion with a test or observation. Examples include p95 latency below 200 ms at the agreed load, keyboard completion of checkout and rejection of a cross-tenant update without a database change. Agree on the relevant targets and measurement windows for this product.
 
----
+## Recommendation
 
-## Q3 — "Customer-facing product, internal tool, or marketing site? Pick exactly one."
-
-**Recommended answer:** one of the three, written down. "Sort of both" usually means the wrong stack is about to be chosen.
-
-**Why it matters:** the cost shape is different for each. A marketing site on a Next.js + GraphQL + PostgreSQL stack is paying for capability it will never use. An internal tool built like a public product over-invests in a11y, perf, and theming the four-user audience does not need. A customer-facing product built like an internal tool ships a broken first impression.
-
-**Kill criterion:** "marketing-site-but-also-the-product-someday" — STOP. Build the marketing site as static (Astro / Hugo / pure HTML). Build the product as a separate codebase. Joining them later is cheap; un-joining them is expensive.
-
-**Canon:** Donald Reinertsen, *Principles of Product Development Flow* (2009), Principle E2 (queue length); Jeff Patton, *User Story Mapping* (2014), on product-vs-tool framing.
-
----
-
-## Q4 — "What is your one-year p50 and p99 traffic forecast in RPS or daily-active users?"
-
-**Recommended answer:** two numbers grounded in evidence — current baseline × growth multiplier with a named source ("today 12 RPS p50 / 45 RPS p99 from CloudWatch last 30 days; +3× per board commit; year-1 target 36 / 135 RPS"). Not "we want to scale."
-
-**Why it matters:** premature scale planning is the #1 fullstack cost overrun. Backends sized for unverified hyperscale waste >50% of cloud spend (Vogels, 2016, "10 lessons"). Frontends sized for ten users with edge CDNs / SSR-on-everything are paying for performance their audience does not measure.
-
-**Kill criterion:** p99 forecast > 100× current with no evidence basis — STOP. Build for 3× headroom; instrument the actual curve.
-
-**Canon:** Martin Kleppmann, *Designing Data-Intensive Applications* (2017), ch. 1 on capacity planning; Werner Vogels, *10 Lessons from 10 Years of AWS* (2016).
-
----
-
-## Q5 — "Are you hiring against your stack, or training your existing team into it?"
-
-**Recommended answer:** one of "hiring against it" (with named recruiter pipeline + active reqs) or "training" (with named senior who has shipped this stack before). "Both" is usually neither.
-
-**Why it matters:** exotic-stack picks (Elm, F#, Erlang, OCaml in 2026) ship the architecture but kill the recruiting curve. A Java-only team picking Rust because "it's safer" pays 6–12 months of velocity tax. A Next.js team picking Remix because "RSCs are confusing" pays the migration tax and the team has no senior.
-
-**Kill criterion:** stack pick with no on-team senior AND no active reqs AND no recruiter pipeline — STOP. Pick the stack the team has shipped before.
-
-**Canon:** Camille Fournier, *The Manager's Path* (2017), ch. 8 on hiring-velocity tax; Andy Grove, *High Output Management* (1983), on training as throughput investment.
-
----
-
-## Q6 — "What is the year-one monthly cloud + SaaS budget ceiling?"
-
-**Recommended answer:** a single dollar figure with sign-off (e.g., "$3.5K/mo through year 1, signed off by CFO"). Not "as low as possible." Not "we'll figure it out."
-
-**Why it matters:** the default fullstack stack in 2026 (Vercel + Supabase + Sentry + LaunchDarkly + Datadog + Auth0 + Stripe + Linear) clears $4K/mo for any non-trivial product before a single customer pays. Without a ceiling, the team picks Big-Co defaults and ships before noticing the burn.
-
-**Kill criterion:** no ceiling AND default-Vercel-and-five-add-ons stack — STOP. Either set the ceiling or accept the burn in writing (CFO sign-off in chat).
-
-**Canon:** Tomasz Tunguz, *Cloud Cost Discipline* essays (2020–2024); Bessemer State of the Cloud (annual); Martin Casado & Sarah Wang, *The Cost of Cloud, a Trillion Dollar Paradox* (a16z, 2021).
-
----
-
-## Q7 — "What does *done* look like? Name the verifiable success criteria — three measurable metrics, each with a target."
-
-**Recommended answer:** three concrete metrics with thresholds (e.g., "p95 API latency < 200ms; first-contentful-paint < 1.8s on mobile-4G; uptime ≥ 99.9% over rolling 30 days"). Each metric must be machine-checkable, not "feels fast."
-
-**Why it matters:** this is Karpathy Principle #4 (*Goal-Driven Execution*). Without verifiable success criteria, the implementation "looks right" and ships before anyone notices the regressions. Karpathy's 2026 critique: the LLM (and the human team) cannot loop toward a target if no target is named.
-
-**Kill criterion:** any answer that does not contain a number — STOP. "Fast," "scalable," "robust," "production-ready," "great UX" are not success criteria.
-
-**Canon:** Andrej Karpathy, *4 Coding Principles* (2026), Principle #4; Tom Gilb, *Competitive Engineering* (2005), on quantified-quality discipline.
-
----
-
-## How to use this library in a conversation
-
-1. **State the rule first** — tell the user you'll walk seven questions, one at a time, before recommending any stack or architecture.
-2. **One question per turn.** Never bundle.
-3. **Recommend the answer.** Always cite the canon source for *why* this is the right shape.
-4. **Surface the kill criterion.** If the user's answer trips it, stop and surface that gap. Do not proceed.
-5. **Track the answers.** Write them to a working file (e.g., `/tmp/fullstack-grill-<date>.md`) so the conversation can resume.
-6. **After Q7, recommend the profile.** Match the seven answers against the profile JSON files in `../profiles/` and pick the closest fit. Surface ≥ 2 close matches with the tradeoff between them.
+Compare feasible options against the same constraints, including keeping the current stack. Record evidence, assumptions, tradeoffs, the smallest reversible step and the condition for revisiting the choice. This reference is self-contained and requires no profile files.

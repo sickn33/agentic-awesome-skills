@@ -1,6 +1,6 @@
 # Cancel Flow Patterns
 
-Detailed cancel flow patterns by business type, billing provider, and industry.
+Offer a direct cancellation path before any optional survey, alternative or support call, and keep it available throughout. A decline goes directly to confirmation. Show the effective date and actual access, renewal and refund terms.
 
 ---
 
@@ -27,7 +27,7 @@ Cancel button → Exit survey (1 question) → Dynamic offer → Confirm → Pos
 **Example flow for a $29/mo productivity app:**
 1. "What's the main reason?" → 6 options
 2. Selected "Too expensive" → "Get 25% off for 3 months (save $21.75)"
-3. Declined → "Or switch to our Starter plan at $12/mo"
+3. Optional alternative on the same screen → "Or switch to our Starter plan at $12/mo"
 4. Declined → "We're sorry to see you go. Your access continues until [date]."
 
 ---
@@ -74,7 +74,7 @@ Cancel button → "Switch to Free?" prompt → Exit survey (if still cancelling)
 - Lead with the free tier as the first option (not a save offer)
 - Show what they keep on free vs. what they lose
 - The "save" is keeping them on free, not losing them entirely
-- Track free-tier users for future re-upgrade campaigns
+- Count the loss of paid revenue. Respect marketing preferences on the free tier.
 
 ---
 
@@ -116,17 +116,17 @@ Cancel button → "Switch to Free?" prompt → Exit survey (if still cancelling)
 
 Optional offers must be skippable. Limit repeated offers and measure cancellation completion time/complaints, not only acceptance. Example retention periods, discounts and resume policies below require product-specific agreement.
 
-### The Discount Ladder
+### Testing a Discount
 
-Don't lead with your biggest discount. Escalate:
+Assign at most one optional price treatment per customer.
 
 ```
-Cancel click → 15% off → Still cancelling → 25% off → Still cancelling → Let them go
+Cancel click → Direct confirmation or optional 15% or 25% offer → Confirm
 ```
 
 **Rules:**
-- Maximum 2 discount offers per cancel session
-- Never exceed 30% (higher trains cancel-for-discount behavior)
+- Never show another discount after a decline
+- Set a cap based on margin and customer fairness
 - Time-limit discounts (2-3 months, then full price resumes)
 - Track discount accepters — if they cancel again at full price, don't re-offer
 
@@ -139,10 +139,10 @@ Pause is often better than a discount because it doesn't devalue your product.
 | Setting | Recommendation |
 |---------|---------------|
 | Pause duration options | 1 month, 2 months, 3 months |
-| Default selection | 1 month (shortest) |
-| Maximum pause | 3 months (longer pauses rarely return) |
+| Default selection | No pause without explicit agreement |
+| Maximum pause | 3 months in this example |
 | During pause | Keep data, remove access |
-| Reactivation | Auto-reactivate with 7-day advance email |
+| Reactivation | Show price and date before acceptance. Resume only as agreed, with advance notice and a direct cancellation link. |
 | Repeat pauses | Allow 1 pause per 12-month period |
 
 **Pause reactivation sequence:**
@@ -281,7 +281,7 @@ The most effective cancel flows use segmentation to show different offers to dif
 - [ ] Enable pre-dunning card expiry emails
 
 ### Phase 2: Optimization (Weeks 2-4)
-- [ ] Add fallback offers (primary + secondary per reason)
+- [ ] Test an optional downgrade alongside an offer on the same screen
 - [ ] Implement pause subscription option
 - [ ] Set up dunning email sequence (4 emails over 10 days)
 - [ ] Enable smart retries (Stripe Smart Retries or equivalent)
@@ -301,9 +301,9 @@ The most effective cancel flows use segmentation to show different offers to dif
 
 ### Jurisdiction-specific review
 
-Do not present the FTC's 2024 amended Click-to-Cancel rule as currently binding: it was vacated in July 2025; the FTC's March 2026 advance notice records this. Other federal/state and local consumer requirements can still apply. Verify the current rules and contract for the customer's jurisdiction before rollout.
+Do not present the FTC's 2024 amended Click-to-Cancel rule as currently binding: it was vacated in July 2025; the [FTC advance notice](https://www.ftc.gov/system/files/ftc_gov/pdf/p064202negativeoptionruleanprm.pdf#page=15) records this. Other federal/state and local consumer requirements can still apply. Verify the current rules and contract for the customer's jurisdiction before rollout.
 
-For EU privacy requests, use the applicable GDPR Articles 12/17 process and exceptions rather than promising universal deletion in exactly 30 days. Communicate the actual retention policy, lawful basis and request-response deadline; required financial records may have different retention from marketing data. Separate transactional receipts from win-back marketing and respect applicable consent/opt-out rules.
+For EU privacy requests, use the applicable [GDPR Articles 12/17](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/) process and exceptions rather than promising universal deletion in exactly 30 days. Communicate the actual retention policy, lawful basis and request-response deadline; required financial records may have different retention from marketing data. Separate transactional receipts from win-back marketing and respect applicable consent/opt-out rules.
 
 ### General Best Practices
 - Always show a clear path to complete cancellation

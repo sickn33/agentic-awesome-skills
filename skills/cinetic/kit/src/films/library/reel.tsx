@@ -23,7 +23,7 @@ export const Reel: React.FC<{ film: string; segments: Segment[]; background: str
     {segments.length ? (
       segments.map((s, i) => (
         <Sequence key={s.name} from={s.from} durationInFrames={s.dur}>
-          <s.render n={i + 1} name={s.name} />
+          <s.render n={i + 1} name={`Demo · ${s.name}`} />
         </Sequence>
       ))
     ) : (

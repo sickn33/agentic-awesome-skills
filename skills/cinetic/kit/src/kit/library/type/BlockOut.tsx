@@ -37,7 +37,7 @@ export const BlockOut: React.FC<{
   const { width, height } = useVideoConfig();
   const style = { fontFamily: font, fontWeight: weight, fontSize: size, letterSpacing: '-0.025em', lineHeight: 1.2 } as const;
   const L = useTextLayout(text, style);
-  if (!L.ready || frame < from) return null;
+  if (!L.ready || !text.trim() || frame < from) return null;
   const cx = x ?? width / 2;
   const cy = y ?? height / 2;
   const left = cx - L.width / 2;

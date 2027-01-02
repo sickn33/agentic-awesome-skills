@@ -21,8 +21,7 @@ Roblox simulator, tycoon and idle-game economies in Luau: upgrade cost curves, i
 Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
 
 Choose the economy's numbers with a pacing table before writing gameplay code, then implement them
-so the server owns every amount. The bundled scripts are pure Luau and run outside Studio with
-Lune (install it from `https://github.com/lune-org/lune/releases`; `lune --version` to check).
+so the server owns every amount. The optional Lune scripts are in the pinned upstream tree. Review the code and dependencies before use. Work with synthetic balances in an isolated test experience and disable real purchases.
 
 ## Workflow
 
@@ -31,15 +30,16 @@ Lune (install it from `https://github.com/lune-org/lune/releases`; `lune --versi
 2. **Write the numbers as one config table**: base income; each upgrade's `baseCost`,
    `costGrowth`, effect, and `maxLevel`; rebirth `baseRequirement`, `requirementGrowth`,
    `multiplierPerRebirth`; offline `maxHours`, `efficiency`. Server and client both read it.
-3. **Run the pacing calculator** from the skill directory (paths are relative to it):
+3. **Run the pacing calculator** from a disposable copy of that reviewed upstream folder with a fresh output path:
    `lune run scripts/balance.luau --print-defaults > economy.json`, edit the file, then
    `lune run scripts/balance.luau economy.json`. Read the `wait` and `vs prev` columns and tune
    until they match the targets below. `--help` lists every field and its allowed range; a
    missing file, invalid JSON, or out-of-range field prints an error and exits 1.
 4. **Implement on the server** with the patterns below; read
-   [references/server-patterns.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy/references/server-patterns.md) for the full handlers. Copy
-   `scripts/economy_math.luau` unchanged into a ModuleScript so the maths you tested is the maths
+   [references/server-patterns.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy/references/server-patterns.md) for the full handlers. After review, use
+   the tested `scripts/economy_math.luau` in a new ModuleScript so the maths you tested is the maths
    that runs.
+If the scripts are unavailable, use the local formulas to tabulate costs, income, wait times and rebirth ratios. Mark runtime results unverified.
 5. **Verify.** Run `lune run scripts/test_economy_math.luau` (exits 1 on failure) after any change
    to the maths module, and re-run the calculator on the final config. In Studio, with the MCP
    server connected, start play and fire the purchase handlers from `execute_luau` on the `Server`

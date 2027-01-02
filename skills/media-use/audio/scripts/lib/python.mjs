@@ -45,7 +45,10 @@ export function resolvePythonCommand(
   env = process.env,
 ) {
   const override = env.HYPERFRAMES_PYTHON;
-  if (override && probe(override, ["--version"])) return [override];
+  if (override) {
+    if (!probe(override, ["--version"])) throw new Error("Invalid HYPERFRAMES_PYTHON");
+    return [override];
+  }
   const candidates =
     platform === "win32" ? [["python3"], ["python"], ["py", "-3"]] : [["python3"], ["python"]];
   for (const prefix of candidates) {
@@ -68,7 +71,7 @@ export function pythonCommand() {
  * prefix args) ahead of the caller's own arguments.
  */
 export function pythonInvocation(extraArgs, prefix = pythonCommand()) {
-  return { cmd: prefix[0], args: [...prefix.slice(1), ...extraArgs] };
+  return { cmd: prefix[0], args: [...prefix.slice(1), "-I", ...extraArgs] };
 }
 
 /** Test-only: clear the cached resolution so a test can re-probe. */

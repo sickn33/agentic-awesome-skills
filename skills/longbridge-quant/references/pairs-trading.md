@@ -16,7 +16,7 @@ Statistical-arbitrage strategy for a pair of correlated securities. Tests for co
    - Use `statsmodels.tsa.stattools.coint` with matching trend specification; p < 0.05 rejects the no-cointegration null under its assumptions, not a guarantee of future convergence. Plain ADF p-values on fitted residuals are not the Engle-Granger test.
 4. **Spread statistics**:
    - Spread mean μ, std σ
-   - Z-score = (spread_current − μ) / σ
+   - Z-score = (spread_current − μ) / σ for positive σ, using only observations available at the decision point
    - Fit Δspread[t] = a + b·spread[t−1] + error. Half-life = −ln(2)/ln(1+b) only for 0 < 1+b < 1; −ln(2)/b is a near-zero approximation.
 5. **Signal**:
    - Z > 2.0: 价差处于历史高位区间（统计上偏离均值偏大）/ Spread at historical high (statistically elevated)
@@ -56,6 +56,6 @@ Output: cointegration verdict → spread statistics table → current signal →
 | -------------------------------- | ----------------------------------------- | ----------------------------------------- | ----------------------------------------------- |
 | `command not found: longbridge`  | 回退到 MCP 或提示安装 longbridge-terminal | 回退到 MCP 或提示安裝 longbridge-terminal | Fall back to MCP or install longbridge-terminal |
 | `not logged in` / `unauthorized` | 请运行 `longbridge auth login`            | 請執行 `longbridge auth login`            | Run `longbridge auth login`                     |
-| ADF p-value > 0.05               | 两标的未通过协整检验，配对交易风险较高    | 兩標的未通過協整檢驗，配對交易風險較高    | Not cointegrated; pairs trade is high-risk      |
+| Engle-Granger p ≥ 0.05 | 无法拒绝无协整假设 | 無法拒絕無協整假設 | Fail to reject no cointegration at 5%. An inconclusive result does not prove absence. |
 | Insufficient overlapping dates   | 两标的历史数据重叠不足，无法建立配对      | 兩標的歷史數據重疊不足                    | Insufficient overlapping history                |
-| Other stderr                     | 直接显示原始错误                          | 直接顯示原始錯誤                          | Surface verbatim                                |
+| Other stderr | 脱敏后概述 | 去識別後摘要 | Summarize after removing secrets and private account information. |

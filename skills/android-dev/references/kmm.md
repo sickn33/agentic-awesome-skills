@@ -38,7 +38,7 @@ expect fun httpClient(config: HttpClientConfig<*>.() -> Unit): HttpClient
 actual fun httpClient(config: HttpClientConfig<*>.() -> Unit): HttpClient =
     HttpClient(OkHttp) {
         config(this)
-        engine { addInterceptor(/* logging, auth */) }
+        // Add only reviewed host-scoped interceptors. Redact all credentials.
     }
 
 // Shared usage
@@ -87,6 +87,15 @@ class AndroidDatabaseDriverFactory(private val context: Context) : DatabaseDrive
 
 ```kotlin
 // commonMain
+private suspend fun <T> repositoryResult(block: suspend () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.failure(failure)
+    }
+
 class ItemRepositoryImpl(
     private val remoteSource: ItemRemoteDataSource,
     private val localSource: ItemLocalDataSource,
@@ -97,7 +106,7 @@ class ItemRepositoryImpl(
             entities.map { it.toDomain() }
         }
 
-    override suspend fun refreshItems(): Result<Unit> = runCatching {
+    override suspend fun refreshItems(): Result<Unit> = repositoryResult {
         val items = remoteSource.fetchItems()
         localSource.upsertAll(items.map { it.toEntity() })
     }
@@ -112,10 +121,15 @@ class HomeViewModel(
     private val refreshItems: RefreshItemsUseCase     // from shared module
 ) : ViewModel() {
 
-    fun refresh() { viewModelScope.launch { refreshItems() } }
+    private val _refreshFailed = MutableStateFlow(false)
+    val refreshFailed = _refreshFailed.asStateFlow()
+    fun refresh() {
+        viewModelScope.launch { _refreshFailed.value = refreshItems().isFailure }
+    }
 
     val uiState = observeItems()
-        .map { HomeUiState.Success(it) as HomeUiState }
+        .map<List<Item>, HomeUiState> { HomeUiState.Success(it) }
+        .catch { emit(HomeUiState.Error("Could not read items")) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -204,6 +218,8 @@ fun HomeScreenContent(
 @Composable
 fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreenContent(state, onRetry = viewModel::refresh)
+    val failed by viewModel.refreshFailed.collectAsStateWithLifecycle()
+    if (failed) ErrorView("Could not refresh items", viewModel::refresh)
+    else HomeScreenContent(state, onRetry = viewModel::refresh)
 }
 ```

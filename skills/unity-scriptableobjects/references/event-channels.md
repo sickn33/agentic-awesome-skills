@@ -28,9 +28,10 @@ public class GameEvent : ScriptableObject
 
     public void Raise()
     {
-        // iterate backwards so a listener that unregisters in its handler is safe
-        for (int i = _listeners.Count - 1; i >= 0; i--)
-            _listeners[i].OnRaised();
+        // Snapshot before callbacks that may unregister other listeners.
+        var snapshot = _listeners.ToArray();
+        for (int i = snapshot.Length - 1; i >= 0; i--)
+            if (snapshot[i] && _listeners.Contains(snapshot[i])) snapshot[i].OnRaised();
     }
 
     public void Register(GameEventListener l)   { if (!_listeners.Contains(l)) _listeners.Add(l); }

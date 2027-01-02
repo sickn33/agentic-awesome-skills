@@ -12,22 +12,26 @@ public class Mover : MonoBehaviour
 {
     [SerializeField] private float accel = 30f, maxSpeed = 8f;
     private Rigidbody _rb;
-    private Vector3 _input;   // set from Update / input system
-
+    private Vector3 _input;
     private void Awake() => _rb = GetComponent<Rigidbody>();
+
+    // Call from the input adapter each Update, including zero on release.
+    public void SetMove(Vector2 axes) =>
+        _input = Vector3.ClampMagnitude(new Vector3(axes.x, 0f, axes.y), 1f);
 
     private void FixedUpdate()
     {
-        _rb.AddForce(_input * accel, ForceMode.Acceleration);     // mass-independent accel
-        Vector3 flat = new(_rb.linearVelocity.x, 0, _rb.linearVelocity.z);
-        if (flat.magnitude > maxSpeed)
-        {
-            flat = flat.normalized * maxSpeed;
-            _rb.linearVelocity = new Vector3(flat.x, _rb.linearVelocity.y, flat.z);
-        }
+        Vector3 flat = new(_rb.linearVelocity.x, 0f, _rb.linearVelocity.z);
+        Vector3 proposed = flat + _input * (accel * Time.fixedDeltaTime);
+        Vector3 target = Vector3.ClampMagnitude(proposed, Mathf.Max(0f, maxSpeed));
+        _rb.AddForce(target - flat, ForceMode.VelocityChange);
     }
 }
 ```
+
+This bounds the horizontal velocity requested by the motor. Contacts and other
+forces can still change it during simulation. Check diagonal input near the limit
+and verify that a jump retains its vertical velocity.
 
 `ForceMode`: `Force` and `Acceleration` are continuous (mass-scaled vs not); `Impulse` and
 `VelocityChange` are instant (mass-scaled vs not; use them for jumps).

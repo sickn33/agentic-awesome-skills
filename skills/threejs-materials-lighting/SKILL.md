@@ -1,6 +1,6 @@
 ---
 name: "threejs-materials-lighting"
-description: "Lights and shades three.js r187 scenes: standard, physical and unlit materials, lights, shadows, HDR environment lighting and tone mapping."
+description: "Lights and shades three.js r188 scenes: standard, physical and unlit materials, lights, shadows, HDR environment lighting and tone mapping."
 risk: "critical"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-materials-lighting/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"

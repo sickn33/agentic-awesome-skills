@@ -24,7 +24,7 @@
 - A placement has a section-local unique `id`, a real `ref`, a `colour` and **exactly one** position mode; add `purpose` when it explains something useful. A later placement may refer to an earlier one by `id`.
 - Refs: numeric filenames (`3003.dat`), module names (`pillar.ldr`) or category symbols (`@arches.Arch1X6X2WithThickTopAndReinforcedUnderside`). Colours: codes or symbols such as `@colours.Tan`.
 - Unknown keys, malformed vectors, mixed position modes, duplicate IDs, unresolved references, invalid colours and nonfinite numbers fail explicitly.
-- For a user model: replace the sample author with every contributing agent/model name and version, add `"license": "CC-BY-NC"`, and prefix the root section's `description` with `[AI-GENERATED] ` exactly once. Keep `name` and submodel references unchanged. Keywords and the licence comment line are added at MPD finalization ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
+- For the Nova delivery profile, confirm the owner authorizes these terms before applying them. Otherwise keep a private draft. Preserve human credits, list contributing agents and their known versions, add `"license": "CC-BY-NC"`, and prefix the root section's `description` with `[AI-GENERATED] ` exactly once. Keep `name` and submodel references unchanged. Keywords and the licence comment line are added at MPD finalization ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
 
 ## Choose a placement
 
@@ -45,7 +45,7 @@ Coordinates are LDU: negative Y is up, stud pitch 20, brick body 24, plate body 
 
 - Works only for the curated upright studded bricks/plates listed by `./ldraw-agent profiles`; only `yaw` applies.
 - The upper part's underside meets the lower part's top body plane: `y_upper = y_lower - height_of_upper_body`. A plate on a brick at Y=0 goes to Y=-8; a brick on that plate to Y=-32. Do not subtract the lower part's height or add 4 LDU for the stud.
-- `offset_studs: [x, z]` shifts in the **support's** local axes, × 20 LDU; half studs are 0.5 (10 LDU). A centred 1×1 on a 2×2 needs `[0.5, 0.5]`, not `[0, 0]`.
+- `offset_studs: [x, z]` shifts in the **support's** local axes, × 20 LDU; half studs are 0.5 (10 LDU). To seat a 1×1 on one corner stud of a 2×2, use `[0.5, 0.5]`. The centre between the four studs needs a suitable jumper.
 - Not available for unknown profiles, tiles, slopes, rotated sideways parts or submodel references: use the connector form.
 
 ### Seat by connector: `on` (object)
@@ -71,12 +71,14 @@ Port IDs (`hole-N`, `grip-N`, `shaft`) come from `./ldraw-agent part CODE` under
 
 ### Module anchors: `attach`
 
-A section can expose named anchor frames (`at` plus an optional proper `matrix`):
+Merge this object into a section to expose named anchor frames (`at` plus an optional proper `matrix`). AAS updated this example and the build paths on 2027-01-01.
 
 ```json
-"anchors": {
-  "base": {"at": [0, 8, 0]},
-  "next": {"at": [0, -160, 0]}
+{
+  "anchors": {
+    "base": {"at": [0, 8, 0]},
+    "next": {"at": [0, -160, 0]}
+  }
 }
 ```
 
@@ -113,7 +115,7 @@ The builder solves `T_moving = T_support × A_support × T_offset × inverse(A_m
 
 ## Organise larger models
 
-- Put each module (wing, floor, cab, panel) in its own section with its own origin, built upright. Place it like a part: `{"id": "wing-left", "ref": "wing.ldr", "colour": 15, "at": [...]}`. A path such as `wing-left/flap` names a part inside it; `on.to` accepts paths.
+- Put each module (wing, floor, cab, panel) in its own section with its own origin, built upright. Place it like a part: `{"id": "wing-left", "ref": "wing.ldr", "colour": 15, "at": [0, 0, 0]}`. A path such as `wing-left/flap` names a part inside it; `on.to` accepts paths.
 - `"includes": ["buildings.plan.json"]` imports other plans (nested includes allowed). Paths resolve relative to the declaring file; each file loads once; cycles and duplicate section names fail. Each module keeps its own author/licence unless it sets section-level values.
 - `"assets": ["assets/clock.mpd"]` embeds an extracted MPD's definitions with original headers. Names must not collide with generated sections, other assets or the official library. Imported assets use inspected `at` placements.
 - Copy an attributed dependency closure from a reference: `extract --section NAME --namespace UNIQUE --output output/assets/NAME.mpd`. Keep its `.manifest.json`, use the returned `root` name, and check its diagnostics before reuse.
@@ -186,8 +188,8 @@ Partition by purpose, interfaces and repair boundaries: chassis/body, core/skin,
    - **Scene:** the complete assembly: cross-module duplicates and overlaps, BOMs, home/top/front plus rear/side views. Module checks cannot see collisions introduced by composing.
 
 ```sh
-.venv/bin/python examples/copper-lane/generate.py
-./ldraw-agent build examples/copper-lane/scene.plan.json --output output/copper-lane.mpd \
+.venv/bin/python examples/copper-lane/generate.py --outdir output/copper-lane-plans
+./ldraw-agent build output/copper-lane-plans/scene.plan.json --output output/copper-lane.mpd \
   --detail summary --report output/copper-lane.build.json
 ./ldraw-agent inspect output/copper-lane.mpd --section lane-ground.ldr --colour 19 \
   --contacts all --detail summary --report output/ground-inspection.json

@@ -171,7 +171,7 @@ version; do not migrate unless asked.
   `/main/main.collectionc` (same for `input.game_binding` → `.input_bindingc`).
 - **Bob: `ERROR: build/default/_generated_….factory:0: the prototype '/main/x.go' can't be
   found`** → an embedded component in some `.go` points at a missing file. Search the
-  sources for the quoted path (`/main/x.go`), not the generated name, or run the checker.
+  sources for the quoted path (`/main/x.go`), starting from the embedding object.
 - **`on_input` never fires** → the object never sent `acquire_input_focus`, the action name
   differs from the binding, `input.game_binding` points elsewhere, or a listener higher on
   the stack returns `true`.
@@ -208,8 +208,6 @@ version; do not migrate unless asked.
   `bob.jar` downloads, Bob commands, platforms and variants, the headless smoke test with
   timeout and log checks, ports, and manual pointers for GUI, sprites, tilemaps and
   collision objects.
-- Run [`scripts/check_defold_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/defold-core/scripts/check_defold_project.py) after editing resource files (workflow step 3);
-  `--help` lists every check.
 
 ## Related skills
 

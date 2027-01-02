@@ -69,7 +69,7 @@ func _process(_dt):
 # Expose an additive offset the game-feel trauma model writes to; follow + shake compose.
 var shake_offset := Vector2.ZERO                 # set each frame by game-feel (trauma^2 * noise)
 func _apply(final_focus: Vector2) -> void:
-    global_position = final_focus + shake_offset  # shake rides ON TOP of smooth follow
+    global_position = _clamp_to_level(final_focus + shake_offset)  # see follow-and-framing.md
 # Unity Cinemachine 3: CinemachineBasicMultiChannelPerlin (AmplitudeGain/FrequencyGain) for
 # continuous noise driven by trauma; for one-off impacts, a CinemachineImpulseSource on the
 # hitter plus a CinemachineImpulseListener on the camera.

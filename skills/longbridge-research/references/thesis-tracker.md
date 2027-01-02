@@ -10,7 +10,7 @@ Checks whether an investment thesis for a given stock is intact by pulling the l
 2. Map each pillar to one or more measurable data points.
 3. Run CLI commands to fetch the latest evidence.
 4. For each pillar, render: **Still intact / Weakened / Broken** with supporting data.
-5. Overall verdict: thesis confidence score (High / Medium / Low) + recommended action.
+5. Overall verdict: thesis confidence score (High / Medium / Low) + next evidence to check.
 
 ## CLI
 
@@ -53,7 +53,7 @@ Structure the tracker output as follows:
 
 **Overall verdict**:
 
-> **Thesis confidence: Medium** — 2 of 4 pillars intact. Core AI-driven revenue growth on track; margin expansion lagging. No thesis-breaking events in filings. Next review trigger: the next earnings release; no trade instruction follows from this evidence alone.
+> **Thesis confidence: Medium** — 1 of 2 illustrative pillars intact. Core AI-driven revenue growth on track; margin expansion lagging. No thesis-breaking events in filings. Next review trigger: the next earnings release; no trade instruction follows from this evidence alone.
 
 ## Error handling
 
@@ -63,4 +63,4 @@ Structure the tracker output as follows:
 | `not logged in` / `unauthorized` | 请运行 `longbridge auth login`               | 請運行 `longbridge auth login` / Run `longbridge auth login`   |
 | No thesis pillars provided       | 请告知您的核心买入逻辑（2–5条）              | 請提供核心買入邏輯 / Please state 2–5 thesis pillars           |
 | `filing` subcommand unavailable  | 跳过监管文件检索，标注缺失                   | 跳過文件檢索，標注缺失 / Skip filing fetch, flag as missing    |
-| Other stderr                     | 原样展示错误，不重试                         | 原樣展示，不重試 / Surface a redacted error summary, no silent retry           |
+| Other stderr                     | 仅提供脱敏错误摘要，不静默重试。                         | 僅提供脫敏錯誤摘要，不靜默重試。 / Surface a redacted error summary, no silent retry           |

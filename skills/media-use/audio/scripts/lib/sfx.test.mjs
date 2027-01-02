@@ -92,7 +92,7 @@ const bundledOnly = (libDir, projDir) =>
     sfxLibDir: libDir,
   });
 
-test("offline: the engine's earlier copy stands in for a library file this install lacks", async () => {
+test("offline: a manifest cannot vouch for a missing cue", async () => {
   await withDirs(async ({ libDir, projDir }) => {
     whooshLibrary(libDir, false);
     mkdirSync(join(projDir, "assets/sfx"), { recursive: true });
@@ -101,11 +101,8 @@ test("offline: the engine's earlier copy stands in for a library file this insta
 
     const { sfx, anomalies } = await bundledOnly(libDir, projDir);
 
-    assert.deepEqual(
-      sfx.map(({ file }) => file),
-      ["assets/sfx/whoosh.mp3"],
-    );
-    assert.deepEqual(anomalies, [UNREACHABLE]);
+    assert.deepEqual(sfx, []);
+    assert.ok(anomalies.some((s) => s.includes("missing from the offline library")));
   });
 });
 
@@ -139,6 +136,7 @@ const sound = (overrides = {}) => ({
   title: "Swoosh",
   creator: "Ana",
   license: "by",
+  license_url: "https://creativecommons.org/licenses/by/4.0/",
   foreign_landing_url: "https://freesound.org/s/1",
   url: "https://cdn.freesound.test/swoosh.mp3",
   filetype: "mp3",

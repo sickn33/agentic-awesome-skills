@@ -1,5 +1,10 @@
 # Media treatment recipes
 
+Use approved, local material in a private copy. Before any `hyperframes add`
+or model download, check the exact source, dependencies, license and separate
+authorization for installation. Review the code in isolation. Keep existing
+assets and use fresh output names. Skip unapproved overlays.
+
 These are optional tested seeds, not the complete capability surface. Read the
 shared policy and choose one relevant section through `media-treatments.md`.
 Agents may modify or combine a seed with compatible canonical controls after
@@ -823,7 +828,7 @@ matte; decoration may not conceal a poor subject edge.
 Extract the exact deterministic source frame first, then remove its background:
 
 ```bash
-ffmpeg -ss <seconds> -i <source-video> -frames:v 1 -y .media/generated/freeze-source.png
+ffmpeg -n -ss 6 -i source.mp4 -frames:v 1 .media/generated/freeze-source.png
 hyperframes remove-background .media/generated/freeze-source.png \
   -o .media/generated/freeze-cutout.png --json
 hyperframes add freeze-frame-dressing --no-clipboard
@@ -860,6 +865,10 @@ overly thick outline, exposed frame edges, or a flash that obscures the reveal.
 If the matte is not acceptable, choose another frame or keep the original media.
 
 ## Social Flash / Editorial Reveal
+
+Prefer a straight cut or gentle transition. Use only a specifically requested,
+non-repeating accent on an approved edit with a non-flashing alternative.
+Inspect the whole sequence for cumulative flashing before delivery.
 
 Use this treatment for one meaningful high-energy cut, creator reveal, product
 beat, or before/after handoff. It is not a default transition for every scene.
@@ -921,9 +930,9 @@ value instead of copying `0.58` blindly. Skip the shader intensity step when
 the incoming source should remain ungraded.
 
 Keep the rise between roughly `0.035` and `0.055` seconds and the recovery
-between `0.24` and `0.38` seconds. Default to one neutral/warm flash event,
+between `0.24` and `0.38` seconds. Limit the edit to one neutral/warm accent,
 never saturated red, never a looping strobe, and never more than one authored
 flash inside a one-second treatment window. Verify frames immediately before,
 at, and after the cut, then inspect moving playback and a rendered draft. The
-peak must hide the cut; the recovery must reveal a correctly framed source with
+peak must preserve readable captions and facial detail. The recovery must reveal a correctly framed source with
 no retained prior canvas, clipped face, or unexpected highlight damage.

@@ -25,7 +25,7 @@ parallel team.
 
 ## Imported prerequisites
 
-This tree contains only SKILL.md, not `.claude/agents/`, eval harnesses, manifests or release tooling. Use this only in the actual reviewed upstream maintenance checkout with current user authorization for delegation and each publication effect; unavailable stages must be reported, not invented.
+This tree includes the guide and license. It omits `.claude/agents/`, eval harnesses, manifests or release tooling. Use this only in the actual reviewed upstream maintenance checkout with current user authorization for delegation and each publication effect; unavailable stages must be reported, not invented.
 
 ## Pipeline
 

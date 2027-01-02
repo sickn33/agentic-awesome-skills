@@ -63,7 +63,7 @@ export const LockupType: React.FC<{
   const t = f - at - hold;
   const chars = Array.from(name);
   const measured = [1, 2, 3, 5, 6, 8];
-  const tOf = (i: number) => (times ? times[Math.min(i, times.length - 1)] + Math.max(0, i - times.length + 1) : per === 0 ? 0 : per === 1.4 && i < measured.length ? measured[i] : Math.round(1 + i * per));
+  const tOf = (i: number) => (times?.length ? times[Math.min(i, times.length - 1)] + Math.max(0, i - times.length + 1) : per === 0 ? 0 : per === 1.4 && i < measured.length ? measured[i] : Math.round(1 + i * per));
   const g = gap * ts;
   // right edge of the name after letter i (spaces ride with the letter before them)
   const edge = (i: number) => (L.chars[i] ? L.chars[i].x + L.chars[i].width : 0);

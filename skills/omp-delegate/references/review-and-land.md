@@ -60,7 +60,7 @@ however messy an interrupted run looks, inspect it first: `git status`, `git dif
 and open any untracked files (`??` in `git status`) directly — they are the implementer's new
 files, and no diff shows their contents. The tree is evidence, not clutter. After that inspection
 the verdict can legitimately be to discard — work built on a premise you have since corrected,
-for example — and then `git checkout`/`clean` is the right tool. The ban is on reflexive cleanup
+for example. Preserve unrelated work and obtain authorization before discarding anything. The ban is on reflexive cleanup
 before anyone has looked.
 
 ## Rework: send the delta
@@ -77,10 +77,7 @@ handle, since `--continue` may mint a new id for each continued run. The relay r
 `--resume-last` plus `--session` before launch. Rework gets the same gate rerun, test review,
 diff review, and implementer sweep.
 
-A write-capable rework run passes `--yolo` and executes with no prompts - keep rework briefs as
-narrow as the original. A `--read-only` run restricts omp to `read,grep,glob`; installed extension
-code still runs with the user's host permissions when `--approve` is set, so inspect `touchedFiles`
-and the tree after every run.
+Use `--allow-write` only for authorized changes. Verify the resumed session identity, history and tree after every run.
 
 ## Surface, do not absorb
 

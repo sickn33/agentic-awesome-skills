@@ -19,14 +19,14 @@
     {
       "id": 2,
       "prompt": "Set up lead scoring for us. We want to prioritize which leads sales should call first. We sell enterprise software ($50k+ ACV).",
-      "expected_output": "Should apply the lead scoring framework with three dimensions: explicit scoring (firmographics — company size, industry, title match), implicit scoring (behavioral — page visits, content downloads, email engagement), and negative scoring (unsubscribes, competitor emails, student emails). Should provide specific scoring criteria appropriate for enterprise ($50k+ ACV): weight firmographic signals heavily, include budget and authority signals. Should define score thresholds for MQL and SQL. Should recommend lead routing based on scores.",
+      "expected_output": "Should apply the lead scoring framework with three dimensions: explicit scoring (firmographics — company size, industry, title match), implicit scoring (behavioral — page visits, content downloads, email engagement), and negative scoring (inactivity, competitor domains). Suppress unsubscribes and complaints before scoring. Should provide specific scoring criteria appropriate for enterprise ($50k+ ACV): weight firmographic signals heavily, include budget and authority signals. Should define MQL thresholds and require a qualifying conversation for SQL. Should recommend lead routing based on scores.",
       "assertions": [
         "Applies lead scoring with explicit, implicit, and negative dimensions",
         "Provides specific scoring criteria for enterprise",
         "Weights firmographic signals appropriately",
         "Includes behavioral scoring signals",
         "Includes negative scoring signals",
-        "Defines MQL and SQL score thresholds",
+        "Applies opt-outs before scoring, requires fit and intent for MQL and a conversation for SQL",
         "Recommends lead routing based on scores"
       ],
       "files": []
@@ -67,7 +67,7 @@
       "expected_output": "Should apply the data hygiene guidance. Should recommend: duplicate detection and merging strategy, required field enforcement, standardized naming conventions (picklists over free text), data validation rules, regular audit cadence. Should address both cleanup (one-time fix) and prevention (ongoing processes). Should recommend CRM automation for data hygiene. Should provide a prioritized cleanup plan (start with highest-impact data quality issues).",
       "assertions": [
         "Applies data hygiene guidance",
-        "Recommends duplicate detection and merging",
+        "Requires verified identity before merging and preserves suppression and field history",
         "Recommends required field enforcement",
         "Addresses standardized naming conventions",
         "Covers both cleanup and prevention",

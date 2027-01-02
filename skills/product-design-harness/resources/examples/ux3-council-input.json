@@ -6,7 +6,7 @@
       "canonical_identifiers": "en",
       "fallback_language": "en"
     },
-    "product_direction": "Let a workflow assistant complete recurring customer operations without manual approval.",
+    "product_direction": "Evaluate draft-only assistance with human approval on synthetic workflows.",
     "accountable_owner": "Product owner",
     "stage": "prototype",
     "actor_boundary": {
@@ -70,26 +70,26 @@
       "approval_gates": [
         {
           "gate_id": "accountable-owner-customer-action-approval",
-          "accountable_owner": "Named accountable owner",
-          "condition": "Before any customer-facing execution."
+          "accountable_owner": "Product owner",
+          "condition": "Before any external execution, require a new review and explicit human authorization."
         }
       ]
     },
     "unresolved_assumptions": [
-      "Whether people want full autonomy or faster preparation with approval."
+      "Whether reviewed drafts save preparation time after corrections."
     ],
     "execution_boundary": {
       "may_do": [
-        "implement the approved bounded change"
+        "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts."
       ],
       "must_not_do": [
-        "expand scope or execute external irreversible actions"
+        "Use live customer data, execute customer-facing actions or remove human approval."
       ],
       "must_ask": [
-        "new stakeholder, data, risk, or scope appears"
+        "Any test would execute customer-facing work or remove human approval."
       ]
     },
-    "problem_hypothesis": "Operators lose repeated time on recurring customer operations and may want delegated execution.",
+    "problem_hypothesis": "Operators repeatedly spend time on manual preparation that reviewed drafts could shorten.",
     "current_evidence": [
       {
         "evidence_id": "support-notes-001",
@@ -110,11 +110,11 @@
     ],
     "business_goal": "Reduce preparation time for recurring customer operations while keeping approval and recovery costs bounded.",
     "constraints": [
-      "Keep customer-facing execution under human approval.",
+      "Do not use live customer data or perform any external actions.",
       "Do not remove approval or automate irreversible customer-facing actions.",
       "Stop the draft-only test if correction or recovery costs exceed time saved."
     ],
-    "proposed_next_step": "Decide whether to build autonomous execution or draft-only assistance.",
+    "proposed_next_step": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
     "known_risks": [
       "Reported operator pain may not imply willingness to delegate customer-facing actions.",
       "Review and recovery costs may exceed preparation time saved."
@@ -125,22 +125,22 @@
       {
         "id": "c1",
         "type": "user",
-        "claim": "Operators want delegated execution of recurring operations.",
+        "claim": "Operators can save preparation time with human-reviewed drafts.",
         "status": "assumption",
         "support": "Support notes describe recurring time loss.",
-        "counter_signal": "No operator has asked for autonomous action.",
+        "counter_signal": "Operators may spend more time correcting drafts than preparing work manually.",
         "confidence_level": "low",
         "depends_on": [],
         "breaks_if_false": [
           "c2"
         ],
-        "proof_step": "Observe five recurring workflows and ask about delegation.",
+        "proof_step": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
         "stop_condition": "No recurring workflow has a clear operator cost."
       },
       {
         "id": "c2",
         "type": "business",
-        "claim": "Cycle-time reduction deepens workflow dependency and retention.",
+        "claim": "Time saved exceeds review, support, and recovery cost.",
         "status": "assumption",
         "support": "Cycle time is a stated operator pain.",
         "counter_signal": "Review and recovery cost may exceed time saved.",
@@ -149,9 +149,9 @@
           "c1"
         ],
         "breaks_if_false": [
-          "c1"
+          "direction"
         ],
-        "proof_step": "Measure cycle time with draft-only assistance.",
+        "proof_step": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
         "stop_condition": "Exception handling grows without bound."
       }
     ],
@@ -160,7 +160,7 @@
       "c1",
       "c2"
     ],
-    "highest_leverage_proof_step": "Test draft-only assistance with human approval on five recurring workflows.",
+    "highest_leverage_proof_step": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
     "human_owned_decision": "risk"
   },
   "independent_reviews": [
@@ -170,12 +170,12 @@
       "verdict": "verify",
       "evidence_tier": "t1",
       "confidence_level": "low",
-      "strongest_signal": "user lane signal from support notes.",
-      "weakest_assumption": "user lane assumption untested with operators.",
+      "strongest_signal": "Operators can name recurring work that consumes time.",
+      "weakest_assumption": "Assisted preparation would save these operators time.",
       "missing_evidence": "Observed workflows and approval preferences.",
-      "disconfirming_evidence": "Operators reject autonomous customer-facing action.",
-      "stop_condition": "Customer-facing errors cannot be traced or reversed.",
-      "next_smallest_action": "Test draft-only assistance with human approval."
+      "disconfirming_evidence": "Operators reject autonomous action for customer-facing work.",
+      "stop_condition": "No recurring workflow has a clear operator cost.",
+      "next_smallest_action": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts."
     },
     {
       "reviewer": "evidence_flow",
@@ -183,12 +183,12 @@
       "verdict": "verify",
       "evidence_tier": "t1",
       "confidence_level": "low",
-      "strongest_signal": "evidence lane signal from support notes.",
-      "weakest_assumption": "evidence lane assumption untested with operators.",
-      "missing_evidence": "Observed workflows and approval preferences.",
-      "disconfirming_evidence": "Operators reject autonomous customer-facing action.",
+      "strongest_signal": "Support notes describe recurring work.",
+      "weakest_assumption": "Reported pain predicts measurable savings with assistance.",
+      "missing_evidence": "Observed error rate, recovery cost, and approval behavior.",
+      "disconfirming_evidence": "Draft assistance does not reduce cycle time.",
       "stop_condition": "Customer-facing errors cannot be traced or reversed.",
-      "next_smallest_action": "Test draft-only assistance with human approval."
+      "next_smallest_action": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts."
     },
     {
       "reviewer": "business_flow",
@@ -196,12 +196,12 @@
       "verdict": "verify",
       "evidence_tier": "t1",
       "confidence_level": "low",
-      "strongest_signal": "business lane signal from support notes.",
-      "weakest_assumption": "business lane assumption untested with operators.",
-      "missing_evidence": "Observed workflows and approval preferences.",
-      "disconfirming_evidence": "Operators reject autonomous customer-facing action.",
-      "stop_condition": "Customer-facing errors cannot be traced or reversed.",
-      "next_smallest_action": "Test draft-only assistance with human approval."
+      "strongest_signal": "Operators report preparation time as a recurring cost.",
+      "weakest_assumption": "Support and trust costs remain bounded.",
+      "missing_evidence": "Retention impact and operating cost.",
+      "disconfirming_evidence": "Review and recovery cost exceed time saved.",
+      "stop_condition": "The product must absorb unbounded exception handling.",
+      "next_smallest_action": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts."
     }
   ],
   "challenge_reviews": [
@@ -216,10 +216,10 @@
       "missing_evidence": "Any behavioral trace supporting the challenged claim.",
       "disconfirming_evidence": "Draft assistance does not reduce cycle time.",
       "stop_condition": "The challenged claim fails without a replacement.",
-      "next_smallest_action": "Add the counter-evidence to the proof step.",
+      "next_smallest_action": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
       "objection_to": "business_flow",
-      "counter_evidence": "Support notes show pain but no delegation request.",
-      "position_change": "weakened"
+      "counter_evidence": "Reported time savings do not prove willingness to delegate customer-facing action.",
+      "position_change": "unchanged"
     },
     {
       "reviewer": "evidence_flow",
@@ -232,9 +232,9 @@
       "missing_evidence": "Any behavioral trace supporting the challenged claim.",
       "disconfirming_evidence": "Draft assistance does not reduce cycle time.",
       "stop_condition": "The challenged claim fails without a replacement.",
-      "next_smallest_action": "Add the counter-evidence to the proof step.",
+      "next_smallest_action": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
       "objection_to": "user_flow",
-      "counter_evidence": "Support notes show pain but no delegation request.",
+      "counter_evidence": "Support requests may ask for speed, not autonomy.",
       "position_change": "weakened"
     },
     {
@@ -248,21 +248,21 @@
       "missing_evidence": "Any behavioral trace supporting the challenged claim.",
       "disconfirming_evidence": "Draft assistance does not reduce cycle time.",
       "stop_condition": "The challenged claim fails without a replacement.",
-      "next_smallest_action": "Add the counter-evidence to the proof step.",
+      "next_smallest_action": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
       "objection_to": "evidence_flow",
-      "counter_evidence": "Support notes show pain but no delegation request.",
-      "position_change": "weakened"
+      "counter_evidence": "A draft-only test can measure cycle time and correction cost without autonomy.",
+      "position_change": "strengthened"
     }
   ],
   "uncertainty_review": {
     "evidence_tier": "t1",
     "confidence_level": "low",
-    "risk_class": "r3",
-    "reversibility": "low",
-    "main_uncertainty": "Whether people want full autonomy or faster preparation with approval.",
+    "risk_class": "r2",
+    "reversibility": "high",
+    "main_uncertainty": "Whether reviewed drafts save preparation time after corrections.",
     "false_confidence_risk": "Reported pain reads as demand for autonomy.",
     "stale_evidence_ids": [],
-    "proof_bar": "Observed approval behavior on five real workflows.",
+    "proof_bar": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
     "verdict_impact": "verify",
     "human_owned_decision": "risk"
   }

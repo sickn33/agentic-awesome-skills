@@ -2,16 +2,35 @@
 
 ## Structure contracts (inline, named)
 
-Each placement has an `id`; `ram/cylinder` selects a part through its parent placement. Paths are relative to the containing section and use every parent ID; repeated placements use their expanded `id-0`, `id-1` names. Put the intent on the section:
+Each placement has an `id`; `ram/cylinder` selects a part through its parent placement. Paths are relative to the containing section and use every parent ID; repeated placements use their expanded `id-0`, `id-1` names. Merge the following fields into the section object. AAS added the enclosing JSON object on 2027-01-01.
 
 ```json
-"structure": {
-  "require_rigid": true,
-  "required_joints": [
-    {"between": ["pin", "left"]},
-    {"between": ["pin", "right"]}
-  ],
-  "assembly": [{"connector": "pin", "before": ["right"]}]
+{
+  "structure": {
+    "require_rigid": true,
+    "required_joints": [
+      {
+        "between": [
+          "pin",
+          "left"
+        ]
+      },
+      {
+        "between": [
+          "pin",
+          "right"
+        ]
+      }
+    ],
+    "assembly": [
+      {
+        "connector": "pin",
+        "before": [
+          "right"
+        ]
+      }
+    ]
+  }
 }
 ```
 

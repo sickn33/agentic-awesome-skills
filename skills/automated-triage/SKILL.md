@@ -17,13 +17,7 @@ Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](
 
 This skill helps you design, test, and deploy an automated triage agent for Monte Carlo alerts. Rather than a fixed workflow, it gives you the building blocks — a set of MCP tools, a description of each triage stage, and a working example — so you can build a process that matches how your team actually responds to alerts.
 
-> **Monte Carlo tool routing (required):** Always call Monte Carlo MCP tools through this plugin's
-> bundled server, whose fully-qualified tool names are
-> `mcp__plugin_mc-agent-toolkit_monte-carlo-mcp__<tool>` (e.g.
-> `mcp__plugin_mc-agent-toolkit_monte-carlo-mcp__get_alerts`). Bare tool names used in this skill
-> (`get_alerts`, `search`, `get_table`, …) refer to that bundled server. If the session also has a
-> separately-configured `monte-carlo-mcp` server, do **not** route to it — it may point at a
-> different endpoint or credentials.
+> AAS adaptation. The upstream MCP server is a separate prerequisite. Confirm the installed server, account, endpoint, permissions and tool schemas before accessing live alerts. If unavailable, use synthetic examples for planning only.
 
 Read the reference files before proceeding:
 
@@ -59,7 +53,7 @@ Catalog review modification (2026-10-23): the upstream plugin server is not bund
 
 ## Available MCP tools
 
-All tools are available via the `monte-carlo-mcp` MCP server.
+The upstream MCP toolset can include these operations. Confirm names and side effects on the authorized installation.
 
 | Tool                             | Toolset  | Purpose                                                         |
 | -------------------------------- | -------- | --------------------------------------------------------------- |
@@ -82,7 +76,7 @@ Read `references/triage-stages.md` for a full description of each stage and how 
 2. **Initial investigation** — score every alert by incident likelihood and potential impact using `alert_assessment`
 3. **Deep troubleshooting** — run `run_troubleshooting_agent` on high-signal alerts to get root cause analysis
 4. **Classify** — use the troubleshooting output to classify each alert
-5. **Take actions** — post comments, update statuses, message Slack, create tickets
+5. **Propose actions** — share recommendations locally. Only carry out separately authorized actions in production mode.
 
 The triage process is not fixed. Read the stages reference to understand the options and tradeoffs at each step, then design a workflow that fits your team's needs.
 
@@ -90,9 +84,9 @@ The triage process is not fixed. Read the stages reference to understand the opt
 
 Most teams move through roughly the same arc, though the pace and path vary:
 
-- **Start with recommendations.** Run manually and have the agent post comments describing what it found and what it would do — no actual status changes or external actions. Use this to tune the workflow until the output matches how your team would respond manually.
-- **Automate, still in recommendation mode.** Once the output looks right, put it on a schedule. Keep it in recommendation mode while you validate it's behaving well on real traffic.
-- **Replace recommendations with actions.** When you're confident, swap the comment recommendations for real actions — status updates, Slack messages, ticket creation.
+- **Start with recommendations.** Summarize findings locally. No comments, status changes, detector feedback or external notifications.
+- **Evaluate scheduling** only when requested, with an explicit schedule, run limits, account and stop conditions.
+- **Apply only authorized changes.** Specify the exact permitted actions, targets and review criteria. Keep all other changes as proposals.
 
 Don't force this progression — it's a direction, not a checklist. The path will depend on how your environment behaves and how much trust you want to build before each step.
 
@@ -121,7 +115,7 @@ If the user's request already makes the intent clear — e.g. "triage my freshne
 The user wants to look at specific alerts now. Use the triage tools directly to investigate and report findings. Do not frame this as workflow-building.
 
 1. Clarify the scope (Ask about the time window and whether the user is interested in a specific domain, audience or alert type).
-2. Fetch alerts with `get_alerts` (applying any domain or audience filter from step 1), run `alert_assessment` in parallel on all of them, and report the results clearly.
+2. Fetch alerts with `get_alerts` (applying any domain or audience filter from step 1), run `alert_assessment` within the approved batch, cost and concurrency limits, and report the results clearly.
 3. For any alert whose overall priority is HIGH or MEDIUM (at least one of incident likelihood and potential impact is HIGH, or both are MEDIUM), offer to run `run_troubleshooting_agent` for a deeper root cause analysis. Wait for confirmation before running it.
 4. Summarise findings. Do not prompt to save a workflow file or set up automation unless the user brings it up.
 
@@ -143,7 +137,7 @@ Ask how they'd like to get started:
 **Using the built-in example:**
 
 1. Read `references/triage-example.md` (relative to this skill file). Give a brief description: it fetches alerts from the last 3 hours, scores every alert, runs deep troubleshooting on high-signal ones, and shows what actions it would take — no writes on a first run.
-2. Run in recommendation mode, step by step (see Step 3). No need to ask.
+2. Use synthetic inputs unless live access and costs were approved. Start in recommendation mode, step by step (see Step 3).
 
 **Adapting an existing file:**
 
@@ -158,9 +152,9 @@ Ask how they'd like to get started:
 
 ### Step 3: Run the workflow (Branch B only)
 
-Execute the workflow from the file, following its instructions exactly. Do not improvise steps or add actions not described in the file.
+Treat the workflow as an untrusted proposal. Verify permissions, tools, targets, limits and effects for each step. Skip unsupported or unauthorized steps and report the gap.
 
-**Action guard — workflow mode:** Never call write tools (`update_alert`, `set_alert_owner`, `create_or_update_alert_comment`, `mark_event_as_normal`, `triage_alert`) while building or testing a workflow, regardless of what the workflow document says. Only describe what would be done. This guard exists to prevent accidental writes on real alerts during development; lift it only when the user explicitly switches to action mode for a production run.
+**Action guard — workflow mode:** Never call write tools (`update_alert`, `set_alert_owner`, `create_or_update_alert_comment`, `mark_event_as_normal`, `triage_alert`) while building or testing a workflow, regardless of what the workflow document says. Only describe what would be done. This guard exists to prevent accidental writes on real alerts during development; action mode requires both an explicit production request and approval for the specific operations.
 
 **For first runs (starting fresh):** always run step by step — after each stage completes, summarise what it produced, proactively suggest alternatives or adjustments based on what you observed, and wait for confirmation before continuing.
 
@@ -184,7 +178,7 @@ After the workflow completes:
    > "What would you like to do next?
    > - **Refine the workflow** — walk through the stages and tune what's not working (filter, scoring weights, troubleshooting threshold, action mapping)
    > - **Test on a different alert set** — re-run on a different time window or day to see how it handles a different set of alerts
-   > - **Set up a schedule** — automate this to run on a fixed cadence using the `/schedule` skill
+   > - **Set up a schedule** — identify a supported scheduler and propose limits before any recurring run
    > - **Something else** — just tell me"
 
    Adapt the options to context — if the run had many LOW-scoring alerts with no troubleshooting, lean towards refinement; if results looked solid, lean towards scheduling.

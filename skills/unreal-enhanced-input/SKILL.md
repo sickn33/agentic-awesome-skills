@@ -1,6 +1,6 @@
 ---
 name: "unreal-enhanced-input"
-description: "Unreal Engine 5 (UE 5.8) player input with Enhanced Input: Input Actions (IA_), Mapping Contexts (IMC_), ETriggerEvent bindings and remappable keys."
+description: "Unreal Engine 5 (5.8 examples with 5.9 notes) player input with Enhanced Input: Input Actions (IA_), Mapping Contexts (IMC_), ETriggerEvent bindings and remappable keys."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-enhanced-input/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -53,7 +53,6 @@ Coyote time and jump buffering → `platformer`.
    Settings name; details in the reference.
 7. **Check it (see Verify).**
 
-## Patterns
 
 ## Continue the workflow
 

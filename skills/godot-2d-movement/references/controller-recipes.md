@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 ```
 
-With low friction the bundled test's "stops within 1 s" check can fail on purpose; raise its
+With low friction a test harness's "stops within 1 s" check can fail on purpose; raise its
 frame count rather than the friction if the slide is intended.
 
 ## CharacterBody2D properties worth knowing (4.7 defaults)

@@ -47,10 +47,10 @@ rules (`puzzle`); an RPG with a small card minigame (start in `rpg`).
    - 10,000 random legal turns with a bot: after every action each card id appears in exactly
      one zone and the total count never changes;
    - shuffle uniformity: shuffle a 4-card deck 24,000 times; each of the 24 orders should
-     land near 1,000 (a chi-square statistic above about 41.6 at 23 degrees of freedom means
-     bias, p < 0.01);
+     land near 1,000 (a chi-square statistic above about 41.6 at 23 degrees of freedom flags
+     a result worth investigating, p < 0.01 under uniformity);
    - same seed and same inputs replay to the same final state hash;
-   - a trigger loop (A draws when B is drawn, B when A) stops at the depth cap with a log line;
+   - a trigger loop (A draws when B is drawn, B when A) stops at the effect limit with a log line;
    - a greedy bot plays the starter deck for 1,000 turns; print damage and block per turn and
      size the first enemies from it (about 3-4 turns of starter damage is a common start).
 

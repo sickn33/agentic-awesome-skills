@@ -182,7 +182,7 @@ Before writing screens, define:
 **Kotlin:**
 - Prefer `data class`, `sealed class`, `object`, `enum class` appropriately
 - No `!!` null assertions — use `?.let`, `?: return`, `requireNotNull` with message
-- Coroutines: always specify `CoroutineScope` + `Dispatcher` explicitly; never `GlobalScope`
+- Use structured concurrency, inject dispatchers for blocking work and [preserve cancellation](https://developer.android.com/kotlin/coroutines/coroutines-best-practices).
 - Use `@Stable` or `@Immutable` only when the class satisfies the [Compose stability contract](https://developer.android.com/develop/ui/compose/performance/stability/fix). A false promise can cause skipped updates.
 
 **Java:**
@@ -252,12 +252,12 @@ sealed class AppException(msg: String) : Exception(msg) {
 }
 ```
 
-Use `AppResult<T>` as return type for all repository + use case functions. ViewModels map to `UiState.Error`.
+Choose `AppResult<T>` or Kotlin `Result<T>` consistently for fallible operations. The architecture examples use the latter. ViewModels map to `UiState.Error`.
 
 ### Crash Reporting
-- Integrate **Firebase Crashlytics** or **Sentry** from day one
-- Set user identifiers and custom keys before crash occurs
-- Non-fatal exceptions logged for all caught errors
+- Configure an approved crash reporter only after privacy and consent requirements are met
+- Exclude personal identifiers and allowlist only safe diagnostic fields
+- Record actionable sanitized failures. Never log tokens, request bodies or exception text containing user data.
 - ANR monitoring enabled
 - Crash-free sessions target: **≥ 99.5%**
 
@@ -347,10 +347,10 @@ Release tag
 **Recommended CI:** GitHub Actions, Bitrise, or CircleCI.
 
 ### Play Store Release Strategy
-- Always release to **internal → closed → open testing** before production
+- Choose testing tracks appropriate to the app and current Play Console eligibility.
 - Use **staged rollouts**: 5% → 20% → 50% → 100% with 24-48h monitoring
 - Monitor Crashlytics + ANR rate + rating before expanding rollout
-- **Never skip staged rollout** for significant changes
+- Use staged rollout for eligible updates. Plan a separate launch process for first publication.
 
 ### App Signing
 - Upload key (Play App Signing): stored in CI secrets, never committed
@@ -389,7 +389,7 @@ Release tag
 - Connection pooling configured
 
 ### Battery
-- Background work only via **WorkManager** with appropriate constraints
+- Use **WorkManager** for deferrable persistent tasks with appropriate constraints
 - Location updates: request only needed accuracy level; stop when backgrounded
 - Wakelocks used sparingly with explicit release
 
@@ -425,7 +425,7 @@ On Android 13+ (API 33+), declare and check [`POST_NOTIFICATIONS`](https://devel
 On Android 12+ for apps targeting API 31+, [hibernation](https://developer.android.com/topic/performance/app-hibernation) resets runtime permissions and stops push delivery, including high-priority FCM. Recheck permissions when the user returns.
 
 ### Logging Standards
-- **Production:** Firebase Crashlytics only (no `Log.d` in release builds)
+- **Production:** Only approved redacted diagnostics (no `Log.d` in release builds)
 - **Debug/Staging:** Timber with debug tree
 - Log levels: ERROR (crashes), WARN (recoverable), INFO (key events), DEBUG (dev only)
 - Never log PII — mask emails, phone numbers, tokens in logs
@@ -447,8 +447,8 @@ Follow this phase structure for any new Android project:
 - [ ] Module structure defined
 - [ ] Design system tokens defined (colors, type, spacing, shapes)
 - [ ] CI pipeline running (lint + unit tests + build)
-- [ ] Crash reporting integrated (Crashlytics/Sentry)
-- [ ] Analytics baseline integrated (Firebase/Amplitude)
+- [ ] Crash reporting reviewed and configured only if approved
+- [ ] Analytics disabled until approved, scoped and tested for consent
 - [ ] API contract / mock server set up
 - [ ] DI framework configured
 - [ ] Navigation skeleton implemented

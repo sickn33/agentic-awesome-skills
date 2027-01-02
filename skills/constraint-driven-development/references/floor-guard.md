@@ -1,61 +1,62 @@
 # Floor guard: reference implementation
 
-Every numbered dimension in `CONSTRAINTS.md` maps to a de facto tool (Step 4). The **floor** does not: it is a diff-scoped check for the five moves in Step 6, and without a shipped reference every agent invents its own, so two runs (or a Python repo and a Go one) produce two different guards. That is the exact non-determinism this skill exists to remove.
-
-This is the reference. Adapt the patterns to your stack; keep the contract identical.
+Use this as a review aid in a trusted, isolated POSIX checkout with Git and Node.js. The detector flags policy edits in either direction, test deletions and selected single-line changes. It does not scan for secrets or prove compliance.
 
 ## Contract
 
-- **Input:** the diff between the merge base and the working tree (added *and* removed lines, plus untracked files). A guard that reads only `git diff` misses new files and staged-but-uncommitted work.
-- **Detects the five Step 6 moves:** a weakened threshold in `CONSTRAINTS.md`, a test made easier (`.skip`, `.only`, a deleted test file, an assertion removed from a test that stayed), a silenced checker (a new suppression comment), unfinished work (a stub or empty `catch`), a new Exceptions row.
-- **Exit codes:** `0` clean, `1` at least one floor violation (block the change), `2` the guard could not run (no merge base, not a git repo). Never let a `2` read as a `0`.
-- **Reports the rule and the location, never the matched secret value.** Redaction is not optional (Step 4).
-- **Tightening is silent, loosening is loud:** only surfaces moves that lower the bar.
+- Compare the working tree, including staged and untracked non-ignored files, to the merge base. Run at the repository root.
+- Exit 0 means no matching patterns, 1 means review the flagged changes, and 2 means the input could not be evaluated. Block automatic acceptance on 1 or 2.
+- Print only rule names and escaped paths. Keep filenames free of confidential information.
 
-## Reference (Node, ~stack-agnostic patterns)
+## Reference
 
 ```js
 #!/usr/bin/env node
-// floor-guard.mjs — diff-scoped enforcement of the CONSTRAINTS.md floor.
-// Usage: node floor-guard.mjs [--base <ref>]   (default base: origin/main)
 import { execFileSync } from 'node:child_process';
-
-const base = (() => {
-  const i = process.argv.indexOf('--base');
-  return i > -1 ? process.argv[i + 1] : 'origin/main';
-})();
-
-const git = (args) => {
-  try { return execFileSync('git', args, { encoding: 'utf8' }); }
-  catch (error) {
-    if (args[0] === 'diff' && args.includes('--no-index') && error.status === 1) return String(error.stdout ?? '');
-    console.error('floor-guard: git operation failed'); process.exit(2);
+import { lstatSync } from 'node:fs';
+const fail = () => { console.error('floor-guard: incomplete input'); process.exit(2); };
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 2 || args[0] !== '--base')) fail();
+const base = args[1] ?? 'origin/main';
+if (!base || base.startsWith('-')) fail();
+function git(args, noIndex = false) {
+  try {
+    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (error) {
+    if (noIndex && error.status === 1 && typeof error.stdout === 'string') return error.stdout;
+    fail();
   }
-};
-
-// Merge base; bail to exit 2 rather than pretending a shallow/rootless clone is clean.
-const mergeBase = git(['merge-base', base, 'HEAD'])?.trim();
-if (!mergeBase) { console.error('floor-guard: no merge base against ' + base); process.exit(2); }
-
-// Unified diff plus untracked files (git diff alone cannot see new files).
-const tracked = git(['diff', '--unified=0', mergeBase, '--']) ?? '';
-const untracked = (git(['ls-files', '-z', '--others', '--exclude-standard']) ?? '')
-  .split('\0').filter(Boolean)
-  .map((f) => git(['diff', '--no-index', '--unified=0', '/dev/null', f]) ?? '')
-  .join('\n');
-const diff = tracked + '\n' + untracked;
-
-const added = [], removed = [];
-let file = '';
-for (const line of diff.split('\n')) {
-  if (line.startsWith('+++ ')) file = line.slice(6);
-  else if (line.startsWith('+') && !line.startsWith('+++')) added.push({ file, text: line.slice(1) });
-  else if (line.startsWith('-') && !line.startsWith('---')) removed.push({ file, text: line.slice(1) });
 }
-
-const findings = [];
-const flag = (rule, f, text) => findings.push({ rule, file: f }); // never retain/print potentially secret source text
-
+if (git(['rev-parse', '--show-prefix']) !== '\n') fail();
+const mergeBase = git(['merge-base', base, 'HEAD']).trim();
+if (!/^[0-9a-f]{40,64}$/.test(mergeBase)) fail();
+const paths = (list) => list.split('\0').filter(Boolean);
+const tracked = paths(git(['diff','--no-renames','--name-only','-z',mergeBase,'--']));
+const untracked = paths(git(['ls-files','-z','--others','--exclude-standard']));
+const added = [], removed = [], deleted = [], findings = [];
+const flag = (rule, file) => findings.push({ rule, file });
+function inspect(file, isNew) {
+  if (file.includes('\uFFFD')) fail();
+  if (file === 'CONSTRAINTS.md') flag('review-policy-change', file);
+  const flags = ['--no-ext-diff','--no-textconv','--no-renames','--unified=0'];
+  const patch = isNew
+    ? git(['diff','--no-index',...flags,'--','/dev/null',file], true)
+    : git(['--literal-pathspecs','diff',...flags,mergeBase,'--',file]);
+  if (!patch || /^(Binary files |Unmerged path |diff --cc |diff --combined )/m.test(patch)) fail();
+  if (/^deleted file mode /m.test(patch)) deleted.push(file);
+  let inHunk = false;
+  for (const line of patch.split('\n')) {
+    if (line.startsWith('@@ ')) inHunk = true;
+    if (!inHunk) continue;
+    if (line.startsWith('+')) added.push({file, text: line.slice(1)});
+    if (line.startsWith('-')) removed.push({file, text: line.slice(1)});
+  }
+}
+for (const file of tracked) inspect(file, false);
+for (const file of untracked) {
+  try { if (!lstatSync(file).isFile()) fail(); } catch { fail(); }
+  inspect(file, true);
+}
 // 1. Silenced checker — extend this list for your ecosystem.
 const SUPPRESSIONS = /@ts-ignore|@ts-nocheck|eslint-disable|biome-ignore|# *noqa|# *type: *ignore|istanbul ignore|nosemgrep|gitleaks:allow|Stryker disable/;
 // 4. Unfinished work.
@@ -70,43 +71,27 @@ const FOCUS = /\b(?:it|test|describe|context|suite)(?:\.\w+)*\.only\b|(?<![.\w])
 const SKIPS = /\.(skip|todo)\b|\bxit\(|\bxdescribe\(|@pytest\.mark\.skip|t\.Skip\(/;
 
 for (const { file, text } of added) {
-  if (SUPPRESSIONS.test(text)) flag('silenced-checker', file, text);
-  if (STUBS.test(text)) flag('unfinished-work', file, text);
-  if (SKIPS.test(text) || FOCUS.test(text)) flag('test-made-easier', file, text);
-  if (/CONSTRAINTS\.md$/.test(file) && /^\| *(W|E)\d+ *\|/.test(text)) flag('new-exception', file, text);
+  if (SUPPRESSIONS.test(text)) flag('silenced-checker', file);
+  if (STUBS.test(text)) flag('unfinished-work', file);
+  if (SKIPS.test(text) || FOCUS.test(text)) flag('test-made-easier', file);
+  if (/CONSTRAINTS\.md$/.test(file) && /^\| *(W|E)\d+ *\|/.test(text)) flag('new-exception', file);
 }
 
 // 2b. Assertion removed from a test file that still exists.
 for (const { file, text } of removed) {
   if (TEST_FILE.test(file) && /\b(expect|assert\w*|should)\b/.test(text)) {
-    flag('assertion-removed', file, text);
+    flag('assertion-removed', file);
   }
 }
 
-// 1b/2c. Weakened threshold: a number in CONSTRAINTS.md that went down, or a floor bullet deleted.
-const nums = (s) => (s.match(/\d+(\.\d+)?/g) || []).map(Number);
-const removedConstraints = removed.filter((l) => /CONSTRAINTS\.md$/.test(l.file));
-const addedConstraints = added.filter((l) => /CONSTRAINTS\.md$/.test(l.file));
-for (const r of removedConstraints) {
-  const a = addedConstraints.find((x) => x.text.split('|')[1]?.trim() === r.text.split('|')[1]?.trim());
-  if (a && nums(a.text).some((n, i) => nums(r.text)[i] !== undefined && n < nums(r.text)[i])) {
-    flag('threshold-lowered', r.file, r.text + '  ->  ' + a.text);
-  }
-}
-
-if (findings.length === 0) { console.log('floor-guard: clean'); process.exit(0); }
-console.error('floor-guard: ' + findings.length + ' floor violation(s):');
-for (const f of findings) console.error(`  [${f.rule}] ${f.file}`);
-console.error('\nEach is a move that lowers the bar. Fix the code, or route it through a tracked exception.');
+for (const file of deleted) if (TEST_FILE.test(file)) flag('deleted-test', file);
+if (!findings.length) { console.log('floor-guard: no matching patterns'); process.exit(0); }
+for (const f of findings) console.error(JSON.stringify(f));
 process.exit(1);
 ```
 
-## Adapting it
+## Evidence limits and adaptation
 
-- **Patterns are the only stack-specific part.** Add your language's suppression and stub forms to the three regexes; the diff plumbing, the CONSTRAINTS.md checks, and the exit codes stay as-is.
-- **A `.constraintsignore`** (one glob per line) lets you exempt a path the guard would otherwise flag; check each added line's file against it before flagging, so a genuine exception is a tracked file rather than a loosened rule.
-- **This is a starting point, not a finished tool.** It is deliberately regex-shallow: it catches the cheap-road-to-green moves agents actually make, not a determined human hiding a change. That is the right trade for a check that runs on every diff. Once you outgrow it, move to a real runner (Escalation Path level 3).
+Test the design with a controlled fixture before adoption. Include staged and untracked changes, a removed test file, an added suppression, a renamed policy file, paths with spaces or newlines, a binary change and an unavailable base. Verify that reports contain no source text. An unsupported input requires review even if the command stops before listing other findings.
 
-## Evidence limits and safe adaptation
-
-This is a shallow review aid, not enforcement of every promised floor: deleted entire tests/floor bullets, multi-line stubs, moved assertions and arbitrary constraint changes can escape; comments/examples and legitimate rewrites can trigger false positives. Numeric direction is rule-specific (lower maximum latency is stricter, lower minimum coverage is weaker). Require structured rule identity/operator/unit and baseline comparison, or flag the changed policy for human review instead of auto-deciding. New ignore/exception rules cannot authorize bypassing protected gates. Git quoting/newline paths, rename/deletion context and symlinks need robust parsing before production use. Missing/error inputs must fail closed with2. No scanner source line/secret should be printed. Do not claim this illustrative snippet passed negative regressions.
+Manual review is still required for multi-line edits, moved assertions, new test frameworks, exception approval, submodules, links and changes to other policy files. A lower maximum latency is stricter while a lower minimum coverage is weaker. Have the owner review policy edits in either direction. Report false positives from legitimate rewrites or comments without suppressing a required check.

@@ -8,7 +8,7 @@ ldraw-xray doctor          # "renders": true means you can render
 
 - If `renders` is false, read `errors`: LeoCAD, the LDraw library (`LDRAW_DIR`) or both are missing. Ask the user to install or configure them (see [Install](#install)). Don't download the library or install LeoCAD yourself unless asked.
 - `sections`, `palette` and `mosaic` work without LeoCAD or a library.
-- Inside the ldraw-xray source checkout, prefix commands with `uv run` (or use `.venv/bin/ldraw-xray`). Projects that install it locally call that path instead (ldraw-nova uses `bin/ldraw-xray`). `python -m ldraw_xray` is the same as `ldraw-xray`.
+- Inside a reviewed, provisioned ldraw-xray source checkout, use `.venv/bin/ldraw-xray`. Projects that install it locally call that path instead (ldraw-nova uses `bin/ldraw-xray`). `python -m ldraw_xray` is the same as `ldraw-xray`.
 
 ## The contract
 
@@ -104,17 +104,17 @@ Step numbers are the file's own, empty steps included (`sections` reports `empty
 
 ## Install
 
-**In ldraw-nova you install nothing but LeoCAD:** `./setup.sh` provides `bin/ldraw-xray`, the parts library in `data/ldraw` and the shadow library in `data/offLibShadow`. Use the `bin/ldraw-xray ... --library data/ldraw --shadow data/offLibShadow` form there. The steps below are for using ldraw-xray on its own.
+AAS setup guidance revised 2027-01-01. Use an already verified ldraw-nova environment that provides `bin/ldraw-xray`, the parts library in `data/ldraw` and the shadow library in `data/offLibShadow`. Use the `bin/ldraw-xray ... --library data/ldraw --shadow data/offLibShadow` form there. The steps below are for using ldraw-xray on its own.
 
 Outside ldraw-nova, ldraw-xray needs three things it can't install for you:
 
 1. **LeoCAD** (tested with 25.09) from [leocad.org](https://www.leocad.org). macOS: move `LeoCAD.app` to `/Applications`. Linux/Windows: put `leocad` on `PATH` or `export LEOCAD=/opt/leocad/LeoCAD-Linux-25.09-x86_64.AppImage`.
 2. **The LDraw parts library:**
 
-   Obtain the official archive from [LDraw](https://library.ldraw.org/library/updates/complete.zip) after approval. Verify its origin and archive paths before extracting to a new directory. Point `LDRAW_DIR` at the extracted library.
+   Use an approved snapshot from [LDraw](https://library.ldraw.org/). Verify the archive against an independently trusted digest and check its paths before extracting to a new directory. If integrity cannot be established, leave it uninstalled. Point `LDRAW_DIR` at the extracted library.
 3. **Python 3.12+ and [uv](https://docs.astral.sh/uv/)** (or `pipx`).
 
-Select an exact [ldraw-xray release](https://github.com/anteloc/ldraw-xray/releases). Check the wheel against the publisher’s integrity information and review its dependencies. Install only the approved version in an isolated environment.
+Select an exact [ldraw-xray release](https://github.com/anteloc/ldraw-xray/releases). Check the wheel against the publisher’s integrity information and review its dependencies. If verification fails or no trusted digest is available, stop. Install only the approved version in an isolated environment.
 
 Optional: the LDCad shadow library (a directory with `parts/`, or a ZIP / CSL file) makes `connections`, `axes` and connection overlays find more joints: `export LDRAW_SHADOW=~/LDCad/shadow` (several: separate with `:`, `;` on Windows).
 

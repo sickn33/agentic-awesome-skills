@@ -20,7 +20,9 @@ Roblox client-server networking and anti-exploit: RemoteEvent and RemoteFunction
 
 Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-networking/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-networking). Match the project’s engine version. Test the smallest playable case before integrating.
 
-The server decides authoritative state; clients send input or intent. This skill owns the request
+Use only a private Studio test copy you control, synthetic players and isolated test data. Review validator code before running it. Keep production services disconnected.
+
+The server decides authoritative state. Clients send input or intent. This skill owns the request
 contract across that boundary: what is sent, who validates it, who receives the result, and how it
 is tested with more than one client.
 

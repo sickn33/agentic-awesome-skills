@@ -3,7 +3,7 @@
 // in-between cells at each step) until it is fine.
 // Numbers: the photo 1 f, its mosaic (blocks 2.5 % of W) 1 f, then the mark at 10 cells across its height for 3 f, 16
 // cells for 2 f, 26 cells for 1 f and 36 cells from then on; at the middle steps cells half covered show grey.
-// Caution: the mark is any closed outline (an SVG path in a 100 x 100 box) or a function of (x, y) in 0..1; a mark too
+// Caution: the mark is any closed outline (an SVG path in a 100 x 100 box) in the shape prop; a mark too
 // thin to survive 10 cells reads as noise on its first frames.
 // Catalogue: ../catalog/object.ts; props and recipe: references/library-objects.md.
 import React from 'react';
@@ -22,7 +22,7 @@ const cover = (d: string) => {
 };
 
 export const PixelatePortrait: React.FC<{
-  /** The photograph it starts from (a public path or URL). */
+  /** The photograph it starts from (a local public path). */
   src: string;
   at?: number;
   /** The mark: an SVG path in a 100 x 100 box. */

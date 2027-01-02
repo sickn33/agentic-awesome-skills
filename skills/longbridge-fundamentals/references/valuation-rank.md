@@ -32,7 +32,7 @@ longbridge valuation-rank --help
 ## Output
 
 **AAPL.US — Industry valuation rank history (past 1 year)**
-Source: Longbridge Securities
+Synthetic example using the Longbridge schema
 
 ```
 Date       | PE rank | PB rank | PS rank | Dvd rank | Peers (n)
@@ -41,7 +41,7 @@ Date       | PE rank | PB rank | PS rank | Dvd rank | Peers (n)
 …
 ```
 
-_Trend summary_: PE rank improved from 12→8 (valuation became relatively cheaper vs peers) over the period; dividend yield rank remained near bottom (low yield vs peers).
+_Trend summary_ — PE rank moved from 8/32 to 9/32 and yield rank from 28/32 to 27/32. Check ordering, ties and changes in peers before interpreting either move.
 
 ⚠️ 排名数据仅供参考，不构成投资建议。
 ⚠️ 排名數據僅供參考，不構成投資建議。
@@ -54,4 +54,4 @@ _Trend summary_: PE rank improved from 12→8 (valuation became relatively cheap
 | `command not found: longbridge` | 回退到 MCP；如也不可用，请安装 longbridge-terminal。      | 回退到 MCP；如也不可用，請安裝 longbridge-terminal。/ Fall back to MCP; if unavailable, install longbridge-terminal. |
 | `valuation-rank` returns empty  | "{symbol} 暂无行业估值排名数据，可能不支持该市场或标的。" | "{symbol} 暫無行業估值排名。" / "{symbol} has no industry valuation rank data."                                      |
 | `total` = 0 or null             | 跳过该指标，注明无同行数据。                              | 跳過該指標，注明無同行數據。/ Skip the indicator and note no peer data.                                              |
-| Other stderr                    | 直接显示原始错误，不静默重试。                            | 顯示原始錯誤。/ Surface a redacted error summary — do not retry silently.                                                            |
+| Other stderr                    | 仅提供脱敏错误摘要，不静默重试。                            | 僅提供脫敏錯誤摘要。/ Surface a redacted error summary — do not retry silently.                                                            |

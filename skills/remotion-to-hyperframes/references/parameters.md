@@ -9,6 +9,8 @@ turns into a parameterized HF composition.
 <Composition
   id="MyVideo"
   component={MyVideo}
+  width={1280}
+  height={720}
   schema={z.object({ title: z.string(), duration: z.number() })}
   defaultProps={{ title: "Hello", duration: 90 }}
   calculateMetadata={({ props }) => ({
@@ -27,7 +29,7 @@ caller specifies) and write the concrete result into the HTML:
   id="stage"
   data-composition-id="MyVideo"
   data-start="0"
-  data-duration="3"          <!-- 90/30 -->
+  data-duration="3"
   data-fps="30"
   data-title="Hello"
 ></div>
@@ -47,8 +49,8 @@ read it there with `window.__hyperframes.getVariables()` (declare defaults with
 ```tsx
 <Composition
   calculateMetadata={async ({ props }) => {
-    const res = await fetch(...);
-    return { durationInFrames: res.duration };
+    const result = await readDuration(props);
+    return { durationInFrames: result.duration };
   }}
 />
 ```
@@ -57,16 +59,16 @@ read it there with `window.__hyperframes.getVariables()` (declare defaults with
 HTML. Resolving network calls at translation time defeats the purpose
 of having dynamic metadata. See [escape-hatch.md](escape-hatch.md).
 
-The lint rule `r2hf/async-metadata` catches this. T4 case 03 tests it.
+The heuristic `r2hf/async-metadata` rule covers this inline form and the declaration in T4 case 03. Trace aliases and indirect Promise returns manually.
 
 ## Default props
 
 ```tsx
-defaultProps={{
+const defaultProps = {
   title: "Hello",
   subtitle: "World",
   count: 42,
-}}
+};
 ```
 
 Translate to `data-*` attributes on the root `#stage` div:
@@ -81,12 +83,12 @@ script, read via `document.getElementById("stage").dataset.propName`.
 ## Nested object / array props
 
 ```tsx
-defaultProps={{
+const defaultProps = {
   stats: [
     { label: "Stars", value: 1247, color: "#fbbf24" },
     { label: "Forks", value: 312, color: "#60a5fa" },
   ],
-}}
+};
 ```
 
 Don't try to encode the array as a JSON `data-` attribute — HF's runtime
@@ -109,8 +111,7 @@ The component template (`StatCard.tsx`) becomes the markup template;
 each instance gets its scalar props rendered as `data-*` and CSS
 custom properties.
 
-Validated in T3 — three StatCards reused with different props,
-mean SSIM 0.953.
+T3 contains three StatCards. Its historical mean SSIM predates changes to the counter timing.
 
 ## Numeric props that need typed parsing
 
@@ -121,13 +122,12 @@ read time:
 const count = Number(stage.dataset.count);
 ```
 
-Or inline values directly into the GSAP script when the data is known
-at translation time and doesn't need to vary per render.
+Reject missing or non-finite numeric values. Escape text and attributes for their output context. Never interpolate untrusted values into scripts, CSS or executable URLs.
 
 ## Boolean props
 
 ```tsx
-defaultProps={{ darkMode: true }}
+const defaultProps = { darkMode: true };
 ```
 
 Two conventions:
@@ -170,3 +170,5 @@ in ways that complicate human editing.
 
 If the derivation is non-trivial (involves the array itself, not just
 scalars), materialize it as static text in the HTML.
+
+<!-- AAS adapted the translation guidance and examples in January 2027. -->

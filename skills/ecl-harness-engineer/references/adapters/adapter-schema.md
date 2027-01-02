@@ -134,7 +134,7 @@ adapter:
     # File extension for the linter script
     script_extension: string     # ".go", ".ts", ".py"
     # How to run the linter
-    run_command: string          # "go run scripts/lint-deps/main.go", "npx ts-node scripts/lint-deps.ts"
+    run_command: string          # "go run scripts/lint-deps/main.go", "npm run lint:arch"
 
   # ─── Naming Conventions ─────────────────────────────────────
   # File and directory naming rules for verify_action.py.
@@ -169,7 +169,7 @@ To add support for a new language (e.g., Kotlin):
 1. Create `references/adapters/kotlin.md` following this schema
 2. Fill in detection rules, commands, route patterns
 3. Optionally add a linter template section to `linter-templates.md`
-4. No changes to core scripts needed — `detect_adapter.py` auto-discovers adapters
+4. Confirm how the actual consumer registers new adapters. There is no bundled detector.
 
 ## Adapter File Format
 

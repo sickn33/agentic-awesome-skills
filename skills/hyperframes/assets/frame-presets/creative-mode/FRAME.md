@@ -27,11 +27,11 @@ typography:
   body-lg:    { fontFamily: "Space Grotesk", px: 28, cqw: 1.46, weight: 400, lineHeight: 1.4 }
   body-md:    { fontFamily: "Space Grotesk", px: 24, cqw: 1.25, weight: 400, lineHeight: 1.3 }
   mono-label: { fontFamily: "JetBrains Mono", px: 24, cqw: 1.25, weight: 400, tracking: "0.06em", upper: true }
-  mono-kicker:{ fontFamily: "JetBrains Mono", px: 24, cqw: 1.25, weight: 400, tracking: "0.14em", upper: true }
+  mono-kicker: { fontFamily: "JetBrains Mono", px: 24, cqw: 1.25, weight: 400, tracking: "0.14em", upper: true }
   table-head: { fontFamily: "Archivo Black", px: 28, cqw: 1.46, weight: 400, upper: true }
   # — display / hero ramp (frame-native, cqw-first) —
   step-title: { fontFamily: "Archivo Black", px: 34,  cqw: 1.77, weight: 400, lineHeight: 1.0, upper: true }
-  badge-label:{ fontFamily: "Archivo Black", px: 28,  cqw: 1.46, weight: 400, upper: true }
+  badge-label: { fontFamily: "Archivo Black", px: 28,  cqw: 1.46, weight: 400, upper: true }
   marker:     { fontFamily: "Archivo Black", cqw: 2.4, weight: 400, lineHeight: 1.0, upper: true }
   stamp-num:  { fontFamily: "Archivo Black", cqw: 2.2, weight: 400, lineHeight: 0.9 }
   stat-num:   { fontFamily: "Archivo Black", cqw: 6.4, weight: 400, lineHeight: 0.88 }
@@ -39,7 +39,7 @@ typography:
   display-head: { fontFamily: "Archivo Black", cqw: 4.2, weight: 400, lineHeight: 0.92, tracking: "-0.01em", upper: true }
   display-lg: { fontFamily: "Archivo Black", cqw: 8.0,  weight: 400, lineHeight: 0.9,  tracking: "-0.01em", upper: true }
   display-xl: { fontFamily: "Archivo Black", cqw: 11.0, weight: 400, lineHeight: 0.9,  tracking: "-0.01em", upper: true }
-  display-hero:{ fontFamily: "Archivo Black", cqw: 15.5,weight: 400, lineHeight: 0.84, tracking: "-0.02em", upper: true }
+  display-hero: { fontFamily: "Archivo Black", cqw: 15.5,weight: 400, lineHeight: 0.84, tracking: "-0.02em", upper: true }
 
 spacing:
   frame-pad: "3.3cqw"        # 64px chrome gutter @1920
@@ -57,7 +57,7 @@ components:
   stat-cell:
     backgroundColor: "{colors.green} · {colors.pink} · {colors.orange} · {colors.cream}"
     textColor: "{colors.cream} on accent · {colors.ink} on cream"
-    border: "0.4cqw solid {colors.ink}"
+    border: "0.208cqw solid {colors.ink}"
     rounded: "0"
     padding: "{spacing.cell-pad}"
     typography: "{typography.stat-num} + {typography.mono-label}"
@@ -65,7 +65,7 @@ components:
     description: "Flat accent/cream stat tile, square corners, no shadow."
   step-card:
     backgroundColor: "{colors.cream} · {colors.pink} · {colors.yellow} · {colors.green}"
-    border: "0.4cqw solid {colors.ink}"
+    border: "0.208cqw solid {colors.ink}"
     rounded: "0"
     padding: "{spacing.cell-pad}"
     typography: "{typography.step-num} + {typography.step-title} + {typography.body-md}"
@@ -74,7 +74,7 @@ components:
   marker-block:
     backgroundColor: "{colors.pink}"
     textColor: "{colors.ink}"
-    border: "0.4cqw solid {colors.ink}"
+    border: "0.208cqw solid {colors.ink}"
     rounded: "0"
     typography: "{typography.marker}"
     shadow: "1.25cqw 1.25cqw 0 {colors.orange}, 1.25cqw 1.25cqw 0 0.2cqw {colors.ink}"
@@ -88,7 +88,7 @@ components:
     description: "Inverted eyebrow chip."
   badge-rotated:
     backgroundColor: "{colors.yellow}"
-    border: "0.4cqw solid {colors.ink}"
+    border: "0.208cqw solid {colors.ink}"
     typography: "{typography.badge-label}"
     rounded: "0"
     transform: "rotate(-4deg)"
@@ -101,7 +101,7 @@ components:
     description: "The ONLY rounded element; reads as a chip, not a card."
   stamp:
     backgroundColor: "{colors.pink}"
-    border: "0.4cqw solid {colors.cream}"
+    border: "0.208cqw solid {colors.cream}"
     size: "~18cqw square"
     rounded: "0"
     transform: "rotate(-6deg)"
@@ -109,18 +109,20 @@ components:
     description: "Closing seal with a cream circular inner ring."
   comparison-table:
     backgroundColor: "{colors.cream-2}"
-    border: "0.4cqw solid {colors.ink}"
-    rule: "0.3cqw solid {colors.ink}"
+    border: "0.208cqw solid {colors.ink}"
+    rule: "0.156cqw solid {colors.ink}"
     rounded: "0"
     typography: "{typography.table-head} + {typography.body-md}"
     shadow: "none"
     description: "Ink head row with cream Archivo labels; pink/green column-fill variants."
   decorative-circle:
     backgroundColor: "{colors.yellow}"
-    border: "0.4cqw solid {colors.ink}"
+    border: "0.208cqw solid {colors.ink}"
     rounded: "50%"
     description: "Decorative figure; pairs with a green panel for shape contrast."
 ---
+
+> AAS adaptation. The preset metadata is valid YAML. For essential text, the delivery size and contrast checks in the project take priority over decorative examples.
 
 # Creative Mode — Frame (video / frame layer)
 
@@ -141,7 +143,7 @@ ground reserved for a single closing plate, the hard shadow spent on one feature
 **Key characteristics at frame scale:**
 
 - **Cream ground** (`{colors.cream}`) on nearly every frame; `{colors.green}` reserved for the closing plate.
-- **0.4cqw (4px @1920) ink borders** on every structural element; 0.3cqw internal rules.
+- **0.208cqw (4px @1920) ink borders** on every structural element; 0.156cqw internal rules.
 - **Hard offset shadow** (≈1.25cqw, orange+ink) on one featured block per frame — never blurred.
 - **Archivo Black uppercase**, 0.92 line-height, always; sentence-case Archivo Black does not exist.
 - **Two or three accents per frame**, never all four; collisions are the design.
@@ -242,7 +244,7 @@ word breaks. **Density** sparse — one idea.
 3-up row of stat-cells. **Composes** frame-chrome, 3× stat-cell. **Focal** the row of three
 ink-bordered cells (green / pink / orange), each a `stat-num` + mono label. **Chrome** mono topbar +
 meta. **Accent** the three cell fills (the named density exception — three accents allowed here).
-**Silence** ~25% — tight by design. **Fixed** 0.4cqw borders, square corners, no per-cell shadow,
+**Silence** ~25% — tight by design. **Fixed** 0.208cqw borders, square corners, no per-cell shadow,
 mono labels. **Free** the three figures+labels, head copy, which three accents. **Density** dense-exception.
 
 ### 4 · Closing Plate (closer · move: ground-swap · centered)
@@ -258,7 +260,7 @@ this beat, cream-on-green type, one stamp. **Free** sign-off copy, stamp text, s
 **Ground** `{colors.cream}`. **Composes** frame-chrome, marker-block, optional body-md support line.
 **Focal** the pink marker-block with the signature orange+ink hard offset shadow, set asymmetrically.
 **Accent** pink block + orange shadow (two accents). **Silence** ~50%. **Fixed** exactly one hard
-shadow on the frame, 0.4cqw borders. **Free** marker copy, block position, optional support line.
+shadow on the frame, 0.208cqw borders. **Free** marker copy, block position, optional support line.
 **Density** sparse.
 
 ### 6 · Comparison Ledger (data · move: matrix · left)
@@ -266,7 +268,7 @@ shadow on the frame, 0.4cqw borders. **Free** marker copy, block position, optio
 **Ground** `{colors.cream}`, `content-gutter`. **Composes** frame-chrome, comparison-table.
 **Focal** the cream-2 table with ink head row; one column fill (pink or green) marks the winner.
 **Accent** the single column fill. **Silence** tight — the second density exception. **Fixed**
-cream-2 fill, 0.3cqw internal rules, ink head row with cream Archivo labels. **Free** rows, which
+cream-2 fill, 0.156cqw internal rules, ink head row with cream Archivo labels. **Free** rows, which
 column fills, copy. **Density** dense-exception.
 
 ## Composition Rules

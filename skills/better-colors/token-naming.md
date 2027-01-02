@@ -81,6 +81,7 @@ Tailwind v4 generates utilities from `@theme`, so names declared there become th
   --color-blue-50: #eff6ff;
   --color-blue-600: #2563eb;
   --color-blue-900: #1e3a8a;
+  --color-neutral-700: #374151;
 
   /* Semantics: what templates should use */
   --color-accent-solid: var(--color-blue-600);
@@ -92,4 +93,4 @@ That yields `bg-accent-solid` and `text-text-secondary` alongside `bg-blue-600`.
 
 Repoint semantics for dark mode in a `.dark` block outside `@theme`. Leave the `@theme` block without `inline`, so utilities read the semantic variable at render time.
 
-Opacity modifiers work on either tier, as in `bg-accent-solid/50`. But a color carrying alpha cannot be contrast-checked against a static background, because what it renders depends on what sits behind it. Use solid tokens for anything with text on it.
+Opacity modifiers work on either tier, as in `bg-accent-solid/50`. For a translucent color, composite it over the actual background layers before measuring contrast. Check each possible background. Use solid tokens for anything with text on it.

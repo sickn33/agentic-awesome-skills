@@ -9,14 +9,9 @@
  * orchestrator-agnostic. Verified on Claude Code; other shell-capable agents
  * (OpenCode, Cursor, …) are designed-for but not yet verified.
  *
- * Trust posture: relay.mjs itself makes no network calls, reads or writes no
- * credentials, and sends no telemetry; it has no dependencies (Node built-ins
- * only). It shells out only to `zcode` (or `node <bundle>`) and `git`. The
- * ZCode process it launches does authenticate — exactly as you do at the
- * terminal. Read this file before you run it.
- *
- * It deliberately does NOT commit. Committing is always the orchestrator's
- * job — after it reviews the diff and re-runs the project gates.
+ * Use an isolated, reviewed CLI and credentials. The optional lane
+ * helper and child processes inherit the environment. Plan is the
+ * default. Verify Git state and manually inspect the whole checkout.
  *
  * Finding the CLI: ZCode ships its CLI inside the desktop app rather than on
  * PATH or npm, so the relay resolves it as --zcode-path/ZCODE_CLI → PATH → the
@@ -31,7 +26,7 @@
  *   --cd <dir>              Working root for ZCode (default: current directory).
  *   --lane <name>           Fleet lane from delegate-setup config (dials apply; explicit flags win).
  *   --mode <mode>           ZCode's own --mode. Only `plan` and `yolo` are accepted
- *                           (default: yolo). ZCode also documents `build` and `edit`,
+ *                           (default: plan). ZCode also documents `build` and `edit`,
  *                           but a headless run has no permission client, so those two
  *                           block every write tool and exit 0 having changed nothing;
  *                           this relay rejects them rather than report that as success.
@@ -44,7 +39,7 @@
  *                           prior result.json). Mutually exclusive with --resume-last.
  *   --zcode-path <file>     Path to the ZCode CLI (a Node bundle or native executable; no shell shims).
  *                           Overrides PATH and bundle discovery; ZCODE_CLI does the same.
- *   --timeout <dur>         Relay-side watchdog (default: off). Durations use h/m/s
+ *   --timeout <dur>         Relay-side watchdog (default: 30m). Durations use h/m/s
  *                           strings like 30m or 2h. On expiry the ZCode child is killed
  *                           and result.json gets status "timeout". ZCode has no timeout
  *                           flag of its own, so the watchdog is relay-only.
@@ -114,7 +109,7 @@ function applyFleetLane(opts, flagged) {
   const r = spawnSync(
     process.execPath,
     [script, "resolve", "--cwd", opts.cd, "--lane", opts.lane, "--implementer", IMPLEMENTER_KEY],
-    { encoding: "utf8", env: process.env },
+    { encoding: "utf8", env: process.env, timeout: 10_000, killSignal: "SIGKILL" },
   );
   if (r.error) fail(`lane resolve failed: ${r.error.message}`);
   if (r.status !== 0) {
@@ -129,16 +124,16 @@ function applyFleetLane(opts, flagged) {
   }
   opts.laneSource = resolved.source;
   for (const [field, value] of Object.entries(resolved.dials || {})) {
-    if (flagged.has(field)) continue;
-    if (field === "autonomy" && (flagged.has("autonomy") || flagged.has("sandbox") || flagged.has("readOnly"))) continue;
-    if (field === "agent" && (flagged.has("agent") || flagged.has("readOnly"))) continue;
-    if (field === "sandbox" && (flagged.has("sandbox") || flagged.has("readOnly"))) continue;
-    if (field === "permissionMode" && (flagged.has("permissionMode") || flagged.has("readOnly"))) continue;
-    if (field === "planOnly" && (flagged.has("planOnly") || flagged.has("readOnly"))) continue;
-    if (field === "readOnly" && (flagged.has("readOnly") || flagged.has("mode"))) continue;
-    if (field === "force" && flagged.has("force")) continue;
-    opts[field] = value;
-    if (field === "sandbox") opts.sandboxConfigured = true;
+    if (field === "readOnly" && typeof value === "boolean") {
+      opts.readOnly ||= value;
+    } else if (field === "permissionMode" && ZCODE_MODES.has(value)) {
+      if (value === "plan") opts.readOnly = true;
+      if (value === "yolo" && opts.mode !== "yolo" && !opts.readOnly && opts.mode !== "plan") {
+        fail("write lanes require explicit mode authorization");
+      }
+    } else if (field === "timeout" && typeof value === "string") {
+      if (!flagged.has(field)) opts.timeout = value;
+    } else fail("unsupported lane setting");
   }
 }
 
@@ -160,14 +155,14 @@ function parseArgs(argv) {
     resumeLast: false,
     session: null,
     zcodePath: null,
-    timeout: null,
+    timeout: "30m",
     outDir: null,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const next = () => {
       const value = argv[i + 1];
-      if (value === undefined) fail(`${arg} requires a value`);
+      if (!value?.trim() || /^\s*-/.test(value) || /[\p{Cc}\p{Cf}]/u.test(value)) fail(`${arg} requires a safe non-option value`);
       i += 1;
       return value;
     };
@@ -193,15 +188,12 @@ function parseArgs(argv) {
     }
   }
   applyFleetLane(opts, flagged);
-  // delegate-setup carries ZCode's --mode as the `permissionMode` dial, so accept
-  // either name from a lane without inventing a second dial vocabulary.
-  if (opts.mode === null && typeof opts.permissionMode === "string") opts.mode = opts.permissionMode;
   if (opts.readOnly && opts.mode !== null && opts.mode !== "plan") {
     fail(`--read-only conflicts with --mode ${opts.mode}; read-only runs use ZCode's plan mode`);
   }
-  if (opts.mode === null) opts.mode = opts.readOnly ? "plan" : "yolo";
+  if (opts.mode === null) opts.mode = "plan";
   if (ZCODE_REJECTED_MODES.has(opts.mode)) {
-    fail(`--mode ${opts.mode} cannot write in a headless run: ZCode has no permission client there, so its write tools are blocked and the run exits 0 having changed nothing. Use --mode yolo to write, or --read-only for plan mode.`);
+    fail("unsupported headless mode, use plan for review");
   }
   if (!ZCODE_MODES.has(opts.mode)) {
     fail(`invalid --mode "${opts.mode}" (expected: ${[...ZCODE_MODES].join(", ")})`);
@@ -306,7 +298,7 @@ function onPath(binary) {
   const entries = pathValue
     .split(process.platform === "win32" ? ";" : ":")
     .map((entry) => entry.replace(/^"(.*)"$/, "$1"))
-    .filter((entry) => entry.length > 0);
+    .filter((entry) => isAbsolute(entry));
   const suffixes = process.platform === "win32"
     ? (process.env.PATHEXT || ".COM;.EXE;.BAT;.CMD").split(";").map((ext) => ext.trim()).filter(Boolean)
     : [""];
@@ -343,7 +335,7 @@ function bundleCandidates() {
 
 function asTarget(file, source) {
   // The bundled CLI is a Node bundle, not an executable, so it runs under node
-  // and needs no shell. A binary or a .cmd/.bat shim launches as itself.
+  // and needs no shell. Native executables run directly. Shell shims are refused.
   return /\.(?:c?js|mjs)$/i.test(file)
     ? { command: process.execPath, prefixArgs: [file], display: file, source }
     : { command: file, prefixArgs: [], display: file, source };
@@ -510,11 +502,19 @@ function gitTripwireState(cwd, excludedPaths) {
   if (entries === null) return null;
   const excluded = new Set(excludedPaths.map((path) => gitPathKey(root, path)));
   const foldedExcluded = new Set([...excluded].map(asciiFold));
-  return entries.flatMap((entry) => [
+  let head;
+  try {
+    head = execFileSync("git", ["rev-parse", "--verify", "HEAD"], {
+      cwd: root, encoding: "utf8", timeout: 10_000, killSignal: "SIGKILL", stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return null;
+  }
+  return { head, entries: entries.flatMap((entry) => [
     [entry.status, "path", entry.path],
     ...(entry.origin === null ? [] : [[entry.status.replace(/[^RC]/g, " "), "origin", entry.origin]]),
   ]
-    .filter(([, , path]) => !gitPathIsExcluded(root, path, excluded, foldedExcluded)));
+    .filter(([, , path]) => !gitPathIsExcluded(root, path, excluded, foldedExcluded))) };
 }
 
 function pathFingerprint(absolutePath) {
@@ -725,7 +725,7 @@ function prepareRunDir(opts, brief) {
   const outDir = opts.outDir || mkdtempSync(join(tmpdir(), "delegate-relay-"));
   if (opts.outDir) {
     if (existsSync(outDir) || (() => { try { return lstatSync(outDir).isSymbolicLink(); } catch { return false; } })()) fail("--out-dir must be a new path; existing artifacts are preserved");
-    mkdirSync(outDir, { recursive: true, mode: 0o700 });
+    try { mkdirSync(outDir, { mode: 0o700 }); } catch { fail("--out-dir requires a fresh private directory"); }
   }
   const run = {
     startedAt,
@@ -767,7 +767,7 @@ function makeResultWriter(opts, version, run, target) {
     // Publish atomically so a polling orchestrator never reads a half-written file
     // (same idiom as claude-delegate's writeJsonAtomic and qoder-delegate).
     const temporary = `${run.resultPath}.${process.pid}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, "utf8");
+    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
     renameSync(temporary, run.resultPath);
     return result;
   };
@@ -776,7 +776,7 @@ function makeResultWriter(opts, version, run, target) {
 function reportUnavailable(writeResult, resultPath) {
   const result = writeResult({ status: "zcode_unavailable", exitCode: 127, signal: null, sessionId: null, finalMessage: "", touchedFiles: null, readOnlyViolation: null, usage: null, contextWindow: null });
   printSummary(result, resultPath);
-  process.stderr.write("relay: no ZCode CLI found. ZCode ships its CLI inside the desktop app, so point at it with --zcode-path <file> or ZCODE_CLI, put a `zcode` shim on PATH, or install the ZCode desktop app.\n");
+  process.stderr.write("relay: no ZCode CLI found. ZCode ships its CLI inside the desktop app, so point at it with --zcode-path <file> or ZCODE_CLI, select a native executable, or install the ZCode desktop app.\n");
   process.exit(127);
 }
 
@@ -842,7 +842,7 @@ function dispatchToZcode(opts, run, target, writeResult, beforeTree, beforeFinge
   });
 
   child.stderr.on("data", (chunk) => {
-    process.stderr.write(chunk); // surface ZCode progress live for the orchestrator
+    // Keep private errors out of shared progress streams.
     const text = stderrDecoder.write(chunk);
     for (const line of text.split("\n")) {
       if (line.trim()) stderrTail.push(line.trimEnd());
@@ -946,19 +946,20 @@ function dispatchToZcode(opts, run, target, writeResult, beforeTree, beforeFinge
     stdoutBuf += stdoutDecoder.end();
     // Preserve the bounded stdout head before parsing; bytes beyond the cap are lost
     // and the parse warning makes that coverage limit explicit.
-    if (stdoutBuf) writeFileSync(run.outputPath, stdoutBuf, "utf8");
-    const parsed = parseZcodeOutput(stdoutBuf);
-    const finalMessage = typeof parsed?.response === "string" ? parsed.response.trim() : stdoutBuf.trim();
-    if (finalMessage) writeFileSync(run.finalPath, `${finalMessage}\n`, "utf8");
+    if (stdoutBuf) writeFileSync(run.outputPath, stdoutBuf, { mode: 0o600, flag: "wx" });
+    const parsed = stdoutTruncated ? null : parseZcodeOutput(stdoutBuf);
+    const finalMessage = typeof parsed?.response === "string" ? parsed.response.trim() : "";
+    if (finalMessage) writeFileSync(run.finalPath, finalMessage, { mode: 0o600, flag: "wx" });
     // A timed-out run is never a success even if ZCode handles SIGTERM by exiting 0 -
     // orchestrators key off status and the relay exit code.
-    const succeeded = code === 0 && !watchdogFired;
     const mapped = code ?? (constants.signals[signal] ? 128 + constants.signals[signal] : 1);
     // Only a plan-mode run makes a read-only claim worth measuring; a yolo run is
     // supposed to write, so the tripwire stays null rather than reporting noise.
     const readOnlyViolation = opts.readOnly
       ? readOnlyVerdict(beforeTree, gitTripwireState(opts.cd, relayArtifacts), beforeFingerprints)
       : null;
+    const succeeded = code === 0 && !watchdogFired && Boolean(finalMessage) && !parsed?.error
+      && !["error", "failed", "aborted"].includes(parsed?.status) && (!opts.readOnly || readOnlyViolation === false);
     const result = writeResult({
       status: succeeded ? "completed" : watchdogFired ? "timeout" : "failed",
       exitCode: succeeded ? 0 : mapped === 0 ? 1 : mapped,
@@ -969,11 +970,8 @@ function dispatchToZcode(opts, run, target, writeResult, beforeTree, beforeFinge
       readOnlyViolation,
       usage: parsed?.usage ?? null,
       contextWindow: parsed?.projection?.contextWindow ?? null,
-      // Say so rather than pretend: a run whose document did not parse still has
-      // a status, but its sessionId and usage are unknown and the report is raw.
-      ...(parsed ? {} : { parseWarning: stdoutTruncated
-        ? `ZCode's stdout exceeded ${MAX_BUFFERED_CHARS} characters and was truncated; the JSON result could not be parsed. finalMessage is the raw head — read outputPath.`
-        : "ZCode's stdout did not contain a parseable JSON result; finalMessage is the raw output — read outputPath." }),
+      ...(parsed ? {} : { parseWarning: stdoutTruncated ? "truncated private output" : "invalid JSON output" }),
+      ...(!succeeded && !watchdogFired ? { error: "verify command status, response and Git state" } : {}),
       ...(succeeded ? {} : { stderrTail: stderrTail.slice(-20) }),
       ...(watchdogFired ? { error: `ZCode did not finish within --timeout ${opts.timeout}; killed by the relay watchdog` } : {}),
     });
@@ -1058,7 +1056,8 @@ function printSummary(result, resultPath) {
   lines.push("");
   lines.push(`result: ${resultPath}`);
   lines.push("relay does not commit. Review the diff, re-run the project gates yourself, then commit from the orchestrator.");
-  process.stdout.write(`${lines.join("\n")}\n`);
+  const display = lines.join("\n").replace(/[\p{Cc}\p{Cf}]/gu, ch => ch === "\n" ? ch : "?");
+  process.stdout.write(display + "\n");
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

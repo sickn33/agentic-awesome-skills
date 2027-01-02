@@ -43,8 +43,7 @@ the one that tells you what to fix.
 
 ### Score blind when you can
 
-Whoever built the page scores it generously. If subagents are available, give a fresh one only the 1440 and 390
-renders, the brief's fact sheet and this rubric (not the art-direction card or the build history) and use its scores
+Whoever built the page scores it generously. Only with approval for delegation and the data shared, give a fresh reviewer the redacted 1440 and 390 renders, sanitized fact sheet and rubric. Use its scores
 next to yours. Where the two differ by 2 or more on a line, the blind score wins until the render changes. Say in
 `verification.md` which scores were blind.
 
@@ -83,7 +82,7 @@ finding only when the answer is no, and name the place.
 
 Book-level rules the rubric does not cover, kept short:
 - **Refactoring UI:** design the feature before the layout; build hierarchy by making secondary things quieter, not
-  the primary louder; a label is a last resort when the value explains itself; pick from a fixed spacing and type
+  the primary louder; retain accessible names for all controls and visible form labels, pick from a fixed spacing and type
   scale, never by eye; shadows express elevation, one light source.
 - **Butterick, web typography:** body text is the priority; on screens body is usually 15 to 25px, line length 45 to
   90 characters, line spacing 120 to 145% of the size; use real quotes, apostrophes and dashes.

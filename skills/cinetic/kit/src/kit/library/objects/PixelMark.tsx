@@ -1,9 +1,5 @@
-// PixelMark (logo, build): a mark made of square cells assembles on a dark ground by trial: partial sets of its cells
-// blink on, vanish and come back in other combinations for a few frames, then the whole mark holds while faint hairline
-// guides run out along its cell edges, rows first and columns after.
-// Numbers: empty 2 f; six partial sets at 2, 4, 7, 9, 11, 12 f (each holds 1-3 f, 25-60 % of the cells); the whole
-// mark from 13 f; row guides from 6 f, column guides from 13 f, flickering on twos until 20 f, then steady at the
-// guide colour; `shrinkAt` steps it down 100, 82, 66, 54 % on every second frame (a mark leaving the centre).
+// PixelMark (logo, build): cells join in a seeded order and stay visible.
+// First cells at 2 f, whole mark at 13 f. Row guides from 6 f and columns from 13 f.
 // Caution: one flat ground and one cell colour; it is a mark made of cells, not a word (DotWord spells words).
 // Catalogue: ../catalog/object.ts; props and recipe: references/library-objects.md.
 import React from 'react';
@@ -35,21 +31,11 @@ export const PixelMark: React.FC<{
   if (f < at) return null;
   const t = f - at;
   const c = cell ?? Math.min(W, H) * 0.055;
+  if (!cells.length || cells.length > 4096 || cells.some((pair) => pair.some((value) => !Number.isInteger(value) || value < 0 || value > 1024)))
+    throw new RangeError('Invalid PixelMark cells');
   const cols = Math.max(...cells.map((q) => q[0])) + 1;
   const rows = Math.max(...cells.map((q) => q[1])) + 1;
-  const steps = [2, 4, 7, 9, 11, 12];
-  let set: boolean[];
-  if (t < 2) set = cells.map(() => false);
-  else if (t >= 13) set = cells.map(() => true);
-  else {
-    let si = 0;
-    for (let i = 0; i < steps.length; i++) if (t >= steps[i]) si = i;
-    // the sets repeat by pairs (A B A B' C A) so the eye catches the same shape coming back
-    const key = [0, 1, 0, 2, 3, 0][si];
-    const share = 0.25 + rnd(seed, key, 1) * 0.35;
-    set = cells.map((_, i) => rnd(seed, i * 7 + key, 2) < share);
-    if (!set.some(Boolean)) set[Math.floor(rnd(seed, key, 3) * cells.length)] = true;
-  }
+  const set = cells.map((_, i) => t >= 2 + Math.floor(rnd(seed, i, 2) * 12));
   let scale = 1;
   if (shrinkAt !== undefined && t >= shrinkAt) scale = [1, 0.82, 0.66, 0.54][Math.min(3, Math.floor((t - shrinkAt) / 2) + 1)];
   const s = c * scale;
@@ -59,10 +45,8 @@ export const PixelMark: React.FC<{
   const top = cy - (rows * s) / 2;
   const lines: React.ReactNode[] = [];
   if (guides) {
-    const flick = (i: number) => t >= 20 || rnd(seed, i, Math.floor(t / 2) + 10) > 0.3;
     if (t >= 6)
       for (let r = 0; r <= rows; r++) {
-        if (!flick(r)) continue;
         const a = rnd(seed, r, 4);
         const x0 = t >= 13 ? 0 : cx - W * (0.15 + a * 0.35);
         const x1 = t >= 13 ? W : cx + W * (0.1 + rnd(seed, r, 5) * 0.35);
@@ -70,7 +54,6 @@ export const PixelMark: React.FC<{
       }
     if (t >= 13)
       for (let q = 0; q <= cols; q++) {
-        if (!flick(q + 40)) continue;
         lines.push(<div key={`c${q}`} style={{ position: 'absolute', top: 0, height: H, left: Math.round(left + q * s), width: 1, background: guides }} />);
       }
   }

@@ -165,6 +165,7 @@ const RowExpandInner: React.FC<{
   const ds = closeAt !== undefined ? 1 - at(frame, start + closeAt - 4, 6, ease.out) : 1;
   const dp = (k: number) => at(frame, P + 10 + k * 3, 12, bez(0.2, 0.8, 0.2, 1)) * ds;
   const line = s * 1.34;
+  if (!rows[index]) return null;
   const r = rows[index];
   const avS = mix(o, s * 2.1, s * 2.5);
   const avX = mix(o, padL, s * 1.5);

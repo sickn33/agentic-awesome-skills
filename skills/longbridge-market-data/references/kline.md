@@ -23,7 +23,7 @@ Period aliases: `minute=1m`, `hour=1h`, `d/1d=day`, `w=week`, `m/1mo=month`, `y=
    - Otherwise → `kline` with sensible defaults (`--period day --count 100`).
 3. Map natural-language windows to (`period`, `count`). Examples: "last 7 trading bars" → `day,7`, "approximately one trading year" → `day,252`, "月 K" → `month,100`.
 Use explicit dates for calendar weeks/years; trading-bar counts do not equal calendar duration. Record adjustment mode and incomplete current bars.
-4. Call the Longbridge CLI directly (preferred) or fall back to MCP.
+4. Use the configured read-only tool or a verified CLI equivalent.
 5. Translate datasets into prose (range high / low, net move, volume note); use ▲ / ▼ for direction. Cite **Longbridge Securities** / **数据来源:长桥证券** / **數據來源:長橋證券**.
 
 ## CLI
@@ -57,7 +57,7 @@ longbridge intraday      700.HK                                       --format j
 
 ## Error handling
 
-If `longbridge` is not installed, the shell returns a `command not found` error → fall back to MCP (see below) or tell the user to install longbridge-terminal. If `longbridge` prints `Error: ...` to stderr, surface the message to the user — common causes:
+If `longbridge` is not installed, the shell returns a `command not found` error → fall back to MCP (see below) or tell the user to install longbridge-terminal. If `longbridge` prints `Error: ...` to stderr, summarize the redacted error — common causes:
 
 - `Error: not logged in` / `unauthorized` → user runs `longbridge auth login`.
 - `Error: invalid symbol` / `param_error` → re-check the `<CODE>.<MARKET>` format.

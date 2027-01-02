@@ -29,9 +29,8 @@ const opacity = interpolate(frame, [0, 30], [0, 1], { extrapolateRight: "clamp" 
 Translates to:
 
 ```js
-gsap.to(target, { opacity: 1, duration: 1.0, ease: "none" }, 0);
-// fromTo if the property starts at 0 and CSS doesn't already set it
-gsap.fromTo(target, { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "none" }, 0);
+const tl = gsap.timeline({ paused: true });
+tl.fromTo(target, { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "none" }, 0);
 ```
 
 `ease: "none"` matches Remotion's default linear interpolation. CSS sets the
@@ -52,7 +51,7 @@ Three keyframed tweens at offsets `[0]/fps`, `[1]/fps`, `[2]/fps`:
 
 ```js
 const tl = gsap.timeline({ paused: true });
-tl.to(target, { opacity: 1, duration: 0.5, ease: "none" }, 0);
+tl.fromTo(target, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none" }, 0);
 tl.to(target, { opacity: 1, duration: 2.0, ease: "none" }, 0.5);
 tl.to(target, { opacity: 0, duration: 0.5, ease: "none" }, 2.5);
 ```
@@ -62,7 +61,7 @@ Validated in T1 — mean SSIM 0.974 against Remotion baseline.
 ## spring → GSAP back.out
 
 Remotion's `spring()` is the most lossy translation. The mapping is approximate
-but close enough that real-world compositions hold ≥ 0.92 SSIM (T2: 0.985, T3: 0.953).
+and has no guaranteed SSIM floor. T2 recorded 0.986. The historical T3 result of 0.953 predates the counter fixes.
 
 | Remotion `spring` config                          | GSAP equivalent                                      | Validated in                     |
 | ------------------------------------------------- | ---------------------------------------------------- | -------------------------------- |
@@ -71,13 +70,10 @@ but close enough that real-world compositions hold ≥ 0.92 SSIM (T2: 0.985, T3:
 | `{damping: 8, stiffness: 200}` (very bouncy)      | `back.out(2.0)` or `elastic.out(1, 0.5)` over ~0.6 s | not validated; budget ~0.05 SSIM |
 | `{overshootClamping: true}`                       | `power3.out` over ~0.6 s (no overshoot)              | not validated                    |
 
-**Rule of thumb**: `back.out(N)` overshoot ratio ≈ `(stiffness / damping^2) * 1.4`. For
-`damping:12, stiffness:100` that gives `1.4 * 100/144 = 0.97`, which is close to
-the validated 1.4 (the formula is rough; tune by visual). Default duration is
-~0.7 s for the typical config.
-
-When the spring's `delay`/`from`/`to` are non-default, scale the duration
-proportionally.
+Treat these overshoot values as starting points. Measure the first peak and
+settling time for the actual mass, stiffness, damping and frame rate.
+Shift the tween start by `delay / fps`. Map `from` and `to` to the output
+values. Use the specified duration in frames divided by fps when supplied.
 
 ## interpolate with custom easing
 
@@ -117,18 +113,18 @@ const color = interpolateColors(frame, [0, 30], ["#ff0000", "#0000ff"]);
 GSAP does color tweens natively:
 
 ```js
-gsap.to(target, { color: "#0000ff", duration: 1.0, ease: "none" }, 0);
+tl.fromTo(target, { color: "#ff0000" }, { color: "#0000ff", duration: 1, ease: "none" }, 0);
 ```
 
 Same for `backgroundColor`, `borderColor`. The `from` value is read from CSS
-or the inline style.
+or the inline style unless specified explicitly. Compare intermediate shades because colour interpolation can differ.
 
 ## Custom count-up / number tweens
 
 When Remotion uses a frame-driven number ramp (`Math.round(value * eased)`):
 
 ```tsx
-const t = interpolate(frame, [0, 45], [0, 1]);
+const t = interpolate(frame, [0, 45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 const eased = 1 - (1 - t) ** 3; // cubic ease-out
 const value = Math.round(target * eased);
 return <div>{value.toLocaleString()}</div>;
@@ -162,7 +158,7 @@ plausible-looking counter that advances too early.
 When custom subcomponents take a `delayInFrames` prop:
 
 ```tsx
-<StatCard delayInFrames={i * 12} value={...} />
+<StatCard delayInFrames={i * 12} value={stat.value} />
 ```
 
 Translate to GSAP timeline offsets:
@@ -170,8 +166,10 @@ Translate to GSAP timeline offsets:
 ```js
 cards.forEach((card, i) => {
   const start = base + i * (12 / fps); // i * 0.4s at fps=30
-  tl.to(card, { ... }, start);
+  tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "none" }, start);
 });
 ```
 
 Validated in T3 — three StatCards staggered at 0.0/0.4/0.8 s.
+
+<!-- AAS adapted the translation guidance and examples in January 2027. -->

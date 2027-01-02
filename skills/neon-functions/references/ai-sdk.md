@@ -8,7 +8,7 @@ The pattern below is an incomplete integration sketch; it requires authenticatio
 
 ## 1. Declare the gateway and the function
 
-The agent needs the AI Gateway (and, for the image example, an Object Storage bucket). Declare both in `neon.ts` alongside the function — `neon deploy` provisions them and injects the credentials at runtime (see the `neon-ai-gateway` and `neon-object-storage` skills):
+Use an approved branch and budget. Implement the imported guards with strict per-user limits, a request deadline, verified identities, validated messages and provider authorization. Do not trust client-supplied system messages or tool results. The agent needs the AI Gateway (and, for the image example, an Object Storage bucket). Declare both in `neon.ts` alongside the function — `neon deploy` provisions them and injects the credentials at runtime (see the `neon-ai-gateway` and `neon-object-storage` skills):
 
 ```typescript
 // neon.ts
@@ -35,6 +35,8 @@ import { z } from "zod";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { todos } from "./db/schema";
+import { and, eq } from "drizzle-orm";
+import { requireUser, readBoundedChat, checkModelBudget } from "./guards";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
 const db = drizzle(pool);
@@ -44,7 +46,9 @@ export default {
     if (request.method !== "POST") {
       return new Response("POST chat messages here", { status: 405 });
     }
-    const { messages } = (await request.json()) as { messages: ModelMessage[] };
+    const user = await requireUser(request, ["agent:use", "todos:read"]);
+    const messages: ModelMessage[] = await readBoundedChat(request, user);
+    await checkModelBudget(user);
 
     const result = streamText({
       model: neon("claude-sonnet-4-6"), // swap to gpt-5-mini, gemini-2-5-flash, …
@@ -52,16 +56,20 @@ export default {
       messages,
       tools: {
         countDemoTodos: tool({
-          description: "Count all rows in the demonstration todo table (not tenant-scoped or filtered by completion).",
+          description: "Count open todos owned by the authenticated user.",
           inputSchema: z.object({}),
-          execute: async () => ({ open: await db.$count(todos) }),
+          execute: async () => ({
+            open: await db.$count(todos, and(
+              eq(todos.ownerId, user.id), eq(todos.completed, false),
+            )),
+          }),
         }),
       },
       // Let the model call tools and then summarize, instead of stopping after
       // the first tool call. The loop runs in-process — no host timeout.
       stopWhen: stepCountIs(5),
-      onError({ error }) {
-        console.error("[streamText] error:", error);
+      onError() {
+        console.error("Chat stream failed");
       },
     });
 
@@ -76,7 +84,7 @@ export default {
 
 ## 3. Generate images and persist them
 
-The gateway exposes the OpenAI Responses **`image_generation`** built-in tool (GPT-5 models only; the image comes back inline as base64). Persist generated assets to Object Storage and index them in Postgres so they branch together — the **recommended** storage client is the Files SDK `neon` adapter (see the `neon-object-storage` skill):
+Register the metered image tool only for an explicitly authorized request with a spending limit. The gateway exposes the OpenAI Responses **`image_generation`** built-in tool (GPT-5 models only; the image comes back inline as base64). Persist generated assets to Object Storage and index them in Postgres so they branch together — the **recommended** storage client is the Files SDK `neon` adapter (see the `neon-object-storage` skill):
 
 ```typescript
 import { neon } from "@neon/ai-sdk-provider";
@@ -103,9 +111,9 @@ const result = streamText({
       if (tr.toolName !== "image_generation") continue;
       const base64 = imageResultBase64(tr.output); // application helper: validate the installed provider's output schema first
       if (!base64) continue;
-      const key = `generated/${randomUUID()}.jpg`;
+      const key = `generated/${user.storageId}/${randomUUID()}.jpg`;
       await files.upload(key, Buffer.from(base64, "base64"), { contentType: "image/jpeg" });
-      // …insert a row keyed by `key` into Postgres; serve later via files.url(key)
+      // Index by owner and key. Check ownership on every download and clean up failed uploads.
     }
   },
 });
@@ -124,11 +132,7 @@ neon dev      # injects DATABASE_URL + the gateway/storage creds; hot reload
 neon deploy   # provisions the gateway + bucket and deploys the function
 ```
 
-```bash
-curl -N -X POST "$(neon functions get agent -o json | jq -r .invocation_url)" \
-  -H "content-type: application/json" \
-  -d '{"messages":[{"role":"user","content":"How many open todos do I have?"}]}'
-```
+Test with a local client and synthetic data before provisioning. Verify anonymous calls fail before metered work begins, wrong-user reads return no data and aborted requests cancel downstream work. Confirm the branch, bucket permissions and costs before deploying or testing a live model.
 
 ## Further reading
 

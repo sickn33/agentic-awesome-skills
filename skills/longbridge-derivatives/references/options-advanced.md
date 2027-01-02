@@ -26,7 +26,7 @@ longbridge quote <SYMBOL> --format json
 - **Structure**: sell near-month option, buy same-strike far-month option (both calls or both puts).
 - **Profit from**: near-month IV rich vs far-month, or time decay differential.
 - **Risk**: large underlying move before near expiry; vega risk if far-month IV drops.
-- **Check**: compare ATM IV for near vs far expiry from chain; enter when near/far IV ratio > 1.1.
+- **Check**: compare ATM IV for near vs far expiry from chain; report the ratio only for valid quotes and a nonzero denominator. It has no universal entry threshold.
 
 ### Diagonal spread (对角价差 / 對角價差)
 
@@ -37,14 +37,14 @@ longbridge quote <SYMBOL> --format json
 
 - Hold option position; hedge Delta with underlying shares or futures.
 - Re-hedge when Delta drifts beyond a threshold (e.g. ±0.05) or on a time schedule.
-- **Gamma scalping**: long gamma + delta-neutral → profit from re-hedging realised vol > IV paid.
-- **Short gamma**: short options + hedged → profit if realised vol < IV collected.
+- **Gamma scalping**: an initially delta-neutral long-gamma position can benefit from large moves. Outcomes depend on path, rebalancing, time decay and costs.
+- **Short gamma**: price jumps and hedge costs can overwhelm received premium even in a quiet sample.
 
 ### Vol arbitrage — Long Vol / Short Vol
 
 - **Long Vol**: buy options (straddle/strangle) when IV cheap vs expected realised vol.
 - **Short Vol**: sell options (strangle/condor) when IV rich; manage gamma risk with hedges.
-- Signal: IV/HV ratio. IV/HV > 1.3 → rich (short vol candidate); < 0.8 → cheap (long vol candidate).
+- Report comparable IV and HV, their dates and the horizon mismatch. Historical volatility cannot establish future realized volatility.
 
 ### Skew trade (偏斜交易 / 偏斜交易)
 
@@ -62,16 +62,16 @@ longbridge quote <SYMBOL> --format json
 ## Workflow
 
 1. Identify the strategy type from the user's question.
-2. Fetch chain for relevant expiries + kline for HV calculation.
+2. Use the chain to identify contracts. Match dated IV quotes by identifier and fetch comparable price history for HV. In this reference, IV from a chain means those matched quotes.
 3. Compute the key signal (IV term structure ratio / IV-HV ratio / skew spread).
-4. Explain structure, entry signal, risk, and exit criteria.
-5. Show example legs with live strikes from the chain.
+4. Explain structure, assumptions and downside scenarios without recommending entry or exit.
+5. Use illustrative legs with labeled sample prices. Revalue unexpired legs separately at the near expiry.
 6. Output structured response (template below).
 
 ## Output template
 
 ```
-{Symbol} advanced options analysis — Source: Longbridge Securities
+{Symbol} advanced options analysis — Source: {source and timestamp or synthetic}
 
 [Vol regime]
 - ATM near-month IV: X%  |  ATM far-month IV: X%  |  Term ratio: X
@@ -84,7 +84,7 @@ Legs:
   Sell: {OCC} @ ${prem}  (IV: X%)
   Buy:  {OCC} @ ${prem}  (IV: X%)
 Net debit/credit: ${X}
-Max profit: ${X}  |  Max loss: ${X}
+Max profit: {amount / unbounded / unknown}  |  Max loss: {amount / unbounded / unknown}
 Key risk: {describe}
 Re-hedge trigger (if delta-hedged): Delta drift ±{threshold}
 
@@ -98,4 +98,4 @@ Re-hedge trigger (if delta-hedged): Delta drift ±{threshold}
 | `command not found: longbridge` | 切换到 MCP；若不可用，请安装 longbridge-terminal | 切換至 MCP；若不可用，請安裝 longbridge-terminal | Fall back to MCP; if unavailable, install longbridge-terminal |
 | stderr `not logged in`          | 请执行 `longbridge auth login`                   | 請執行 `longbridge auth login`                   | Run `longbridge auth login`                                   |
 | Only one expiry available       | 无法构建日历价差，仅有单一到期日                 | 無法構建日曆價差，僅有單一到期日                 | Cannot build calendar spread — only one expiry available      |
-| Kline < 60 bars                 | HV 样本不足，波动率比较仅供参考                  | HV 樣本不足，波動率比較僅供參考                  | HV sample insufficient; vol comparison is indicative only     |
+| Fewer than 61 valid closes | 数据不足，跳过60日历史波动率 | 資料不足，跳過60日歷史波動率 | Skip 60-return HV and related ratios |

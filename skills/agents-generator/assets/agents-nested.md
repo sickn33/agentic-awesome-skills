@@ -1,6 +1,6 @@
 # AGENTS.md — Nested Template (monorepo sub-package)
 
-Generate for each sub-package in a monorepo. Lightweight, package-specific. No YAML frontmatter. Format follows the agents.md standard.
+Generate only for approved sub-packages in full mode. Lightweight, package-specific. No YAML frontmatter. Format follows the agents.md standard.
 
 Fill `{{PLACEHOLDER}}` markers from the sub-package's package.json and config files.
 
@@ -11,7 +11,7 @@ Fill `{{PLACEHOLDER}}` markers from the sub-package's package.json and config fi
 
 ## Setup commands
 
-- Install: `cd {{PACKAGE_RELATIVE_PATH}} && {{PM}} install`
+- Setup: {{WORKSPACE_SETUP}}
 - Build: `{{BUILD_COMMAND}}`
 - Dev: `{{DEV_COMMAND}}`
 
@@ -32,17 +32,13 @@ From `package.json` `name` field, or directory name if not found.
 
 One sentence from `package.json` `description`, or inferred from the package's purpose (shared types, API server, frontend app, etc.).
 
-### `{{PACKAGE_RELATIVE_PATH}}`
+### `{{WORKSPACE_SETUP}}`
 
-Path relative to repo root, e.g. `packages/db` or `apps/dashboard`.
-
-### `{{PM}}`
-
-The root package manager: `pnpm`, `bun`, `npm`, `yarn`.
+Use the verified root setup and working directory. Omit if unknown.
 
 ### `{{BUILD_COMMAND}}`
 
-- Monorepo with turborepo: `npx turbo run build --filter={{PACKAGE_NAME}}`
+- For Turborepo use the verified local workspace build script and project filter syntax.
 - Monorepo with pnpm: `pnpm --filter {{PACKAGE_NAME}} build`
 - If no build script in sub-package: omit; do not invent a build command.
 

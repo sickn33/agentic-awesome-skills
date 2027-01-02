@@ -41,7 +41,7 @@ Apple frames design as serving four human needs: **safety/predictability, unders
 
 The moment lag appears, the feeling of directness "falls off a cliff." Response is the foundation everything else is built on.
 
-- **Respond on pointer-down, not on release.** Highlight a button the instant it's pressed. Waiting for `click`/touch-up to show feedback feels dead.
+- **Show feedback on pointer-down.** Use native button activation for the action, supporting keyboard input and cancellation. Clear visual feedback on cancellation or loss of pointer capture. Waiting for `click`/touch-up to show feedback feels dead.
 - **Be vigilant about every latency.** Audit debounces, artificial timers, transition waits, and the ~300ms tap delay. Anything on the input path that isn't essential is a regression.
 - **Feedback must be continuous *during* the interaction, not just at the end.** For a drag, slider, or drawer, update the UI 1:1 with the pointer the whole way through — never animate only when the gesture completes.
 
@@ -59,7 +59,7 @@ The moment lag appears, the feeling of directness "falls off a cliff." Response 
 
 When the user drags something, it must stay glued to the finger — and respect the offset from *where they grabbed it*. Snapping to the element's center on grab breaks the illusion immediately.
 
-- Use Pointer Events with `setPointerCapture` so tracking continues even when the pointer leaves the element's bounds.
+- Offer a non-drag alternative and keyboard controls. Use Pointer Events with `setPointerCapture` so tracking continues even when the pointer leaves the element's bounds.
 - Track a short **velocity/position history** (last few `pointermove` events), not just the current point — you'll need velocity at release.
 
 ```js
@@ -97,7 +97,7 @@ Apple deliberately replaced the physics triplet (mass/stiffness/damping) with tw
 - Start most UI at **damping `1.0`** (critically damped) — graceful and non-distracting.
 - Add bounce (**damping ~`0.8`**) **only when the gesture itself carried momentum** (a flick, a throw, a drag release). Overshoot on a menu that just faded in feels wrong; overshoot on a card you flicked feels right.
 
-**Concrete values Apple ships:**
+**Illustrative starting points**
 
 | Interaction | Damping | Response |
 | --- | --- | --- |
@@ -105,16 +105,15 @@ Apple deliberately replaced the physics triplet (mass/stiffness/damping) with tw
 | Rotation | `0.8` | `0.4` |
 | Drawer / sheet | `0.8` | `0.3` |
 
-**Web mapping (Motion / Framer Motion):** the `bounce` + `duration` spring API maps closely to Apple's damping + response. A safe house style is `bounce: 0` springs everywhere by default (Motion's `damping` is a physics coefficient, not Apple's damping ratio); reserve bounce for momentum-driven, physical interactions.
+**Web mapping.** In [Motion](https://motion.dev/docs/animate), use `duration` and `bounce` for a timed spring starting from rest. To continue a gesture, choose a physics-based spring. Its `damping` is a coefficient. For a unit mass and stiffness of 400, critical damping is 40. A coefficient of 32 gives a damping ratio of 0.8.
 
 ```js
-import { animate } from 'motion';
+import { animate } from 'motion'
 
-// Critically damped default (no overshoot)
-animate(el, { y: 0 }, { type: 'spring', bounce: 0, duration: 0.4 });
-
-// Momentum interaction — a little bounce, only because a flick preceded it
-animate(el, { y: target }, { type: 'spring', bounce: 0.2, duration: 0.4 });
+// Pick one transition for the interaction.
+const fromRest = { type: 'spring', bounce: 0, duration: 0.4 }
+const afterFlick = { type: 'spring', mass: 1, stiffness: 400, damping: 32, velocity: releaseVelocity }
+animate(el, { y: target }, isFlick ? afterFlick : fromRest)
 ```
 
 ## 5. Velocity handoff — the seam between drag and animation
@@ -124,7 +123,8 @@ When a gesture ends, the animation must **continue at the finger's exact velocit
 Pass the pointer's release velocity as the spring's initial velocity. Some spring APIs want **relative** velocity — normalize it by the remaining distance to the target:
 
 ```
-relativeVelocity = gestureVelocity / (targetValue − currentValue)
+distance = targetValue - currentValue
+relativeVelocity = Math.abs(distance) < 0.001 ? 0 : gestureVelocity / distance
 ```
 
 Example: element at `y=50`, target `y=150` (100px to go), finger moving 50px/s → initial spring velocity = `50 / 100 = 0.5`. Framer Motion / Motion take absolute px/s velocity directly (`velocity` option), so you usually hand it the raw value.
@@ -140,6 +140,7 @@ Apple's exact projection function (from the *Designing Fluid Interfaces* sample 
 ```js
 // decelerationRate ≈ 0.998 for normal scroll feel; 0.99 for snappier
 function project(initialVelocity /* px/s */, decelerationRate = 0.998) {
+  if (!(decelerationRate >= 0 && decelerationRate < 1)) throw new RangeError("Invalid decay rate")
   return (initialVelocity / 1000) * decelerationRate / (1 - decelerationRate);
 }
 
@@ -168,6 +169,7 @@ At an edge, resist progressively instead of stopping hard. A hard stop reads as 
 ```js
 // The further past the bound, the less the element follows — real things slow before they stop
 function rubberband(overshoot, dimension, constant = 0.55) {
+  if (!(dimension > 0) || !(constant > 0)) return 0
   return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
 }
 ```
@@ -222,11 +224,12 @@ Reduced motion doesn't mean *no* feedback — it means a gentler, non-vestibular
 - **`prefers-reduced-transparency: reduce`** — make translucent surfaces frostier/solid: raise background opacity, drop the blur.
 - **`prefers-contrast: more`** — near-solid backgrounds with a defined, contrasting border.
 
-Also: avoid full-viewport moving backgrounds, slow looping oscillations (near 0.2 Hz / one cycle per 5s), and abrupt brightness jumps (ease dark↔light theme changes). Make large moving objects semi-transparent while they travel, and fade big surfaces out during a large reposition and back in once settled.
+Skip JS-driven translations and springs in reduced motion mode. Keep final layout transforms intact. Avoid full-viewport moving backgrounds, slow looping oscillations (near 0.2 Hz / one cycle per 5s), and abrupt brightness jumps (ease dark↔light theme changes). Make large moving objects semi-transparent while they travel, and fade big surfaces out during a large reposition and back in once settled.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  .sheet { transition: opacity 200ms ease; transform: none !important; }
+  .sheet { transition: opacity 200ms ease; }
+  .button:active { transition: none; transform: none; }
 }
 /* After the light and dark rules, so these win. Set both the surface and its
    text, once per theme, or dark mode ends up with light text on white. */
@@ -277,7 +280,7 @@ Tactical rules that serve these:
 
 - **Feedback comes in four kinds:** status, completion, warning, error. Confirm meaningful actions, expose ongoing status, warn before problems, validate inline (not on submit).
 - **Wayfinding.** Every screen should answer: Where am I? Where can I go? What's there? How do I get out? Never trap the user.
-- **Grouping & mapping.** Proximity implies relationship; place a control near what it affects and arrange controls to mirror what they change. If you need a label to explain a control, the mapping is weak.
+- **Grouping & mapping.** Proximity implies relationship; place a control near what it affects and arrange controls to mirror what they change. Provide an accessible name and a clear visible label wherever meaning could be ambiguous.
 - **Direct, specific labels beat safe generic ones.** Name nav items for their contents ("Progress", "Library"), not vague umbrellas ("Home"). Specificity creates predictability.
 
 ## 17. Process
@@ -292,7 +295,7 @@ Tactical rules that serve these:
 | --- | --- | --- |
 | Default UI spring | Critically damped, no overshoot | `damping 1.0`, `response 0.3–0.4` |
 | Momentum / flick spring | Under-damped, slight bounce | `damping ~0.8`, `response 0.3–0.4` |
-| Gesture → spring velocity | Hand off release velocity | `gestureVelocity / (target − current)` if normalized |
+| Gesture → spring velocity | Hand off release velocity | `gestureVelocity / (target − current)` only for nonzero distances and normalized APIs |
 | Flick landing point | Project momentum | `current + (v/1000)·d/(1−d)`, `d ≈ 0.998` |
 | Interrupt cleanly | Start from presentation (live) value | read the on-screen transform |
 | Avoid reversal "brick wall" | Carry velocity through re-target | spring that blends velocity |

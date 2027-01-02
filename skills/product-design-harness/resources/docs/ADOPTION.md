@@ -12,7 +12,7 @@ weak assumptions.
 |---|---|
 | 1 | Clone or vendor this repository. It is prompts, schemas, and agent definitions; there is no runtime service to deploy. |
 | 2 | For this installed bundle, work from `resources/` and use an approved environment with `requirements-dev.txt`; run `python3 scripts/check_review.py examples/quick-gate-review.json --context-pack examples/quick-context-pack.json` after reviewing the checker. Upstream `tests/` and `scripts/validate.py` are not bundled. |
-| 3 | If installation is authorized, inspect the source and destination, then copy `skills/product-design-harness/SKILL.md` together with its `resources/` directory into the agent configuration. |
+| 3 | If installation is authorized, inspect the source and destination, then copy `skills/product-design-harness/SKILL.md` together with its `LICENSE` and `resources/` directory into the agent configuration. |
 | 4 | Wire `prompts/start-review.md` from a full clone, or `resources/prompts/start-review.md` from an installed skill, as the entry prompt for every product review. It selects Quick Gate, Standard Gate, or UX3 Council. |
 | 5 | Register the reviewer agents from `agents/registry.json` in a full clone, or `resources/agents/registry.json` from an installed skill. Each entry names its instruction file, input schema, and output schema, so any agent runtime can load them. |
 | 6 | Validate every review output with `scripts/check_review.py` in a full clone, or `resources/scripts/check_review.py` from an installed skill, and reject anything invalid. JSON Schema checks shape and conditional branches; `check_review.py` also enforces worst-verdict, weakest-flow, and headline-tier semantics. |

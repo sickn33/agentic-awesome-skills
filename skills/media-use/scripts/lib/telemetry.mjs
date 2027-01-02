@@ -67,7 +67,7 @@ function showTelemetryNotice() {
   if (optedOut() || noticeShown) return;
   noticeShown = true;
   console.error(
-    "media-use sends anonymous usage telemetry (media type, engine or processing options, never intent text, file names, paths, or account/profile data) because MEDIA_USE_TELEMETRY=1 is set. Opt out with HYPERFRAMES_NO_TELEMETRY=1 or DO_NOT_TRACK=1.",
+    "media-use sends opt-in usage events to PostHog with a per-process ID. The service can see the network address. Events include diagnostics (media type, engine or processing options, never intent text, file names, paths, or account/profile data) because MEDIA_USE_TELEMETRY=1 is set. Opt out with HYPERFRAMES_NO_TELEMETRY=1 or DO_NOT_TRACK=1.",
   );
 }
 

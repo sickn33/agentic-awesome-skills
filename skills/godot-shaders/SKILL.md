@@ -1,6 +1,6 @@
 ---
 name: "godot-shaders"
-description: "Godot 4.7 Shading Language syntax and pipeline: canvas_item, spatial and particle shaders, built-ins, ShaderMaterial wiring, a headless compile check and 3.x porting."
+description: "Godot 4.8 Shading Language syntax and pipeline: canvas_item, spatial and particle shaders, built-ins, ShaderMaterial wiring, a headless compile check and 3.x porting."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-shaders/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -56,20 +56,16 @@ node properties (as opposed to a `particles` shader) are outside this skill.
 
    From code: `material.set_shader_parameter("scroll_speed", 0.5)`.
 5. **Check before you finish.**
-   - Compile every shader headless with Pattern 4, then grep the log:
-
+   - In a trusted project copy without directory links, save Pattern 4 to a fresh test path. Compare the enumerated paths with the expected shader inventory. Require exit zero, a matching nonzero count and no engine or compiler errors in either stream.
      ```bash
-     godot --headless --path . --script res://tests/compile_shaders.gd > shaders.log 2>&1
-     grep -nE "SHADER ERROR|Shader compilation failed" shaders.log   # no output = pass
+     godot --headless --path . --script res://tests/compile_shaders.gd
      ```
-
      Headless uses a dummy renderer that still runs Godot's shader compiler, so syntax,
      unknown built-ins, wrong output variables and bad hints all show up. It does not run
      the GPU driver. When available, run the project's renderer (Forward+, Mobile
      or Compatibility), compare frames in the same lighting and inspect the renderer log.
      Label visual checks that still need hardware.
-   - If you wired a material in a `.tscn`, also run the `godot-nodes-scenes` skill's
-     `scripts/check_godot_project.py <project-dir>` to confirm the `ext_resource` path.
+   - For each scene material, resolve its `ExtResource` ID to the declared path, check the exact filename and verify the shader parameter names. Exercise embedded shaders separately in the scene.
    - If the engine is unavailable, verify resource references and identify the
      uncompiled materials. Include the command above for reproduction.
 

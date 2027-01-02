@@ -5,7 +5,7 @@ Trade execution modelling framework for backtesting — slippage, VWAP/TWAP, mar
 ## Workflow
 
 1. Identify the symbol and fetch intraday volume profile and tick data.
-2. Compute average daily volume (ADV) and intraday volume curve.
+2. Compute average daily volume (ADV) from complete prior sessions, and a time-aligned intraday volume curve. A 200-minute sample alone cannot support a 20-session ADV. Mark unavailable inputs and estimates explicitly.
 3. Apply the requested execution model:
    - **Linear slippage**: `impact = k × (order_size / ADV)`
    - **Square-root impact**: `impact = σ × √(order_size / ADV)`

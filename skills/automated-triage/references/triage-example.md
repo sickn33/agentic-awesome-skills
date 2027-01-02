@@ -7,17 +7,17 @@ This is a complete triage workflow that supports two modes:
 - **Recommendation mode** — runs the full investigation and tells you what it would do, without writing anything to your environment. Use this while tuning your triage prompt.
 - **Action mode** — runs the full workflow and applies actions (comments, status updates) for real.
 
-Run in recommendation mode first. Once the classifications and recommendations match how your team would respond manually, switch to action mode.
+Run in recommendation mode first. Once the classifications and recommendations match how your team would respond manually, consider action mode only with explicit per-operation approval. A mode name alone does not authorize changes.
 
 ---
 
 ## What this workflow does
 
 1. Asks whether to run in recommendation or action mode
-2. Fetches all alerts from the last 3 hours
+2. Fetches in-scope alerts from the last 3 hours up to an agreed cap
 3. Scores every alert by incident likelihood and potential impact (in parallel)
-4. Fires deep troubleshooting on all high-signal alerts simultaneously, classifying each as results arrive
-5. In **action mode**: posts a triage comment on every alert and updates statuses
+4. Runs approved troubleshooting within budget and classifies only corroborated results
+5. In **action mode**: applies only the approved comments and status changes
    In **recommendation mode**: outputs what it would comment and what status it would set — no writes
 
 ---
@@ -34,13 +34,13 @@ Wait for both answers before proceeding. In step-by-step mode, after each stage 
 
 ### Step 2: Fetch alerts
 
-Call `get_alerts` for the last 3 hours.
+Use synthetic fixtures by default. For authorized live access, call `get_alerts` for the agreed scope and window. Follow pagination within the cap and report incomplete results.
 
-If no alerts are returned, report: "No alerts in the last 3 hours." and stop.
+If a successful and complete query of the three-hour window returns no alerts, report: "No alerts in the last 3 hours." and stop.
 
 ### Step 3: Score each alert
 
-Call `alert_assessment` in parallel for every alert from step 2, in batches of up to 10 at a time. Each result includes `incident_likelihood`, `alert_impact` (HIGH/MEDIUM/LOW each), `alert_description` (plain-language description of what happened in the incident), and `triage_summary` (the key reasoning behind the incident likelihood and potential impact scores). Use `alert_description` and `triage_summary` to inform the triage comment in step 4 for alerts that don't go through troubleshooting.
+Call `alert_assessment` in parallel for every alert from step 2, in batches capped by the authorized concurrency or 10, whichever is lower. Each result includes `incident_likelihood`, `alert_impact` (HIGH/MEDIUM/LOW each), `alert_description` (plain-language description of what happened in the incident), and `triage_summary` (the key reasoning behind the incident likelihood and potential impact scores). Use `alert_description` and `triage_summary` to inform the triage comment in step 5 for alerts that don't go through troubleshooting.
 
 ### Step 4: Troubleshoot and classify high-signal alerts
 
@@ -48,7 +48,7 @@ After confirming the scope and cost, for each alert whose overall priority is HI
 
 Skip the rest (MEDIUM with LOW, or both LOW) — troubleshooting is expensive and not warranted for low-signal alerts.
 
-For each job that returned `queued` or `running`, poll with `get_troubleshooting_agent_results(incident_id=...)` — start at ~30 seconds, then increase to 60s intervals. Classify each alert as its result arrives (`success`), before moving on. If a job returns `failed`, note it and continue.
+For each job that returned `queued` or `running`, poll with `get_troubleshooting_agent_results(incident_id=...)` — start at ~30 seconds, then increase to 60s intervals. Classify each alert as its result arrives (`success`), before moving on. At the agreed deadline stop polling. Keep failed, missing, expired or uncorroborated results explicitly unresolved. Never assume a timeout cancelled a job.
 
 **Classifications:**
 
@@ -67,11 +67,11 @@ Alerts that did not go through troubleshooting are left unclassified.
 
 **Action mode:**
 
-Call `create_or_update_alert_comment` for each alert:
+Re-read state before changes. Skip stale or conflicting items, preserve human comments and deduplicate by run and alert. Verify each result before continuing. On uncertain writes reconcile state before any retry. Only for approved targets and redacted text, use `create_or_update_alert_comment`.
 - **Untroubleshot alerts**: one sentence describing the anomaly and the incident likelihood/potential impact scores. Do not explain why it wasn't troubleshot. No recommendations.
 - **Troubleshot alerts**: 2–4 sentences covering classification, reasoning from the troubleshooting output, any action taken, and a recommendation.
 
-Then call `update_alert` for each classified alert:
+For authorized and verified status changes only, use `update_alert`. Skip no-change rows.
 
 | Classification              | Status               |
 | --------------------------- | -------------------- |
@@ -82,7 +82,7 @@ Then call `update_alert` for each classified alert:
 | Possible data incident      | *(no change)*        |
 | Other                       | *(no change)*        |
 
-For alerts classified as **natural data variation**, also call `mark_event_as_normal` — this signals the ML threshold detector to recalibrate and avoid re-alerting on the same pattern. Only has an effect on monitors using automated (ML-based) thresholds.
+Natural variation does not authorize detector feedback. Keep `mark_event_as_normal` off unless explicitly approved for that alert after reviewing every affected anomaly and the impact on future detection.
 
 Do not update status for untroubleshot alerts.
 
@@ -102,7 +102,7 @@ After completing all steps, produce a summary table:
 | Alert ID | Type | Incident Likelihood | Potential Impact | Classification | Action Taken |
 |----------|------|---------------------|------------------|----------------|--------------|
 
-Include every alert from step 1. For untroubleshot alerts, leave Classification blank and set Action Taken to "Comment only" only after a successful authorized write; in recommendation mode use "No write — recommendation".
+Include every alert from step 2. Report unresolved jobs and incomplete coverage separately. For untroubleshot alerts, leave Classification blank and set Action Taken to "Comment only" only after a successful authorized write; in recommendation mode use "No write — recommendation".
 
 ---
 
@@ -114,4 +114,4 @@ Common adjustments:
 - **Adjust the troubleshooting filter** in step 4
 - **Add Slack or ticket creation** in step 5 for confirmed incidents
 - **Customise `alert_assessment` scoring** via `user_instructions` to tune emphasis for your environment (see `triage-stages.md`)
-- **Run step-by-step when tuning** — a useful pattern is to run the full workflow straight through first to see end-to-end behaviour, then re-run in step-by-step mode to inspect each stage's output and make decisions before proceeding
+- **Run step-by-step when tuning** with synthetic inputs. Avoid duplicate live jobs.

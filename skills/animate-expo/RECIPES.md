@@ -1,6 +1,6 @@
 # Expo Animation Recipes
 
-Ready-to-build implementations for the cases that come up most in a React Native app. Start from the recipe, then adapt.
+Adapt these fragments to a component using the installed SDK. Keep hooks inside the component or a custom hook. Merge shared imports, measure dimensions, and supply handlers and identifiers from the surrounding app. Offer a visible accessible action for each gesture.
 
 ---
 
@@ -15,6 +15,7 @@ npx expo install react-native-reanimated react-native-worklets react-native-gest
 `GestureHandlerRootView` wraps the app once — in Expo Router, the root `_layout`:
 
 ```jsx
+import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function RootLayout() {
@@ -33,7 +34,7 @@ import { useState, useEffect, useMemo } from 'react';
 import Animated, {
   useSharedValue, useAnimatedStyle, useAnimatedScrollHandler, useAnimatedReaction,
   withSpring, withTiming, cancelAnimation, interpolate, Extrapolation, Easing,
-  FadeInDown, FadeOutDown, LinearTransition,
+  FadeInDown, FadeOutDown, LinearTransition, useReducedMotion,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -50,14 +51,17 @@ Three conventions, explained once here instead of in every recipe:
 - **`scheduleOnRN(fn, ...args)` replaces the deprecated `runOnJS(fn)(...args)`** for calling back to the React Native runtime from a worklet.
 - **Gestures are wrapped in `useMemo`.** Rebuilding a gesture on every render can reattach the recognizer and drop a drag that's mid-flight.
 
-**Gesture Handler v3:** Expo installs v2, and the recipes use its `Gesture.Pan()` builder. If the project is already on v3, the builder is legacy — each gesture is a hook taking one config object, with `onStart` → `onActivate`, `onEnd` → `onDeactivate`, and the `success` flag replaced by `event.canceled` (inverted). The hook manages its own identity, so drop the `useMemo`:
+**Gesture Handler v3:** Check the installed major. The recipes below target v2 and use its `Gesture.Pan()` builder. If the project is already on v3, the builder is legacy — each gesture is a hook taking one config object, with `onStart` → `onActivate`, `onEnd` → `onDeactivate`, and the `success` flag replaced by `event.canceled` (inverted). The hook manages its own identity, so drop the `useMemo`:
 
 ```jsx
 const pan = usePanGesture({
   activeOffsetY: [-10, 10],
   onActivate: () => { context.set(translateY.get()); },
   onUpdate: (e) => { translateY.set(context.get() + e.translationY); },
-  onDeactivate: (e) => { /* settle with withSpring as below */ },
+  onDeactivate: (e) => {
+    if (e.canceled) { translateY.set(withSpring(0)); return; }
+    // Settle as below on a successful release.
+  },
 });
 ```
 
@@ -147,7 +151,8 @@ const pan = useMemo(() => Gesture.Pan()
     // downward is free; upward past the top resists
     translateY.set(next >= 0 ? next : rubberband(next, HEIGHT));
   })
-  .onEnd((e) => {
+  .onEnd((e, success) => {
+    if (!success) { translateY.set(withSpring(0)); return; }
     const projected = translateY.get() + project(e.velocityY);
     if (projected > HEIGHT * 0.4) {
       translateY.set(withSpring(HEIGHT, {
@@ -157,7 +162,7 @@ const pan = useMemo(() => Gesture.Pan()
       translateY.set(withSpring(0, { duration: 300, dampingRatio: 0.8, velocity: e.velocityY }));
       scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Light);   // it snapped home
     }
-  }), [onClose]);
+  }), [onClose, HEIGHT, translateY, context]);
 
 const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.get() }] }));
 ```
@@ -181,6 +186,8 @@ const backdropStyle = useAnimatedStyle(() => ({
 
 ## Swipe to delete a row
 
+Stage a reversible change in the demo list and offer undo. Require confirmation before a permanent delete. An interrupted or cancelled gesture must never delete a row.
+
 Before writing this: gesture-handler ships [`ReanimatedSwipeable`](https://docs.swmansion.com/react-native-gesture-handler/docs/components/reanimated_swipeable/), which already does swipe-to-reveal actions — thresholds, overshoot, open/close methods — on the UI thread. Reach for it when the row reveals action buttons. Build the gesture yourself only when the interaction is different in kind: swipe-to-commit with momentum projection, like this one.
 
 ```jsx
@@ -191,16 +198,17 @@ const pan = useMemo(() => Gesture.Pan()
   .activeOffsetX([-10, 10])   // must declare the axis, or it fights the vertical scroll
   .onStart(() => { cancelAnimation(x); context.set(x.get()); })   // grab mid-spring continues from where the row is, not from 0
   .onUpdate((e) => { x.set(Math.min(0, context.get() + e.translationX)); })
-  .onEnd((e) => {
+  .onEnd((e, success) => {
+    if (!success) { x.set(withSpring(0)); return; }
     const projected = x.get() + project(e.velocityX);
     if (projected < -SWIPE_THRESHOLD) {
       x.set(withTiming(-WIDTH, { duration: 200, easing: EASE_OUT }, (f) => {
-        if (f) scheduleOnRN(onDelete, id);
+        if (f) scheduleOnRN(stageRemoval, id);
       }));
     } else {
       x.set(withSpring(0, { duration: 300, dampingRatio: 1, velocity: e.velocityX }));
     }
-  }), [onDelete, id]);
+  }), [stageRemoval, id, WIDTH, SWIPE_THRESHOLD, x, context]);
 ```
 
 **A card that can leave either way** needs the direction checked too. With `Math.abs(projected)`, a hard flick back to cancel projects past the opposite threshold and dismisses it on the other side. Only dismiss toward the side it's already on, and let a flick back win over distance:
@@ -216,7 +224,7 @@ Closing the gap the deleted row left is the list's job, not the row's:
 ```jsx
 const ROW_CLOSE = LinearTransition.duration(200);   // module scope — builders rebuilt in render cost every re-render
 
-<Animated.FlatList data={items} itemLayoutAnimation={ROW_CLOSE} ... />
+<Animated.FlatList data={items} itemLayoutAnimation={ROW_CLOSE} renderItem={renderItem} />
 ```
 
 `activeOffsetX` is the mobile-specific part. A pan handler inside a scroll view with no axis declared will steal vertical scrolls, and the list will feel broken in a way that looks like a scrolling bug rather than a gesture bug.
@@ -226,15 +234,16 @@ const ROW_CLOSE = LinearTransition.duration(200);   // module scope — builders
 ## Collapsing header on scroll
 
 ```jsx
+const reduced = useReducedMotion();
 const scrollY = useSharedValue(0);
 const onScroll = useAnimatedScrollHandler((e) => { scrollY.set(e.contentOffset.y); });
 
 const titleStyle = useAnimatedStyle(() => ({
   opacity: interpolate(scrollY.get(), [0, 60], [1, 0], Extrapolation.CLAMP),
-  transform: [{ translateY: interpolate(scrollY.get(), [0, 60], [0, -12], Extrapolation.CLAMP) }],
+  transform: [{ translateY: reduced ? 0 : interpolate(scrollY.get(), [0, 60], [0, -12], Extrapolation.CLAMP) }],
 }));
 
-<Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16}>
+<Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16}>{children}</Animated.ScrollView>
 ```
 
 **Never animate the header's `height` to collapse it.** That runs a layout pass on the header and everything below it on every scroll frame — the one animation guaranteed to stutter, because it's competing with the scroll itself. Give the container a fixed height and translate the content inside it, clipping with `overflow: 'hidden'`.
@@ -250,7 +259,8 @@ const titleStyle = useAnimatedStyle(() => ({
 // or in useMemo — an inline chain in JSX rebuilds the builder on every render.
 // A per-index delay can't live at module scope, so the row memoizes its own:
 function Row({ item, index }) {
-  const entering = useMemo(() => FadeInDown.duration(250).delay(index * 40), [index]);
+  const reduced = useReducedMotion();
+  const entering = useMemo(() => reduced ? undefined : FadeInDown.duration(250).delay(Math.min(index, 6) * 40), [index, reduced]);
   return <Animated.View entering={entering}>{/* ... */}</Animated.View>;
 }
 
@@ -389,12 +399,12 @@ const armed = useSharedValue(false);
 useAnimatedReaction(
   () => pullDistance.get() > REFRESH_THRESHOLD,
   (isArmed, wasArmed) => {
-    if (isArmed !== wasArmed) {
-      armed.set(isArmed);
+    armed.set(isArmed);
+    if (isArmed && wasArmed === false) {
       scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Light);
     }
   }
 );
 ```
 
-The comparison runs on the UI thread every frame; the JS call happens twice per pull. That's the pattern for every "do something when the animation reaches X".
+The reaction compares each new value with the previous one. Only a false-to-true crossing triggers feedback. The initial result has no previous value and disarming stays silent. That's the pattern for every "do something when the animation reaches X".

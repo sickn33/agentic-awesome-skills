@@ -4,10 +4,12 @@
 
 ```js
 const actions = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
-let current = actions.Idle;
+let current = actions.Idle ?? Object.values(actions)[0];
+if (!current) throw new Error("Cross-fading requires animation clips");
 current.play();
 
 function transitionTo(name, duration = 0.3) {
+  if (!Object.hasOwn(actions, name)) return;
   const next = actions[name];
   if (!next || next === current) return;
   next.reset().play();                      // rewind and clear an old fade
@@ -85,7 +87,7 @@ The output needs `setMeshoptDecoder` (Pattern 4).
 })();
 ```
 
-   Expect a non-zero mesh count and `mixerAdvanced: true`, then check a screenshot for
+   Expect a non-zero mesh count and, for animated models, `mixerAdvanced: true`, then check a screenshot for
    scale and orientation.
 
 ## Gotchas

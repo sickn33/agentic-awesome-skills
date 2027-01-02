@@ -18,7 +18,7 @@ opencode auth list     # at least one provider credential must be present
 ## Dispatching
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --model <provider/model> --cd /path/to/repo
+node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --model "provider/model" --cd /path/to/repo
 ```
 
 (`<skill-dir>` is wherever this skill is installed — the folder containing its `SKILL.md`. On Claude
@@ -32,16 +32,16 @@ Options:
 | `--brief <file>` | The brief. Omit it to read the brief from stdin (`node relay.mjs … < brief.txt`). |
 | `--cd <dir>` | Working root for OpenCode (default: current directory). |
 | `--lane <name>` | Fleet lane from `delegate-setup` config. Applies that lane's dials; fails if the lane's `implementer` is not this relay. Explicit dial flags win. |
-| `--model <name>` | Model as `provider/model`. **Required on a fresh run** — OpenCode has no safe default (a bare `opencode run` errors); a resumed run inherits its session's model. |
-| `--agent <name>` | OpenCode agent (default: `build`, write-capable). |
-| `--read-only` | Shortcut for `--agent plan` — review/diagnosis with no edits. |
+| `--model <name>` | Model as `provider/model`. **Required on a fresh run** — the relay requires an authorized choice and a resumed run inherits its session's model. |
+| `--agent <name>` | Plan by default. Request `build` explicitly for authorized changes. |
+| `--read-only` | Shortcut for `--agent plan` — use an isolated read-only environment to prevent writes. |
 | `--variant <name>` | Provider reasoning effort (e.g. `high`, `max`, `minimal`). |
-| `--no-auto` | The relay passes `opencode`'s `--auto` (auto-approve permissions) **by default** so a headless run doesn't hang on a prompt; `--no-auto` drops it and honors the agent's own permission config instead. A `--read-only`/`plan` run never gets `--auto`, so it can't be auto-approved into edits. |
+| `--no-auto` | Compatibility flag. Automatic approval is always disabled. |
 | `--resume-last` | Continue the most recent OpenCode session; send only the delta brief (see review-and-land). |
 | `--session <id>` | Continue a specific session id (`ses_…`); send only the delta brief. |
-| `--pure` | Run OpenCode without external plugins (cleaner event stream). |
-| `--timeout <dur>` | Relay-side watchdog (e.g. `30m`, `2h`); on expiry the child is killed and `result.json` gets `status: "timeout"`. Off by default. |
-| `--out-dir <dir>` | Where artifacts go (default: a fresh dir under the system temp dir). |
+| `--pure` | Version-specific plugin restriction. The relay rejects this option on 2.x. |
+| `--timeout <dur>` | Relay-side watchdog (e.g. `30m`, `2h`); on expiry the child is killed and `result.json` gets `status: "timeout"`. Defaults to 30 minutes. |
+| `--out-dir <dir>` | New directory under a private parent (default: a fresh dir under the system temp dir). |
 
 Artifacts default to the system temp dir on purpose: the repo under review stays clean, so the
 touched-files report shows only OpenCode's edits and nothing of the helper's own.
@@ -71,8 +71,7 @@ touched-files report shows only OpenCode's edits and nothing of the helper's own
   `opencode_unavailable`, and launch failures
 - `error` — present on a launch failure, and on `timeout` and `aborted` runs
 
-The helper also prints a summary to stdout and exits with OpenCode's exit code, so a wrapping script can
-branch on success/failure directly.
+A stream error or missing report fails the relay even after a zero CLI exit. Review the tree independently. Verify the installed CLI syntax. With 2.x the relay joins a variant to an explicit model using `#`.
 
 ## Waiting for completion
 
@@ -118,10 +117,7 @@ process has exited and `result.json` is written — not when a status line says 
   completes purely through tool calls). The edits may still be correct — check `touchedFiles` and the
   diff. To get a report next time, add a `<structured_output_contract>` block (see
   [writing-the-brief.md](writing-the-brief.md)).
-- **A run hangs:** an agent with an `ask` permission can block waiting for approval that never comes in
-  headless mode. Runs pass `--auto` by default precisely to avoid this — so a hang almost always means
-  you passed `--no-auto`. Either drop it, or set the agent's permissions to *allow* (not ask) the
-  actions the task needs.
+- **A run hangs.** Stop, inspect pending permissions and verify partial work. Keep approval controls intact.
 
 ## Recovering lost work
 
@@ -134,7 +130,7 @@ still holds the work, preserve the tree rather than replaying the log.
 
 ## What the helper is doing (and the alternatives)
 
-Under the hood the helper runs roughly:
+The following examples require explicit authorization for build tasks. The default agent is plan.
 
 ```bash
 opencode run --format json --agent build -m provider/model < brief.txt             # fresh run (model required)
@@ -153,4 +149,4 @@ If you ever want it, raw `opencode run` is fine for one-offs — you just give u
 ## The commit boundary
 
 The helper never commits — by design, not omission. The robust contract is: OpenCode edits the working
-tree, the orchestrator reviews and commits. See [review-and-land.md](review-and-land.md).
+tree, the orchestrator reviews and commits only when authorized. See [review-and-land.md](review-and-land.md).

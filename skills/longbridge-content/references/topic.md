@@ -3,7 +3,7 @@
 ```
 Community discussion topics
 
-Without subcommand: lists topics for a symbol. Subcommands: list  detail  mine  create  replies  create-reply  search Example: longbridge topic TSLA.US Example: longbridge topic list TSLA.US Example: longbridge topic detail 6993508780031016960 Example: longbridge topic create --body "Bullish on TSLA today" Example: longbridge topic search TSLA
+Without subcommand: lists topics for a symbol. Subcommands: list  detail  mine  create  replies  create-reply  search Example: longbridge topic TSLA.US Example: longbridge topic list TSLA.US Example: longbridge topic detail 6993508780031016960 Example: longbridge topic search TSLA
 
 Usage: longbridge topic [OPTIONS] [SYMBOL] [COMMAND]
 
@@ -42,11 +42,13 @@ Options:
           Print help (see a summary with '-h')
 ```
 
+The help excerpt is historical. Check the installed version for supported formats and subcommands. Use only public reads for this task.
+
 ## Usage
 
 ```bash
 # Run with JSON output for AI agents
-longbridge topic --format json
+longbridge topic AAPL.US --format json
 
 # See all options
 longbridge topic --help

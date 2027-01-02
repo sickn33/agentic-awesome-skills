@@ -1,6 +1,6 @@
 ---
 name: "threejs-gltf-loading"
-description: "Loads glTF/GLB models into three.js r187 and plays their animations: GLTFLoader, DRACO, Meshopt and KTX2 decoders, AnimationMixer cross-fades and SkeletonUtils clones."
+description: "Loads glTF/GLB models into three.js r188 and plays their animations: GLTFLoader, DRACO, Meshopt and KTX2 decoders, AnimationMixer cross-fades and SkeletonUtils clones."
 risk: "critical"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/threejs-gltf-loading/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -36,7 +36,7 @@ to: OBJ has no scene graph or animation, and FBX is heavy to parse in a browser.
    `npx @gltf-transform/cli inspect model.glb` lists meshes, extensions (for example
    `KHR_draco_mesh_compression`, `EXT_meshopt_compression`, `KHR_texture_basisu`), clips and
    texture sizes. Each listed compression extension needs its decoder attached.
-2. **Load with `GLTFLoader`** (`loadAsync` in async code). The result has `gltf.scene`, the
+2. **Attach the required decoders from step 5 before loading with `GLTFLoader`** (`loadAsync` in async code). The result has `gltf.scene`, the
    root `Object3D`, and `gltf.animations`, an `AnimationClip[]`.
 3. **Add `gltf.scene` and frame it.** glTF units are metres; log names and bounds to find
    the parts code will control.
@@ -69,7 +69,7 @@ console.log('clips:', gltf.animations.map((c) => c.name));
 const timer = new THREE.Timer();            // THREE.Clock is deprecated since r183
 const mixer = new THREE.AnimationMixer(gltf.scene);
 const run = THREE.AnimationClip.findByName(gltf.animations, 'Run') ?? gltf.animations[0];
-mixer.clipAction(run).play();
+if (run) mixer.clipAction(run).play();
 
 renderer.setAnimationLoop(() => {
   timer.update();

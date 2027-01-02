@@ -13,7 +13,7 @@ What the product holds, how long it keeps it, how it would get it back, and what
 - **Hold the minimum**: the identity provider's ids for members; for the anonymous public, a token hash and whatever display fields the product adds.
 - **No stored emails, IP addresses, profile copies, or message bodies in logs.** A leaked database should hold ids and hashes, not identities; logs hold ids, never bodies (`saas-authorization`, the threat model).
 - **List every table that holds something a person wrote**, because the privacy page has to name each one and the erasure path has to reach it.
-- **The identity provider's deletion webhooks** (Clerk's `user.deleted` and `organization.deleted`) arrive with the PII capability, before the first paying customer or the first deletion request; until then, say in the doc that they are absent, and keep their secret empty with no webhook route.
+- **The identity provider's deletion webhooks** (Clerk's `user.deleted` and `organization.deleted`) arrive with the PII capability, before processing real personal data; until then, say in the doc that they are absent, and keep their secret empty with no webhook route.
 
 ## Backups and restore
 
@@ -34,7 +34,7 @@ What the product holds, how long it keeps it, how it would get it back, and what
 
 **Where it hurts first:**
 
-- **`/health`** reports configuration and database status, and is what the uptime monitor probes; a public status page, where the owner chose one, is linked from the footer (`release-gate`, `references/go-live.md`). **Every other runtime needs its own outside check**, because the app's `/health` says nothing about a Worker or a box, and a dead-man switch runs outside the system it watches. (`2026-10-24`, a monitoring product's top-ranked risk: nothing outside watched production, and its watchdog read only its own probes.)
+- **`/health`** reports minimal availability without tenant details or secrets, and is what the uptime monitor probes; a public status page, where the owner chose one, is linked from the footer (`release-gate`, `references/go-live.md`). **Every other runtime needs its own outside check**, because the app's `/health` says nothing about a Worker or a box, and a dead-man switch runs outside the system it watches. (`2026-10-24`, a monitoring product's top-ranked risk: nothing outside watched production, and its watchdog read only its own probes.)
 - **Read database logs and advisors in the provider's dashboard.** A separate development project may use a read-only MCP connection for these diagnostics. For production or its development branch, use the dashboard (`supabase-production` § The choices).
 - **Error tracking** (Sentry, for example) is absent until it is wired; say so rather than implying it.
 - **A symptom table**, once there is more than one runtime: symptom · first look (a command or a console, read-only) · usual causes, one row per thing a person would notice. Write it while the causes are fresh, not during the incident.
@@ -49,7 +49,7 @@ What the product holds, how long it keeps it, how it would get it back, and what
 
 ## A leaked key
 
-**The rotation order, done at once:** the new value into every holder in the variables doc's copies table, operator files included, each holder deployed, checked, then the old value revoked, and a row in the log (`variables.md § Rotating`). **If the key is being used against you, revoke first** and accept that every holder fails until it has the new one.
+**Contain the incident immediately.** Revoke compromised access, review activity, replace credentials in every authorized holder, redeploy and verify recovery. For keys protecting stored data, restrict access and plan re-encryption before retiring recovery material. Record timestamps and actions without values.
 
 - **A secret that ever sat in a public variable during a build or a dev server was served**: treat it as leaked (`variables.md`).
 - **A build-time value needs a rebuild** to change anything (`release-gate`, rollback).

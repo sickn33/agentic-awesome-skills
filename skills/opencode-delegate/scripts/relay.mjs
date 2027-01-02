@@ -6,24 +6,11 @@
  * capture the run, and write a structured result the orchestrating agent can
  * review. The orchestrator runs this one command and reads the result JSON —
  * every OpenCode-specific mechanic lives in here, which keeps the skill
- * orchestrator-agnostic. Verified against opencode CLI v1.17.13.
+ * orchestrator-agnostic.
  *
- * Trust posture: relay.mjs itself makes no network calls, reads or writes no
- * credentials, and sends no telemetry; it has no dependencies (Node built-ins
- * only). It shells out only to `opencode` and `git`. The `opencode` process it
- * launches does authenticate — exactly as you do at the terminal. Read this
- * file before you run it.
- *
- * It deliberately does NOT commit. Committing is always the orchestrator's job —
- * after it reviews the diff and re-runs the project gates.
- *
- * OpenCode autonomy is governed by the chosen agent, not a sandbox enum:
- *   build (default) — write-capable; edits files in the working dir headlessly.
- *   plan            — read-only; reviews/diagnoses without touching the tree.
- * A build run passes `--auto` by default so OpenCode never blocks on a permission
- * prompt no one can answer in headless mode; the orchestrator's diff review is the
- * safety net. Pass --no-auto to instead honor the agent's own permission config.
- * A plan (read-only) run never gets --auto, so it can't be auto-approved into edits.
+ * The CLI, git and optional lane resolver inherit the environment. Plan
+ * is the default. Run with a reviewed configuration inside a host sandbox
+ * and request build only for explicitly authorized edits. No auto-approval.
  *
  * Usage:
  *   node relay.mjs --brief <file> [options]
@@ -36,8 +23,8 @@
  *   --model <name>          Model as provider/model, or provider/model#variant on opencode 2.x.
  *                           REQUIRED for a fresh run — OpenCode has no
  *                           safe default; a resumed run inherits its session's model.
- *   --agent <name>          OpenCode agent (default: build). Use plan for read-only review.
- *   --read-only             Shortcut for --agent plan (review/diagnosis, no edits).
+ *   --agent <name>          plan (default) or build for authorized edits.
+ *   --read-only             Require plan. Enforce filesystem limits separately.
  *   --variant <name>        Provider reasoning effort (e.g. high, max, minimal). Sent as
  *                           --variant on opencode 1.x; on 2.x it joins the model value
  *                           as provider/model#variant (2.x has no --variant flag).
@@ -47,7 +34,7 @@
  *   --session <id>          Continue a specific session id (ses_...); send only the delta brief.
  *   --pure                  Run OpenCode without external plugins (cleaner event stream).
  *                           1.x only; rejected on 2.x, which dropped the flag.
- *   --timeout <dur>         Relay-side watchdog (default: off). Durations use h/m/s
+ *   --timeout <dur>         Relay-side watchdog (default: 30m). Durations use h/m/s
  *                           strings like 30m or 2h. On expiry the opencode child is
  *                           killed and result.json gets status "timeout".
  *   --out-dir <dir>         Private directory for run artifacts (default: a fresh dir under
@@ -163,7 +150,7 @@ function applyFleetLane(opts, flagged) {
   const r = spawnSync(
     process.execPath,
     [script, "resolve", "--cwd", opts.cd, "--lane", opts.lane, "--implementer", IMPLEMENTER_KEY],
-    { encoding: "utf8", env: process.env },
+    { encoding: "utf8", env: process.env, timeout: 10_000, killSignal: "SIGKILL" },
   );
   if (r.error) fail(`lane resolve failed: ${r.error.message}`);
   if (r.status !== 0) {
@@ -178,15 +165,11 @@ function applyFleetLane(opts, flagged) {
   }
   opts.laneSource = resolved.source;
   for (const [field, value] of Object.entries(resolved.dials || {})) {
-    if (flagged.has(field)) continue;
-    if (field === "autonomy" && (flagged.has("autonomy") || flagged.has("sandbox") || flagged.has("readOnly"))) continue;
-    if (field === "agent" && (flagged.has("agent") || flagged.has("readOnly"))) continue;
-    if (field === "sandbox" && (flagged.has("sandbox") || flagged.has("readOnly"))) continue;
-    if (field === "permissionMode" && (flagged.has("permissionMode") || flagged.has("readOnly"))) continue;
-    if (field === "planOnly" && (flagged.has("planOnly") || flagged.has("readOnly"))) continue;
-    if (field === "readOnly" && flagged.has("readOnly")) continue;
-    if (field === "force" && flagged.has("force")) continue;
-    opts[field] = value;
+    if (!["timeout", "model", "variant", "readOnly"].includes(field)) fail("unsupported lane setting");
+    if (typeof value !== (field === "readOnly" ? "boolean" : "string")) fail("invalid lane setting");
+    if (field === "readOnly") {
+      if (value) flagged.add(field);
+    } else if (!flagged.has(field)) opts[field] = value;
   }
 }
 
@@ -203,20 +186,20 @@ function parseArgs(argv) {
     brief: null,
     cd: process.cwd(),
     model: null,
-    agent: "build",
+    agent: "plan",
     variant: null,
-    auto: true,
+    auto: false,
     resumeLast: false,
     session: null,
     pure: false,
-    timeout: null,
+    timeout: "30m",
     outDir: null,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const next = () => {
       const value = argv[i + 1];
-      if (value === undefined) fail(`${arg} requires a value`);
+      if (!value?.trim() || /^\s*-/.test(value) || /[\p{Cc}\p{Cf}]/u.test(value)) fail(`${arg} requires a safe non-option value`);
       i += 1;
       return value;
     };
@@ -231,9 +214,8 @@ function parseArgs(argv) {
       case "--lane": opts.lane = next(); break;
       case "--model": opts.model = next(); flagged.add("model"); break;
       case "--agent": opts.agent = next(); flagged.add("agent"); break;
-      case "--read-only": opts.agent = "plan"; flagged.add("agent"); flagged.add("readOnly"); break;
+      case "--read-only": flagged.add("readOnly"); break;
       case "--variant": opts.variant = next(); flagged.add("variant"); break;
-      case "--auto": opts.auto = true; break;
       case "--no-auto": opts.auto = false; break;
       case "--resume-last": opts.resumeLast = true; break;
       case "--session": opts.session = next(); break;
@@ -245,6 +227,11 @@ function parseArgs(argv) {
     }
   }
   applyFleetLane(opts, flagged);
+  if (!["build", "plan"].includes(opts.agent)) fail("expected --agent plan or build");
+  if (flagged.has("readOnly") && opts.agent !== "plan") fail("read-only runs require plan");
+  if (opts.session && !/^ses_[A-Za-z0-9_-]+$/.test(opts.session)) fail("expected a session ID");
+  if (opts.model === "") fail("empty model");
+  if (opts.model && !/^[^/#]+\/[^#]+(?:#[^#]+)?$/.test(opts.model)) fail("expected provider/model with optional #variant");
   if (opts.model !== null && !MODEL_TOKEN.test(opts.model)) {
     fail("--model contains unsupported characters (allowed: letters, digits, . _ : @ ~ / # -)");
   }
@@ -431,12 +418,6 @@ function buildArgv(opts, version) {
     argv.push("--model", joinsVariant ? `${opts.model}#${opts.variant}` : opts.model);
   }
   if (opts.variant && !joinsVariant) argv.push("--variant", opts.variant);
-  // --auto (on by default) auto-approves permissions so a headless build run doesn't
-  // block on a prompt no one can answer; --no-auto honors the agent's own config.
-  // Never on a plan (read-only) run: --auto would approve the plan agent's ask-gated
-  // edit/bash permissions and let a "read-only" review modify the tree. A plan run
-  // only reads, so it doesn't need auto-approval anyway.
-  if (opts.auto && opts.agent !== "plan") argv.push("--auto");
   // No message argument: the brief is piped on stdin (see dispatchToOpenCode),
   // which avoids all argv-quoting issues with multi-line, XML-tagged briefs.
   return argv;
@@ -448,7 +429,7 @@ function prepareRunDir(opts, brief) {
   // the touched-files report must show only OpenCode's edits, not relay's artifacts.
   const outDir = opts.outDir || mkdtempSync(join(tmpdir(), "opencode-relay-"));
   if (opts.outDir) {
-    mkdirSync(outDir, { recursive: true, mode: 0o700 });
+    try { mkdirSync(outDir, { mode: 0o700 }); } catch { fail("--out-dir requires a fresh private directory"); }
     const info = lstatSync(outDir);
     if (!info.isDirectory() || (process.getuid && (info.uid !== process.getuid() || (info.mode & 0o077) !== 0))) {
       fail("--out-dir must be a private directory owned by the current user");
@@ -498,7 +479,7 @@ function makeResultWriter(opts, version, run) {
     // Publish atomically so a polling orchestrator never reads a half-written file
     // (same idiom as claude-delegate's writeJsonAtomic and qoder-delegate).
     const temporary = `${run.resultPath}.${process.pid}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, "utf8");
+    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
     renameSync(temporary, run.resultPath);
     return result;
   };
@@ -545,8 +526,7 @@ function dispatchToOpenCode(opts, brief, run, writeResult, version) {
   // Pin the working root two ways: `cwd` sets the child's real directory, and PWD
   // is set explicitly because OpenCode can resolve its project root from the
   // inherited PWD env — which spawn does NOT rewrite — so without it a run could
-  // operate on the orchestrator's directory instead of opts.cd (and, with --auto
-  // on, edit it unattended). Passing the path via env, not argv, keeps it clear of
+  // operate on the orchestrator's directory instead of opts.cd. Passing the path via env, not argv, keeps it clear of
   // shell quoting.
   // shell:true on Windows so the opencode.cmd shim resolves (see opencodeVersion).
   // Safe: the brief is fed via child.stdin below — never argv — and argv holds only
@@ -554,12 +534,13 @@ function dispatchToOpenCode(opts, brief, run, writeResult, version) {
   // metacharacters or spaceable paths.
   const child = spawnShellLaunch("opencode", argv, {
     cwd: opts.cd,
-    env: { ...process.env, PWD: opts.cd },
+    env: { ...process.env, PWD: opts.cd, NoDefaultCurrentDirectoryInExePath: "1" },
     stdio: ["pipe", "pipe", "pipe"],
     detached: process.platform !== "win32", // POSIX: lead a new process group so killChild can fell the whole tree
   }, process.platform === "win32");
 
   let sessionId = opts.session || null;
+  let streamError = false;
   let totalCost = 0;
   let sawCost = false;
   const textParts = new Map(); // part.id -> latest text
@@ -570,11 +551,12 @@ function dispatchToOpenCode(opts, brief, run, writeResult, version) {
     // Session id: real events carry `sessionID` (camelCase); plugin notify objects
     // carry `session_id` (snake_case). Accept either.
     const sid = event.sessionID || event.session_id;
-    if (sid) sessionId = sid;
+    if (typeof sid === "string" && /^ses_[A-Za-z0-9_-]+$/.test(sid)) sessionId = sid;
+    if (event.type === "error" || event.part?.type === "error") streamError = true;
     // Assistant text lives in `type:"text"` events under part.text. Key by part.id
     // so streamed updates to the same part replace rather than duplicate; preserve
     // first-seen order so multi-segment messages assemble correctly.
-    if (event.type === "text" && event.part && event.part.type === "text") {
+    if (event.type === "text" && event.part && event.part.type === "text" && typeof event.part.text === "string") {
       const id = event.part.id || `anon-${textOrder.length}`;
       if (!textParts.has(id)) textOrder.push(id);
       textParts.set(id, event.part.text ?? "");
@@ -596,7 +578,7 @@ function dispatchToOpenCode(opts, brief, run, writeResult, version) {
   });
 
   child.stderr.on("data", (chunk) => {
-    process.stderr.write(chunk); // surface OpenCode progress live for the orchestrator
+    // Keep private errors out of shared progress streams.
     const text = stderrDecoder.write(chunk);
     for (const line of text.split("\n")) {
       if (line.trim()) stderrTail.push(line.trimEnd());
@@ -606,7 +588,7 @@ function dispatchToOpenCode(opts, brief, run, writeResult, version) {
 
   const assembleFinal = () => {
     const message = textOrder.map((id) => textParts.get(id)).join("").trim();
-    if (message) writeFileSync(run.finalPath, message, "utf8");
+    if (message && !existsSync(run.finalPath)) writeFileSync(run.finalPath, message, { mode: 0o600, flag: "wx" });
     return message;
   };
 
@@ -703,7 +685,7 @@ function dispatchToOpenCode(opts, brief, run, writeResult, version) {
     const finalMessage = assembleFinal();
     // A timed-out run is never a success even if opencode handles SIGTERM by exiting 0 -
     // orchestrators key off status and the relay exit code.
-    const succeeded = code === 0 && !watchdogFired;
+    const succeeded = code === 0 && !watchdogFired && !streamError && Boolean(finalMessage);
     const mapped = code ?? (constants.signals[signal] ? 128 + constants.signals[signal] : 1);
     const result = writeResult({
       status: succeeded ? "completed" : watchdogFired ? "timeout" : "failed",
@@ -714,6 +696,7 @@ function dispatchToOpenCode(opts, brief, run, writeResult, version) {
       touchedFiles: gitTouchedFiles(opts.cd),
       cost: sawCost ? Number(totalCost.toFixed(6)) : null,
       ...(succeeded ? {} : { stderrTail: stderrTail.slice(-20) }),
+      ...(!watchdogFired && streamError ? { error: "OpenCode reported an error" } : {}),
       ...(watchdogFired ? { error: `opencode did not finish within --timeout ${opts.timeout}; killed by the relay watchdog` } : {}),
     });
     printSummary(result, run.resultPath);
@@ -736,10 +719,10 @@ function main() {
   if (opts.session && opts.resumeLast) {
     fail("--session and --resume-last are mutually exclusive; pass only one");
   }
-  // OpenCode has no safe default model (a bare `opencode run` errors), so a fresh run must name one.
+  // The relay requires explicit model selection on a fresh run.
   // A resumed run inherits its session's model, so --model is optional there.
   if (!opts.model && !opts.resumeLast && !opts.session) {
-    fail("no model given: pass --model provider/model — opencode has no safe default (e.g. a plan you're subscribed to, like opencode-go/kimi-k2.7-code)");
+    fail("no model given: pass an authorized --model provider/model");
   }
 
   // Prepare the run dir before probing, so a preflight that times out or fails still has
@@ -803,7 +786,8 @@ function printSummary(result, resultPath) {
   lines.push("");
   lines.push(`result: ${resultPath}`);
   lines.push("relay does not commit. Review the diff, re-run the project gates yourself, then commit from the orchestrator.");
-  process.stdout.write(`${lines.join("\n")}\n`);
+  const display = lines.join("\n").replace(/[\p{Cc}\p{Cf}]/gu, ch => ch === "\n" ? ch : "?");
+  process.stdout.write(display + "\n");
 }
 
 main();

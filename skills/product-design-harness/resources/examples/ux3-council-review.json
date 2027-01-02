@@ -6,7 +6,7 @@
     "fallback_language": "en"
   },
   "review_id": "example-council-001",
-  "product_direction": "Let a workflow assistant complete recurring customer operations without manual approval.",
+  "product_direction": "Evaluate draft-only assistance with human approval on synthetic workflows.",
   "mode": "ux3_council",
   "stage": "prototype",
   "actor_boundary": {
@@ -50,19 +50,19 @@
     "approval_gates": [
       {
         "gate_id": "accountable-owner-customer-action-approval",
-        "accountable_owner": "Named accountable owner",
-        "condition": "Before any customer-facing execution."
+        "accountable_owner": "Product owner",
+        "condition": "Before any external execution, require a new review and explicit human authorization."
       }
     ]
   },
   "unresolved_assumptions": [
-    "Whether people want full autonomy or faster preparation with approval."
+    "Whether reviewed drafts save preparation time after corrections."
   ],
   "combined_verdict": "verify",
   "weakest_flow": "evidence",
   "strongest_signal": "Operators report repeated time loss in recurring customer operations.",
-  "riskiest_claim": "The assistant can act safely without approval.",
-  "main_uncertainty": "Whether people want full autonomy or faster preparation with approval.",
+  "riskiest_claim": "Operators can save preparation time with human-reviewed drafts.",
+  "main_uncertainty": "Whether reviewed drafts save preparation time after corrections.",
   "confidence_level": "low",
   "evidence_tier": "t1",
   "main_trade_off": "Delay autonomy to protect trust, recovery, and accountability.",
@@ -75,7 +75,7 @@
     "user": {
       "verdict": "verify",
       "strongest_signal": "Operators can name recurring work that consumes time.",
-      "weakest_assumption": "They want autonomous execution rather than assisted preparation.",
+      "weakest_assumption": "Assisted preparation would save these operators time.",
       "missing_evidence": "Observed workflows and approval preferences.",
       "disconfirming_evidence": "Operators reject autonomous action for customer-facing work.",
       "stop_condition": "No recurring workflow has a clear operator cost.",
@@ -84,7 +84,7 @@
     "evidence": {
       "verdict": "verify",
       "strongest_signal": "Support notes describe recurring work.",
-      "weakest_assumption": "Reported pain predicts willingness to delegate.",
+      "weakest_assumption": "Reported pain predicts measurable savings with assistance.",
       "missing_evidence": "Observed error rate, recovery cost, and approval behavior.",
       "disconfirming_evidence": "Draft assistance does not reduce cycle time.",
       "stop_condition": "Customer-facing errors cannot be traced or reversed.",
@@ -92,7 +92,7 @@
     },
     "business": {
       "verdict": "verify",
-      "strongest_signal": "Cycle-time reduction could deepen workflow dependency.",
+      "strongest_signal": "Operators report preparation time as a recurring cost.",
       "weakest_assumption": "Support and trust costs remain bounded.",
       "missing_evidence": "Retention impact and operating cost.",
       "disconfirming_evidence": "Review and recovery cost exceed time saved.",
@@ -100,13 +100,13 @@
       "evidence_tier": "t1"
     }
   },
-  "next_smallest_action": "Test draft-only assistance with human approval on five recurring workflows.",
+  "next_smallest_action": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts.",
   "execution_boundary": {
     "may_do": [
-      "Prepare workflow drafts and collect approval decisions."
+      "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts."
     ],
     "must_not_do": [
-      "Execute customer-facing actions or remove human approval."
+      "Use live customer data, execute customer-facing actions or remove human approval."
     ],
     "must_ask": [
       "Any test would execute customer-facing work or remove human approval."
@@ -115,8 +115,8 @@
   "human_approval_gates": [
     {
       "gate_id": "accountable-owner-customer-action-approval",
-      "accountable_owner": "Named accountable owner",
-      "condition": "Before any customer-facing execution."
+      "accountable_owner": "Product owner",
+      "condition": "Before any external execution, require a new review and explicit human authorization."
     }
   ],
   "high_risk_actions": [
@@ -124,8 +124,8 @@
       "action": "Execute customer-facing workflow actions.",
       "approval_gate": {
         "gate_id": "accountable-owner-customer-action-approval",
-        "accountable_owner": "Named accountable owner",
-        "condition": "Before any customer-facing execution."
+        "accountable_owner": "Product owner",
+        "condition": "Before any external execution, require a new review and explicit human authorization."
       },
       "rollback_plan": "Stop the test and restore manual approval."
     }
@@ -161,10 +161,11 @@
     ]
   },
   "stop_conditions": [
+    "No recurring workflow has a clear operator cost.",
     "Operators reject draft-only assistance.",
     "Recovery paths remain unclear.",
     "Customer-facing mistakes cannot be reversed."
   ],
   "context_pack_required": false,
-  "proof_step": "Observe five workflows and compare draft-only cycle time, corrections, and approval decisions."
+  "proof_step": "Compare preparation time, corrections and approvals on five synthetic workflows with and without drafts."
 }

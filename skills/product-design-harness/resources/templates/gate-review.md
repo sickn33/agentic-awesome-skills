@@ -12,7 +12,7 @@ Human-readable companion to `schemas/review-result.schema.json`.
 | fallback_language | en |
 | review_id |  |
 | product_direction |  |
-| mode | quick_gate / standard_gate |
+| mode | quick_gate / standard_gate / ux3_council |
 | stage | idea / prototype / launch / scale |
 
 ## 2. Product Context
@@ -67,6 +67,8 @@ Human-readable companion to `schemas/review-result.schema.json`.
 | User |  |  |  |  |  |  |  |
 | Evidence |  |  |  |  |  |  |  |
 | Business |  |  |  |  |  |  |  |
+
+Include stop_reason_class only for stopped lanes. For Council, attach the council_record using the extended template and the canonical schema.
 
 ## 6. Execution Boundary
 

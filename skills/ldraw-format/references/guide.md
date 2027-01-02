@@ -31,7 +31,9 @@ Choose codes with `./ldraw-agent colours 'blue'`. LDraw codes are not BrickLink,
 - The first block is the main model; later blocks appear only through references, in any order. `FILE` names are unique ignoring case and must not collide with official parts or primitives (`stud.dat` included). Subpart (`s\3001s01.dat`) and primitive (`48\...`) paths belong inside part definitions, never as substitute bricks.
 - `NOFILE` is optional at a block's end, required before trailing non-LDraw content. Text before the first block is discarded; geometry there is an error. `!DATA` blocks with `0 !:` base64 lines are outside this tool's supported profile.
 - `0 STEP` **ends** a building step. Steps inside submodels are local; the parent's reference installs the whole subassembly.
-- The example header above is generic, not delivery-ready: AI-generated models need the `[AI-GENERATED] ` title prefix, `0 Author:`, `0 !LICENSE CC-BY-NC` plus its comment line, and `0 !KEYWORDS AI, AI-generated` in each generated section ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
+- The example header above is generic, not delivery-ready: the Nova delivery profile for authorized AI-generated sections requires the `[AI-GENERATED] ` title prefix, `0 Author:`, `0 !LICENSE CC-BY-NC` plus its comment line, and `0 !KEYWORDS AI, AI-generated` in each generated section ([review-and-deliver](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/review-and-deliver/SKILL.md)).
+
+Apply this profile only with permission to use those terms. If permission is missing, leave the model as a private draft. AAS clarified this scope on 2027-01-01.
 
 ## BFC and other metadata (PDF pp.94–98)
 

@@ -38,9 +38,9 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
-## [23.10.0] - 2027-01-01 - "From Script to Screen"
+## [23.10.0] - 2027-01-02 - "From Script to Screen"
 
-Turn a script into a narrated short, plan a bilingual picture book or prepare a series for publication. The catalog now contains 4,098 skills, with 21 additions and 365 updated guides since v23.9.0.
+Turn a script into a narrated short, plan a bilingual picture book or prepare a series for publication. The catalog now contains 4,098 skills, with 21 additions and 384 updated guides since v23.9.0. See [Research and its method](https://aaskills.tech/research/#methods) for how the catalog is counted.
 
 ### New skills
 
@@ -52,15 +52,19 @@ Turn a script into a narrated short, plan a bilingual picture book or prepare a 
 
 ### Improvements
 
+- Cinetic checks media imports and timing before rendering. HyperFrames includes corrected captions, and Media Use checks audio format and duration. The LDraw guides now include working JSON examples and clearer render instructions.
+- The Core setup documentation checks now handle Windows line endings while still detecting missing approval flags and changes to the installation scope ([#3882](https://github.com/sickn33/agentic-awesome-skills/issues/3882)).
 - Core recognizes skill IDs written with spaces and checks phrase retries ([#3828](https://github.com/sickn33/agentic-awesome-skills/pull/3828)).
 - The renderer keeps footer credits optional. Project handoffs now cover recovery after missed instructions. Two upstream updates and a catalog review refresh the wider collection ([#3843](https://github.com/sickn33/agentic-awesome-skills/pull/3843), [#3845](https://github.com/sickn33/agentic-awesome-skills/pull/3845), [#3862](https://github.com/sickn33/agentic-awesome-skills/pull/3862)).
 
 ### Security and distribution
 
+- Core offers 3,461 reviewed guides directly. Another 637 remain searchable with their descriptions. The review also restored missing license notices and tightened controls for file writes, cloud services and paid tools.
 - Source tracking now records upstream revisions and review holds. Maintainer checks preserve contributor credits and distinguish source changes from availability alerts ([#3835](https://github.com/sickn33/agentic-awesome-skills/pull/3835), [#3836](https://github.com/sickn33/agentic-awesome-skills/pull/3836), [#3839](https://github.com/sickn33/agentic-awesome-skills/pull/3839), [#3844](https://github.com/sickn33/agentic-awesome-skills/pull/3844), [#3847](https://github.com/sickn33/agentic-awesome-skills/pull/3847), [#3848](https://github.com/sickn33/agentic-awesome-skills/pull/3848), [#3850](https://github.com/sickn33/agentic-awesome-skills/pull/3850), [#3867](https://github.com/sickn33/agentic-awesome-skills/pull/3867), [#3871](https://github.com/sickn33/agentic-awesome-skills/pull/3871), [#3873](https://github.com/sickn33/agentic-awesome-skills/pull/3873), [#3874](https://github.com/sickn33/agentic-awesome-skills/pull/3874), [#3875](https://github.com/sickn33/agentic-awesome-skills/pull/3875), [#3880](https://github.com/sickn33/agentic-awesome-skills/pull/3880)).
 
 ### Contributors
 
+- Thanks to @Rudra-Attri-Pandey for reporting the Windows checkout failure in [#3882](https://github.com/sickn33/agentic-awesome-skills/issues/3882) and to the contributors to the [catalog batch](https://github.com/sickn33/agentic-awesome-skills/pull/3881).
 - Thanks to @forrestsweet, @ivitskiy and @itsmodsiw for the community batch ([#3861](https://github.com/sickn33/agentic-awesome-skills/pull/3861)), Yasir Ahmad Noori for the dashboard guide ([#3879](https://github.com/sickn33/agentic-awesome-skills/pull/3879)), @a47968207-hash for GPT Review ([#3860](https://github.com/sickn33/agentic-awesome-skills/pull/3860)) and the Android design contributors ([#3859](https://github.com/sickn33/agentic-awesome-skills/pull/3859)).
 - Thanks to @Richard-Ewing ([#3878](https://github.com/sickn33/agentic-awesome-skills/pull/3878)), @moneysuperai ([#3877](https://github.com/sickn33/agentic-awesome-skills/pull/3877)), @rhinorescuejason-cpu ([#3876](https://github.com/sickn33/agentic-awesome-skills/pull/3876)), @arpitpatel25 ([#3872](https://github.com/sickn33/agentic-awesome-skills/pull/3872)), @lhxzw777-hue ([#3866](https://github.com/sickn33/agentic-awesome-skills/pull/3866)), @lhxzw777-hue ([#3865](https://github.com/sickn33/agentic-awesome-skills/pull/3865)).
 - Thanks to @lhxzw777-hue ([#3864](https://github.com/sickn33/agentic-awesome-skills/pull/3864)), @lang-d ([#3863](https://github.com/sickn33/agentic-awesome-skills/pull/3863)), @dheerajitbhu ([#3858](https://github.com/sickn33/agentic-awesome-skills/pull/3858)), @orixzhu2025 ([#3857](https://github.com/sickn33/agentic-awesome-skills/pull/3857)), @deokgoo ([#3855](https://github.com/sickn33/agentic-awesome-skills/pull/3855)), @blotato-integrations ([#3854](https://github.com/sickn33/agentic-awesome-skills/pull/3854)).

@@ -31,7 +31,7 @@ flowchart TD
     HUB --> CORE["<b>references/</b><br/>platform-agnostic core"]
     HUB --> PROF["<b>profiles/</b><br/>per-platform specifics"]
     HUB --> EXEC["<b>scripts · examples · evals</b>"]
-    CORE --> CORE1["principles · gotchas U1–U39 · monitoring<br/>spot-resilience · ssh · china-network"]
+    CORE --> CORE1["principles · operational gotchas · monitoring<br/>spot-resilience · ssh · china-network"]
     CORE --> CORE2["training/ ×8 — the DL-debug layer<br/>OOM · NCCL-hang · NaN · throughput · ckpt · convergence · data"]
     PROF --> PROF1["autodl (deepest) · runpod · vastai · lambda<br/>paperspace · china · generic-ssh"]
     EXEC --> EXEC1["runnable wrappers + monitors · one worked example<br/>no-API-key retrieval drift-guard"]
@@ -136,35 +136,11 @@ overrides.
 
 ## Install and deploy
 
-This is a standard [Agent Skill](https://agentskills.io): one folder with a `SKILL.md` at its root.
-Installing it means cloning that folder into wherever your agent looks for skills, then restarting the
-agent. It auto-triggers on remote or rented-GPU deploy / train / monitor tasks — you don't invoke it by
-name. Keep the folder named `remote-gpu-trainer`; the standard requires the directory name to match the
-skill's `name:` field.
-
-**Claude Code**
-
-```bash
-git clone https://github.com/Hanyuyuan6/remote-gpu-trainer.git ~/.claude/skills/remote-gpu-trainer
-```
-
-**OpenAI Codex**
-
-```bash
-git clone https://github.com/Hanyuyuan6/remote-gpu-trainer.git ~/.agents/skills/remote-gpu-trainer
-```
-
-**Cursor · Trae · Gemini CLI · VS Code / Copilot · Goose · Kiro · other compatible agents**
-
-Clone the same folder into that agent's skills directory (each agent's docs, or
-[agentskills.io](https://agentskills.io), give the exact location). Because they all read the same open
-`SKILL.md` standard, the folder works unchanged across every one of them.
-
-**Verify the install (optional).** With [uv](https://github.com/astral-sh/uv):
-
-```bash
-uvx --from skills-ref agentskills validate ~/.claude/skills/remote-gpu-trainer   # → "Valid skill"
-```
+Use a reviewed, versioned AAS distribution. Copy this complete directory
+to an approved skills location for your client, preserving local work and the
+license. Confirm discovery in that client. The upstream project and the AAS
+adaptation have different layouts, helper behavior and release histories.
+The examples require project-specific setup and explicit spending approval.
 
 > **Two caveats.** The companion skills this one cross-links (`verifying-dl-experiments`,
 > `superpowers:*`, `huggingface-skills:*`) are optional separate installs; it works standalone without
@@ -187,7 +163,7 @@ uvx --from skills-ref agentskills validate ~/.claude/skills/remote-gpu-trainer  
   deepest; alongside it are `runpod`, `vastai`, `lambda`, `paperspace`, `china`, and `generic-ssh`
   (covering Slurm, K8s, Colab, Kaggle). `_schema.md` defines the shared eight-field contract.
 - **`scripts/`** — parameterized wrapper templates, a memory monitor, a GPU-health probe, a VRAM-zombie
-  reaper, a read-only health-patrol tick, FS aggregation, a resumable download loop, the China-mirror
+  inspection tool, a read-only health-patrol tick, FS aggregation, a resumable download loop, the China-mirror
   setup, and a load-and-verify checker.
 - **`examples/autodl_sweep/`** — one complete worked case, end to end.
 - **`evals/`** — a retrieval drift-guard: `cases.jsonl` holds realistic scenarios, `run_evals.py` checks
@@ -239,8 +215,7 @@ Kubernetes,单机或多机并行。
 
 它专注的,正是 SkyPilot / dstack / Modal 这类抽象层略过的盲区:**AutoDL + 国内平台 + 裸 SSH 廉价租卡**
 上的磁盘预算、inode 上限、镜像卡顿、cgroup OOM、spot 宽限窗口,以及不可逆的销毁操作。安装方式见
-[Install and deploy](#install-and-deploy):把整个文件夹克隆进对应 agent 的 skills 目录即可,重启后自动
-触发。
+[Install and deploy](#install-and-deploy):使用经审核的 AAS 版本并在客户端确认技能已加载。
 
 ## Contributing
 

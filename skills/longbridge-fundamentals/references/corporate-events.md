@@ -13,8 +13,8 @@ Event-driven analysis for a single listed company: identifies, classifies, and s
 5. Fetch **corporate actions** (dividends, splits, rights, buyback notices) using the corporate-actions subcommand with `--format json`.
 6. Fetch **major shareholder changes** using the shareholder subcommand with `--format json`.
 7. Optionally fetch **earnings / event calendar** using the finance-calendar subcommand with `--format json` to surface upcoming catalysts.
-8. Classify each event into one of the standard types (see Output), assess sentiment (+/−/neutral), and estimate the expected price-impact window.
-9. Output the event ledger and a summary directional signal.
+8. Classify each event with its filing, announced terms, effective date and uncertainties.
+9. Report the event ledger. Separate observation from speculation.
 
 ## CLI
 
@@ -45,7 +45,7 @@ longbridge <finance-calendar-subcommand> --format json
 
 Classify each event found into one of these types:
 
-| Type        | 简体        | 繁體        | English                          | Typical signal                       |
+| Type        | 简体        | 繁體        | English                          | Hypothesis to test, never a forecast                       |
 | ----------- | ----------- | ----------- | -------------------------------- | ------------------------------------ |
 | `increase`  | 大股东增持  | 大股東增持  | Insider / major-shareholder buy  | Bullish                              |
 | `decrease`  | 大股东减持  | 大股東減持  | Insider / major-shareholder sell | Bearish                              |
@@ -61,10 +61,9 @@ Classify each event found into one of these types:
 
 ### Output structure
 
-1. **Event ledger** — chronological list: date / type / headline / sentiment (+/−/neutral) / expected impact window.
-2. **Top signal** — the single most market-moving event from the list, with a one-sentence rationale.
-3. **Directional bias** — net assessment (accumulation / distribution / neutral), based on the balance of bullish vs bearish events in the last 30 days.
-4. **Watch window** — suggest the next 1–4 weeks if a pending event (placement lock-up expiry, buyback completion deadline, index review date) is identified.
+1. **Event ledger** — date, type, filing link, headline, effective date and completion status.
+2. **Materiality** — state the scale relative to shares outstanding or the relevant financial measure where available.
+3. **Follow-up** — list documented deadlines and unresolved conditions. Do not turn a count of events into a direction of trade.
 
 When no significant events are found, state so explicitly — do not invent signals.
 
@@ -75,8 +74,8 @@ When no significant events are found, state so explicitly — do not invent sign
 
 **HK-specific notes**:
 
-- General mandate issuances (general mandate for new shares) are common HK dilution signals.
-- Connected-transaction / related-party announcements require regulatory approval and carry governance risk.
+- Distinguish authority to issue shares from an actual issuance.
+- Check the applicable disclosures, approvals and exemptions for each connected transaction under [HKEX Chapter 14A](https://en-rules.hkex.com.hk/rulebook/14a101).
 
 ## Error handling
 
@@ -86,4 +85,4 @@ When no significant events are found, state so explicitly — do not invent sign
 | stderr `not logged in`          | 请运行 `longbridge auth login`              | 請執行 `longbridge auth login`              | Run `longbridge auth login`                           |
 | No events found                 | 所查时段内无重大公司事件                    | 所查時段內無重大公司事件                    | No significant corporate events in the queried period |
 | Symbol mapping fails            | 请提供 `代码.市场` 格式，如 AAPL.US         | 請提供 `代碼.市場` 格式，如 AAPL.US         | Provide `<CODE>.<MARKET>`, e.g. AAPL.US               |
-| Other stderr                    | 原样转述，不静默重试                        | 原樣轉述，不靜默重試                        | Relay a redacted error summary, no silent retry                       |
+| Other stderr                    | 仅转述脱敏错误摘要，不静默重试                        | 僅轉述脫敏錯誤摘要，不靜默重試                        | Relay a redacted error summary, no silent retry                       |

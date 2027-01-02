@@ -5,7 +5,9 @@ Scope: read-only research template; verify current CLI flags/entitlements, cite 
 ```
 SEC Form 4 insider trades for a US-listed company
 
-Shows non-derivative transactions (direct stock buys, sells, grants, etc.) filed by corporate insiders (officers, directors, 10% owners) with the SEC. Only US-listed equities are supported (data source: SEC EDGAR Form 4).
+Shows non-derivative transactions (direct stock buys, sells, grants, etc.) filed by corporate insiders (officers, directors, beneficial owners of more than 10% of the covered class) with the SEC. Only US-listed equities are supported (data source: SEC EDGAR Form 4).
+
+[SEC reporting context](https://www.sec.gov/resources-small-businesses/going-public/officers-directors-10-shareholders). Read the actual Form 4, including footnotes, acquisition/disposition indicators and transaction codes. Provider summaries can omit derivatives.
 
 Transaction types: BUY (P) | SELL (S) | GRANT (A) | DISP (D) | TAX (F) | EXERCISE (M/X) | GIFT (G)
 

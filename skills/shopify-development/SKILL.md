@@ -45,14 +45,14 @@ apps. App deployment, theme uploads, fulfillment, billing and data exports requi
 the authorized store, scope and intended effect. Do not retry an ambiguous mutation.
 The initializer emits partial configuration only, refuses existing project folders,
 and loads .env files only with `SHOPIFY_LOAD_ENV_FILES=1`. Prefer CLI-generated
-projects. Development tunnels expose endpoints externally; use test data.
+projects. The opt-in reads the skill directory and both parents. Use an isolated copy with synthetic values only. Development tunnels expose endpoints externally. Confirm the target store before a pull, use an empty folder, and authorize any remote upload separately.
 
 ## Shopify CLI Commands
 
-Install CLI:
+Check the approved, pinned CLI from the project environment:
 
 ```bash
-npm install -g @shopify/cli@latest
+shopify version
 ```
 
 Create and run app:
@@ -60,17 +60,13 @@ Create and run app:
 ```bash
 shopify app init          # Create new app
 shopify app dev           # Start dev server with tunnel
-shopify app deploy        # Build and upload to Shopify
+shopify app deploy --no-release  # Upload an authorized draft. Host the web app separately.
 ```
 
 Generate extension:
 
 ```bash
-shopify app generate extension --type checkout_ui_extension
-shopify app generate extension --type admin_action
-shopify app generate extension --type admin_block
-shopify app generate extension --type pos_ui_extension
-shopify app generate extension --type function
+shopify app generate extension  # Select a template supported by this CLI
 ```
 
 Theme development:
@@ -90,7 +86,7 @@ Configure in `shopify.app.toml`:
 
 ```toml
 [access_scopes]
-scopes = "read_products,write_products,read_orders,write_orders,read_customers"
+scopes = "read_products"
 ```
 
 Common scopes:
@@ -105,7 +101,7 @@ Common scopes:
 
 For legacy REST gift card integrations, [from February 1, 2027](https://shopify.dev/changelog/posts/rest-admin-api-gift-card-customer-assignments-will-require-write_customers-starting-february-1-2027), creating with `customer_id` or `recipient_id`, or updating with `customer_id` (even unchanged or null), requires `write_customers` and the corresponding staff permission. Omit those fields when no assignment is intended.
 
-## GraphQL patterns (example API 2026-01)
+## GraphQL patterns (example API 2027-01)
 
 ### Query Products
 
@@ -199,57 +195,20 @@ Variables example:
 
 ## Checkout extension example (legacy React API)
 
-This React example targets an older extension API, not 2026-01. Generate a Preact
+This React example targets an older extension API, not 2027-01. Generate a Preact
 extension with the pinned CLI for current APIs; do not mix React hooks/components
-with 2026-01 web components. Clear the gift attribute when unchecked and handle
-change failures before using this sketch.
-
-
+with 2027-01 web components. Prefer an explicit save. Initialize the controls from the existing cart attribute.
+Do not clear it on initial render. This legacy handler expects the SDK action,
+the current draft and the checkbox value from the component. Disable overlapping
+saves and show failures without reporting success.
 
 ```tsx
-import {useState, useEffect} from "react";
-import {
-  reactExtension,
-  BlockStack,
-  TextField,
-  Checkbox,
-  useApplyAttributeChange,
-} from "@shopify/ui-extensions-react/checkout";
-
-export default reactExtension("purchase.checkout.block.render", () => (
-  <GiftMessage />
-));
-
-function GiftMessage() {
-  const [isGift, setIsGift] = useState(false);
-  const [message, setMessage] = useState("");
-  const applyAttributeChange = useApplyAttributeChange();
-
-  useEffect(() => {
-    if (true) { // Also clear a previously saved message when gift is unchecked
-      applyAttributeChange({
-        type: "updateAttribute",
-        key: "gift_message",
-        value: isGift ? message : "",
-      });
-    }
-  }, [isGift, message]);
-
-  return (
-    <BlockStack spacing="loose">
-      <Checkbox checked={isGift} onChange={setIsGift}>
-        This is a gift
-      </Checkbox>
-      {isGift && (
-        <TextField
-          label="Gift Message"
-          value={message}
-          onChange={setMessage}
-          multiline={3}
-        />
-      )}
-    </BlockStack>
-  );
+async function saveGift(applyAttributeChange, isGift, message) {
+  const change = isGift
+    ? { type: "updateAttribute", key: "gift_message", value: message }
+    : { type: "removeAttribute", key: "gift_message" };
+  const result = await applyAttributeChange(change);
+  if (result.type !== "success") throw new Error("Gift settings were not saved");
 }
 ```
 
@@ -260,7 +219,7 @@ function GiftMessage() {
 ```liquid
 {% comment %} Product Card Snippet {% endcomment %}
 <div class="product-card">
-  <a href="{{ product.url }}">
+  <a href="{{ product.url | escape }}">
     {% if product.featured_image %}
       <img
         src="{{ product.featured_image | image_url: width: 360 | escape }}"
@@ -268,7 +227,7 @@ function GiftMessage() {
         loading="lazy"
       >
     {% endif %}
-    <h3>{{ product.title }}</h3>
+    <h3>{{ product.title | escape }}</h3>
     <p class="price">{{ product.price | money }}</p>
     {% if product.compare_at_price > product.price %}
       <p class="sale-badge">Sale</p>
@@ -285,7 +244,7 @@ In `shopify.app.toml`:
 
 ```toml
 [webhooks]
-api_version = "2026-01"
+api_version = "2027-01"
 
 [[webhooks.subscriptions]]
 topics = ["orders/create", "orders/updated"]
@@ -333,7 +292,7 @@ uri = "/webhooks/privacy"
 ## Troubleshooting
 
 **IF you see rate limit errors:**
-→ Implement exponential backoff retry logic
+→ Use bounded backoff on throttled reads only. Reconcile mutation outcomes before an explicit retry.
 → Switch to bulk operations for large datasets
 → Inspect GraphQL extensions.cost.throttleStatus; the call-limit header is for REST
 
@@ -383,7 +342,7 @@ For detailed implementation guides, read these files:
 - Shopify CLI Reference: https://shopify.dev/docs/api/shopify-cli
 - Polaris Design System: https://polaris.shopify.com
 
-These examples target 2026-01. Check [Shopify’s support schedule](https://shopify.dev/docs/api/usage/versioning) before reuse. An expired version can silently fall forward to a different schema.
+These examples target 2027-01. Check [Shopify’s support schedule](https://shopify.dev/docs/api/usage/versioning) before reuse. An expired version can silently fall forward to a different schema.
 
 ## When to Use
 Use when changing a Shopify application, theme or extension. Confirm the API version, development store and authorized permissions before testing.

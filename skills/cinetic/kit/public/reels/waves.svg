@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Reel illustration, waves</title>
+  <rect width="1600" height="900" fill="#0E294E"/>
+  <circle cx="1160" cy="209" r="196" fill="#FFB070"/>
+  <path d="M0 530 Q480 320 860 405 T1600 505 V900 H0Z" fill="#1770A5"/>
+  <path d="M0 650 Q530 760 935 605 T1600 690 V900 H0Z" fill="#78CEE2"/>
+  <path d="M0 660 Q420 835 970 760 T1600 610 V900 H0Z" fill="#0E294E"/>
+</svg>

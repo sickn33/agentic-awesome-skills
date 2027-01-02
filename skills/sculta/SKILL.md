@@ -21,7 +21,7 @@ Use Sculta to model, inspect and export a parametric 3D part, check watertight g
 
 Adapted 2026-12-31 from the [upstream guide](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/skills/sculta/SKILL.md). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Use an approved project directory and fresh output paths. Treat session logs as private project data.
 
-The [earlier modeling reference](references/guide.md) comes from [the previous revision](https://github.com/wrong-nebula/sculta/blob/e4962690a0464ec4183c9fb84c6055525f3aa78d/SKILL.md) and retains its [GPL-3.0-or-later notice](LICENSE-GPL-3.0-or-later). Check syntax and limits against the installed version before using its examples.
+This guide adapts the [MIT revision](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/skills/sculta/SKILL.md). The source field records the initial import. The [earlier modeling reference](references/guide.md) comes from [the previous revision](https://github.com/wrong-nebula/sculta/blob/e4962690a0464ec4183c9fb84c6055525f3aa78d/SKILL.md) and retains its [GPL-3.0-or-later notice](LICENSE-GPL-3.0-or-later). Check syntax and limits against the installed version before using its examples.
 
 ## Choose an interface
 
@@ -59,9 +59,9 @@ base_plate = extrude2d(_body_plan, 0.0, 7.0)
   | mat("satin_chrome", color=(0.78, 0.80, 0.82), metallic=0.92, roughness=0.22)
 
 lens_barrel = revolve([
-  (18, 0), (27, 0), (27, 8), (24, 10), (24, 24), (26, 26), (26, 36), (22, 36), (22, 32), (18, 32)
+  (18, 0), (27, 0), (27, 8), (24, 10), (24, 24), (26, 26), (26, 36), (22, 36), (22, 32), (18, 32), (18, 0)
 ], segs=48)
-  | rot(90, 0, 0) | move(4, -d/2 + 1.0, h * 0.48)
+  | rot(90, 0, 0) | move(4, -d/2, h * 0.48)
   | mat("black_anodized", color=(0.09, 0.09, 0.10), metallic=0.82, roughness=0.34)
 lens_glass = sphere(17.5, segs=32, rings=16) | scale(1.0, 0.28, 1.0)
   | move(4, -d/2 - 31.0, h * 0.48)
@@ -72,4 +72,4 @@ rewind_crank = extrude2d(_crank_profile, -2.5, 2.5, plane="xz")
   | move(-48, 0, h)
   | mat("satin_chrome", color=(0.78, 0.80, 0.82), metallic=0.92, roughness=0.22)
 ```
-Render and verify together: `sculta eval --strict --critique --profile visual --scene --render camera.png --view quad --size 1024 --out camera.glb camera.sculta`.
+This is a visual study. Repeating the first profile point keeps the barrel hollow. The glass has nominal radial clearance of 0.5 mm and no retaining hardware. Inspect contacts and clearances separately before any fabrication. Render and verify together with `sculta eval --strict --critique --profile visual --scene --render camera.png --view quad --size 1024 --out camera.glb camera.sculta`.

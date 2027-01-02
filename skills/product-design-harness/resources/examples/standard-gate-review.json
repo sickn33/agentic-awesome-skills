@@ -98,10 +98,10 @@
       "stop_condition": "Scheduling requires a new permission or billing model."
     }
   },
-  "next_smallest_action": "Query product logs for repeat manual exports per account over 90 days.",
+  "next_smallest_action": "Measure repeat manual exports per account in authorized, de-identified logs for the last 90 days.",
   "execution_boundary": {
     "may_do": [
-      "Analyze existing export logs and interview two weekly exporters."
+      "Measure repeat manual exports per account in authorized, de-identified logs for the last 90 days."
     ],
     "must_not_do": [
       "Build scheduling infrastructure or change report permissions."
@@ -123,5 +123,5 @@
     "The proof step requires production schema changes."
   ],
   "context_pack_required": false,
-  "proof_step": "Measure repeat manual export behavior in product logs over the last 90 days."
+  "proof_step": "Measure repeat manual exports per account in authorized, de-identified logs for the last 90 days."
 }

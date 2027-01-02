@@ -1,6 +1,6 @@
 ---
 name: "unreal-behavior-trees"
-description: "Unreal Engine 5 (UE 5.8) NPC AI with Behavior Trees, Blackboards, EQS and StateTree: decorators with Observer Aborts, C++ BTTask nodes and running trees from an AIController."
+description: "Unreal Engine 5 (5.8 examples with 5.9 notes) NPC AI with Behavior Trees, Blackboards, EQS and StateTree: decorators with Observer Aborts, C++ BTTask nodes and running trees from an AIController."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unreal/unreal-behavior-trees/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"

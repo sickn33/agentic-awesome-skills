@@ -1,6 +1,6 @@
 ---
 name: "godot-gdscript-headless-testing"
-description: "Runs Godot 4.7 GDScript tests with godot --headless and a SceneTree runner that exits non-zero on failure, so CI can gate merges."
+description: "Runs Godot 4.8 GDScript tests with godot --headless and a SceneTree runner that exits non-zero on failure, so CI can gate merges."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-gdscript-headless-testing/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -54,7 +54,6 @@ the log, since the exit code stays 0 after runtime errors:
 `godot --headless --path <project> --quit-after 300 res://main.tscn > run.log 2>&1`, then
 `grep -nE "SCRIPT ERROR|^ERROR:" run.log` (no match means clean).
 
-## Patterns
 
 ## Continue the workflow
 

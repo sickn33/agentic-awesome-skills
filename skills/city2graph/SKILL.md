@@ -1,8 +1,8 @@
 ---
 name: city2graph
 description: "Build, combine, and analyse urban and spatial networks in Python with City2Graph: streets, morphology, GTFS/OSM transit, OD flows, proximity, and PyG."
-category: data
-risk: safe
+category: geospatial
+risk: critical
 source: community
 source_type: community
 source_repo: c2g-dev/city2graph
@@ -30,13 +30,15 @@ Choose another approach for:
 
 ## Install
 
+Use a trusted, isolated environment and the project lock. Only install packages if authorized. The examples below target the [1.2.1 release](https://github.com/c2g-dev/city2graph/tree/c5ea945ff34dccf0f28c278bda98c8d55d62a5f9) and the CPU extra is optional.
+
 ```bash
-pip install city2graph              # core: GeoPandas, NetworkX, rustworkx, DuckDB
-pip install matplotlib              # static maps
-pip install "city2graph[cpu]"       # optional: PyTorch Geometric conversion
+python -m pip install city2graph==1.2.1  # core: GeoPandas, NetworkX, rustworkx, DuckDB
+python -m pip install matplotlib              # static maps
+python -m pip install "city2graph[cpu]==1.2.1"       # optional: PyTorch Geometric conversion
 ```
 
-This skill was tested with City2Graph 1.2.1. Check with `python -c "import city2graph; print(city2graph.__version__)"`, and use `help(c2g.<function>)` if another version behaves differently.
+The upstream examples target City2Graph 1.2.1. Check with `python -c "import city2graph; print(city2graph.__version__)"`, and use `help(c2g.<function>)` if another version behaves differently.
 
 ## Find the right function
 
@@ -86,7 +88,7 @@ Sources can be mixed, for example local facilities on Overture streets with an a
 | NetworkX or rustworkx | `gdf_to_nx`, `nx_to_rx`, and the reverse functions | [utils](references/utils.md) |
 | PyTorch Geometric | `gdf_to_pyg`, `pyg_to_gdf` | [graph](references/graph.md) |
 
-Each reference lists every function of its module with parameters, defaults, and return values, followed by tested examples. Open only the ones that the task needs.
+Each reference lists every function of its module with parameters, defaults, and return values, followed by worked examples. Open only the ones that the task needs.
 
 ## The shared data model
 
@@ -98,7 +100,7 @@ Each reference lists every function of its module with parameters, defaults, and
 
 ## Examples
 
-Each example runs on its own with local files. Replace paths, column names, and the CRS.
+Use a fresh private output directory and synthetic fixtures. Adjust paths, column names and the CRS to fit the study area. The last example requires approved network access.
 
 ### Access to facilities and catchments from local files
 
@@ -113,7 +115,7 @@ facilities = gpd.read_file("facilities.gpkg").to_crs(crs)
 
 # Walking: streets work in both directions
 nodes, edges = c2g.segments_to_graph(roads, directed=False)
-nodes, edges = c2g.remove_isolated_components((nodes, edges))
+# Retain separate components so a small disconnected neighbourhood keeps its own streets.
 edges["walk_sec"] = edges.length / 1.25
 
 # Driving uses one-way streets instead:
@@ -125,12 +127,14 @@ costs = c2g.network_costs(
     facilities,
     graph=(nodes, edges),
     weight="walk_sec",
-    k=3,
+    k=None,  # small sample only, include every reachable pair before ranking
     connect_to="edge",
     include_connection_distance=True,  # metres between the places and the street
 )  # origin, destination, cost, connection_distance; unreachable pairs are absent
 costs["total_sec"] = costs["cost"] + costs["connection_distance"] / 1.25
-homes["mean_walk_min"] = costs.groupby("origin")["total_sec"].mean() / 60
+nearest = costs.sort_values("total_sec").groupby("origin").head(3)
+homes["facilities_found"] = nearest.groupby("origin").size().reindex(homes.index, fill_value=0)
+homes["mean_walk_min"] = nearest.groupby("origin")["total_sec"].mean() / 60
 
 reach = c2g.create_isochrone(
     nodes=nodes,
@@ -250,9 +254,9 @@ Also state the CRS, speeds, date and time window, data source and release, and a
 
 ## Safety and side effects
 
-- No API keys, credentials, or paid services are required.
+- Use synthetic or authorized aggregated inputs. Never disclose precise home locations, individual trips, sensitive sites or small identifiable flows. Keep raw data and derived maps private. Work on disposable local copies of validated, size-bounded files. Do not overwrite existing outputs.
 - Offline workflows read local GIS/CSV/GTFS/GBFS files and write user-specified output layers (e.g., GeoPackage, PNG, GTFS ZIP) inside the working directory.
-- Optional open-data loaders (`load_overture_data`, `get_boundaries`, `load_osm_transport`) make read-only HTTPS requests to public Overture Maps, Nominatim, and Overpass API endpoints and only send the requested bounding box or place query.
+- Optional open-data loaders (`load_overture_data`, `get_boundaries`, `load_osm_transport`) make read-only HTTPS requests to public Overture Maps, Nominatim, and Overpass API endpoints and can reveal the study area, requested layers and network metadata. Confirm the endpoints and geographic scope first. Respect service limits and dataset attribution terms. Never submit private addresses.
 
 ## Citation
 

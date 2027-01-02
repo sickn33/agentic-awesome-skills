@@ -33,8 +33,7 @@ Modes (CONFIG["mode"], or ONE_WAY_DOORS_MODE):
          treat exit 2 as a block, while Codex does not support "ask" (read 2026-10-24).
 
 Input: the PreToolUse JSON on stdin. The command is read from tool_input.command (Claude
-Code, Codex) or from a top-level "command" (Cursor's beforeShellExecution). Anything it
-cannot parse is allowed through (exit 0): the guard never breaks an unrelated call.
+Code, Codex) or from a top-level "command" (Cursor's beforeShellExecution). Bind only to shell events. Invalid payloads and configuration errors block (exit 2).
 
 Test after every edit: run the test_hooks.py beside this file (python .claude/hooks/test_hooks.py once installed).
 """
@@ -42,6 +41,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 CONFIG = {
     "mode": "ask",
@@ -95,7 +95,10 @@ def read_payload():
         except (AttributeError, ValueError):
             pass
     try:
-        payload = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
+        raw = sys.stdin.buffer.read(1_048_577)
+        if len(raw) > 1_048_576:
+            return None
+        payload = json.loads(raw.decode("utf-8"))
     except Exception:
         return None
     return payload if isinstance(payload, dict) else None
@@ -106,18 +109,33 @@ def load_config():
     path = os.environ.get("ONE_WAY_DOORS_CONFIG")
     if "--config" in sys.argv[1:]:
         i = sys.argv.index("--config")
-        if i + 1 < len(sys.argv):
-            path = sys.argv[i + 1]
+        if i + 1 >= len(sys.argv) or not sys.argv[i + 1]:
+            raise ValueError("Missing config path")
+        path = sys.argv[i + 1]
     if path:
-        try:
-            with open(path, encoding="utf-8") as fh:
-                cfg.update(json.load(fh))
-        except (OSError, ValueError) as exc:
-            # A broken config must not silently disable the guard: say so where the
-            # human sees it (stderr shows in the debug log; exit 1 is a visible hook error).
-            sys.stderr.write(f"guard_one_way_doors: cannot read config {path}: {exc}\n")
-            sys.exit(1)
+        source = Path(path)
+        if not source.is_file() or source.is_symlink() or source.stat().st_size > 65536:
+            raise ValueError("Invalid config file")
+        custom = json.loads(source.read_text(encoding="utf-8"))
+        if not isinstance(custom, dict) or set(custom) - set(cfg):
+            raise ValueError("Invalid config fields")
+        cfg.update(custom)
     cfg["mode"] = os.environ.get("ONE_WAY_DOORS_MODE", cfg["mode"])
+    if not all(isinstance(cfg[k], str) for k in ("reason_prefix", "reason_suffix")):
+        raise ValueError("Invalid reason")
+    if cfg["mode"] not in ("ask", "deny", "block"):
+        raise ValueError("Invalid hook mode")
+    for key in ("command_rules", "code_rules"):
+        if not isinstance(cfg[key], list):
+            raise ValueError("Invalid rules")
+        for rule in cfg[key]:
+            if not isinstance(rule, list) or len(rule) != 2 or not all(isinstance(s, str) and s for s in rule):
+                raise ValueError("Invalid rule")
+            re.compile(rule[0], re.IGNORECASE)
+    if not isinstance(cfg["skip_scripts"], list):
+        raise ValueError("Invalid exemptions")
+    for pattern in cfg["skip_scripts"]:
+        re.compile(pattern)
     return cfg
 
 
@@ -127,6 +145,8 @@ def scan(text, rules):
 
 def win(path):
     """Git Bash spells C:/x as /c/x; Windows Python can only open the former."""
+    if os.name != "nt":
+        return path
     m = re.match(r"^/([a-zA-Z])/(.*)", path)
     return f"{m.group(1).upper()}:/{m.group(2)}" if m else path
 
@@ -134,14 +154,21 @@ def win(path):
 def main():
     payload = read_payload()
     if payload is None:
-        return 0
+        sys.stderr.write("Invalid shell hook input. Check the host configuration.\n")
+        return 2
     tool_input = payload.get("tool_input")
     command = (tool_input.get("command") if isinstance(tool_input, dict) else None) or payload.get("command")
-    if not isinstance(command, str) or not command:
-        return 0
+    if not isinstance(command, str) or not command.strip():
+        sys.stderr.write("Missing command. Match shell events only.\n")
+        return 2
 
     cfg = load_config()
-    cwd = payload.get("cwd") or os.getcwd()
+    folder = payload.get("cwd") or os.getcwd()
+    if not isinstance(folder, str) or not Path(win(folder)).is_absolute():
+        raise ValueError("Expected an absolute working directory")
+    cwd = Path(win(folder)).resolve(strict=True)
+    if not cwd.is_dir():
+        raise ValueError("Invalid working directory")
     bodies = [m.group(0) for m in HEREDOC.finditer(command)]
     # Keep what follows the delimiter on the opener's line (`<<'EOF' && gh release delete …`): it runs.
     shell_only = HEREDOC.sub(lambda m: m.group(2) + "\n", command)
@@ -154,17 +181,18 @@ def main():
         path = win(path.strip("'\""))
         if any(re.search(p, path.replace("\\", "/")) for p in cfg["skip_scripts"]):
             continue
-        for base in (win(cwd), os.getcwd()):
-            candidate = os.path.join(base, path)
-            try:
-                if os.path.realpath(candidate) == OWN_TESTS:
-                    break
-                with open(candidate, encoding="utf-8", errors="ignore") as fh:
-                    src = fh.read()
-            except OSError:
-                continue
-            hits += [f"{w} [in {os.path.basename(path)}]" for w in scan(src, cfg["code_rules"])]
-            break
+        candidate = cwd / path
+        if os.path.realpath(candidate) == OWN_TESTS:
+            continue
+        if not candidate.resolve(strict=True).is_relative_to(cwd):
+            raise ValueError("Outside working directory")
+        if candidate.is_symlink() or not candidate.is_file() or candidate.stat().st_nlink != 1:
+            raise ValueError("Expected regular script")
+        with candidate.open("rb") as fh:
+            data = fh.read(1_048_577)
+        if len(data) > 1_048_576:
+            raise ValueError("Oversized script")
+        hits += [f"{w} [local script]" for w in scan(data.decode("utf-8"), cfg["code_rules"])]
 
     if hits:
         reason = cfg["reason_prefix"] + "; ".join(dict.fromkeys(hits)) + cfg["reason_suffix"]
@@ -185,4 +213,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, TypeError, RuntimeError, re.error):
+        sys.stderr.write("Cannot validate shell hook settings or script. Review locally.\n")
+        sys.exit(2)

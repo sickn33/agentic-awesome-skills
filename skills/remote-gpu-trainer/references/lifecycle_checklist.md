@@ -28,6 +28,7 @@ hardcodes a mount, verb, or proxy. Each phase ends in the runnable check from `S
 
 ## Phase −1 — One-time setup *(skip if reused from a past project)*
 
+- [ ] Run the local CPU smoke in Phase 2 before renting. Verify authority, budget, data destinations, storage, host identity and termination plan.
 - [ ] **First contact — surface the profile's "Surface to the user" block** to the user: the platform's non-obvious **conveniences** (one-click SSH-key registration, GPU-availability notifications, built-in panels) and its **danger clocks** (auto-release/auto-delete timers, stop-still-bills, low-balance purge). Don't assume they know — the danger clocks cost data or money (principle #10).
 - [ ] Local SSH keypair exists (`~/.ssh/id_ed25519`); public key registered with the platform.
 - [ ] `~/.ssh/config` alias per instance, with keepalive (`ServerAliveInterval`/`ServerAliveCountMax`) — see `references/ssh_transport.md`.
@@ -55,8 +56,8 @@ hardcodes a mount, verb, or proxy. Each phase ends in the runnable check from `S
 
 - [ ] Set the SSH alias/env per the profile's NETWORK section; note the SSH flavor (a proxied/basic SSH may not `scp`/`rsync` — direct-TCP required; ports may change on restart).
 - [ ] Use the prebuilt image/base AS the env — do NOT `conda create` on a rental (throwaway-instance exception: the image IS the env).
-- [ ] Push secrets via **stdin, never onto a shared/durable FS** (a shared FS is multi-project) — pattern in `references/ssh_transport.md`. Reference creds by env-var NAME / file path, never inline a key.
-- [ ] If the profile sits behind the GFW, wire the China-mirror endpoint now (`references/china-network.md`); validate the speed test on the SAME route the real transfer uses (principle #7).
+- [ ] Use authorized operator-managed, short-lived secrets only (a shared FS is multi-project) — pattern in `references/ssh_transport.md`. Reference creds by env-var NAME / file path, never inline a key.
+- [ ] If the profile sits behind the GFW, check allowed sources and official connectivity first (`references/china-network.md`); validate the speed test on the SAME route the real transfer uses (principle #7).
 
 > **verify:** `ssh <alias> 'python -c "import torch;print(torch.cuda.is_available())"'` prints `True`.
 
@@ -64,8 +65,8 @@ hardcodes a mount, verb, or proxy. Each phase ends in the runnable check from `S
 
 ## Phase 2 — Wrapper + CPU-smoke gate
 
-- [ ] Build an idempotent `run_one` / `run_queue` from `scripts/` (`run_one.sh.template`, `run_queue.sh.template`), parameterized from the profile's SCRIPT OVERRIDES (`DATA_DIR=`, `DURABLE_DIR=`, `PROXY_HOOK=`, `CRED_FILE=`, `SCRATCH=`, `HF_HOME=`, `DETACH=`).
-- [ ] Wrappers are resumable: load-latest-on-startup unconditionally so the identical launch command resumes, not restarts (principle #8).
+- [ ] Build an idempotent `run_one` / `run_queue` from `scripts/` (`run_one.sh.template`, `run_queue.sh.template`), parameterized from the profile's SCRIPT OVERRIDES (`DATA_DIR=`, `DURABLE_DIR=`, `PROJECT_REPO_DIR=`, `RUN_ONE=`, `AGGREGATE_SCRIPT=`. Set up any approved environment outside the scripts).
+- [ ] The training entry point must restore only verified, complete state for this run on startup so the identical launch command resumes, not restarts (principle #8).
 - [ ] Build the per-cell queue/config files with one isolated write path per cell (no shared mutable output — parallel ablation needs this; `references/parallel_ablation.md`).
 - [ ] **Run the cheap CPU smoke LOCALLY, BEFORE renting** — 1–2 batches, logger disabled, tiny shapes; it kills import/config/shape/scale bugs for ~free (principle #2). Smoke *content* → **verifying-dl-experiments** (REQUIRED).
 
@@ -77,7 +78,7 @@ hardcodes a mount, verb, or proxy. Each phase ends in the runnable check from `S
 
 - [ ] Launch via the *profile detach primitive* (tmux / `sbatch` / k8s Job / commit) — survives an SSH drop; confirm whether it also survives an instance restart (profile DAEMON section).
 - [ ] Push code/data with a resumable transfer (`rsync --partial` or `timeout`+resume loop — principle #7); never edit a script under a live run — version filenames (principle #6).
-- [ ] Probe briefly: log head + process alive + no traceback, then **hand control back**. Never a blocking foreground `sleep` (foreground Bash hard-caps at 600 s).
+- [ ] Probe briefly: log head + process alive + no traceback, then **hand control back**. Never a blocking foreground `sleep` (host timeouts vary).
 
 > **verify:** within 60 s, the detach session is alive and the first log line shows the expected step/epoch.
 
@@ -86,7 +87,7 @@ hardcodes a mount, verb, or proxy. Each phase ends in the runnable check from `S
 ## Phase 4 — Durable monitoring
 
 - [ ] For anything over ~1–2 h, deploy the **four-layer architecture** (`references/monitoring_patterns.md`): on-box self-completion chain + session patrol loop + event sentinels + recovery handbook. A session-bound watcher alone dies with the session (principle #3).
-- [ ] Use `run_in_background` (no duration cap, notifies on exit; a Claude Code primitive — other hosts map per `monitoring_patterns.md` §7) for long waits; never foreground-poll. NEVER an unquoted `|` inside a poll-regex — it reads stdin and hangs forever.
+- [ ] Use only authorized, bounded monitoring. Verify host session lifetime and quote all search patterns.
 - [ ] Watch `df -i` trend (not just `df -h`), cgroup memory %, new FINISHED/ERROR/Traceback markers, and fast-finish (< ~50% expected duration → probable failure).
 - [ ] Reconcile each watcher against the job's REAL process/artifact (`tmux ls`/`squeue`/`pgrep` + output `mtime`) — a watcher's own state is a claim, not ground truth (principle #3). Tear a watcher down when its job is superseded.
 - [ ] Classify each failure → its fixed remediation (see Failure handling below); **never blind-retry**.
@@ -100,8 +101,8 @@ hardcodes a mount, verb, or proxy. Each phase ends in the runnable check from `S
 - [ ] Run the aggregation step (`scripts/aggregate_to_fs.sh`, idempotent — safe to re-run) to checked-sync results to the *profile durable mount*. **Gate the success line on the actual copy result** — `cp …; echo synced` lies on a full/inode-exhausted FS (principle #3, gotcha U33).
 - [ ] Confirm the durable mount has the expected artifact count: `ssh <alias> 'ls <profile durable mount>/final_ckpts/ | wc -l'`.
 - [ ] Pull results to local (resumable per-dir scp/rsync loop); HARD-sanitize the local target to `/path/to/local` — never a real personal path.
-- [ ] **Load-and-verify each artifact** before teardown: `python scripts/verify_local.py /path/to/local/final_ckpts/` → expect `OK N/N, errors 0`. Re-pull + re-verify any error.
-- [ ] Record disclosable run facts for the paper: CLI overrides, tracker summary URL (a hosted tracker survives teardown — **huggingface-skills:huggingface-trackio**). Transport verbs (`hf download --resume`, `hf upload-large-folder`) → **huggingface-skills:hf-cli**.
+- [ ] Reconcile names and trusted digests first. Test full restore independently. The helper checks only trusted best pairs under the current workspace in an isolated environment. `python scripts/verify_local.py ./final_ckpts/ --expect "$EXPECTED_COUNT"` → expect `OK N/N, errors 0`. Re-pull + re-verify any error.
+- [ ] Record disclosable run facts for the paper: CLI overrides, tracker summary URL (a hosted tracker survives teardown — **huggingface-skills:huggingface-trackio**). Transport verbs (`hf download`, `hf upload-large-folder`) → **huggingface-skills:hf-cli**.
 - [ ] ONLY THEN perform the *profile meter-stop verb*, AFTER explicit user approval of the specific cost-affecting action.
 
 > **verify:** `verify_local.py` reports 100% OK *before* any teardown.
@@ -122,17 +123,15 @@ the action that does is usually irreversible** (principle #4/#9).
 
 | Action | Stops GPU meter? | What survives | Reversible? |
 |---|---|---|---|
-| **stop / 关机 (power-off)** | Sometimes — depends on profile (AutoDL: yes, keeps disk; RunPod/vast: still bills storage 1–2×) | Disk tier per profile survival-matrix | Yes — instance restartable |
+| **stop / 关机 (power-off)** | Check plan and separate storage fees | Check profile, deadlines and terms | Check capacity and expiry |
 | **release idle instance** | Yes | Only the durable/shared mount (data disk gone) | No — instance + container disk destroyed |
 | **terminate** | Yes | Only a network/persistent volume, if one was mounted | **No — irreversible**, disk deleted |
-| **destroy** | Yes | Nothing on the box | **No — irreversible**, total loss |
+| **destroy** | Yes | Separate volumes may still exist and bill | **No — instance data lost** |
 | **delete durable files (keep subscription)** | Storage trickle only | Subscription survives for new data | No — those files gone |
 | **cancel durable storage subscription** | Storage cost only | Nothing | **No — irreversible**, all durable data lost |
 
-**Default conservative plan:** stop/release the GPU instance first (immediate $ saving, low risk once
-artifacts are verified-local). Keep durable storage 1–3 months until the paper is submitted. Cancel the
-durable subscription LAST, only after the local copy is verified and the user approves.
-
+Confirm any continuing storage costs and retention requirements with the owner.
+Each storage deletion or subscription cancellation needs separate approval.
 ---
 
 ## Failure handling *(inline, any phase)*
@@ -140,8 +139,8 @@ durable subscription LAST, only after the local copy is verified and the user ap
 Categorize before reacting; retry the **identical** config — hand-patching one run destroys comparability
 (principle #7; **verifying-dl-experiments** owns is-it-a-bug-or-real).
 
-- [ ] **Probabilistic** (epoch-1 stall, transient `wandb.init` blip, spot preemption): queue a retry with the SAME config, no safeguards. Resume works because of checkpoint-load (principle #8).
-- [ ] **Disk-full** (exit 1 + `iostream` / "No space left"): prune the *profile scratch* (`SCRATCH=` — periodic checkpoints, unused caches), keep `best`; if cleanup can't free enough, **ask to expand the disk**, never silently shrink the experiment (principle #9). Then retry.
+- [ ] **Probabilistic** (epoch-1 stall, transient `wandb.init` blip, spot preemption): queue a retry with the same config only after checking job state, limits and remaining budget. Resume works because of checkpoint-load (principle #8).
+- [ ] **Disk-full** (exit 1 + `iostream` / "No space left"): inventory redundant *profile scratch* for approval before pruning (for example periodic checkpoints, unused caches), preserve both `best` and full resume state, if cleanup can't free enough, **ask to expand the disk**, never silently shrink the experiment (principle #9). Then retry.
 - [ ] **Real bug** (CUDA OOM, code error, all-zero metric): stop, investigate code — do NOT retry blindly.
 
 > Symptom → root cause → fix for each, plus the full catalog: `references/gotchas_universal.md`

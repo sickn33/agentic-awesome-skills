@@ -31,29 +31,19 @@ supplies the body API (`godot-2d-movement`, `unity-physics`, `phaser-arcade-phys
 
 ## Workflow
 
-The Python tools below live in the pinned upstream repository. Review them before use. If they are unavailable, report the checks left open.
-
 1. **Read the controller first.** Find where velocity is integrated and at what rate: Godot
    `_physics_process` (60 Hz default), Unity `FixedUpdate` (0.02 s = 50 Hz default), Phaser
    Arcade (`fixedStep` on by default). Note the tile size, the y direction and the current
    constants. Ask which game the feel should resemble if the user has not said; "Mario-like"
    (momentum, heavy fall) and "Celeste-like" (instant, precise) need different targets.
 2. **Pick targets** from the table below, in tiles and seconds.
-3. **Derive the constants** with the calculator (path relative to the upstream skill folder):
-   `python3 scripts/jump_tuner.py --height 3.5 --apex-time 0.35 --tile 16 --tick 60
-   --run-speed 8`. It prints rise and fall gravity and launch velocity, simulates the jump at
-   the project's tick, and warns about apex error from the integrator, grace windows that lose
-   a tick, tap-hop ratio and tunnelling. Add `--json` for machine-readable output.
+3. **Derive the constants.** With positive height H and time to apex T, start with constant rise gravity `2H/T²` and launch speed `2H/T`. At 3.5 tiles and 0.35 s that gives 57.14 tiles/s² and 20 tiles/s upward. Multiply by pixels per tile for pixel units. Start fall gravity at 1.8 times rise gravity. Measure the baseline at the project tick with apex hang disabled.
 4. **Test one assist at a time** (Pattern 1). Buffer a jump pressed just before landing,
    add coyote time for a late takeoff, or try corner correction for a clipped ceiling.
    Replay the same input on the fixed tick before adding another assist.
 5. **Size the level to the measured reach.** Critical-path platforms sit at least half a
-   tile below the reached apex and gaps at least one tile shorter than the gap reach the tool
-   prints. Optional routes may use the full reach.
-6. **Check it.** Add a debug switch that writes `t,y` for every physics tick of one jump
-   (start on the tick the jump fires) to a CSV, run the scene (headless where the engine
-   allows: `godot --headless`), then run `python3 scripts/jump_tuner.py <same targets> --log
-   jump.csv`. Exit 1 means the measured apex height or time to apex is off by more than 5%.
+   tile below the reached apex and gaps at least one tile shorter than measured horizontal reach. Optional routes may use the full reach.
+6. **Check it.** In a local test scene record time and position just before takeoff and after every physics step until landing. Measure the maximum vertical displacement above takeoff and elapsed time to its first occurrence. Flag deviations over 5% from either target and retest after tuning.
    Then script these edge cases as tests and report what each one did: press 1 tick before
    landing, press before landing and release on the landing tick (must match an earlier release),
    press N ticks after walking off a ledge (N = coyote ticks, then N + 1), tap versus hold, and

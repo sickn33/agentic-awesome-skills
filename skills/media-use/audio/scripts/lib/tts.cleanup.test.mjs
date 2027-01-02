@@ -10,7 +10,7 @@ const stub = `#!${process.execPath}
 const fs = require("node:fs");
 const path = require("node:path");
 const allArgs = process.argv.slice(2);
-const args = allArgs[0] === "--no-install" ? allArgs.slice(1) : allArgs;
+const args = ["--no-install", "-I"].includes(allArgs[0]) ? allArgs.slice(1) : allArgs;
 if (args[0] === "--version") {
   console.log("Python 3.12.0");
   process.exit(0);

@@ -56,7 +56,6 @@ Usage:
 import argparse
 import os
 import json
-import os
 import re
 import subprocess
 import sys
@@ -65,18 +64,18 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 
-def get_git_last_modified(filepath: str) -> Optional[datetime]:
+def get_git_last_modified(project_root: Path, filepath: str) -> datetime:
     """Get the last git commit date for a file."""
     try:
         result = subprocess.run(
-            ["git", "log", "-1", "--format=%aI", "--", filepath],
+            ["git", "-C", str(project_root), "--literal-pathspecs", "log", "-1", "--format=%cI", "--", filepath],
             capture_output=True, text=True, timeout=10
         )
         if result.returncode == 0 and result.stdout.strip():
             return datetime.fromisoformat(result.stdout.strip())
     except Exception as exc:
         raise RuntimeError(f"Inspection subprocess failed: {exc}") from exc
-    return None
+    raise RuntimeError(f"No usable Git history for {filepath}")
 
 
 def extract_code_references(doc_path: str) -> List[str]:
@@ -128,6 +127,8 @@ def find_doc_to_code_mapping(project_root: Path) -> Dict[str, List[str]]:
         doc_files.append(agents_md)
 
     for doc_file in doc_files:
+        if not doc_file.resolve(strict=True).is_relative_to(project_root) or not doc_file.is_file():
+            raise ValueError("Invalid documentation path")
         refs = extract_code_references(str(doc_file))
         contained = []
         for ref in refs:
@@ -150,13 +151,13 @@ def check_staleness(
 ) -> List[Dict]:
     """Check all docs for staleness relative to referenced code."""
     mapping = find_doc_to_code_mapping(project_root)
+    if threshold_days < 0:
+        raise ValueError("A negative day threshold is invalid")
     threshold = timedelta(days=threshold_days)
     findings = []
 
     for doc_path, code_refs in mapping.items():
-        doc_modified = get_git_last_modified(doc_path)
-        if not doc_modified:
-            continue
+        doc_modified = get_git_last_modified(project_root, doc_path)
 
         stale_refs = []
         for code_ref in code_refs:
@@ -169,7 +170,7 @@ def check_staleness(
                 })
                 continue
 
-            code_modified = get_git_last_modified(code_ref)
+            code_modified = get_git_last_modified(project_root, code_ref)
             if code_modified and code_modified > doc_modified + threshold:
                 days_behind = (code_modified - doc_modified).days
                 stale_refs.append({
@@ -350,6 +351,8 @@ def check_all_links(project_root: Path) -> List[Dict]:
     md_files = find_markdown_files(project_root)
 
     for md_file in md_files:
+        if not md_file.resolve(strict=True).is_relative_to(project_root) or not md_file.is_file():
+            raise ValueError("Invalid link source")
         links = extract_links(md_file)
         broken = []
         for link in links:
@@ -457,6 +460,8 @@ def find_type_in_code_go(project_root: Path, type_name: str) -> Optional[Dict]:
              str(project_root)],
             capture_output=True, text=True, timeout=10
         )
+        if result.returncode not in (0, 1):
+            raise RuntimeError("Source search failed")
         if result.returncode == 0 and result.stdout.strip():
             first_match = result.stdout.strip().split('\n')[0]
             parts = first_match.split(':', 2)
@@ -485,6 +490,8 @@ def find_type_in_code_ts(project_root: Path, type_name: str) -> Optional[Dict]:
                  str(project_root)],
                 capture_output=True, text=True, timeout=10
             )
+            if result.returncode not in (0, 1):
+                raise RuntimeError("Source search failed")
             if result.returncode == 0 and result.stdout.strip():
                 first_match = result.stdout.strip().split('\n')[0]
                 parts = first_match.split(':', 2)
@@ -507,6 +514,8 @@ def find_type_in_code_py(project_root: Path, type_name: str) -> Optional[Dict]:
              str(project_root)],
             capture_output=True, text=True, timeout=10
         )
+        if result.returncode not in (0, 1):
+            raise RuntimeError("Source search failed")
         if result.returncode == 0 and result.stdout.strip():
             first_match = result.stdout.strip().split('\n')[0]
             parts = first_match.split(':', 2)
@@ -549,8 +558,9 @@ def check_interface_drift(project_root: Path, doc_path: Optional[str] = None) ->
     seen_types: Set[str] = set()
 
     for df in doc_files:
-        if not df.exists():
-            continue
+        df = df.resolve(strict=True)
+        if not df.is_relative_to(project_root) or not df.is_file():
+            raise ValueError("Invalid documentation path")
         documented = extract_documented_interfaces(df)
 
         for iface in documented:
@@ -693,7 +703,8 @@ def main():
 
     project_root = Path(args.project_root).resolve()
     os.chdir(project_root)
-    checks = [c.strip() for c in args.checks.split(",")]
+    os.umask(0o077)
+    checks = list(dict.fromkeys(c.strip() for c in args.checks.split(",")))
     if not checks or any(c not in {"stale", "links", "drift"} for c in checks):
         parser.error("checks must contain only stale, links, drift")
     report = run_gc(project_root, checks, args.threshold)
@@ -701,7 +712,11 @@ def main():
     output = json.dumps(report, indent=2) if args.json else format_report(report)
 
     if args.output:
-        Path(args.output).write_text(output)
+        target = Path(args.output)
+        if target.is_absolute() or not target.parent.resolve(strict=True).is_relative_to(project_root):
+            parser.error("Choose a fresh relative report path inside the project")
+        with target.open("x", encoding="utf-8") as handle:
+            handle.write(output)
         print(f"Report written to {args.output}")
     else:
         print(output)
@@ -716,7 +731,7 @@ def format_report(report: dict) -> str:
     total = s["total_issues"]
 
     if total == 0:
-        return "✓ Documentation is clean — no issues found"
+        return "Selected heuristics found no issues in the inspected files"
 
     lines.append(f"Documentation GC Report — {report['timestamp'][:10]}")
     lines.append(f"{'=' * 50}")
@@ -745,6 +760,8 @@ if __name__ == "__main__":
 ```yaml
 # .github/workflows/doc-gc.yml
 name: Documentation GC
+permissions:
+  contents: read
 on:
   push:
     branches: [main]
@@ -758,6 +775,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           fetch-depth: 0  # Need full history for git log dates
 
       - uses: actions/setup-python@v5
@@ -765,14 +783,7 @@ jobs:
           python-version: '3.11'
 
       - name: Run documentation GC
-        run: python3 scripts/gc-docs.py . --json -o gc-report.json
-
-      - name: Upload report
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: doc-gc-report
-          path: gc-report.json
+        run: python3 scripts/gc-docs.py .
 ```
 
 ### Makefile Target
@@ -802,13 +813,8 @@ gc-docs:
 After completing a task that creates or modifies code, the executor can run a quick GC check:
 
 ```bash
-# Quick post-task check — just broken links on changed docs
-python3 scripts/gc_broken_links.py . --json | python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-if data['broken_links']:
-    print('⚠ Task may have introduced broken doc links — review before committing')
-"
+# Preserve the checker exit status. Inspect the result in a private environment.
+python3 scripts/gc_broken_links.py . --json
 ```
 
 ### Running from ECL Harness Engineer (Improve Mode)
@@ -816,8 +822,8 @@ if data['broken_links']:
 During a harness audit, run the full GC suite to assess documentation health:
 
 ```bash
-python3 scripts/gc-docs.py . --json -o harness/trace/gc-report.json
+python3 scripts/gc-docs.py .
 ```
 
-The GC report feeds into the audit score (Documentation dimension) and helps prioritize
+Review the output privately. The GC report feeds into the audit score (Documentation dimension) and helps prioritize
 which docs to fix first.

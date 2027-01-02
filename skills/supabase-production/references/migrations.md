@@ -23,34 +23,14 @@
 
 ## Applied by the CLI, against a target you state
 
-**Check the connection string inside the command that uses it.** Keep the operator files outside git, with each value single-quoted as in the production example below. Check `npm ls supabase` before running these pinned 2.x CLI commands.
+**Check the destination inside the same operation that opens the connection.** Verify the locked CLI version and its help. [Supabase CLI](https://supabase.com/docs/reference/cli/supabase-db-push) versions differ in their target flags. The example uses the pinned 2.x interface. Never let a missing executable trigger an unreviewed download.
 
-```sh
-# Development. <dev-ref> is the ref in the app's own SUPABASE_URL. Each line loads development's
-# connection string into itself alone and checks, without printing it, that it names <dev-ref>,
-# because a check run as its own command stops nothing.
-( . <development operator file> && case "$DEV_DB_URL" in *<dev-ref>*) ;; *) false ;; esac && npx supabase migration list --db-url "$DEV_DB_URL" && npx supabase db push --db-url "$DEV_DB_URL" --dry-run )
-```
+1. Choose one approved target in an isolated operator checkout. Parse its configuration as data, without sourcing a shell file. Refuse links, ambient target overrides, empty input, extra hosts, unknown options and conflicting selectors.
+2. Compare the parsed scheme, exact hostname, port, user and database to the separate verified inventory. A direct host must match the complete recorded hostname. A session pooler must also match its complete project-qualified user. Substring matches anywhere in a URL prove nothing. Disallow query options that override the destination or weaken TLS.
+3. Require verified TLS and a separate protected authentication method supported by the exact installed tool. Expanding a secret variable into an argument exposes it in the process list. Pass only a password-free endpoint as `--db-url`. If the tool cannot authenticate securely, stop and report that limitation.
+4. Bind the read, dry run and separately authorized apply to the same target, migration digests and CLI. On any discrepancy, refresh the evidence before writing. For an interrupted write, reconcile the remote ledger and actual schema before considering a retry.
 
-If that listing is already aligned, stop: record *no migration*. Otherwise read the dry run, then apply, as its own command:
-
-```sh
-( . <development operator file> && case "$DEV_DB_URL" in *<dev-ref>*) ;; *) false ;; esac && npx supabase db push --db-url "$DEV_DB_URL" && npx supabase migration list --db-url "$DEV_DB_URL" )
-```
-
-Where the owner kept development as a branch of production (`SKILL.md` § Setting it up the first time, step 1), the same lines hold: a branch's connection string carries its own ref, in the pooler user `postgres.<ref>` or the host `db.<ref>.supabase.co`.
-
-**Production is its own run, only at a release and on the owner's go.** Never in the same script or command list as development. Keep production's percent-encoded connection string in its uncommitted operator file outside the development checkout. Verify that it belongs to the recorded production project before using it. Load it only into the command using it. A session environment exposes it to every process the agent starts. Run each command below as `( . <production operator file> && test -n "$PROD_DB_URL" && <command> )`, which expands the string without exporting the file's other values. Type the variable on the operator's own machine and keep the string out of commands, output and chat. The expanded `--db-url` is visible in the local process list (`environments`, `references/variables.md`). With `;`, bash runs the command after a file that failed to load. An empty `--db-url` goes to whatever database the shell's `PG*` variables name, or to localhost (Supabase CLI 2.122.0, observed `2026-10-29`). The shell reads the file, so single-quote every value; a `'` inside one written `'\''` (`PROD_DB_URL='postgresql://…?sslmode=verify-full&sslrootcert=…'`). Unquoted, the `&` joining the URL's parameters ends the assignment and the variable comes out empty. A machine without IPv6 uses the session pooler (`gotchas.md`). Read first:
-
-```sh
-npx supabase migration list --db-url "$PROD_DB_URL" && npx supabase db push --db-url "$PROD_DB_URL" --dry-run
-```
-
-**Apply production only after reading the dry run and getting the owner's go in the chat.** Run this as its own command:
-
-```sh
-npx supabase db push --db-url "$PROD_DB_URL" && npx supabase migration list --db-url "$PROD_DB_URL"
-```
+**Production is its own run, only at a release and on the owner’s approval.** Keep it separate from development. Never print private configuration, credentials or raw CLI errors.
 
 For either target:
 
@@ -67,9 +47,9 @@ After applying, regenerate the types from that same target and run the tests. Th
 
 - **Observed `2026-10-23`:** `db push --linked --project-ref <production ref>` wrote to the *linked* project. A monitoring product's review found its production migration command could silently target the linked development project.
 - **Probed `2026-10-25`:** with CLI 2.122.0 linked to one ref and `--project-ref` naming another (dummy refs, a fake token), the first request of `db push`, `migration list` and `db query` went to the typed ref. Where the database connection itself goes was not confirmed.
-- **What the vendor says (read 2026-10-25):** Supabase's web CLI reference lists only `--linked`, `--local` and `--db-url` as targets for `db push` and `migration list`. The CLI's own `--help` (2.121.0 and 2.122.0) also lists `--project-ref`, described only as "Project ref of the Supabase project", and says nothing of which wins over `--linked`. The CLI is mid-rewrite, so behaviour can differ between versions.
+- **Check the installed interface.** CLI v3 deprecates the older target flags in favor of `--remote`. Never combine competing flags.
 - **So no command may depend on which flag wins.** The CLI is never linked ("I'll just link it" is the mistake, not the fallback), and every command, the ledger read included, takes its database's own `--db-url`. The same holds for `db query`. Until `2026-11-02` this skill linked the CLI to development and reached only production by URL; an evals product's owner asked what the token for the link was for, and every command its build needed took `--db-url` (`2026-10-31`).
-- **After any `--project-ref` command, delete the link file and check it is gone.** Even a management read can write `supabase/.temp/linked-project.json`: `rm -f supabase/.temp/linked-project.json && test ! -e supabase/.temp/linked-project.json`, from the repository root, whether or not the command succeeded (`2026-11-18`, a live Q&A product's `branches list --project-ref` read linked the CLI to production).
+- **Check for link state before and after each management command.** Run it in a disposable, unlinked workspace. Remove only files newly created by that operation there. Never delete existing project links in the user’s checkout.
 - **CLI 3.0.0 (published `2026-11-02`) moves the flags.** It deprecates `--db-url` and `--linked` for `--remote=<url>` (or `--remote=<ref>`), to be removed in v4, and targets the local database when a command is given neither; `db query` run by an agent refuses a statement until it is given `--yes`, or `--read-only` for a read (both read `2026-11-02`, 3.0.0's help and a run against a dummy URL). The lines in this skill are 2.x's, which 3.0.0 still runs with a warning, except `db query`: on 3.0.0 the catalog query needs `--read-only` and a write such as a login's password needs `--yes`, while 2.x has no `--read-only` and refuses it. So pin a 2.x release as a development dependency (2.122.1 was the `v2.stable` tag on `2026-11-02`), so `npx supabase` runs the version whose help you read, and move every command, wrapper and doc line in one change when you upgrade. Without that dependency installed, `npx supabase` fetches the newest release, a new major version included; check `npm ls supabase` first (`2026-11-18`, a live Q&A product's CLI jumped a major version mid-phase).
 
 **Hold it in a script**, because a rule a script can hold should be held by one. The wrapper:
@@ -78,7 +58,7 @@ After applying, regenerate the types from that same target and run the tests. Th
 - refuses any option it does not read, so a mistyped `--dry-run` cannot become a real run;
 - never prints the connection string, its password or the CLI's raw error.
 
-**Who applies.** Development's migrations are the session agent's to apply without asking the owner, never a delegated builder's (it names the command), when nobody else depends on that project (no teammate working against it, no demo running on it, no data anyone needs); otherwise ask first. Production's are applied only at a release, on the owner's go. (`2026-10-22`, a monitoring product's owner, about a development project only they used: "This is dev. Nobody uses it.")
+**Who applies.** Only an operator authorized for this specific target and change. Validate on a disposable development project first. Production requires separate release authorization.
 
 **Development migrations never establish production state.** Both ledgers are re-read, never remembered, and a count written down is a receipt for the moment it was taken.
 
@@ -92,18 +72,18 @@ After applying, regenerate the types from that same target and run the tests. Th
 
 (`2026-09-16`, the MCP config named production while the product's rules still blessed migration writes through it.)
 
-The owner issues a scoped token for the development project alone, read-only, and sets it in `SUPABASE_ACCESS_TOKEN` outside the chat, in the environment the agent starts in (a token pasted into the chat is revoked; set after the agent started, the session is restarted to inherit it, which in Claude Code `claude --resume`, picking this conversation, does without losing it). *Connect → MCP* in the dashboard generates the add command for your project; add the token as a header, single-quoted so the shell writes the variable's name, not its value: `claude mcp add --scope project --transport http supabase "https://mcp.supabase.com/mcp?project_ref=<dev-ref>&read_only=true&features=…" --header 'Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}'`. Check it without printing it: `grep -qF 'Bearer ${SUPABASE_ACCESS_TOKEN}' .mcp.json && echo ok`. Anything but `ok` means a value was written in: remove the server (`claude mcp remove supabase`), and the owner revokes that token and issues a new one. Claude Code expands the name from the environment it starts in. The browser sign-in grants the whole organization. Sign out in the client and have the owner revoke any token it already issued. Keep its config file out of git. The server loads in a new session: restart (`claude --resume`, picking this conversation), and the owner approves the project's `supabase` server when Claude Code asks, until `/mcp` shows it connected. Check the configured URL and confirm the MCP answers about the same development project before relying on it.
+Use an owner-approved read-only connector and an environment-specific credential reference in private configuration. Keep values out of chat, command lines and tracked files. Confirm the exact project, endpoint, permissions and tools without printing the secret. Preserve unrelated sessions. A failed configuration check requires inspection before making changes.
 
 ## Does a push apply migrations?
 
 There are two cases, and the product's environments doc says which one it is in, with the date it was read.
 
-- **Nothing applies migrations unless you configured it to.** The host (Netlify, for example) builds and ships code and never touches the database, and **nothing warns you**. Shipping code that calls a function production does not have is a 500 on every page that calls it. (`2026-09-16`, three migrations were absent from production through a handoff that called the release verified.)
+- **Nothing applies migrations unless you configured it to.** Read the host’s build hooks and CI steps for implicit migration or seed commands. Shipping code that calls a function production does not have is a 500 on every page that calls it. (`2026-09-16`, three migrations were absent from production through a handoff that called the release verified.)
 - **Supabase's GitHub integration applies them when its *Deploy to production* option is on.** A push or merge to the git branch production tracks applies the new migrations in `supabase/migrations/`, and deploys the Edge Functions and Storage buckets declared in `config.toml`. Nothing orders that run against the host's build. (Supabase's GitHub integration docs, read 2026-10-25: the option is enabled in the integration's configuration, not on by default.)
 
 **How to tell which case you are in:**
 
-1. The owner reads the production project's branches, in the dashboard or with `npx supabase branches list --project-ref <prod-ref>` on a time-boxed read-only production token: whether branching is on and which git branch the production branch tracks (`git_branch`). After the CLI read, delete `supabase/.temp/linked-project.json` and check it is gone (§ Applied by the CLI).
+1. The owner reads the production project's branches, in the dashboard or with `npx supabase branches list --project-ref <prod-ref>` on a time-boxed read-only production token: whether branching is on and which git branch the production branch tracks (`git_branch`). Perform the read in the isolated checkout described above.
 2. Each push to that git branch then carries a *Supabase Preview* check on GitHub.
 3. *Deploy to production* itself is visible only in the dashboard: *Project Settings → Integrations → GitHub*. **If nobody has read it, treat it as on.**
 
@@ -151,7 +131,7 @@ These are the Supabase mechanics. Apply `release-gate` for the release around th
 
 **The ledger check was taken before the promotion, so it cannot prove that the deployed code met the deployed schema.**
 
-The proof is one read that reaches the database through an unguessable id that cannot exist. A public route answering **404** with the product's own not-found went to Postgres and back. Anything else has not proved it: the probe is recorded as failed, and its cause is found from the error code in the body before any production write (`release-gate`, checklist § 4).
+Use an approved synthetic missing ID and a read-only route with a known database path. Confirm the specific application error and an independent trace or health signal for the expected deployment and database. A cached or precomputed 404 proves no database access. Anything else has not proved it: the probe is recorded as failed, and its cause is found from the error code in the body before any production write (`release-gate`, checklist § 4).
 
 - One request, no account, no write.
 - Name that route in the coverage map (the product's list of what each test and smoke proves).

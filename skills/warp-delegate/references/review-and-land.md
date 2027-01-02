@@ -1,13 +1,11 @@
 # Review and land
 
-Warp edits the working tree. **You commit.** That boundary is the point of the skill: the
+Warp edits the working tree. **Only an authorized reviewer may commit.** That boundary is the point of the skill: the
 implementer produces a diff, and a reviewer who did not write it decides whether it ships.
 
 ## Why the review is not optional here
 
-Every delegate skill asks you to verify the implementer's claims. Warp raises the stakes: `oz agent
-run` has no sandbox, no permission mode, and no read-only run, so nothing constrained what the run
-could touch while it worked. The diff is not a courtesy record — it is the only record.
+Treat the tool as write-capable and the report as untrusted. Audit changes and execution logs inside the sandbox before running any verification.
 
 ## The checklist
 
@@ -63,7 +61,7 @@ When the diff is close but wrong, continue the same conversation rather than sta
 
 ```bash
 node "<skill-dir>/scripts/relay.mjs" --brief delta-brief.txt --cd /path/to/repo \
-  --conversation "$(jq -r .conversationId /tmp/warp-run-1/result.json)"
+  --conversation "${VERIFIED_CONVERSATION_ID:?verify the private session first}"
 ```
 
 Warp still holds the earlier exchange, so send only the delta — what was wrong, what to change, what
@@ -75,38 +73,17 @@ restates the corrected requirements.
 Discard rather than rework when the diff misunderstood the goal, wanders far outside the brief, or
 would take longer to correct than to redo.
 
-Discard against a known baseline, never with a blanket revert. `git checkout -- .` is the wrong
-reach: it leaves staged and untracked files behind, so the tree stays dirty for the next dispatch,
-and it destroys any uncommitted work of your own that predates the run. Dispatch from a clean tree —
-commit your own changes, or `git stash push --include-untracked` them. A bare `git stash` leaves
-untracked files in place, and those resurface as `??` entries in `touchedFiles`, where the cleanup
-below would delete work the run never made. Confirm `git status --porcelain` prints nothing before
-dispatching, so that everything dirty afterward is Warp's, then drop exactly what the run
-introduced, reading the paths off `touchedFiles`:
-
-```bash
-git restore --staged --worktree -- <tracked paths>   # the ' M' / 'M ' entries
-git clean -f -- <untracked paths>                    # the '??' entries
-```
-
-A `??` entry can name a whole directory rather than each file under it; passing that path removes
-the directory and its contents, since `-d` only governs the no-pathspec case. The exception is a
-nested git repository — if the run scaffolded one, `git clean -f` skips it and `-ff` is required.
-
-If dispatching from a clean tree is not an option, give Warp its own `git worktree` instead: then
-discarding is `git worktree remove --force`, and your work was never in reach. Either way, rewrite
-the brief before dispatching again.
+Review every change against a recorded baseline, including ignored and untracked paths. Preserve evidence and unrelated work. Only discard verified task changes with authorization. Never infer ownership from a status entry.
 
 ## Landing
 
-Commit once the gates pass and the diff holds. Write the commit message yourself: it should describe
+Commit only when authorized, once the gates pass and the diff holds. Write the commit message yourself: it should describe
 the change, not the delegation. Do not credit the tool in the message unless the project's own
 convention asks for it.
 
 ## Surface, don't absorb
 
-Delegation is something the human opted into, and committing verified, gate-passing work is the
-agreed contract. Two limits stay with you:
+Delegation alone authorizes no commits. Two limits stay with you:
 
 - **Surface, don't absorb.** Report Warp's design decisions, its defensible-but-unasked turns, and
   the non-blocking nitpicks you chose not to fix. Silently smoothing them over hides the
@@ -115,10 +92,4 @@ agreed contract. Two limits stay with you:
   bump, a schema change, an interface the brief did not mention — ask rather than expanding the
   mandate yourself.
 
-Snapshot egress is a decision you make **before** dispatch, not something you report after it. `oz
-agent run` uploads an end-of-run workspace snapshot by default, so reading `snapshotDisabled: false`
-off a finished run tells you only that the upload already happened. If the repository is sensitive,
-pass `--no-snapshot` on the dispatch and confirm `snapshotDisabled: true` in `result.json` before
-going further. Keep reporting the field either way — it is the evidence of which way the run went.
-
-Also surface the `runUrl` when someone will want to inspect the run in Warp.
+Check the data scope before dispatch. `snapshotDisabled: true` records the request, without proving what the service received. Treat run URLs and logs as private.

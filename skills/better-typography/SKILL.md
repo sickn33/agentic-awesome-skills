@@ -92,13 +92,13 @@ Apply `font-variant-numeric: tabular-nums` to timers, counters, prices and numer
 
 For one line, `overflow: hidden`, `text-overflow: ellipsis` and `white-space: nowrap`, which Tailwind's `truncate` sets together. For several, `display: -webkit-box`, `-webkit-box-orient: vertical`, `-webkit-line-clamp: 3` and `overflow: hidden`, which Tailwind's `line-clamp-3` emits.
 
-A truncated value needs a way back to the full text, which `better-layout` owns.
+Make the full text reachable by keyboard, touch and pointer, for example through a labeled disclosure. Test clipping at narrow widths and enlarged text.
 
 ## Natural case, typographic punctuation
 
 Store text in natural case and set case with `text-transform`, so a redesign never means rewriting copy.
 
-Rendered text uses typographic characters, never their keyboard stand-ins. Curly quotes, en dashes, the ellipsis character and non-breaking spaces are in the [substitution table](wrapping-and-punctuation.md#smart-punctuation). Code keeps straight quotes.
+Rendered text uses typographic characters, never their keyboard stand-ins. Curly quotes, en dashes, the ellipsis character and non-breaking spaces are in the [substitution table](wrapping-and-punctuation.md#smart-punctuation). Keep code, identifiers, user-supplied values, URLs and copyable commands unchanged.
 
 ## Underlines from the font
 
@@ -108,18 +108,15 @@ Color is the only part of a real underline that animates reliably. Any other und
 
 ## Inputs at 16px on mobile
 
-iOS Safari zooms the whole page when an input's text is smaller than `16px`. Two fixes hold `16px` and look different, so ask which one the design wants, or offer both in a review:
+Small inputs can trigger focus zoom on iOS. Start at `1rem` with a `16px` minimum, preserve user zoom, and test the rendered field with enlarged text and in landscape. A CSS transform that shrinks the rendered text also shrinks its hit area. Keep the actual input readable.
 
-- Size the input up on mobile (`text-base sm:text-sm`). Changes how it looks on small screens.
-- Keep `font-size: 16px` and render the intended size with `transform: scale()`. Identical at every viewport, more code to maintain.
-
-Both recipes, plus placeholder and caret styling, are in [details-and-accessibility.md](details-and-accessibility.md#forms-and-editable-text).
+See the [labeled field and caret styling](details-and-accessibility.md#forms-and-editable-text).
 
 ## Size floors
 
 Start long-form body text at `16px`, the browser default. Move off it only for a reason you can name, such as a typeface that runs small, a narrow measure or a dense professional tool.
 
-UI text can go smaller. Start inputs and menus at `14px` and captions at `13px`, and rarely go below `12px`. Set `font-size` in `rem` so the reader's browser font size still applies.
+UI text can go smaller. Start desktop inputs and menus at `14px` and captions at `13px`, and rarely go below `12px`. Set `font-size` in `rem` so the reader's browser font size still applies.
 
 ## Font smoothing on the root
 
@@ -153,7 +150,7 @@ Keep text selectable by default. `::selection` can carry brand into the reading 
 | `font-feature-settings: "tnum"` or `"zero"` | `font-variant-numeric: tabular-nums` or `slashed-zero` |
 | `line-height` in `px` or `rem` | A unitless value |
 | `leading-none` or `leading-tight` on a description, card body or other text that wraps to three or more lines | `1.4` or more |
-| `letter-spacing` in `px` | The same value in `em` |
+| `letter-spacing` in `px` | Divide the spacing in pixels by the computed font size in pixels. For example, 1px at 20px becomes 0.05em |
 | Body `font-size` in `px` | `rem` |
 | Weight `100`–`300` or `font-thin`, `font-light` on text under `18px` | `400` or heavier |
 | `text-wrap: balance` on a paragraph | `text-wrap: pretty` |
@@ -162,7 +159,7 @@ Keep text selectable by default. `::selection` can carry brand into the reading 
 | A timer, counter, price or numeric column without `tabular-nums` | `font-variant-numeric: tabular-nums` |
 | `...`, `--` or a hyphenated range in rendered strings | `…`, an em dash or an en dash |
 | `text-decoration-skip-ink: none` | Remove it; set `text-underline-offset` or `from-font` instead |
-| `<input>` with `text-sm` or `14px` and no mobile override | One of the **Inputs at 16px on mobile** fixes |
+| `<input>` with `text-sm` or `14px` and no mobile override | Use the **Inputs at 16px on mobile** guidance |
 | `-webkit-font-smoothing` or `antialiased` inside a component | Move it to the root |
 | Mixed-direction value such as a name, number or URL without `<bdi>` or `dir` | Wrap it in `<bdi>` |
 | `user-select: none` or `select-none` on a layout root or text container | Remove it; keep it only on a drag or gesture surface |
@@ -184,4 +181,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. AAS also adapts the mobile input example to preserve readable text and zoom.

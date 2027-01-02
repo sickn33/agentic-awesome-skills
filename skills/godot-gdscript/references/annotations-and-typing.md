@@ -82,7 +82,8 @@ autocomplete and flag mismatches before you run.
    due ticks before `_process`.
 5. `_process(delta)` — every rendered frame (skip with `set_process(false)`).
 6. `_exit_tree()` — node removed from the tree.
-7. `_notification(what)` — low-level catch-all (e.g. `NOTIFICATION_WM_CLOSE_REQUEST`).
+
+`_notification(what)` is a low-level catch-all throughout the lifecycle (e.g. `NOTIFICATION_WM_CLOSE_REQUEST`).
 
 ## Idioms
 

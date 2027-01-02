@@ -34,16 +34,39 @@ class ReviewedBoundaries(unittest.TestCase):
         self.assertEqual(hashlib.sha256(source).hexdigest(), HASHES[relative])
         cls = next(n for n in ast.parse(source).body if isinstance(n, ast.ClassDef) and n.name == 'ShopifyGraphQL')
         init = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == '__init__')
-        namespace = {'re': re, 'API_VERSION': '2026-01', 'NoRedirect': lambda: None,
+        namespace = {'re': re, 'API_VERSION': '2027-01', 'NoRedirect': lambda: None,
                      'build_opener': lambda handler: None}
         exec(compile(ast.Module(body=[init], type_ignores=[]), '<reviewed-shopify-constructor>', 'exec'), namespace)
-        for host in ('evil.example', 'store.myshopify.com@evil.example', 'store.myshopify.com/path',
+        for host in ('evil.example', 'store-.myshopify.com', 'store.myshopify.com@evil.example', 'store.myshopify.com/path',
                      'store.myshopify.com:443', 'https://store.myshopify.com', '../store.myshopify.com'):
             with self.assertRaises(ValueError):
                 namespace['__init__'](SimpleNamespace(), host, 'synthetic-token')
         client = SimpleNamespace()
         namespace['__init__'](client, 'store.myshopify.com', 'synthetic-token')
-        self.assertEqual(client.base_url, 'https://store.myshopify.com/admin/api/2026-01/graphql.json')
+        self.assertEqual(client.base_url, 'https://store.myshopify.com/admin/api/2027-01/graphql.json')
+
+    def test_shopify_mutation_errors_and_incomplete_pages_are_not_success(self):
+        relative = 'skills/shopify-development/scripts/shopify_graphql.py'
+        source = (ROOT / relative).read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(), HASHES[relative])
+        classes = {node.name: node for node in ast.parse(source).body if isinstance(node, ast.ClassDef)}
+        methods = [method for name in ('GraphQLResponse', 'ShopifyGraphQL') for method in classes[name].body
+                   if isinstance(method, ast.FunctionDef) and method.name in ('is_success', '_pages')]
+        for method in methods:
+            method.decorator_list = []
+        ns = {}
+        exec(compile(ast.Module(body=methods, type_ignores=[]), '<reviewed-shopify-results>', 'exec'), ns)
+        def success(payload):
+            return ns['is_success'](SimpleNamespace(data={'metafieldsSet': payload}, errors=None))
+        self.assertTrue(success({'userErrors': [], 'metafields': [{'id': 'gid'}]}))
+        for payload in (None, {}, {'userErrors': [{'message': 'denied'}]}, {'userErrors': [], 'metafields': [None]}):
+            self.assertFalse(success(payload))
+        def page(cursor):
+            return SimpleNamespace(is_success=True, data={'products': {
+                'edges': [{'node': {'id': cursor}}], 'pageInfo': {'hasNextPage': True, 'endCursor': cursor}}})
+        for responses in ([page('a'), page('b'), page('a')], [SimpleNamespace(is_success=True, data={})]):
+            with self.assertRaises(RuntimeError):
+                list(ns['_pages']('products', lambda **kwargs: responses.pop(0), 10, None))
 
     def test_json_parser_preserves_url_strings_and_rejects_comments(self):
         ns = helpers('skills/drizzle-migration-conflict/scripts/check_drizzle_migrations.py', ['read_json'], {'json': json, 'Path': Path, 'Any': Any})

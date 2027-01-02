@@ -19,8 +19,7 @@
 #
 # A DRY-RUN exits 0 and never touches a process. Killing is destructive:
 # this probe does not kill processes; the historical --force option is rejected.
-# If the holder is inside another container, kill -9 from the host may not clear it —
-# restart that container instead.
+# Never restart a shared container or stop another tenant’s process.
 # NEVER an unquoted pipe inside a grep regex (it reads stdin and hangs forever).
 
 set -u
@@ -28,12 +27,7 @@ set -u
 # ---------------------------------------------------------------------------
 # Tunable constants — documented, no magic numbers buried in logic.
 # ---------------------------------------------------------------------------
-FORCE=0                 # 0 = dry-run (default), 1 = actually kill. Set by --force.
-MIN_AGE_SECS=120        # only reap a holder that has lived > 2 min. A genuinely new
-                        # process may briefly hold a context while warming up; 2 min
-                        # is well past CUDA-context init, so survivors are stragglers.
-
-# ---------------------------------------------------------------------------
+MIN_AGE_SECS=120        # inspection threshold only, never evidence of idleness
 # Arg parse — only --force is recognized; anything else is a usage error.
 # ---------------------------------------------------------------------------
 for arg in "$@"; do
@@ -48,7 +42,7 @@ for arg in "$@"; do
             exit 0
             ;;
         *)
-            echo "unknown argument: $arg (only --force is supported)" >&2
+            echo "unknown argument (use --help)" >&2
             exit 64   # EX_USAGE
             ;;
     esac
@@ -93,7 +87,7 @@ DEV_HOLDERS="$(collect_dev_holders)" || exit 1
 DEV_HOLDERS="$(printf '%s\n' "$DEV_HOLDERS" | tr ' ' '\n' | grep -E '^[0-9]+$' || true)"
 
 if [ -z "$DEV_HOLDERS" ]; then
-    echo "RESULT: clean — no process is holding /dev/nvidia* open."
+    echo "No holders visible. Permissions and namespaces may hide processes."
     exit 0
 fi
 
@@ -101,9 +95,10 @@ fi
 # Step 2 — PIDs nvidia-smi already accounts for. These are visible, legitimate
 # jobs; never reap them. (Empty when the zombie is the ONLY holder — the U11 case.)
 # ---------------------------------------------------------------------------
-VISIBLE_PIDS="$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null \
-    | grep -E '^[0-9]+$' || true)"
-
+VISIBLE_PIDS="$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null)" || {
+    echo 'Unable to query compute processes' >&2
+    exit 1
+}
 # is_visible <pid> — true if nvidia-smi lists this PID as a compute app.
 is_visible() {
     local pid="$1"
@@ -119,27 +114,26 @@ CANDIDATES=""
 echo "== reap_vram_zombies: scanning $(printf '%s' "$DEV_HOLDERS" | tr '\n' ' ')=="
 for pid in $DEV_HOLDERS; do
     # Skip the kernel/init edge and any PID that vanished mid-scan.
-    if [ ! -d "/proc/$pid" ]; then
+    if [ ! -d "/proc/$pid" ] || [ ! -O "/proc/$pid" ]; then
         continue
     fi
 
-    CMD="$(ps -o comm= -p "$pid" 2>/dev/null || true)"
     AGE="$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ' || true)"
-    AGE="${AGE:-0}"
+    [[ "$AGE" =~ ^[0-9]+$ ]] || continue
 
     if is_visible "$pid"; then
-        echo "   pid $pid ($CMD): visible to nvidia-smi — live job, skip."
+        echo "   pid $pid: visible to nvidia-smi — live job, skip."
         continue
     fi
     if [ "$AGE" -lt "$MIN_AGE_SECS" ] 2>/dev/null; then
-        echo "   pid $pid ($CMD): age ${AGE}s < ${MIN_AGE_SECS}s — too young, skip (may be warming up)."
+        echo "   pid $pid: age ${AGE}s < ${MIN_AGE_SECS}s — too young, skip (may be warming up)."
         continue
     fi
 
     # This PID holds /dev/nvidia*, is invisible to nvidia-smi, and is old.
     # nvidia-smi cannot give us a per-process util for an unlisted PID, so by the
     # absence is not proof of idleness: graphics jobs and services can be absent too.
-    echo "   pid $pid ($CMD): age ${AGE}s, holds a device, absent from compute-apps -> inspect manually."
+    echo "   pid $pid: age ${AGE}s, holds a device, absent from compute-apps -> inspect manually."
     CANDIDATES="${CANDIDATES}${pid} "
 done
 
@@ -151,16 +145,8 @@ CANDIDATES="${CANDIDATES# }"; CANDIDATES="${CANDIDATES% }"
 # ---------------------------------------------------------------------------
 echo "------------------------------------------------------------"
 if [ -z "$CANDIDATES" ]; then
-    echo "RESULT: clean — holders exist but none qualifies as a zombie (all visible/young)."
+    echo "No additional candidates visible to this user."
     exit 0
 fi
-
-echo "zombie VRAM holders: $CANDIDATES"
-if [ "$FORCE" -ne 1 ]; then
-    echo "RESULT: DRY-RUN — nothing killed. Inspect ownership, command and job state manually; this probe never kills."
-    echo "        (If a holder lives inside another container, restart that container instead.)"
-    exit 0
-fi
-
-# Detection is advisory only: GPU services/graphics jobs can be absent from compute-apps.
-exit 0
+echo "Device holders to inspect: $CANDIDATES"
+echo "RESULT: DRY-RUN. This probe cannot establish idleness or authorize a stop."

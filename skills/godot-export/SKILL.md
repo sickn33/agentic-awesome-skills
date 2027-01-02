@@ -1,6 +1,6 @@
 ---
 name: "godot-export"
-description: "Exports Godot 4.7 projects: templates, export_presets.cfg for desktop, Web and Android, command-line exports and web COOP/COEP headers."
+description: "Exports Godot 4.8 projects: templates, export_presets.cfg for desktop, Web and Android, command-line exports and web COOP/COEP headers."
 risk: "critical"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-export/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -51,7 +51,6 @@ read `config/features` in `project.godot` and the CI's Godot version first.
    - Where possible, launch on the target device. Create a test save, exit and reload
      it in the packaged build. Identify any untested platform, signing or device steps.
 
-## Patterns
 
 ## Continue the workflow
 

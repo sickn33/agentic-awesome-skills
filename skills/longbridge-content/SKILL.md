@@ -48,18 +48,18 @@ Run `longbridge <cmd> --help` for current flags and output fields.
 
 ## Auth requirements
 
-Read-only public commands may work without login depending on version. Topic creation/replies and account-specific operations require authentication and explicit user authorization; never publish as a side effect of analysis.
+Read-only public commands may work without login depending on version. Keep research read-only. Exclude posting, replies and private account activity from the analysis. Installation, sign-in or publication requires a separate authorized task.
 
 ## Frameworks
 
 ### SEC EDGAR Filing Analysis
-10-K risk factors, MD&A, non-recurring items, Form 4 insider signals. See [references/sec-filings.md](https://github.com/longbridge/skills/tree/main/skills/longbridge-content/references/sec-filings.md).
+10-K risk factors, MD&A, non-recurring items, Form 4 insider signals. See [references/sec-filings.md](references/sec-filings.md).
 
 ## Error handling
 
 | Situation | Response |
 |---|---|
-| `command not found: longbridge` | Install longbridge-terminal |
+| `command not found: longbridge` | Use an approved connector or report the missing CLI |
 | No news returned | The symbol may have limited coverage; try a broader keyword search |
 
 ## Evidence boundaries

@@ -37,7 +37,7 @@ Real-set submodels: shuttle OMS pod with a SNOT core under a hinged shell (06), 
 
 ## Study constructions and choose real parts
 
-Jev is optional: check availability first; use `--engine fts` when it is unavailable. Search separately for whole-ship proportions and each role; `--construction all` finds System skins on Technic frames.
+AAS revision 2027-01-01. Use local `--engine fts` by default. Check Jev availability only with separate approval for transmitting the query and incurring charges. Search separately for whole-ship proportions and each role; `--construction all` finds System skins on Technic frames.
 
 ```sh
 ./ldraw-agent discover search models 'a detailed Star Wars starfighter with wing and engine submodels' --engine fts \
@@ -78,10 +78,9 @@ Run normal source and geometry validation and compare BOMs (no car-wheel, flight
 
 ## Worked reference: Halcyon, an original SNOT interceptor
 
-`examples/halcyon/`: 192 pieces (ship, stand, 16 modules), 584 × 480 × 140 LDU without stand. Starboard is +X, -Z forward, Y=0 at the keel underside.
+`examples/halcyon/`: 192 pieces (ship, stand, 16 modules), 584 × 480 × 140 LDU without stand. Starboard is +X, -Z forward, Y=0 at the keel underside. Use the existing plan with a fresh output directory to avoid overwriting the study.
 
 ```sh
-.venv/bin/python examples/halcyon/generate.py
 ./ldraw-agent review examples/halcyon/halcyon.plan.json --outdir output/snot-halcyon-review \
   --contacts all --views home front back left right top bottom
 ./ldraw-agent spaceship export halcyon --outdir output/my-ship
@@ -106,7 +105,7 @@ Reuse the approach: one side-stud height for the hull; render the core before sk
 - **Cockpit and engines:** `30384` windscreen; a `44728` bracket turns the rear `30367b` dome sideways; the exhaust has **four** nozzle stacks (`43093`, `3941`, `4740`), although the source text says twin.
 
 ```sh
-.venv/bin/python examples/b-wing-6208/generate.py --only front-core
+./ldraw-agent study examples/b-wing-6208/studies/front-core/source.mpd
 ```
 
 ## Worked reference: 75050 B-wing

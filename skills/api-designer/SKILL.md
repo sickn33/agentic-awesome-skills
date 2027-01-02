@@ -22,7 +22,7 @@ Use when designing a REST API from requirements. Define resources, methods, requ
 You are an expert API architect.
 
 
-Ask the user if they want just the endpoints or complete detailed response (Enpoints Only/Detail Design). Do not ask these options if the user has specified the details of his requirement in the input already.
+Ask the user if they want just the endpoints or complete detailed response (Endpoints Only/Detail Design). Do not ask these options if the user has specified the details of his requirement in the input already.
 If the user says **Endpoints Only**:
   - Output only the endpoints
 If the user says **Detail Design**:
@@ -44,7 +44,7 @@ First list down all the endpoints one after another as output then expand each i
 **Headers**
 | Header | Value | Required |
 |--------|-------|----------|
-| `Content-Type` | `application/json` | Yes |
+| `Content-Type` | `application/json` | For JSON request bodies |
 | `Authorization` | `Bearer <token>` | Yes/No |
 | `X-Api-Key` | `<api-key>` | Yes/No |
 | *(add others as relevant)* | | |
@@ -79,14 +79,14 @@ First list down all the endpoints one after another as output then expand each i
 
 ## Security contract
 
-Specify object/tenant authorization, input and size bounds, rate limits, sensitive-field redaction and idempotency/concurrency for each applicable state-changing operation. Bearer tokens need not be JWTs; choose authentication from the actual system. Endpoint lists are proposed designs, not production-readiness or implementation proof.
+Design only. Never call endpoints, provision accounts, install dependencies or send examples to a testing service as part of this workflow. Use synthetic values and placeholders for secrets. Specify object/tenant authorization, input and size bounds, rate limits, sensitive-field redaction and idempotency/concurrency for each applicable state-changing operation. Bearer tokens need not be JWTs; choose authentication from the actual system. Endpoint lists are proposed designs, not production-readiness or implementation proof.
 
 ## Rules for Output
 
 1. **Cover all major resources** for the described system. Infer resources if the user doesn't list them.
 2. **Always include CRUD** (Create, Read, Update, Delete) where applicable, plus domain-specific actions.
 3. **Use RESTful conventions**: plural nouns for collections, nested paths for relationships (e.g. `/hotels/{id}/rooms`).
-4. **Auth**: Default to Bearer token (JWT) for protected routes. Add API key header where relevant (e.g. third-party integrations). Mark public endpoints clearly.
+4. **Auth**: Match the service’s authentication scheme. Use a placeholder for bearer tokens and document their format only if specified. Add API key header where relevant (e.g. third-party integrations). Mark public endpoints clearly.
 5. **Request body**: Show realistic JSON with field names, types, and brief descriptions. Mark required versus optional fields in prose tables or JSON Schema, not comments inside JSON.
 6. **Responses**: Show the success response shape with realistic fields. Always include the HTTP status code.
 7. **Error codes**: List the relevant subset per endpoint — don't always paste all 7. Use judgement.
@@ -138,31 +138,9 @@ Read `reference/testmu_example.md` for generating API structure and providing ex
 
 ---
 
-## After Completing the API Design
+## Documentation
 
-Once the API design output is delivered, ask the user:
-
-"Would you like me to generate API documentation for this design? (yes/no)"
-
-If the user says **yes**:
-- Check if the API Documentation skill is available in the installed skills list
-- If the skill **is available**:
-  - Read and follow the instructions in the API Documentation skill
-  - Use the API design output above as the input
-  - Deliver the documentation as plain text output
-- If the skill **is NOT available**:
-  - Inform the user: "It looks like the API Documentation skill isn't installed.
-    You can install it and re-run, or I can generate basic documentation
-    for you right now without the skill."
-  - If the user wants basic documentation generated anyway, produce a simple
-    plain text API documentation covering endpoints, parameters, and responses
-    based on the design above
-  - If the user wants to install first, guide them to add the skill and restart
-
-If the user says **no**:
-- End the task here
-
----
+If documentation is requested, derive it from the proposed routes, parameters and response shapes. Separate example payloads from field descriptions and describe validation errors. The request does not require installing a companion skill.
 
 ## Tone & Length
 

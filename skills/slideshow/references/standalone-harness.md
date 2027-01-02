@@ -2,7 +2,7 @@
 
 ## 1. Interim framing — why this exists
 
-These patterns are a **temporary workaround** for standalone demos. The durable solution is engine-hosted: a future slideshow mode of `preview` / studio present mode will host the composition over the real HyperFrames engine, which drives seek-timelines frame-by-frame, owns the gesture frame, and reads the slideshow island directly from the composition. When that path ships, most of what follows collapses.
+These examples target the bare player. Prefer a compatible installed presentation mode where available. Serve only reviewed files from a dedicated loopback origin, with the player and composition on that same origin. Keep private notes, tokens and signed URLs out of markup, storage keys and channels. The AAS adaptation below aligns scene IDs, protects cross-window messages and makes reverse seeks reproducible.
 
 Until then, a standalone slideshow opened via the bare player bundle must work around three facts:
 
@@ -12,7 +12,7 @@ Until then, a standalone slideshow opened via the bare player bundle must work a
 
 Do not treat these as the blessed authoring model. When the engine-hosted path ships, compositions authored the normal way will just work.
 
-**Living reference implementations:**
+Use the same scene names and times in the wrapper, composition and timeline manifest. Load the helpers from section 4 before the visibility controller.
 
 ---
 
@@ -80,18 +80,19 @@ For public or user-facing generated projects, make this wrapper the root `index.
       <script type="application/hyperframes-slideshow+json">
         {
           "slides": [
-            { "sceneId": "scene-one", "notes": "..." },
+            { "sceneId": "cover", "notes": "..." },
             {
-              "sceneId": "scene-two",
+              "sceneId": "problem",
               "notes": "...",
-              "fragments": [8.3, 8.6]
+              "fragments": [9.3, 9.6],
+              "hotspots": [{ "id": "detail", "label": "Market sizing", "target": "branch-one" }]
             }
           ],
           "slideSequences": [
             {
               "id": "branch-one",
               "label": "Branch label",
-              "slides": [{ "sceneId": "branch-scene", "notes": "..." }]
+              "slides": [{ "sceneId": "market-sizing", "notes": "..." }]
             }
           ]
         }
@@ -135,9 +136,9 @@ Audible playback has one extra browser constraint: a `BroadcastChannel` message 
   var channel = new BroadcastChannel("hf-slideshow:" + location.pathname);
   var applyingRemote = false;
   var lastTimeBroadcast = 0;
-  var pendingPlayByKey = {};
-  var blockedPlayByKey = {};
-  var mutedPlaybackByKey = {};
+  var pendingPlayByKey = Object.create(null);
+  var blockedPlayByKey = Object.create(null);
+  var mutedPlaybackByKey = Object.create(null);
   var unlockButton = null;
 
   function frameDocument() {
@@ -162,8 +163,8 @@ Audible playback has one extra browser constraint: a `BroadcastChannel` message 
     });
   }
   function syncMediaState(el, msg, allowTimeSync) {
-    if (typeof msg.playbackRate === "number") el.playbackRate = msg.playbackRate;
-    if (typeof msg.volume === "number") el.volume = Math.max(0, Math.min(1, msg.volume));
+    if (Number.isFinite(msg.playbackRate) && msg.playbackRate >= 0.25 && msg.playbackRate <= 4) el.playbackRate = msg.playbackRate;
+    if (Number.isFinite(msg.volume)) el.volume = Math.max(0, Math.min(1, msg.volume));
     if (sender === "audience" && mutedPlaybackByKey[msg.key]) {
       el.muted = true;
     } else if (typeof msg.muted === "boolean") {
@@ -171,7 +172,7 @@ Audible playback has one extra browser constraint: a `BroadcastChannel` message 
     }
     if (
       allowTimeSync &&
-      typeof msg.currentTime === "number" &&
+      Number.isFinite(msg.currentTime) &&
       Math.abs((el.currentTime || 0) - msg.currentTime) > 0.35
     ) {
       el.currentTime = Math.max(0, msg.currentTime);
@@ -202,6 +203,7 @@ Audible playback has one extra browser constraint: a `BroadcastChannel` message 
   }
   function clearBlockedPlay(key) {
     delete blockedPlayByKey[key];
+    delete pendingPlayByKey[key];
     hideAudienceUnlockIfClear();
   }
   function tryPlay(el, msg) {
@@ -283,7 +285,9 @@ Audible playback has one extra browser constraint: a `BroadcastChannel` message 
   }
   channel.addEventListener("message", function (event) {
     var msg = event.data;
-    if (!msg || msg.type !== "media" || msg.sender === sender) return;
+    if (sender !== "audience" || !msg || msg.type !== "media" || msg.sender !== "presenter") return;
+    if (typeof msg.key !== "string" || !findMedia(msg.key)) return;
+    if (!["play", "pause", "seeking", "seeked", "ratechange", "volumechange", "ended", "timeupdate"].includes(msg.action)) return;
     if (sender === "audience" && blockedPlayByKey[msg.key] && msg.action === "timeupdate") {
       pendingPlayByKey[msg.key] = msg;
       showAudienceUnlock();
@@ -414,11 +418,12 @@ function readPresenterNotes(slideshowEl, position, slide) {
 function wirePresenterNotes(textarea, slideshowEl, position, slide) {
   const key = notesStorageKey(slideshowEl, position, slide);
   textarea.value = readPresenterNotes(slideshowEl, position, slide);
-  textarea.addEventListener("input", function () {
+  // One handler per reused textarea. Otherwise each edit also changes earlier slides.
+  textarea.oninput = function () {
     try {
       localStorage.setItem(key, textarea.value);
     } catch {}
-  });
+  };
 }
 ```
 
@@ -457,6 +462,8 @@ Use this pattern only for direct-open/presenter slideshow UI. Do not depend on C
 ```js
 var currentCamera = null;
 var currentSlideIndex = null;
+var previousCameraTime = null;
+// Supply world, SLIDE_DURATION, SLIDES and cameraAtTime(t) for this deck.
 
 function cameraTransform(cam) {
   return "translate(" + cam.tx + "px," + cam.ty + "px) scale(" + cam.s + ")";
@@ -483,13 +490,14 @@ function updateCameraForTime(t, opts) {
   var jumpedBetweenSlides =
     currentSlideIndex !== null &&
     nextSlideIndex !== currentSlideIndex &&
-    Math.abs(t - lastTime) > 1.2;
+    previousCameraTime !== null && Math.abs(t - previousCameraTime) > 1.2;
   var animateCamera = Boolean(
     window.__hfCameraTransitionsEnabled && jumpedBetweenSlides && !(opts && opts.staticCamera),
   );
   var cam = cameraAtTime(t);
   setWorldCamera(world, cam, animateCamera);
   currentSlideIndex = nextSlideIndex;
+  previousCameraTime = t;
 }
 ```
 
@@ -526,7 +534,7 @@ Before validation, resolve source font variables. HyperFrames lint accepts concr
 <div
   id="scene-cover"
   class="scene-frame clip"
-  data-composition-id="cover"
+  data-composition-id="cover" data-label="Cover" data-width="1920" data-height="1080"
   data-start="0"
   data-duration="9"
   style="background: transparent"
@@ -537,13 +545,17 @@ Before validation, resolve source font variables. HyperFrames lint accepts concr
 <div
   id="scene-problem"
   class="scene-frame clip"
-  data-composition-id="problem"
+  data-composition-id="problem" data-label="Problem" data-width="1920" data-height="1080"
   data-start="9"
   data-duration="9"
   style="background: transparent"
 >
-  <!-- content here -->
+  <p id="prob-item1" style="opacity:0">First issue</p>
+  <p id="prob-item2" style="opacity:0">Second issue</p>
 </div>
+<div id="scene-market" class="scene-frame clip" data-label="Market sizing"
+     data-composition-id="market-sizing" data-width="1920" data-height="1080"
+     data-start="18" data-duration="9">Market sizing</div>
 
 <!-- Root timeline — spans the full composition duration -->
 <script>
@@ -551,7 +563,7 @@ Before validation, resolve source font variables. HyperFrames lint accepts concr
     window.__timelines = window.__timelines || {};
     var tl = gsap.timeline({ paused: true });
     // A single to() for the full duration establishes the seekable range
-    tl.to({}, { duration: 108 }); // replace 108 with your total seconds
+    tl.to({}, { duration: 27 }); // replace 27 with your total seconds
     window.__timelines["root"] = tl;
   })();
 </script>
@@ -562,7 +574,7 @@ Before validation, resolve source font variables. HyperFrames lint accepts concr
     var scenes = [
       { id: "scene-cover", start: 0, end: 9 },
       { id: "scene-problem", start: 9, end: 18 },
-      // ... all scenes including branch scenes
+      { id: "scene-market", start: 18, end: 27 },
     ];
 
     var lastActiveId = null;
@@ -582,7 +594,7 @@ Before validation, resolve source font variables. HyperFrames lint accepts concr
           fireEntrance(el); // see Section 4
         }
       }
-      // fragment reveals here — see Section 4
+      updateFragments(t); // see Section 4
     }
 
     window.__hfSetTime = updateVisibility;
@@ -646,21 +658,19 @@ function revealFragment(id) {
   );
 }
 
-// Inside updateVisibility(t):
-for (var f = 0; f < fragments.length; f++) {
-  if (!fragments[f].revealed && t >= fragments[f].time) {
-    fragments[f].revealed = true;
-    revealFragment(fragments[f].id);
-  }
-}
-
-// On problem scene re-entry, reset all fragment states:
-if (active && lastActiveId !== s.id && s.id === "scene-problem") {
-  for (var f = 0; f < fragments.length; f++) {
-    fragments[f].revealed = false;
-    var pEl = document.getElementById(fragments[f].id);
-    if (pEl) gsap.set(pEl, { opacity: 0, clearProps: "transform" });
-  }
+function updateFragments(t) {
+  fragments.forEach(function (item) {
+    var el = document.getElementById(item.id);
+    if (!el) return;
+    var visible = t >= item.time && t < 18;
+    if (item.revealed === visible) return;
+    item.revealed = visible;
+    if (visible) revealFragment(item.id);
+    else {
+      gsap.killTweensOf(el);
+      gsap.set(el, { opacity: 0, x: 0 });
+    }
+  });
 }
 ```
 
@@ -678,7 +688,7 @@ Post the manifest from the composition (index.html), not the parent wrapper:
 // In index.html — post after a brief delay so the parent frame has settled
 (function () {
   var FPS = 30;
-  var totalSeconds = 108; // match your composition's data-duration
+  var totalSeconds = 27; // match your composition's data-duration
   var totalFrames = totalSeconds * FPS;
 
   var scenes = [
@@ -686,10 +696,8 @@ Post the manifest from the composition (index.html), not the parent wrapper:
     // id must match data-composition-id; start/duration in seconds.
     { id: "cover", start: 0, duration: 9 },
     { id: "problem", start: 9, duration: 9 },
-    { id: "solution", start: 18, duration: 9 },
-    // ... all main-line scenes ...
     // branch scene — listed last, NOT in main slides array in the island
-    { id: "market-sizing", start: 99, duration: 9 },
+    { id: "market-sizing", start: 18, duration: 9 },
   ];
 
   function postTimeline() {
@@ -700,7 +708,7 @@ Post the manifest from the composition (index.html), not the parent wrapper:
         durationInFrames: totalFrames,
         scenes: scenes,
       },
-      "*",
+      location.origin,
     );
   }
 
@@ -773,7 +781,7 @@ if (slideshow) {
   });
 }
 // In message handler:
-if (muted) return; // skip play
+// if (muted) return;
 ```
 
 If `sound` is **not** present on `<hyperframes-slideshow>` (decks without audio), the mute control is hidden — the capsule shows only nav.
@@ -789,7 +797,7 @@ The composition posts sfx cues **unconditionally** — it does not track mute st
 // The parent audio player gates on the slideshow component's mute state.
 function playSfx(name) {
   try {
-    parent.postMessage({ type: "hf-sfx", name: name }, "*");
+    parent.postMessage({ type: "hf-sfx", name: name }, location.origin);
   } catch (e) {}
 }
 
@@ -828,6 +836,7 @@ Do NOT add a mute button inside the composition. The `#sfx-mute` coral button pa
     if (slideshow) {
       slideshow.addEventListener("hf-sound", function (e) {
         muted = e.detail && e.detail.muted === true;
+        Object.values(clips).forEach(function (clip) { clip.muted = muted; });
       });
     }
 
@@ -861,7 +870,9 @@ Do NOT add a mute button inside the composition. The `#sfx-mute` coral button pa
 
     window.addEventListener("message", function (e) {
       var d = e.data;
-      if (!d || d.type !== "hf-sfx") return;
+      var frame = document.querySelector("hyperframes-player")?.iframeElement;
+      if (!frame || e.origin !== location.origin || e.source !== frame.contentWindow) return;
+      if (!d || d.type !== "hf-sfx" || typeof d.name !== "string" || !Object.hasOwn(clips, d.name)) return;
       // Gate on mute state — the component owns this.
       if (muted) return;
       var el = clips[d.name];
@@ -875,7 +886,7 @@ Do NOT add a mute button inside the composition. The `#sfx-mute` coral button pa
 </script>
 ```
 
-**Sourcing SFX files:** resolve each one with `npx hyperframes media-use resolve --type sfx --intent "<whoosh | click | transition>" --project .` (Openverse CC0 / CC BY, bundled library offline; CC BY credits land in a `CREDITS.md` beside the resolved files), copy the files to a local `sfx/` directory next to `demo.html` and reference them by relative path. Do not fetch SFX at render time — the HyperFrames determinism rule forbids runtime network requests; pre-download and commit them.
+Use only authorized sound sources. With approved network access and a reviewed installation, resolve each one with `hyperframes media-use resolve --type sfx --intent "<whoosh | click | transition>" --project .` (Openverse CC0 / CC BY, bundled library offline; CC BY credits land in a `CREDITS.md` beside the resolved files), copy the files to a local `sfx/` directory next to `demo.html` and reference them by relative path. Do not fetch SFX at render time — the HyperFrames determinism rule forbids runtime network requests; store licensed files and credits locally. Commit only when authorized.
 
 ---
 
@@ -885,30 +896,27 @@ Add a Three.js scene behind the slides for ambient motion. The key rules:
 
 - **Own rAF loop** — do not integrate with the HF seek timeline. Three.js runs its own `requestAnimationFrame` loop independent of playhead position.
 - **One persistent canvas** — create the canvas once; update geometry/materials in-place per scene.
-- **Guard renderer creation** — WebGL may be unavailable (software-GL environments, some CI contexts). Create the renderer inside try/catch once; if it fails, hide the canvas and expose no-op stubs. Do not spam `console.error` — silence it during creation and restore it in `finally`.
+- **Guard renderer creation** — WebGL may be unavailable (software-GL environments, some CI contexts). Create the renderer inside try/catch once; if it fails, hide the canvas and expose no-op stubs. Keep initialization errors visible and provide a static fallback.
 - **Full-bleed, behind content** — fix the canvas at `z-index: 0`, `pointer-events: none`, behind scene frames at `z-index: 1`.
 - **Transparent scene frames** — set scene backgrounds to `transparent` so the 3D canvas shows through. Use a radial-gradient scrim on the text container (not the scene frame itself) to keep type legible while letting 3D show in the margins.
 - **Expose a mood hook** — export `window.__threeApplyMood(sceneKey)` so the visibility controller can switch particle colors, toggle sub-objects, or change the clear color when the active scene changes.
 
 ```js
 // In index.html — Three.js setup (module script)
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import * as THREE from "./vendor/three.module.js";
 
 var canvas = document.getElementById("three-canvas");
 var renderer = null;
-var _err = console.error;
-console.error = function () {}; // silence THREE's multi-line GPU error during init
+// Bundle the reviewed Three.js module and its dependencies locally.
 try {
   renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
 } catch (e) {
-  // renderer stays null
-} finally {
-  console.error = _err;
+  console.warn("WebGL unavailable. Using a static background.");
 }
 
 if (!renderer) {
   // Graceful degradation — branded layout is the fallback.
-  canvas.style.display = "none";
+  if (canvas) canvas.style.display = "none";
   window.__threeApplyMood = function () {};
   // Do NOT start the rAF loop.
 } else {
@@ -1004,7 +1012,7 @@ if (!renderer) {
 | Content opacity:0 with no engine                      | Blank slides — `[data-anim]` elements invisible at rest         | Call `updateVisibility(0)` synchronously after defining the controller so the first slide is shown immediately                                   |
 | Keydown bound to the element without focus            | ArrowLeft/Right dead                                            | Add `tabindex="0"` to `<hyperframes-slideshow>` so it can receive keyboard focus                                                                 |
 | Opaque scene background occluding Three.js canvas     | 3D never visible                                                | Set `background: transparent` on `.scene-frame`; put the visual fill on the text scrim container instead                                         |
-| WebGL renderer creation spams errors in headless envs | Console noise, rAF loop starts anyway                           | Silence `console.error` during `new THREE.WebGLRenderer(...)`, restore in `finally`, guard the rAF start on `renderer !== null`                  |
+| WebGL renderer creation spams errors in headless envs | Console noise, rAF loop starts anyway                           | Try renderer creation once. Guard the animation loop and show the static fallback if unavailable.                  |
 | Branch scene missing from postMessage manifest        | Hotspot navigates but slide is blank                            | Include every scene — main line and branch — in the `scenes` array of the `postTimeline()` message                                               |
 | Prominent 3D/content in nav-capsule zone              | Bright element bleeds behind/beside the nav pill                | Keep the bottom-right ~360×140px region clear; add a background-matching gradient overlay on any slide whose 3D mood is bright in that corner    |
 | Custom media visualizer uses its own timer            | Canvas/playhead drifts from the actual video or native controls | Drive visual state from media events and `media.currentTime`; do not use an independent `setTimeout` clock                                       |

@@ -17,8 +17,8 @@ trust the client.
 - Every call takes a `studio_id`. Call `list_roblox_studios` first and pick the place by name and
   place ID; an empty list means Studio is closed, no place is open, or the setting is off. If
   several places are open and the request doesn't say which, ask before changing anything.
-- Connected clients can read and change every open place. Ask the user to save or publish a
-  version before large edits; not every change can be undone from Studio.
+- Connected clients can read and change every open place. Preserve a local backup before editing.
+  Some changes cannot be undone in Studio. Keep work scoped to the authorized test copy.
 - External clients act under per-game **MCP Permissions** that only the user can change (**MCP** at
   Studio's bottom-right → **MCP Permissions**, or Assistant → … → Settings). They need a place from
   a published game and gate `open_cloud_invoke` scopes, upload folders, DataStore/MemoryStore calls
@@ -62,8 +62,8 @@ work and keep this repo's skills for what to build and what to cover.
 - `multi_edit` and `execute_luau` change the place directly. Keep the same discipline as manual
   work: edit the source of truth (a Rojo-synced script edited in Studio is overwritten by the next
   sync), keep authored Instances inspectable, and clean up experiments.
-- An inserted Creator Store model can carry its own Scripts. Inspect its descendants before
-  keeping it, as you would any third-party code.
+- An inserted Creator Store model can carry its own Scripts. Isolate it and inspect its descendants before
+  running a playtest, as you would any third-party code.
 - Studio Assistant skills are single Markdown files; this repo's skills with `references/` work in
   external agents connected to Studio but cannot be pasted into Assistant as they are.
 

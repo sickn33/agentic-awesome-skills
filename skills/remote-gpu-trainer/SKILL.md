@@ -8,7 +8,7 @@ source_repo: Hanyuyuan6/remote-gpu-trainer
 date_added: "2026-06-20"
 category: ml-ops
 license: "MIT"
-license_source: "https://github.com/Hanyuyuan6/remote-gpu-trainer/blob/main/LICENSE"
+license_source: "https://github.com/Hanyuyuan6/remote-gpu-trainer/blob/9200e5fbc5fd8f3425af952a361cbbcfe6b6bc36/LICENSE"
 compatibility: |
   Any Agent-Skills (SKILL.md)-compatible agent — Claude Code, Codex, Cursor, Trae, Gemini CLI, etc.
   Needs a shell + SSH (or a platform CLI/API) to drive the remote box; scripts are bash/python. A few
@@ -20,6 +20,23 @@ compatibility: |
 # remote-gpu-trainer — Remote GPU Job Orchestration
 
 ## Overview
+
+Start with a plan. Confirm the exact authorized job, data, host, permitted
+destinations, spend and time ceiling before access, uploads, changes or rental.
+Obtain separate authorization for telemetry, credentials, background jobs and
+destructive actions. Treat profiles as historical examples and verify current
+provider rules. Use private job directories and authenticated, immutable input.
+Load only trusted checkpoints whose names and digests match an independent
+run manifest. Use an isolated, resource-limited environment with patched tools.
+References marked REQUIRED identify a check that must be covered manually if the optional companion skill is missing. Do not fetch it automatically.
+Restricted loading still has [limitations](https://docs.pytorch.org/docs/stable/notes/serialization).
+
+## Example
+
+For a three-run sweep, see `examples/autodl_sweep/README.md`. Return the run
+roster, verified artifact pairs, resume-test status and a separate cost report.
+Missing evidence blocks teardown.
+
 
 Before renting, check any machine inventory the user supplied for this task. Compare available GPU memory, disk, access window and data location against the job. Use an existing remote node only within its authorized scope. A listed endpoint grants no access by itself. Confirm storage retention and billing separately before stopping a node or releasing its disk.
 
@@ -56,7 +73,7 @@ price-shopping (use SkyPilot's skill), or zero-ops serverless (use Modal).
 | Managed multi-cloud price-shopping + auto spot-recovery across **Western** clouds | **SkyPilot** (has its own Agent Skill) — then come back here to make your *code* resume-correct so its recovery actually works |
 | Open BYOC dev environments | **dstack** |
 | Zero-ops serverless inference | **Modal** |
-| "Is this metric / ablation delta real?" | **REQUIRED:** `verifying-dl-experiments` (this skill owns *running* the job; that one owns *whether the number is true*) |
+| "Is this metric / ablation delta real?" | Consider `verifying-dl-experiments` if installed (this skill owns *running* the job; that one owns *whether the number is true*) |
 
 **This skill is for the blind spot those tools leave:** AutoDL + Chinese platforms, bare SSH/Slurm/K8s
 rentals, and the operational gotchas (inode caps, mirror stalls, cgroup OOM, silent sync, spot grace
@@ -67,14 +84,14 @@ windows, irreversible teardown) that survive whichever provisioner you use.
 These hold on every metered, isolated, rented GPU; only the paths/CLI change. One line each; the deep
 form with cross-platform nuance is in **`references/principles.md`** (read it before Phase 0).
 
-1. **Minimize paid wall-clock.** The meter runs the whole time — smoke locally on CPU before renting, launch detached, release the instant verification passes.
+1. **Minimize paid wall-clock.** The meter runs the whole time — smoke locally on CPU before renting, launch detached, prepare the approved stop once verification passes.
 2. **Cheap checks before expensive compute.** A 1–2 batch CPU smoke (logger off) kills import/config/shape/scale bugs for ~free. (Smoke *content* → `verifying-dl-experiments`.)
 3. **Trust artifacts you loaded, not log lines that claim success.** "synced/saved/done" lies under a silently-failed write; a watcher's own state is also a claim — reconcile it against the real process/artifact.
 4. **Know what survives stop vs destroy.** Per platform, identify exactly which mount survives a *stop* and which survives a *terminate* — the data you need often lives on the volatile one. (The single biggest portability trap.)
-5. **Storage fails on the dimension you're not watching.** Disk dies on **inodes** before bytes; the real hog hides in a symlinked cache; clean by value (keep tiny evidence, drop big scratch); monitor `df -i`, not just `df -h`.
-6. **Never mutate inputs under a live run.** A running job holds its scripts in memory by byte-offset; overwriting one mid-run re-executes blocks. Version filenames.
+5. **Storage fails on the dimension you're not watching.** A disk can run out of **inodes** before bytes; the real hog hides in a symlinked cache; clean by value (keep tiny evidence, drop big scratch); monitor `df -i`, not just `df -h`.
+6. **Never mutate inputs under a live run.** The shell can read later parts of a script while it runs. In-place edits risk skipping or repeating commands. Version filenames.
 7. **Design for retry — failure is probabilistic, transfers are flaky, mirrors are route-specific.** Make wrappers idempotent + resumable; retry the *identical* config; wrap bulk transfers in `timeout`+resume loops; a mirror/proxy speeds ONE route — validate on the same route the real transfer uses.
-8. **Checkpoint-to-durable + idempotent resume is the universal spine.** File checkpoint to the platform's durable location + unconditional load-latest-on-startup is the *one* mechanism that survives an SSH drop, a Slurm walltime kill, a K8s reschedule, a spot preemption, and a Colab disconnect. The detach primitive (tmux/sbatch/Job/commit) is the swappable plug; this is the invariant.
+8. **Checkpoint-to-durable + idempotent resume is the universal spine.** File checkpoint to the platform's durable location + validated recovery of the latest matching state is the *one* mechanism that survives an SSH drop, a Slurm walltime kill, a K8s reschedule, a spot preemption, and a Colab disconnect. The detach primitive (tmux/sbatch/Job/commit) is the swappable plug; this is the invariant.
 9. **Cost and destructive actions are the user's call.** Never auto-release/terminate, never delete durable files without confirmation; if cleanup can't free space, **ask to expand the disk** rather than silently shrink the experiment.
 10. **Teach the user the platform, don't just drive it.** Most users don't know a platform's non-obvious **conveniences** (one-click SSH-key registration, GPU-availability notifications, built-in panels) or its **danger clocks** (auto-release/auto-delete timers on a *stopped* box — AutoDL releases a 关机 instance after 15 days → data disk gone; a stop that keeps billing; low-balance purge). Surface them on first contact — #9 stops the agent *doing* the dangerous thing, #10 *warns the human* before the clock fires. Per-platform list → each profile's **Surface to the user** block.
 
@@ -99,17 +116,17 @@ verb, and spot rule the phases below delegate to. Each follows the same 8-field 
 
 | You're on… | Profile | Kind | Detach primitive | Meter-stop verb |
 |---|---|---|---|---|
-| AutoDL (deepest, battle-tested) | `profiles/autodl.md` | ssh-rental | tmux | 关机 (stops meter, **keeps disk** — the AutoDL exception) |
-| RunPod | `profiles/runpod.md` | ssh-rental | tmux | **terminate** (stop still bills 2×; destroys volume disk) |
-| vast.ai | `profiles/vastai.md` | ssh-rental (spot) | tmux | **destroy** (stop bills disk forever) |
-| Lambda | `profiles/lambda.md` | cloud-api | tmux | **terminate** (no stop state) |
-| Paperspace | `profiles/paperspace.md` | cloud-api | tmux | **destroy + release IP + delete storage** (shut-down stops compute only) |
+| AutoDL (deepest, battle-tested) | `profiles/autodl.md` | ssh-rental | tmux | 关机 stops compute, check storage fees and release deadline |
+| RunPod | `profiles/runpod.md` | ssh-rental | tmux | stop retains billable volume disk, termination deletes it |
+| vast.ai | `profiles/vastai.md` | ssh-rental (spot) | tmux | destroy ends instance storage charges, check independent volumes |
+| Lambda | `profiles/lambda.md` | cloud-api | tmux | confirm current plan before irreversible termination |
+| Paperspace | `profiles/paperspace.md` | cloud-api | tmux | shut down compute, inventory storage and IP charges separately |
 | 恒源云 / 矩池云 / Featurize / 揽睿星舟 | `profiles/china.md` | ssh-rental | tmux | per-platform (data disk often bills while stopped) |
 | Bare SSH box / Slurm / K8s / Colab-Kaggle | `profiles/generic-ssh.md` | ssh / slurm / k8s | tmux / sbatch / Job / commit | **manual** (a forgotten box bills 24/7) |
 
 > **Profile confidence:** AutoDL is battle-tested from the author's daily use; the other six profiles are
-> built from each platform's official docs + community reports (cited inline, `verified <month>`) and not
-> yet independently live-tested — lean on the Phase-0 live measurements and **re-verify any teardown/
+> based on provider documentation and community reports and have not yet been
+> independently live-tested — lean on the Phase-0 live measurements and **re-verify any teardown/
 > billing fact against current docs before betting money or data** (`references/self-improvement.md` §5).
 
 **Mental verb model** (one API across all platforms; the profile binds each verb to real commands):
@@ -124,10 +141,10 @@ Skip phases already done. Each phase delegates substrate to the profile and **en
 (`ckpt_size × N + scratch`). → **verify:** `nvidia-smi` shows the expected GPU and `df -i` is not near 100%.
 
 **Phase 1 — SSH + credentials.** Set the alias/env per the profile (the prebuilt image/base IS the env —
-do not `conda create` on a rental). **Never rented before? the profile's LAUNCH section walks rent → register SSH key → connect.** Push secrets via **stdin, never onto a shared/durable FS**
+do not `conda create` on a rental). **Never rented before? the profile's LAUNCH section walks rent → register SSH key → connect.** Use scoped provider secrets only when explicitly authorized. Keep secrets off shared or persistent storage
 (`references/ssh_transport.md`). → **verify:** `ssh <alias> 'python -c "import torch;print(torch.cuda.is_available())"'`.
 
-**Phase 2 — Wrapper + CPU-smoke gate.** Build an idempotent `run_one`/`run_queue` from `scripts/` (parameterized
+**Phase 2 — Wrapper + CPU-smoke gate.** Do this local check before any rental or remote setup. Build an idempotent `run_one`/`run_queue` from `scripts/` (parameterized
 from the profile's OVERRIDES; **size batch/workers to the box for a standalone run, but PIN them across cells for a fair comparison** — `references/training/throughput-profiling.md`). **Run the cheap CPU smoke locally BEFORE renting** — it kills the dumb,
 expensive failures (e.g. `python -m <your.train.module> --limit-batches 2 --epochs 1` — substitute your own entrypoint; this gate needs your training code plugged in). → **verify:** that smoke exits 0 on 2 batches with the logger disabled.
 
@@ -137,7 +154,7 @@ session is alive and the first log line shows the expected step/epoch.
 
 **Phase 4 — Durable monitoring.** For anything over ~1–2 h, deploy the **four-layer architecture**
 (`references/monitoring_patterns.md`): on-box self-completion chain + session patrol loop + event sentinels +
-recovery handbook. **On Claude Code, fire the L2 patrol via `/loop 30m` (or `ScheduleWakeup`) running `scripts/health_patrol.sh.template`**; a host with no local recurring runner wires the on-box self-push instead (`references/monitoring_patterns.md` §7). A session-bound watcher alone dies with the session. Classify each outcome →
+recovery handbook. Use `scripts/health_patrol.sh.template` manually unless an authorized scheduler has a time limit and stop condition. Approve outbound destinations separately (`references/monitoring_patterns.md` §7). A session-bound watcher alone dies with the session. Classify each outcome →
 fixed remediation; **never blind-retry**. → **verify:** the patrol reports even when nothing changed.
 
 **Phase 5 — Aggregate + verify + teardown.** Checked-sync to durable storage (gate the success line on the
@@ -152,8 +169,7 @@ meter-stopping action. → **verify:** `verify_local.py` reports 100% OK *before
 ## Parallel ablation fan-out
 
 For N ablation cells: one job per cell, an **isolated write path per job** (no shared mutable output), launched
-across instances/queues. **REQUIRED:** `superpowers:dispatching-parallel-agents` supplies the independence
-predicate (don't fan out onto shared state) and the mandatory post-fan-out reconciliation. FS-shared deployment
+across instances/queues. Use the independence check (don't fan out onto shared state) and the mandatory post-fan-out reconciliation. FS-shared deployment
 pattern → `references/parallel_ablation.md`.
 
 ## Quick reference — the four facts that bite per platform
@@ -162,25 +178,26 @@ Full detail in each profile; this table is the at-a-glance.
 
 | Platform | Survives **stop** | Survives **destroy** | Spot grace | China mirror needed |
 |---|---|---|---|---|
-| AutoDL | /root + data + FS | FS only | n/a | yes (`/etc/network_turbo`, hf-mirror) |
-| RunPod | volume disk (bills 2×) | Network Volume only | ~5 s SIGTERM→KILL | no (`hf_transfer`) |
-| vast.ai | disk (bills forever) | nothing | ~0 s (abrupt) | no |
-| Lambda | n/a (no stop) | nothing | n/a (on-demand) | no |
-| China (恒源云/矩池云/…) | varies; data disk bills | per-platform persistent vol | n/a | yes |
-| generic-SSH/Slurm/K8s | you own it | you own it | Slurm SIGTERM→KillWait (def 30 s) | only if in China |
+| AutoDL | instance disks until release | confirm separate FS retention | check plan | only if separately approved |
+| RunPod | billable volume disk | independent Network Volume | assume no usable grace | no |
+| vast.ai | billable instance disk | independent volumes only | assume none | no |
+| Lambda | confirm instance type | separately provisioned persistent filesystems | n/a (on-demand) | no |
+| China (恒源云/矩池云/…) | varies; check data disk fees | per-platform persistent vol | check plan | only if separately approved |
+| Paperspace | provisioned machine storage | check remaining separate resources | check product | no |
+| generic-SSH/Slurm/K8s | site policy | site policy | check scheduler | check network |
 
 ## Common gotchas (top 8 inline — full catalog in references/)
 
 The universal ones that cost the most GPU-hours. Symptom → fix; root cause + the rest in
 **`references/gotchas_universal.md`** (run `grep -i '<keyword>' references/gotchas_universal.md` to jump).
 
-1. **SSH drops on `pkill -9`** (exit 255 + "Connection reset") — normal; re-ssh to verify, don't panic.
-2. **tmux holds the script in memory** — editing it mid-run re-executes blocks; version the filename.
-3. **Disk-full crashes `torch.save`** (`iostream error`) — pre-budget; auto-prune `latest.pth`, keep `best`.
-4. **cgroup OOM with no traceback** (bare `Killed` / exit 137) — `num_workers × big-tensor`; size workers vs `memory.max`, not CPU count.
+1. **SSH disconnect** — an exit of 255 leaves the outcome unknown. Check the specific job through its launcher. Avoid broad process matches.
+2. **Live script changes** — keep the launched file immutable and version the next one.
+3. **Disk-full during save** — preserve the most recent complete resume state and the best weights. Check the space budget before approved cleanup.
+4. **Possible cgroup OOM** (bare `Killed` / exit 137) — verify memory events and scheduler logs before resizing workers.
 5. **Silent sync failure** — `cp … 2>/dev/null; echo synced` lies on a full/inode-exhausted FS; gate the success line on the actual copy result.
-6. **Spot preemption grace is tiny (~5 s → ~0 s on the platforms profiled here; AWS-style 2-min grace only on clouds not profiled)** — a SIGTERM-flush handler is NOT a safety net; checkpoint on a timer to durable storage, load-latest unconditionally (`references/spot-resilience.md`).
-7. **"Stop" rarely stops the meter** — only `terminate`/`destroy` does, and it's irreversible (deletes the disk). Know the verb from the profile before you click, and on RunPod a stopped Pod can even restart with zero GPUs.
+6. **Interruption can arrive without warning.** Checkpoint periodically to durable storage. Resume only from authenticated compatible state (`references/spot-resilience.md`).
+7. **Separate compute and storage costs.** A stopped instance may retain billable resources. Never assume termination preserves the attached disk.
 8. **CRLF breaks `.sh` on Linux** — author on Windows → `.gitattributes` `*.sh text eol=lf`; on-box unblock `sed -i 's/\r$//'`.
 
 ## When training itself breaks (the model, not the platform)
@@ -200,14 +217,14 @@ cited current docs.
 - `references/training/convergence-debugging.md` — the **"runs but won't learn / learns badly"** layer: the overfit-one-batch smoke, params-not-updating, optimizer/LR/weight-decay/schedule config, loss-function footguns (double-softmax, BCEWithLogits, CE-target form), fine-tuning/freezing (frozen-BN drift, discriminative LR, LoRA wiring), and the training-dynamics dashboard (update:weight ratio, dead-ReLU, GradScaler-scale).
 - `references/training/data-pipeline.md` — dataloader/dataset **correctness** (not speed): the worker-RNG augmentation-duplication bug, IterableDataset worker/rank sharding, collate/`__len__`/`pin_memory`/`spawn` contracts, and preprocessing/label/shuffle traps (RGB-vs-BGR, ToTensor ÷255, `set_epoch`).
 
-## Companion skills (separate installs; REQUIRED reading where present)
+## Optional companion skills
 
 These are **separate** Agent Skills, not bundled here — install them for the full experience. On an
 agent where a companion isn't installed, treat its pointer below as an optional cross-reference; this
 skill still works standalone.
 
 - **`verifying-dl-experiments`** — owns *is-the-number-real*: smoke content, retry-vs-safeguard, keepable-checkpoint, eval sizing, tracker forensics, GPU-0%-util diagnosis. This skill owns *where/when/how-much-$*.
-- **`huggingface-skills:hf-cli`** — the transport verbs (`hf download --resume`, `hf upload-large-folder`, `hf cache verify`); this skill owns the China-mirror swap + stall-retry (`references/china-network.md`).
+- **`huggingface-skills:hf-cli`** — the transport verbs (`hf download`, `hf upload-large-folder`, `hf cache verify`); this skill owns the China-mirror swap + stall-retry (`references/china-network.md`).
 - **`huggingface-skills:huggingface-trackio`** — hosted tracker so metrics survive teardown (gotcha U20); poll `trackio` alerts as a structured monitor instead of brittle ssh-tail.
 - **`superpowers:verification-before-completion`** — the Iron Law's general form; gates every "training done / synced / teardown complete" claim.
 - **`superpowers:dispatching-parallel-agents`** — independence predicate + reconciliation for ablation fan-out.
@@ -248,4 +265,4 @@ Load only what the current phase needs.
 - `references/self-improvement.md` — the feedback loop: capture a new gotcha (at a bar) into memory or the catalog, personalize on first run, keep platform facts fresh.
 - `scripts/` — wrapper templates (`run_one`/`run_queue`), monitors (`mem_monitor`, `gpu_health`, `reap_vram_zombies`), the read-only patrol (`health_patrol.sh.template`), transfer/aggregation (`download_loop`, `aggregate_to_fs`, `setup-china-mirrors`), the load-and-verify checker (`verify_local.py`), and the `verified`-stamp freshness linter (`check_staleness.py`).
 - `profiles/<platform>.md` — the per-platform substrate (one per platform; `_schema.md` defines the 8 fields).
-- `examples/autodl_sweep/` — one complete, runnable worked case end to end.
+- `examples/autodl_sweep/` — a worked case requiring your own project files.

@@ -56,9 +56,8 @@ across sessions (`save-systems`).
      each choice from stdin (with no input it waits forever); without `--start-node` it looks for
      a node titled `Start` and exits 0 if there is none, so `run` is not a CI gate (see Version
      notes for `ysc` versions).
-   - Custom graph: run `validate_graph()` from `references/runner.md`; it must return no
-     problems (missing targets, nodes without an exit, undeclared variables, unreachable nodes).
-   - Then walk each choice path once with a script that picks choices in order.
+   - Custom graph: inspect the data locally. Start at the declared entry, follow each next and choice target once, and flag missing targets and unvisited nodes. Require an exit or explicit end for every node, check that every variable is declared and test that each reachable state offers a way forward. Treat upstream runner examples as reading material only.
+   - Trace each branch with fresh state and a step limit. For the guard graph, test both 49 and 50 gold. Only the latter should offer the bribe and leave zero gold after payment.
 
 ## Continue the workflow
 

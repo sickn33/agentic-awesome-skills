@@ -19,7 +19,7 @@ AI photos were on 8% of the top posts and 22% of the bottom half, so they fill g
 - Real texture: visible skin pores, fabric creases, crumbs, dust; ask for no smoothing or beautification.
 - Lived-in imperfection: a cable on the floor, a half-made bed, a mug left out.
 - No text, captions, watermarks or logos in the picture: the words go on as the slide's text.
-- Portrait, at least 1024 x 1536 (9:16 or 3:4), so it covers the frame without stretching.
+- Match the portrait aspect ratio and output dimensions below. Crop with room for text and avoid stretching the source.
 - One locked scene per deck: the same person, room, clothes and light in every picture; change only the moment.
   Describe each person in the same words in every prompt ("a young woman with long brown wavy hair in an olive
   jacket").

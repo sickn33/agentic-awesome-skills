@@ -16,7 +16,7 @@ You will receive:
 
 The runtime ecosystem contract. Describes what the application needs to run.
 
-**REQUIRED FIELDS** (functional verification depends on these):
+**Example fields for a legacy consumer**. Verify the actual schema before use. The field names below differ from the v2 proposal.
 - `runtime.dev_command` — How to start the server in dev mode
 - `runtime.build_command` — How to build the project
 - `test_environment.env_vars` — Environment variables for test mode
@@ -28,23 +28,23 @@ The runtime ecosystem contract. Describes what the application needs to run.
     "language": "go",
     "version": "1.22",
     "build_command": "go build ./...",
-    "dev_command": "go run main.go server -c config/server.toml",
+    "dev_command": "go run . server -c config/server.toml",
     "test_command": "go test ./...",
     "binary_path": "./qts"
   },
   "databases": [
     {
       "type": "postgresql",
-      "env_vars": {"DATABASE_URL": "postgres://..."},
+      "env_vars": {"DATABASE_URL": "${DATABASE_URL}"},
       "docker": {"image": "postgres:16", "port": 5432},
       "test_alternative": "SQLite in-memory"
     }
   ],
   "services": [
-    {"type": "redis", "env_vars": {"REDIS_URL": "redis://:${HARNESS_REDIS_PASSWORD}@localhost:6379"}}
+    {"type": "redis", "env_vars": {"REDIS_URL": "${REDIS_URL}"}}
   ],
   "secrets": [
-    {"name": "JWT_SECRET", "description": "JWT signing key", "test_value": "test-secret-do-not-use-in-prod"}
+    {"name": "JWT_SECRET", "description": "JWT signing key", "required": true, "test_value_ok": false}
   ],
   "test_environment": {
     "env_vars": {
@@ -154,7 +154,7 @@ jobs:
           persist-credentials: false
       - run: go version
       - run: make build
-      - run: make lint-arch
+      - run: make verify-harness
       - run: make test
 ```
 
@@ -249,9 +249,9 @@ defined, leave the capability out of the generated harness.
 ## Scripts Must Be
 
 - `chmod +x` — executable
-- Self-contained — no external dependencies beyond Docker
+- Document each approved interpreter and dependency. Docker is optional.
 - Idempotent — safe to run multiple times
-- With error handling — `set -euo pipefail`
+- Propagate failures using runtime-specific error handling. Use `set -euo pipefail` in Bash.
 
 ## ECL Change Management Scripts
 
@@ -262,7 +262,7 @@ For Windows projects using Bash, document Git Bash, WSL, MSYS2, or CI Linux shel
 Select the profile automatically from project evidence; ask the user only when evidence conflicts or
 no supported command surface is inferable.
 
-- `scripts/harness-change.{ps1|sh|mjs|py}`: implements `new`, `status`, `validate`, `park`, `resume`, `close`, `search`, `context`, and `reindex`.
+- `scripts/harness-change.{ps1|sh|mjs|py}`: implements `new`, `status`, `validate`, `park`, `resume`, `close`, `search`, `context`, `reindex` and `index-json`.
 - `scripts/harness-evolve.{ps1|sh|mjs|py}`: implements `check`, `collect`, and `mark-complete` for default auto-evolve threshold checks.
 - `scripts/lint-ecl.{ps1|sh|mjs|py}`: validates active change structure, `docs/STATUS.md` presence, `plan.md`, completed validation, pending task consistency, spec clarification gates, plan review gates, task id formatting, and generated index freshness.
 - `scripts/lint-encoding.{ps1|sh|mjs|py}`: scans source/docs for mojibake markers and UTF-8 risks.

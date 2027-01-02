@@ -1,6 +1,6 @@
 ---
 name: "godot-ui-control"
-description: "Godot 4.7 Control-node API for menus and HUDs: anchors, Containers, Theme and StyleBox, focus neighbours and stretch settings, with a headless layout check."
+description: "Godot 4.8 Control-node API for menus and HUDs: anchors, Containers, Theme and StyleBox, focus neighbours and stretch settings, with a headless layout check."
 risk: "safe"
 source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-ui-control/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
@@ -55,8 +55,8 @@ such as restoring focus after closing settings, see `game-ui-ux`.
 
    Keep whatever `layout_mode` line Godot wrote; it records whether anchors or a parent
    container drive the node.
-4. **Style with one `Theme`.** Set a project-wide theme with `gui/theme/custom="res://ui/theme.tres"`
-   in `project.godot`, or assign `theme` on the top Control; children inherit it. Use
+4. **Style with one `Theme`.** Set a project-wide theme with `theme/custom="res://ui/theme.tres"`
+   under `[gui]` in `project.godot`, or assign `theme` on the top Control; children inherit it. Use
    per-node `add_theme_*_override` only for exceptions.
 5. **Wire focus.** Give the first button focus when a menu opens (`grab_focus()`), keep
    `focus_mode = FOCUS_ALL` on anything a gamepad must reach, and set
@@ -66,15 +66,15 @@ such as restoring focus after closing settings, see `game-ui-ux`.
    - Run the layout test (Pattern 4) headless:
      `godot --headless --path . --script res://tests/test_ui_layout.gd` and read the exit
      code. It flags controls pushed off-screen and menus with nothing focused, at each size.
-   - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>` if you edited
-     `.tscn`/`.tres` files (themes, StyleBoxes, fonts).
+   - After editing scenes or resources, resolve every external theme, StyleBox and font
+     path against the project tree. Reopen the scene and check for import errors.
    - For a picture, on a machine with a GPU (not `--headless`), capture frames and look
      at them. Movie Maker takes the frame size from Window Width/Height Override, not
-     `--resolution`, and crops any other window shape to fit. Put the size in an
+     `--resolution`, and crops any other window shape to fit. Work in a disposable copy with a fresh output directory set in `OUT`. Preserve any existing overrides. Put the size in an
      `override.cfg` next to `project.godot` (`[display]`,
      `window/size/window_width_override=2560`, `window/size/window_height_override=1080`),
-     run `godot --path . --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
-     (it writes numbered PNGs next to that path), repeat at 1280x720, then delete `override.cfg`.
+     run `godot --path . --write-movie "$OUT/menu.png" --quit-after 3 --scene res://ui/main_menu.tscn`
+     (it writes numbered PNGs next to that path), repeat at 1280x720, then restore the copy’s original override settings.
    - Exercise focus in Play mode using `ui_down`, `ui_right` and `ui_accept` as
      applicable. Open and dismiss a modal, then check `gui_get_focus_owner()` on
      the viewport. Recorded actions test menu behavior. Report any untested hardware.

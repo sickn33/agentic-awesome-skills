@@ -155,7 +155,7 @@ Acceptance Criteria:
 #### 7.3 Success Metrics
 | Metric | Target | Measurement Method |
 |--------|--------|-------------------|
-| Adoption Rate | X% | Daily Active Users |
+| Adoption Rate | X% | Distinct adopters divided by eligible users in the same period, expressed as a percentage |
 | User Satisfaction | Defined CSAT target or NPS target (-100 to 100) | State survey question, scale, sample and method |
 | Revenue Impact | $X | Monthly Recurring Revenue |
 | Performance | <Xms | P95 Response Time |

@@ -69,15 +69,22 @@ func _initialize() -> void:
     body.position = Vector2(23, 0)             # not a multiple of the step distance
     body.linear_velocity = Vector2(SPEED, 0)
     root.add_child(body)
-    for i in 60:
+    var closest := wall.position.x - body.position.x
+    var crossed := false
+    for i in Engine.physics_ticks_per_second * 2:
         await physics_frame
-    var crossed := body.position.x > wall.position.x
-    print("TUNNEL mode=%d x=%.1f %s" % [MODE, body.position.x, "FAIL: crossed" if crossed else "ok"])
-    quit(1 if crossed else 0)
+        closest = minf(closest, wall.position.x - body.position.x)
+        if body.position.x > wall.position.x:
+            crossed = true
+            break
+    var reached := closest <= WALL / 2.0 + RADIUS + 1.0
+    var result := "FAIL: crossed" if crossed else ("ok" if reached else "INCONCLUSIVE: wall never approached")
+    print("TUNNEL mode=%d x=%.1f %s" % [MODE, body.position.x, result])
+    quit(0 if reached and not crossed else 1)
 ```
 
 Set the constants to the game's fastest body and thinnest wall. For 3D, use `RigidBody3D` with
-`continuous_cd = true`, `BoxShape3D` and `SphereShape3D`; that passed here on both GodotPhysics3D
+`continuous_cd = true`, `BoxShape3D` and `SphereShape3D`; upstream reports success on both GodotPhysics3D
 and Jolt.
 
 ### 6. Frame-rate independence probe
@@ -90,9 +97,20 @@ extends SceneTree
 
 func _initialize() -> void:
     var args := OS.get_cmdline_user_args()
-    var scene: Node = load(args[0]).instantiate()
+    if args.is_empty() or not args[0].begins_with("res://"):
+        quit(1)
+        return
+    var packed := load(args[0]) as PackedScene
+    if packed == null:
+        quit(1)
+        return
+    var scene := packed.instantiate()
     root.add_child(scene)
     var target: Node = scene.get_node(args[1]) if args.size() > 1 else scene
+    if not (target is Node2D or target is Node3D):
+        quit(1)
+        return
+    await physics_frame
     for i in Engine.physics_ticks_per_second * 2:  # 2 s of simulated time at any frame rate
         await physics_frame
     print("RATE position=%s" % [target.position])
@@ -100,11 +118,12 @@ func _initialize() -> void:
 ```
 
 Movement done in the physics step prints the same position at both rates. A falling body moved
-in `_process` landed about 23 px apart after 2 s at 30 and 144 FPS in a test here, while the
-same code in `_physics_process` matched to the last digit. Any difference means simulation code
-is reading the frame `dt`.
+in `_process` landed about 23 px apart after 2 s at 30 and 144 FPS in an upstream test, while the
+same code in `_physics_process` matched to the last digit. If results differ, check input timing, random seeds and frame-dependent simulation code.
 
 ## Check it
+
+Use a trusted local project and inspect scene scripts first.
 
 1. Run the tunnel test with the game's fastest body and thinnest wall; it must print `ok`.
 2. Run the rate probe at `--fixed-fps 30` and `--fixed-fps 144` on the player or a thrown body;
@@ -161,13 +180,13 @@ is reading the frame `dt`.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Upstream verification on 2026-11-11 predates the additional checks in this adaptation. Repeat both probes locally.
 
 - Godot 4.7: `physics/common/physics_interpolation` (default false),
   `max_physics_steps_per_frame` (default 8), `physics_ticks_per_second` (default 60); damping is
   `velocity *= max(1 - damp * step, 0)` in both `modules/jolt_physics/objects/jolt_body_3d.cpp`
   and `modules/godot_physics_3d/godot_body_3d.cpp` at the 4.7-stable tag.
-- The tunnel test, the CCD mode results and the rate probe were run on Godot 4.7.2 headless.
+- The upstream tunnel test, CCD comparisons and rate probe ran on Godot 4.7.2 headless.
 - Unity 6.3: interpolation takes control of the transform and needs `Physics.SyncTransforms`
   after a direct write
   (https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody/interpolation).

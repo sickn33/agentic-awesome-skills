@@ -29,17 +29,19 @@ export const PixelIris: React.FC<{
   const f = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const t = f - at;
+  if (t >= 8) return <AbsoluteFill>{to}</AbsoluteFill>;
   if (t < 0) return <AbsoluteFill>{from}</AbsoluteFill>;
   const cx = x ?? W / 2;
   const cy = y ?? H / 2;
   const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
   // the keys are for a centred opening of a 16:9 frame; scale them to this opening's farthest corner
-  const k = far / (Math.hypot(W / 2, H / 2) || 1);
+  const k = far / Math.hypot((H * 8) / 9, H / 2);
   const ro = keys(t, OUT, ease.linear) * H * k;
   const ri = keys(t, IN, ease.linear) * H * k;
   if (ri >= far + pixel * Math.min(W, H) * 2) return <AbsoluteFill>{to}</AbsoluteFill>;
   const p = ease.out(clamp(t / 5));
   const c = pixel * Math.min(W, H);
+  if (!Number.isFinite(c) || c <= 0 || W * H / c ** 2 > 50000 || !colors.length) throw new RangeError('Invalid PixelIris pixel size or colours');
   const rects: React.ReactNode[] = [];
   const i0 = Math.floor((cx - ro) / c);
   const i1 = Math.ceil((cx + ro) / c);

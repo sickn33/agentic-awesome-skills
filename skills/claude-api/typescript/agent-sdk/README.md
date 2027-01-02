@@ -4,6 +4,8 @@
 
 The Claude Agent SDK provides a higher-level interface for building AI agents with built-in tools, safety features, and agentic capabilities.
 
+Use a disposable project with approved sample data and an isolated configuration. Supply a private display function that escapes control characters and never logs raw content. Enforce a deadline, spending ceiling and permission callbacks outside these excerpts. Treat missing final results as incomplete. Only connect a reviewed MCP server after restricting its tools, credentials and network access to this task.
+
 ## Installation
 
 ```bash
@@ -19,10 +21,11 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 
 for await (const message of query({
   prompt: "Explain this codebase",
-  options: { tools: ["Read", "Glob", "Grep"], allowedTools: ["Read", "Glob", "Grep"] },
+  options: { maxTurns: 8, tools: ["Read", "Glob", "Grep"], allowedTools: ["Read", "Glob", "Grep"] },
 })) {
-  if ("result" in message) {
-    console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
   }
 }
 ```
@@ -52,11 +55,15 @@ for await (const message of query({
 for await (const message of query({
   prompt: "Refactor the authentication module",
   options: {
-    allowedTools: ["Read", "Edit", "Write"],
+    maxTurns: 8,
+    tools: ["Read", "Edit", "Write"], allowedTools: ["Read"],
     permissionMode: "default",
   },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -76,12 +83,17 @@ Permission modes:
 for await (const message of query({
   prompt: "Open example.com and describe what you see",
   options: {
+    maxTurns: 8,
+    tools: [],
     mcpServers: {
       playwright: { command: "/absolute/path/to/reviewed-playwright-mcp", args: [] },
     },
   },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -102,9 +114,12 @@ const server = createSdkMcpServer({ name: "my-server", tools: [myTool] });
 // Pass to query
 for await (const message of query({
   prompt: "Use my-tool to do something",
-  options: { mcpServers: { myServer: server } },
+  options: { tools: [], maxTurns: 4, mcpServers: { myServer: server } },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -113,29 +128,28 @@ for await (const message of query({
 ## Hooks
 
 ```typescript
-import { query, HookCallback } from "@anthropic-ai/claude-agent-sdk";
-import { appendFileSync } from "fs";
+import { query, type HookCallback } from "@anthropic-ai/claude-agent-sdk";
 
-const logFileChange: HookCallback = async (input) => {
-  const filePath = (input as any).tool_input?.file_path ?? "unknown";
-  appendFileSync(
-    "./audit.log",
-    `${new Date().toISOString()}: modified ${filePath}\n`,
-  );
+const logFileChange: HookCallback = async () => {
+  console.info("Approved fixture edit completed"); // no untrusted path in logs
   return {};
 };
 
 for await (const message of query({
   prompt: "Refactor utils.py to improve readability",
   options: {
-    allowedTools: ["Read", "Edit", "Write"],
+    maxTurns: 8,
+    tools: ["Read", "Edit", "Write"], allowedTools: ["Read"],
     permissionMode: "default",
     hooks: {
       PostToolUse: [{ matcher: "Edit|Write", hooks: [logFileChange] }],
     },
   },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -148,13 +162,13 @@ Available hook events: `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Notif
 `query()` takes a top-level `prompt` (string) and an `options` object:
 
 ```typescript
-query({ prompt: "...", options: { ... } })
+query({ prompt: "...", options: { maxTurns: 4, tools: ["Read"] } })
 ```
 
 | Option                              | Type   | Description                                                                |
 | ----------------------------------- | ------ | -------------------------------------------------------------------------- |
 | `cwd`                               | string | Working directory for file operations                                      |
-| `allowedTools`                      | array  | Tools allowed without confirmation (does not remove other tools; use `tools`/deny rules) (e.g., `["Read", "Edit", "Bash"]`)                |
+| `allowedTools`                      | array  | Tools allowed without confirmation (does not remove other tools; use `tools`/deny rules) (e.g., `["Read", "Glob", "Grep"]`)                |
 | `tools`                             | array  | Built-in tools to make available (restricts the default set)               |
 | `disallowedTools`                   | array  | Tools to explicitly disallow                                               |
 | `permissionMode`                    | string | How to handle permission prompts                                           |
@@ -180,7 +194,8 @@ query({ prompt: "...", options: { ... } })
 for await (const message of query({
   prompt: "Use the code-reviewer agent to review this codebase",
   options: {
-    allowedTools: ["Read", "Glob", "Grep", "Agent"],
+    maxTurns: 8,
+    tools: ["Read", "Glob", "Grep", "Agent"], allowedTools: ["Read", "Glob", "Grep"],
     agents: {
       "code-reviewer": {
         description: "Expert code reviewer for quality and security reviews.",
@@ -190,7 +205,10 @@ for await (const message of query({
     },
   },
 })) {
-  if ("result" in message) console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
+  }
 }
 ```
 
@@ -201,10 +219,11 @@ for await (const message of query({
 ```typescript
 for await (const message of query({
   prompt: "Find TODO comments",
-  options: { tools: ["Read", "Glob", "Grep"], allowedTools: ["Read", "Glob", "Grep"] },
+  options: { maxTurns: 8, tools: ["Read", "Glob", "Grep"], allowedTools: ["Read", "Glob", "Grep"] },
 })) {
-  if ("result" in message) {
-    console.log(message.result);
+  if (message.type === "result") {
+    if (message.subtype !== "success" || message.is_error) throw new Error("Agent run did not complete");
+    displayPrivateResult(message.result);
   } else if (message.type === "system" && message.subtype === "init") {
     const sessionId = message.session_id; // Capture for resuming later
   }

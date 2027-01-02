@@ -16,6 +16,7 @@ Requirements:
 """
 
 import argparse
+from pathlib import Path
 import json
 import subprocess
 import sys
@@ -51,20 +52,24 @@ MAX_FREQ = 16000.0
 def decode_audio(path: str) -> np.ndarray:
     """Decode audio to mono float32 samples via ffmpeg."""
     cmd = [
-        "ffmpeg", "-i", path,
+        "ffmpeg", "-nostdin", "-protocol_whitelist", "file",
+        "-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mp3,flac,wav,aac,ogg,aiff",
+        "-i", path, "-t", "601",
         "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE),
         "-f", "s16le", "-acodec", "pcm_s16le",
         "-loglevel", "error",
         "pipe:1",
     ]
-    result = subprocess.run(cmd, capture_output=True)
+    result = subprocess.run(cmd, capture_output=True, timeout=180)
     if result.returncode != 0:
         # Decoding ffmpeg's diagnostics strictly makes the reporter the thing that
         # crashes: a Windows ffmpeg emits cp1252 bytes, and UnicodeDecodeError here
         # would bury the actual failure it was trying to report.
         print(f"ffmpeg error: {result.stderr.decode('utf-8', errors='replace')}", file=sys.stderr)
         sys.exit(1)
-    return np.frombuffer(result.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    if not result.stdout or len(result.stdout) > 600 * SAMPLE_RATE * 2:
+        raise ValueError("Expected audio up to 600 seconds")
+    return np.frombuffer(result.stdout, dtype="<i2").astype(np.float32) / 32768.0
 
 
 def compute_band_edges(n_bands: int) -> np.ndarray:
@@ -101,8 +106,7 @@ def extract(path: str, fps: int, n_bands: int) -> dict:
     print(f"Decoding audio from {path}...", file=sys.stderr)
     samples = decode_audio(path)
     duration = len(samples) / SAMPLE_RATE
-    frame_step = SAMPLE_RATE // fps
-    total_frames = int(duration * fps)
+    total_frames = (len(samples) * fps + SAMPLE_RATE - 1) // SAMPLE_RATE
 
     print(f"Duration: {duration:.1f}s, {total_frames} frames at {fps}fps", file=sys.stderr)
     print(f"FFT window: {FFT_SIZE} samples ({SAMPLE_RATE / FFT_SIZE:.1f} Hz/bin)", file=sys.stderr)
@@ -121,14 +125,14 @@ def extract(path: str, fps: int, n_bands: int) -> dict:
 
     for f in range(total_frames):
         # RMS from the frame's audio slice
-        rms_start = f * frame_step
-        rms_end = rms_start + frame_step
+        rms_start = f * SAMPLE_RATE // fps
+        rms_end = min(len(samples), (f + 1) * SAMPLE_RATE // fps)
         frame_slice = samples[rms_start:min(rms_end, len(samples))]
         if len(frame_slice) > 0:
             rms_values[f] = np.sqrt(np.mean(frame_slice ** 2))
 
         # FFT from a centered 4096-sample window
-        center = rms_start + frame_step // 2
+        center = (rms_start + rms_end) // 2
         win_start = center - half_fft
         win_end = center + half_fft
 
@@ -182,14 +186,17 @@ def main():
     parser.add_argument("--bands", type=int, default=16, help="Number of frequency bands (default: 16)")
     args = parser.parse_args()
 
-    if args.fps < 1:
-        parser.error("--fps must be at least 1")
-    if args.bands < 1:
-        parser.error("--bands must be at least 1")
+    if not 1 <= args.fps <= 120 or not 1 <= args.bands <= 64:
+        parser.error("Use 1-120 fps and 1-64 bands")
+    src, dest = Path(args.input).absolute(), Path(args.output).absolute()
+    for path in (src, dest):
+        if ".." in path.parts or not path.is_relative_to(Path.cwd()) or path.resolve() != path or path.is_symlink():
+            parser.error("Use unlinked paths inside the current project")
+    if not src.is_file() or src.stat().st_nlink != 1 or dest.exists() or dest.suffix != ".json":
+        parser.error("Expected a regular source and fresh JSON output")
+    data = extract(str(src), args.fps, args.bands)
 
-    data = extract(args.input, args.fps, args.bands)
-
-    with open(args.output, "w", encoding="utf-8") as f:
+    with dest.open("x", encoding="utf-8") as f:
         json.dump(data, f)
 
     print(f"Wrote {args.output} ({data['totalFrames']} frames, {data['bands']} bands)", file=sys.stderr)

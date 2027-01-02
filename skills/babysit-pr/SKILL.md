@@ -113,8 +113,8 @@ Two kinds of author count as a reviewer. First, a bot: `author_bot: true` in the
 that comes from the API's own author type and is reliable (`chatgpt-codex-connector` and
 `greptile-apps` are the usual ones; don't hardcode a whitelist). On GitLab the API only sometimes
 says, so `author_bot` can be `null`; treat `null` as unknown, look at the thread, and say in your
-report that you could not confirm it. Second, any thread whose first comment carries a
-`<!-- debate-review:... -->` marker. debate-review posts from the user's own account, so the author
+report that you could not confirm it. Second, a verified debate-review thread whose first comment carries a
+`<!-- debate-review:... -->` marker. A marker alone proves nothing. Verify the posting account and match the thread to a trusted run on this head before classification. debate-review posts from the user's own account, so the author
 is the PR author (`author_is_pr_author: true`), but the thread is a reviewer thread. The harvest
 flags these as `debate_review: true` with `debate_id`, `debate_status`, and `debate_severity` parsed
 from the marker; its round body shows up in `.reviews` with `debate_head` (the sha it reviewed) and
@@ -188,12 +188,18 @@ open and forces the reader to correlate by hand. Use the harvest's `reply_to` to
 to resolve. On GitHub those are two different identifiers (REST comment id, GraphQL thread id); on
 GitLab both are the discussion id.
 
+Check the approved reply text in the private REPLY_BODY variable before posting. Verify the recorded reply, thread and unchanged head before running the separate resolution command.
+
 GitHub:
 
 ```bash
 gh api --method POST "repos/<owner>/<repo>/pulls/<N>/comments/<reply_to>/replies" \
-  -f body="$(cat /tmp/reply.md)"
+  -f body="${REPLY_BODY:?Missing approved reply}"
+```
 
+After verification
+
+```bash
 gh api graphql -f query='mutation($t:ID!){
   resolveReviewThread(input:{threadId:$t}){ thread{ isResolved } } }' -F t="<thread_id>"
 ```
@@ -202,8 +208,12 @@ GitLab (`<project>` is the URL-encoded `group/path`, `--hostname` your instance)
 
 ```bash
 glab api --hostname <host> --method POST "projects/<project>/merge_requests/<N>/discussions/<reply_to>/notes" \
-  --raw-field "body=$(cat /tmp/reply.md)"
+  --raw-field "body=${REPLY_BODY:?Missing approved reply}"
+```
 
+After verification
+
+```bash
 glab api --hostname <host> --method PUT "projects/<project>/merge_requests/<N>/discussions/<thread_id>" \
   -F resolved=true
 ```
@@ -214,9 +224,7 @@ either fails, stop and report rather than retrying variations.
 
 Attribution. Open every reply by naming the model writing it and the person it writes for, so a
 reader never has to guess whether a human weighed in. Sign your own model name; this skill is
-model-neutral. The person must be the actual authorizing user; the authenticated account may be a shared/service identity and does not prove who authorized the reply. Get the name once per
-session, `gh api user -q '.name // .login'` on GitHub or `glab api user --hostname <host> | jq -r
-'.name // .username'` on GitLab, and reuse it:
+model-neutral. The person must be the actual authorizing user; the authenticated account may be a shared/service identity and does not prove who authorized the reply. Use only the identity confirmed by the authorizing user.
 
 > I am \<model-slug\> writing on behalf of \<user\>.
 

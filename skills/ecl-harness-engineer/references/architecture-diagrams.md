@@ -45,7 +45,7 @@ grep -rn "from ['\"]" --include='*.ts' src/
 grep -rn "export interface\|export class\|export type" --include='*.ts' src/
 
 # Check package.json dependencies
-cat package.json | jq '.dependencies, .devDependencies'
+jq '[(.dependencies // {}), (.devDependencies // {})] | map(keys)' package.json
 ```
 
 ### For Python projects
@@ -57,7 +57,7 @@ grep -rn "^from \|^import " --include='*.py' src/
 grep -rn "class .*:" --include='*.py' src/
 
 # Check dependency declarations
-cat pyproject.toml  # or requirements.txt
+# Parse the manifest privately. Report dependency names only, omitting URLs and credentials.
 ```
 
 After gathering this data, generate the appropriate Mermaid diagrams below.
@@ -414,7 +414,7 @@ Not every project needs all seven diagram types. Choose based on what matters:
 Every generated diagram should pass these checks:
 
 - [ ] **Grounded in code**: Every node references an actual file/package (not aspirational)
-- [ ] **File references**: Include `code>file:line</code>` where possible
+- [ ] **File references**: Include `<code>file:line</code>` where possible
 - [ ] **No orphan nodes**: Every node has at least one connection
 - [ ] **Layered layout**: Higher-level components at top, lower at bottom
 - [ ] **Color coding**: Consistent colors across diagrams in the same project

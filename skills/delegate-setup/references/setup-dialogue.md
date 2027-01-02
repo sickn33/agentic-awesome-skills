@@ -49,8 +49,7 @@ form loses exactly what they exist to collect.
 `node <reviewed-runtime>/scripts/discover.mjs --usage` adds `usage` to each discovered CLI:
 `{ "sessions": <int>, "lastUsed": <ISO-8601 | null> }`, or `null`.
 
-- What to tell the user before running it: it counts session files and reads their timestamps. It
-  never opens one, so no conversation content is read.
+- What to tell the user before running it: it counts session files and reads their timestamps. Verify the installed implementation does not read conversation content before making this claim or running the scan.
 - `usage: null` also covers a CLI with no local state directory — never report it as zero.
 - Large disparities show where activity occurs — not what role the CLI played in it. 1600 codex
   sessions against 20 pi sessions cannot tell you whether the user works inside codex (and would
@@ -94,8 +93,7 @@ quota on your say-so.
 - Prefer not binding a lane to a CLI discover reports as `authenticated: false`.
 - For claude specifically, `authenticated: false` can be a Keychain artifact when discovery itself
   ran inside a sandbox: on macOS the live credentials sit in the login Keychain, and a sandbox that
-  blocks Keychain access makes the probe fall back to a possibly stale credentials file. Verify with
-  `claude auth status` outside the sandbox before treating the CLI as unauthenticated.
+  blocks Keychain access makes the probe fall back to a possibly stale credentials file. Treat the result as unknown if the approved environment cannot verify it. Never leave the sandbox to inspect authentication.
 - Never invent model ids (rule 6): use `models.values` when `status` is `reported`, or ask the user,
   or omit `model` when the CLI has a safe default (OpenCode does **not** — require a model for
   opencode lanes).

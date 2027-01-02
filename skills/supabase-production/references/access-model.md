@@ -16,7 +16,7 @@
 - **One server-only module creates the client**, with the secret key and no session persistence. Mark it `server-only` so that a client-side import fails the build.
 - **No browser ever holds a Supabase key.** `@supabase/ssr`, the anon or publishable key in application code, and browser-side queries are all out, whatever the quickstarts show. The publishable key exists in the environment only for tests (§ The integration suite).
 - **No other runtime holds the secret key either.** A Worker, a worker box or a job on another host that needs the database gets its own login (§ A second runtime). Supabase's own guidance goes half the way: a separate secret key per backend component, never one shared (its API keys docs, read 2026-10-25). Each of those keys still bypasses RLS and reaches every table, which is why a component here gets a login that cannot.
-- **Its reads are never cached.** Next patches `fetch` and the client uses it, so the client sets `cache: "no-store"`, and any page that reads live data says `export const dynamic = "force-dynamic"` (`gotchas.md`).
+- **Its reads are never cached.** Next patches `fetch` and the client uses it, so the client sets `cache: "no-store"`, and pages that read live data use the applicable uncached mode for their Next.js version (`gotchas.md`).
 - **It has a per-request timeout:** `AbortSignal.timeout` in its `fetch`, retried only for idempotent calls. Or the backlog (deferred work, each item with its reason and the trigger that reopens it) holds a row that says why it has none. Without a timeout, a stalled RPC uses up a whole test's budget and holds a page render until the platform kills it.
 - **Record it in the integration notes** (each provider's configuration, as set and as last verified):
   - the one client and how it connects (secret key, no session persistence, `no-store`) and its timeout;
@@ -28,7 +28,7 @@
 
 ## RLS on, zero policies, grants revoked
 
-**RLS is on, with zero policies, on every table.** That is deny-all for every role that cannot bypass RLS, which is every key and login except the secret key. RLS is therefore *not* the tenant isolation. The three authorization functions in server code are, and they are tested route by route (`saas-authorization`). RLS is the backstop: if a key other than the secret one ever leaks or is shipped by mistake, it reads nothing.
+**RLS is on, with zero policies, on every table.** Default denial applies to roles subject to RLS. Check [owners, superusers and roles with BYPASSRLS](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) independently. RLS is therefore *not* the tenant isolation. The three authorization functions in server code are, and they are tested route by route (`saas-authorization`). RLS is the backstop: test effective access, including inherited grants and definer functions, for every credential.
 
 Supabase's skill will offer to write policies matching your access model. **There is no access model at the database layer to match**, so decline it.
 
@@ -36,7 +36,7 @@ Around the tables:
 
 - **Revoke PUBLIC, `anon` and `authenticated` object grants, and the creator's default privileges**, so that objects created later start closed too.
 - **Revoke Postgres's global default of EXECUTE to PUBLIC on new functions** with `alter default privileges revoke execute on functions from public`, with no `in schema`. A per-schema default can only add to the global one, so a schema-level revoke leaves every new function executable by PUBLIC. (`2026-10-22`, a monitoring product's third migration revoked the global default that its first migration's schema-level revoke had left in place.)
-- **Views are `security_invoker = true`.** A definer view runs with its owner's rights and walks straight past RLS.
+- **Views are `security_invoker = true`.** A default view can inherit its owner’s ability to bypass RLS. Check the actual owner and server version.
 - **No function is `security definer`, except those a second runtime's login calls** (§ A second runtime) **and a trigger that writes on a restricted writer's behalf**, such as an email outbox's (`transactional-email`), each pinned by signature. The reason: a definer function in an exposed schema is a door the gateway can open.
 - **Every function sets `search_path = ''`** and names every relation with its schema.
 - **The catalog suite enumerates every schema it guards, future objects included**, rather than checking a fixed list. A fixed list covers only what someone remembered to add.
@@ -56,9 +56,9 @@ When something other than the app server must reach Postgres, such as a Worker, 
 - **Logins are per environment, and are not migration contents**, because a login carries a password.
   - Migrations create the group roles and their grants. Each environment's logins are made by a script or by hand.
   - Each login is `LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`, a member of exactly one group, with no direct grant.
-  - The password is generated locally and never printed. It is saved to the operator's environment file *before* the role is created, so a crash cannot leave a login whose password nobody has. It reaches the database in a temporary file outside the repository, over a URL that asks for TLS, and the file is deleted in the same step; never on a command line (`projects-and-backups.md § Incidents and keys`).
+  - The password is generated locally and never printed. It is saved to the operator's environment file *before* the role is created, so a crash cannot leave a login whose password nobody has. Use a protected input channel over verified TLS and keep the password out of command lines and log output (`projects-and-backups.md § Incidents and keys`).
   - The script reads the login back (its attributes, its one membership, its function list) and refuses to reuse an existing login that holds more.
-- **Prove the boundary with a real login.** An integration test connects as a no-grants member of the group and asserts SQLSTATE `42501` on every table, on the other components' functions and on one of the app's functions. Then it creates a function inside a rolled-back transaction, to prove that new functions grant the group nothing.
+- **Prove the boundary with a real login.** An integration test connects as a no-grants member of the group and asserts SQLSTATE `42501` on every table, on the other components' functions and on one of the app's functions. In a separate isolated fixture, the migration role creates a harmless function. Verify default privileges as the restricted role, which must lack CREATE itself. Roll back the fixture.
 - **Behind a pooling proxy that caches reads, turn caching off.** Cloudflare Hyperdrive caches read queries by default and tells reads from writes by the query's text (Cloudflare's docs, read 2026-10-25). So `select record_ping(…)`, a function call that writes, can be answered from the cache and never recorded. Create the configuration with `--caching-disabled`: one configuration, and one login, per Worker.
 - **Tightening an existing runtime's privileges is expand and contract** (`migrations.md § The window`).
 
@@ -96,7 +96,7 @@ It also names the catalog suite that proves all of this, and any legacy or platf
 **What it is not:** a migration-from-zero test, unless one is added and named.
 
 - It runs in the gate.
-- If it needs a credential the unit run must not have, such as development's connection string (`DEV_DB_URL`, below), split it out as its own script (`test:integration`), still inside the gate.
+- If it needs a credential the unit run must not have, such as development's connection string with separate authentication, split it out as its own script (`test:integration`), still inside the gate.
 - After applying a migration, regenerate the types from that target and run it: the suite reads the schema it expects.
 - **A test that needs a restricted login** (§ A second runtime) can run against a local Postgres with every migration applied, where it can create the login itself. Without that database's URL it skips loudly, and whoever runs the full gate runs it.
 
@@ -115,13 +115,7 @@ It also names the catalog suite that proves all of this, and any legacy or platf
 It runs in the gate, by one of two routes:
 
 1. **A fixed metadata RPC through the secret key.** That RPC is itself a function the catalog must clear.
-2. **The CLI, with development's own connection string:**
-
-   ```sh
-   npx supabase db query --db-url "$DEV_DB_URL" --file <query.sql> --output-format json
-   ```
-
-   This adds nothing to `public`, and its credential reaches that one database. The URL is expanded from the operator file, never typed (`environments`, `references/variables.md`). The CLI is never linked (`migrations.md § Applied by the CLI`), and CI reaches development the same way. If CI ever needs the Management API, it gets a token scoped to a development project of its own (where development is a branch of production, CI stays on `--db-url`), never the browser login's, which reaches every project the account can, production included (`environments`, `references/domain-and-provider-access.md`).
+2. **The pinned CLI, on the verified development target.** Use a reviewed read-only catalog query file, a password-free endpoint and separately protected credentials as described in `migrations.md`. Check that the CLI version supports the requested output format. CI gets development-only access, never a parent production token.
 
 **The suite names its target and proves it arrived** (§ Rules that came from these suites' bugs).
 

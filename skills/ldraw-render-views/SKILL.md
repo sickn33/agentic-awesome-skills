@@ -18,7 +18,7 @@ Renders a model or section with ldraw-xray render: --section, --view (home front
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/render-views/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/render-views). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
+Adapted 2026-12-13 and edited 2027-01-01 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/render-views/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/render-views). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 
 `ldraw-xray render` produces images of a model or one section: from chosen sides, inside its parent, with parts highlighted or ghosted, with a shell x-rayed, one image per build step, or coloured by stud direction. The JSON contract, selectors and image legend are in the root [ldraw-xray](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/SKILL.md) skill. The examples use `8071.mpd`, a Technic bucket truck with sections such as `8071 - cabin.ldr`, `8071 - front-axle.ldr` and `8071 - crane.ldr`.
 
@@ -30,7 +30,7 @@ ldraw-xray render 8071.mpd --output out/             # the whole (root) model
 ldraw-xray render 8071.mpd --section '8071 - cabin.ldr' --view home --view front --output out/cabin/
 ```
 
-Open `out/cabin/panels/*.png`. The JSON result lists what it wrote:
+Open `out/cabin/panels/*.png`. The following excerpt shows selected output fields. Use a fresh output directory for each example. Confirm the target before replacing a result.
 
 ```json
 {
@@ -38,8 +38,8 @@ Open `out/cabin/panels/*.png`. The JSON result lists what it wrote:
   "recipe": "/home/me/out/cabin/recipe.json",
   "manifest": "/home/me/out/cabin/manifest.json",
   "images": [
-    {"image": "/home/me/out/cabin/panels/01-home-view.png", "shows": "home view", "view": "home", ...},
-    {"image": "/home/me/out/cabin/panels/02-front-view.png", "shows": "front view", "view": "front", ...}
+    {"image": "/home/me/out/cabin/panels/01-home-view.png", "shows": "home view", "view": "home"},
+    {"image": "/home/me/out/cabin/panels/02-front-view.png", "shows": "front view", "view": "front"}
   ]
 }
 ```

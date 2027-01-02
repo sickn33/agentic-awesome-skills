@@ -34,13 +34,17 @@ def header_present(text, id_):
 
 def main():
     cases = [json.loads(l) for l in CASES.read_text(encoding="utf-8").splitlines() if l.strip()]
+    if not cases or len({c["id"] for c in cases}) != len(cases):
+        return 1
     passed = failed = 0
     for c in cases:
         problems = []
+        if not c.get("expect_files") or not (c.get("expect_ids") or c.get("expect_grep")):
+            problems.append("missing file or retrieval assertions")
         blobs = []
         for f in c.get("expect_files", []):
             p = REPO / f
-            if not p.exists():
+            if REPO not in p.resolve().parents or p.is_symlink() or not p.is_file() or p.suffix != ".md":
                 problems.append(f"missing file: {f}")
             else:
                 blobs.append(p.read_text(encoding="utf-8"))

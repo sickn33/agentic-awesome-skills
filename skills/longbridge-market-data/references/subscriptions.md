@@ -2,7 +2,7 @@
 
 Diagnostic listing of the active real-time subscriptions in the current `longbridge` CLI session.
 
-`default_install: false` — not installed by default. Manual symlink only.
+Use only for an explicitly authorized local session diagnostic. Do not disclose private account identifiers or install a connector.
 
 ## CLI
 

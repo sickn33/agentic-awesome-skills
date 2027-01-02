@@ -35,7 +35,7 @@ this skill; AI and generation algorithms go to `game-ai` / `procedural-gen`.
 1. **Read the pinned version first.** `Cargo.toml` gives the requirement and `Cargo.lock`
    the resolved `bevy` version. Keep it; a minor-release migration is a separate task that
    follows that release's migration guide. Never mix snippets from two minors. Bevy 0.20
-   needs Rust 1.97.1 or newer (`rustc --version`; update with `rustup update stable`).
+   needs Rust 1.97.1 or newer (check `rustc --version`). Keep toolchain changes local to the project and confirm any installation first.
 2. **Model the data.** Per-entity data is a `#[derive(Component)]`; one-of-a-kind data
    (score, settings) is a `#[derive(Resource)]`. Spawn entities as tuples of components;
    required components fill in the rest (`commands.spawn(Camera2d)` adds `Transform`,
@@ -46,7 +46,7 @@ this skill; AI and generation algorithms go to `game-ai` / `procedural-gen`.
 4. **Order only what must be ordered** (`.chain()`, `.before`/`.after`, `SystemSet`s) and
    gate with `run_if`. Group features into `Plugin`s. Scale motion by `time.delta_secs()`
    or put it in `FixedUpdate`.
-5. **Verify.** Run `cargo check`, then `cargo test` with a headless `App` test (pattern
+5. **Verify.** Review build scripts and dependencies in a trusted project before running Cargo. Run `cargo check`, then `cargo test` with a headless `App` test (pattern
    below) for each rule you changed, then `cargo run` and read the first panic: Bevy
    reports conflicting system parameters when a schedule first runs, with an error code
    and a link. For visual changes, inspect the running game or a capture from the target

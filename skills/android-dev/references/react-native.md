@@ -50,6 +50,7 @@ export const RootNavigator = () => {
         <>
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Detail" component={DetailScreen} />
+          <Stack.Screen name="Settings" component={SettingsScreen} />
         </>
       ) : (
         <Stack.Screen name="Auth" component={AuthScreen} />
@@ -72,20 +73,16 @@ interface AuthState {
   logout: () => void;
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      isLoggedIn: false,
-      setLoggedIn: (value) => set({ isLoggedIn: value }),
-      logout: () => set({ isLoggedIn: false }),
-    }),
-    { name: 'auth-ui-storage', storage: createJSONStorage(() => mmkvStorage) }
-  )
-);
+// Restore sign-in only after validating the current secure session.
+export const useAuthStore = create<AuthState>()((set) => ({
+  isLoggedIn: false,
+  setLoggedIn: (value) => set({ isLoggedIn: value }),
+  logout: () => set({ isLoggedIn: false }),
+}));
 
 // Keep tokens outside persisted app state.
 const getSecureToken = () => Keychain.getGenericPassword().then((r) => (r ? r.password : null));
-const saveSecureToken = (token: string) => Keychain.setGenericPassword('auth', token);
+// The session coordinator writes the secure token only for the current account.
 const clearSecureToken = () => Keychain.resetGenericPassword();
 
 // Server state — React Query
@@ -109,7 +106,7 @@ export const useRefreshItems = () =>
 type HomeScreenProps = RootStackScreenProps<'Home'>;
 
 export const HomeScreen: FC<HomeScreenProps> = ({ navigation }) => {
-  const { data: items, isLoading, isError, refetch } = useItems();
+  const { data: items, isLoading, isRefetching, isError, refetch } = useItems();
 
   if (isLoading) return <LoadingView />;
   if (isError) return <ErrorView onRetry={refetch} />;
@@ -127,7 +124,7 @@ export const HomeScreen: FC<HomeScreenProps> = ({ navigation }) => {
         )}
         ListEmptyComponent={<EmptyView />}
         refreshControl={
-          <RefreshControl refreshing={isLoading} onRefresh={refetch} />
+          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
         }
       />
     </SafeAreaView>
@@ -146,6 +143,13 @@ const apiClient = axios.create({
 
 // Auth token injection
 apiClient.interceptors.request.use(async (config) => {
+  const expected = new URL(Config.API_BASE_URL);
+  const target = new URL(apiClient.getUri(config), expected);
+  if (expected.protocol !== 'https:' || target.origin !== expected.origin ||
+      target.username || target.password) {
+    throw new Error('Unapproved API destination');
+  }
+  config.headers.delete('Authorization');
   const token = await getSecureToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -156,16 +160,20 @@ apiClient.interceptors.response.use(
   (res) => res,
   async (error: AxiosError) => {
     const request = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
-    if (error.response?.status === 401 && request && !request._retry) {
-      request._retry = true; // Retry at most once; refreshToken uses a separate client.
-      const newToken = await refreshToken();
+    if (error.response?.status === 401 && request && !request._retry &&
+        ['get', 'head'].includes(request.method?.toLowerCase() ?? '') &&
+        isExpiredTokenResponse(error.response)) {
+      request._retry = true; // Retry once through the session coordinator.
+      // The session coordinator coalesces refresh and discards stale results on logout.
+      const newToken = await refreshCurrentSessionOnce();
       if (newToken) {
-        await saveSecureToken(newToken);
+        // The coordinator already stored the token for this same session.
         useAuthStore.getState().setLoggedIn(true);
         request.headers.Authorization = `Bearer ${newToken}`;
         return apiClient(request);
       }
       await clearSecureToken();
+      queryClient.clear();
       useAuthStore.getState().logout();
     }
     return Promise.reject(error);
@@ -193,10 +201,12 @@ const getItems = async (): Promise<Item[]> => {
 ```
 
 The interceptor example requires Axios's `InternalAxiosRequestConfig` type and
-a separate refresh client to avoid recursive refresh. Coordinate concurrent
+a separate refresh client to avoid recursive refresh. Define `isExpiredTokenResponse` from the API contract and `refreshCurrentSessionOnce` with an account generation guard on storage, retry and cleanup. Treat transport errors separately from invalid sessions. Reject cross-origin redirects in the native transport and review the final destination before attaching credentials. Coordinate concurrent
 401s with a single refresh operation; clear cached private queries on logout.
 
 ## Key Dependencies
+
+The historical manifest below illustrates library choices. Resolve supported, mutually compatible React Native, native-stack, screens and navigation versions together and lock the result before use.
 
 ```json
 {
@@ -242,7 +252,7 @@ describe('HomeScreen', () => {
   it('shows items when query succeeds', async () => {
     server.use(
       http.get(`${API_URL}/items`, () =>
-        HttpResponse.json([{ id: '1', title: 'Test Item' }])
+        HttpResponse.json([{ id: '1', title: 'Test Item', createdAt: '2026-01-01T00:00:00Z' }])
       )
     );
 

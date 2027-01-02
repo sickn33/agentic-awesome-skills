@@ -76,8 +76,8 @@ adapter:
         frameworks: ["actix-web"]
       # Axum
       - type: route
-        regex: '\.(get|post|put|delete|patch)\s*\(\s*"([^"]+)"'
-        groups: [method, path]
+        regex: '\.route\s*\(\s*"([^"]+)"\s*,\s*(get|post|put|delete|patch)\s*\('
+        groups: [path, method]
         frameworks: ["axum"]
       # Rocket
       - type: route
@@ -198,7 +198,7 @@ For release builds: `cargo build --release && ./target/release/<name>`
 ### Actix-web
 - Attribute macros: `#[get("/path")]`, `#[post("/path")]`
 - App factory pattern: `App::new().service(handler)`
-- Default: `HttpServer::new(...).bind("127.0.0.1:8080")`
+- Explicit example: `HttpServer::new(...).bind("127.0.0.1:8080")`
 
 ### Rocket
 - Attribute macros: `#[get("/path")]`, `#[post("/path")]`

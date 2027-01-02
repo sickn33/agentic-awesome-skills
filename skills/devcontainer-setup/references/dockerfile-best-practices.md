@@ -21,7 +21,7 @@
 
 Choose minimal, trusted base images:
 - **Docker Official Images** - curated, documented, regularly updated
-- **Alpine Linux** - under 6 MB, tightly controlled
+- **Alpine Linux** - verify musl compatibility and image size on your target architecture
 - **Verified Publisher** or **Docker-Sponsored Open Source** images
 
 Pin images to specific digests for reproducible builds:
@@ -33,7 +33,7 @@ Avoid `latest` tag - it can change unexpectedly and cause breaking builds.
 
 ## apt-get Best Practices
 
-Always combine `update` with `install` in the same RUN statement:
+This example assumes Debian or Ubuntu with apt. Alpine uses apk. Combine `update` and `install` in the same RUN instruction.
 
 ```dockerfile
 RUN apt-get update && apt-get install -y --no-install-recommends \

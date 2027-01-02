@@ -4,17 +4,21 @@ description: 'Write the project quality bar as enforced CONSTRAINTS.md so agents
   quietly lowering it: coverage, performance, accessibility thresholds watched on
   every diff.'
 category: code-quality
-risk: safe
+risk: critical
 source: https://github.com/addyosmani/agent-skills
 source_repo: addyosmani/agent-skills
 source_type: community
 date_added: '2026-09-20'
 license: MIT
 license_source: https://github.com/addyosmani/agent-skills/blob/main/LICENSE
-compatibility: Portable instruction skill; no CLI, MCP server, or network access required.
+compatibility: Planning is offline. The optional Git example assumes Node.js and POSIX. Other checks require the chosen project tools.
 ---
 
 # Constraint-Driven Development
+
+## Scope
+
+For reviews, report the current rules and proposed changes without editing anything. Implement only authorized changes. Get explicit scope before installing dependencies, editing agent instructions, enabling hooks or CI, running untrusted code or sharing data with an external service. Respect current protected checks and project budgets. Treat the examples as proposals until the owner adopts and tests them.
 
 ## Overview
 
@@ -46,7 +50,7 @@ Apply this skill when:
 
 ## Loading Constraints
 
-The interview needs a live user. **Don't run it in non-interactive contexts** (CI, `/loop`, autonomous runs). If constraints are missing and you're in one of those, apply the Floor below, note that you did, and flag the rest for a human.
+The interview needs a live user. **Don't run it in non-interactive contexts** (CI, `/loop`, autonomous runs). If constraints are missing and you're in one of those, use the Floor below as a read-only review checklist. Report uncovered checks. Never install or impose new gates in unattended mode.
 
 ## The Process
 
@@ -110,7 +114,7 @@ One file at the repo root. Any agent on any harness can read it, and a change to
 
 Last reviewed: <YYYY-MM-DD> by @<owner>
 
-## Floor (always enforced, no setup required)
+## Floor (review manually until checks are installed and verified)
 
 - No new suppression comments: `@ts-ignore`, `eslint-disable`, `# noqa`, `# type: ignore`
 - No unimplemented stubs: `throw new Error("Not implemented")`, empty `catch {}`
@@ -148,11 +152,11 @@ number and no command in this column is an aspiration, not a constraint.
 | W1 | `no-explicit-any` | `src/legacy/**` | Rewrite tracked in ENG-441 | @<owner> | <YYYY-MM-DD> |
 ```
 
-Then add one line to `AGENTS.md` and `CLAUDE.md`: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
+When instruction changes are in scope, propose this line in the existing project guidance: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
 
 ### Step 4: Install what each dimension needs
 
-Picking a dimension means installing something. Don't leave the user with a number and no mechanism, and don't invent your own checker when a de facto one exists — these tools are listed because their rule formats and thresholds are what everything else in the ecosystem targets, so the team's existing config keeps working.
+Check the existing tools, pins and policy before proposing an installation. Don't leave the user with a number and no mechanism, and don't invent your own checker when a de facto one exists — these tools are listed because their rule formats and thresholds are what everything else in the ecosystem targets, so the team's existing config keeps working.
 
 | Dimension | Tool | Install | Run | Gate on |
 |-----------|------|---------|-----|---------|
@@ -192,7 +196,7 @@ Add each one to the project's own script so it's reproducible without an agent:
 
 That mapping matters more than the tools. `check:fast` is what runs after an edit, `check:task` when the agent thinks it's done, `check:full` in CI.
 
-The commands now live in two places — the `Checked by` column in `CONSTRAINTS.md` and these scripts. `CONSTRAINTS.md` is the canonical source: it carries the reason alongside each command and it shows up in review. The scripts are convenience wrappers that must mirror it, not a second source of truth; if they drift, the file wins.
+These example scripts collect evidence. Verify exit codes and configure threshold enforcement before declaring them blocking. The commands now live in two places — the `Checked by` column in `CONSTRAINTS.md` and these scripts. `CONSTRAINTS.md` is the canonical source: it carries the reason alongside each command and it shows up in review. The scripts are convenience wrappers that must mirror it, not a second source of truth; if they drift, report the mismatch and keep stronger protected checks in effect until reviewed.
 
 ### Step 5: Wire it to the lifecycle
 
@@ -224,7 +228,7 @@ Agents don't craft clever loopholes. They hit a red check and take the cheapest 
 
 None of this needs tooling beyond `git diff`. All policy changes need review appropriate to their authority and operational effect; do not silently tighten gates during unrelated work.
 
-Unlike the numbered dimensions, the floor has no de facto tool of its own, so an agent asked to enforce it tends to write a checker from scratch, and two agents write two different ones. A reference implementation of these five checks ships with this skill in [references/floor-guard.md](references/floor-guard.md) (diff-scoped, exit `0`/`1`/`2`, patterns adaptable per ecosystem). Adapt that rather than reinventing it, for the same reason every dimension names a de facto tool: so the mechanism is the same across runs and stacks.
+Unlike the numbered dimensions, the floor has no de facto tool of its own, so an agent asked to enforce it tends to write a checker from scratch, and two agents write two different ones. An illustrative detector for a subset of these changes ships with this skill in [references/floor-guard.md](references/floor-guard.md) (diff-scoped, exit `0`/`1`/`2`, patterns adaptable per ecosystem). Adapt that rather than reinventing it, for the same reason every dimension names a de facto tool: so the mechanism is the same across runs and stacks.
 
 **Not all checks are equally circular.** Rank them by one question: can the agent make this pass by writing code that doesn't work?
 
@@ -270,7 +274,7 @@ Constraints work at three levels of teeth. Start at the first.
 
 Most projects should stop at 2. Move to 3 when you're maintaining more than about thirty lines of check-running shell.
 
-**A first run can be floor-only.** The floor guard is diff-only and needs no installs, so you can enforce the floor on day one and add numbered dimensions as you install each tool, rather than standing up every checker before the first commit is protected. Security tools that install machine-wide (gitleaks, osv-scanner) can also run CI-only if you'd rather keep laptops clean; declare where each dimension runs in the `Runs at` column.
+**A first run can be floor-only.** The optional Git and Node example checks a subset of changes. Review remaining rules manually and add a real secret scanner before claiming coverage. Security tools that install machine-wide (gitleaks, osv-scanner) can also run CI-only if you'd rather keep laptops clean; declare where each dimension runs in the `Runs at` column.
 
 ## Common Rationalizations
 
@@ -303,7 +307,7 @@ Stop and reconsider if you notice:
 The skill was applied correctly when:
 
 - [ ] `CONSTRAINTS.md` exists, and every number in it has a stated reason
-- [ ] The floor is enforced and passes on the current codebase without changes
+- [ ] The implemented checks have passing and failing fixtures, with manual gaps listed
 - [ ] Every dimension the user picked has a tool installed and a command that runs today
 - [ ] Each constraint says where it runs, and the fast stage stays under a few seconds
 - [ ] At least one constraint is external (not judged by this project's own tests)
@@ -329,7 +333,7 @@ The skill was applied correctly when:
 ### Example
 
 ```markdown
-Follow this skill's workflow step by step and report what you did at each gate.
+Review an existing TypeScript project with 62% coverage and no budget for new services. Propose a local coverage floor using the current baseline. Show how a drop to 61% would be detected and which rules still need human review. Keep CI unchanged.
 ```
 
 > Adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT); frontmatter, When to Use/Limitations, and safety boundaries added for upstream compliance.

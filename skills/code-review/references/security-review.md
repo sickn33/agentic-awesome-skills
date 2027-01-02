@@ -11,11 +11,7 @@ and an adversary will construct the unlikely execution deliberately.
 
 ## Where the procedure lives
 
-The `static-audit` skill's security audit owns the full specialised procedure — entry-point mapping, the four
-high-value paths, the keep/drop rule with its attacker-and-victim test, the OWASP Top 10 coverage
-backstop, and the high-miss checklist. **Run it rather than restating it.** This file exists to say
-what changes when security is selected as a dimension of a code review, and to supply the part of the
-engine that survives when the application has no web surface at all.
+Use the parent’s static, defensive review method. Inspect only the authorized source. Identify the expected safeguard, check where it is enforced and recommend a scoped repair. Keep any missing implementation evidence explicit. Do not test remote targets or include exploit instructions.
 
 ## The universal core
 
@@ -48,7 +44,7 @@ account, tenant or data, and no shared system or privilege boundary is crossed, 
 
 The carve-outs where that refutation is **forbidden** — outbound-network sinks, shared billing or
 quota, data exposure, cross-tenant or cross-principal flows, and server-side execution or rendering —
-are listed in the `static-audit` skill's security audit. Use its list; do not reinvent one.
+require checking the affected data or shared resource before dismissing the issue.
 
 **Do not let the two rules leak into each other.** Running both dimensions in one review, keep the
 tests separate per finding: a defect dropped as a security finding may still be a correctness finding

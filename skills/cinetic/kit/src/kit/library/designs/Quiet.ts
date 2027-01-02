@@ -11,7 +11,7 @@ import type { Design } from './_shared';
 export const Quiet: Design = {
   name: 'Quiet',
   look: 'quiet white stage, one line',
-  palette: { ground: '#FFFFFF', surface: '#FFFFFF', ink: '#111111', muted: '#8E8E93', accent: '#3355F0', accentInk: '#FFFFFF', line: '#E6E6E6' },
+  palette: { ground: '#FFFFFF', surface: '#FFFFFF', ink: '#111111', muted: '#707076', accent: '#3355F0', accentInk: '#FFFFFF', line: '#E6E6E6' },
   accents: ['#EDEDED'],
   grounds: ['white #FFFFFF', 'neutral grey #EDEDED', 'a full-frame photograph at the reveal only'],
   type: { sizes: { long: 0.05, mid: 0.056, short: 0.16 }, font: fonts.inter, scale: { statement: 60, heading: 28, body: 22, label: 18 }, weights: { statement: 500, heading: 550, body: 400 }, tracking: '-0.01em', display: 170, case: 'sentence' },

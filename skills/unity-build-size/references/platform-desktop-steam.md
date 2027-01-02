@@ -1,8 +1,7 @@
 # Desktop builds: zips, jam uploads, installed size and Steam
 
 Read this for Windows, macOS and Linux players: a zip with a size cap (game jams, itch.io
-downloads, email), the installed folder, or a Steam depot. The checker's default
-`--platform Standalone` is the right one. Checked against the Unity 6000.3 manual and the
+downloads, email), the installed folder, or a Steam depot. Check the Standalone import settings. Checked against the Unity 6000.3 manual and the
 Steamworks docs (2026-11); the Unity 6.7 runtime note against the 6.7 upgrade guide (2026-12).
 
 ## What is limited
@@ -57,9 +56,15 @@ not start (`VCRUNTIME140.dll was not found`), usually only on players' PCs
 
 ```bash
 # From the folder that holds the build folder (Windows example names)
+# Use a new archive so stale entries cannot survive an update.
+test ! -e MyGame.zip || exit 1
 zip -qr -9 MyGame.zip MyGame \
-  -x '*_BurstDebugInformation_DoNotShip/*' '*_BackUpThisFolder_ButDontShipItWithYourGame/*'
-unzip -l MyGame.zip | grep -E 'DoNotShip|DontShip' || echo "debug folders excluded"
+  -x '*_BurstDebugInformation_DoNotShip/*' '*_BackUpThisFolder_ButDontShipItWithYourGame/*' || exit 1
+unzip -tq MyGame.zip || exit 1
+entries=$(unzip -Z1 MyGame.zip) || exit 1
+case "$entries" in
+  *DoNotShip*|*DontShip*) echo "Debug files found" >&2; exit 1 ;;
+esac
 ls -l MyGame.zip
 ```
 

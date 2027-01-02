@@ -41,8 +41,7 @@ func flash() -> void:
 - **`Identifier "X" not declared in the current scope` on a fresh clone or in CI** → the
   `class_name` cache in `.godot/` does not exist yet. Run `--import` once.
 - **`--check-only` reports `Identifier not found: SomeAutoload`** → `--check-only` parses one
-  file without registering autoloads, so any script that names an autoload fails. Use the
-  bundled compile check instead.
+  file without registering autoloads, so any script that names an autoload fails. Check in the full project editor instead.
 - **`Not all code paths return a value` after upgrading to 4.7** → an override now inherits
   the parent method's return type even when it does not declare one. Return on every path.
 - **A setter stopped running after upgrading to 4.7** → assigning one element of a packed
@@ -61,7 +60,7 @@ func flash() -> void:
 - Read `references/annotations-and-typing.md` for the common `@export_*` variants, the
   other annotations (`@tool`, `@icon`, `@rpc`, `@warning_ignore`, `@export_tool_button`,
   `@export_storage`, `@abstract`), typed collections, and the full lifecycle order.
-- `assets/check_scripts_compile.gd` is the compile check used in step 5.
+
 
 ## Related skills
 
@@ -78,7 +77,7 @@ func flash() -> void:
 A script cannot inherit from one of its own inner classes. Move a shared base
 into a separate script before extending it.
 
-Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_scripts_compile.gd` passes the
+Upstream verification: 2026-12-16 on Godot 4.8-stable: `assets/check_scripts_compile.gd` passes the
 repo's headless tests, its GDScript snippets were compile-checked on a 4.8 headless binary,
 with errors only for names your project supplies, and the migration note above matches the 4.8 upgrade page.
 

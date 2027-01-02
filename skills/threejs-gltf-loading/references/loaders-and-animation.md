@@ -15,7 +15,7 @@ Contents:
 ## Compression: DRACO, Meshopt, KTX2
 
 A production glTF pipeline often compresses geometry (DRACO or Meshopt) and
-textures (KTX2/Basis). The loader setup is Pattern 4 in `SKILL.md`; these notes
+textures (KTX2/Basis). The loader setup is Pattern 4 in [the guide](guide.md); these notes
 cover hosting and version matching:
 
 - If the default files 404 (some bundler/host setups don't serve them), copy
@@ -75,7 +75,7 @@ for (let i = 0; i < 10; i++) {
   instance.position.x = i * 2;
   scene.add(instance);
   const mixer = new THREE.AnimationMixer(instance);   // each clone needs its own mixer
-  mixer.clipAction(enemy.animations[0]).play();       // clips can be shared
+  if (enemy.animations.length) mixer.clipAction(enemy.animations[0]).play();       // clips can be shared
   mixers.push(mixer);
 }
 // In the loop: for (const m of mixers) m.update(dt);
@@ -105,7 +105,7 @@ since r183).
 
 Most "model looks wrong" issues are authoring problems, not loader bugs:
 
-- **Apply transforms** before export (Object → Apply → All Transforms) so nodes have
+- **On an export copy**, check pivots and rig bindings before applying transforms (Object → Apply → All Transforms) so nodes have
   identity position/rotation/scale; otherwise baked offsets fight runtime control.
 - **One clean root.** Aim for a single root `Object3D` with no transform and
   meaningful child names, so you can re-parent parts to the scene cheaply.

@@ -18,7 +18,7 @@ Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/a
 
 Use `ScriptableObject` assets in Unity 6.7 LTS (6000.7) and 6.3 LTS (6000.3) for shared data
 and for decoupling systems: configuration, event channels and registries that live as project assets instead of
-scene singletons. An SO asset is a YAML file you can read and check without the Editor.
+scene singletons. Text-serialized SO assets can be checked as YAML without the Editor.
 
 ## When to use
 

@@ -69,7 +69,7 @@ display with a humanist text face). Never two faces that are almost the same. Na
 
 ## Motion: choreography
 
-- Motion has three layers only: an entrance, feedback (hover and press), at most one or two signature moments.
+- Motion has three layers only: an entrance, feedback (hover and press), at most one signature moment.
 - Choreograph, don't sprinkle: things enter in reading order, staggered 40 to 80ms, from the direction they come from.
 - Durations: feedback 100 to 200ms, small state 200 to 300ms, entrances 400 to 700ms, page-scale moments up to 1.2s.
 - Ease out to enter (`cubic-bezier(0.23, 1, 0.32, 1)`), ease in-out to move on screen, linear only for progress.

@@ -21,7 +21,7 @@ You cannot even be sure an effect is CSS. A gradient may be a flat image, a `can
 Sample the actual pixels with a script on the image file rather than describing what you see. With no file to read, colors are estimates and tiered inferred. Then measure:
 
 - Check the sampled ramp and neutrals against `better-colors` and report what you find.
-- Measure contrast on every foreground and background pair you can isolate. It is exact and the most valuable single number an image gives you.
+- Measure contrast on every foreground and background pair you can isolate. Report the ratio for those sampled pixels only. Compression, anti-aliasing, color profiles and compositing can change the pixels. A sample cannot establish the authored colors or accessibility conformance.
 
 ## Type, by category not by name
 

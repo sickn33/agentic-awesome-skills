@@ -48,6 +48,7 @@ local function applyComposition()
     local gap = 12
     local usable = width - itemGrid.UIPadding.PaddingLeft.Offset
         - itemGrid.UIPadding.PaddingRight.Offset - gap * (columns - 1)
+    if usable < columns then return end
     grid.CellSize = UDim2.fromOffset(math.floor(usable / columns), 112)
     grid.CellPadding = UDim2.fromOffset(gap, gap)
 end
@@ -84,14 +85,21 @@ local function focusFirstItem()
     end)
 end
 
+local previousFocus: GuiObject? = nil
 local function openInventory()
+    if not root.Visible then previousFocus = GuiService.SelectedObject end
     root.Visible = true
     focusFirstItem()
 end
 
 local function closeInventory()
-    GuiService.SelectedObject = nil
     root.Visible = false
+    if previousFocus and previousFocus.Parent and previousFocus.Selectable and previousFocus.Visible then
+        GuiService.SelectedObject = previousFocus
+    else
+        GuiService.SelectedObject = nil
+    end
+    previousFocus = nil
 end
 
 -- Owned by the screen lifecycle; disconnect on teardown.
@@ -183,7 +191,7 @@ instead of a tween; transitions fire only for changes made through the styling s
   Input Action System bindings for screen actions, or motion preferences.
 - Build [`assets/inventory-quality-test.project.json`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-ui/assets/inventory-quality-test.project.json) with Rojo when you need an editable Instance
   fixture for layout review: `rojo build assets/inventory-quality-test.project.json -o inventory-test.rbxlx`
-  from the skill directory. It is a test baseline, not a style to ship.
+  from a reviewed copy of the pinned upstream folder. Inspect the fixture and referenced files first, use a fresh output path and keep it separate from live places. If unavailable, test the local inventory hierarchy above.
 
 ## Related skills
 
@@ -203,7 +211,7 @@ Last verified: 2026-11-30.
 - `GuiBase2d.SelectionGroup` and `SelectionBehaviorUp/Down/Left/Right` are the property-based way
   to contain navigation. `GuiService:AddSelectionParent()`, `AddSelectionTuple()` and
   `RemoveSelectionGroup()` are deprecated; do not use them in new work.
-- Rojo 7.7.1 builds the bundled fixture.
+- Rojo 7.7.1 builds the upstream fixture.
 - To re-check an API: append `.md` to its Creator Hub URL, or start from
   `https://create.roblox.com/docs/llms.txt`.
 

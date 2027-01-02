@@ -106,7 +106,7 @@ Grouping by risk reveals systemic patterns:
 
 ## Output
 
-Use the standard Report Template from `../_shared/common.md`. Mode: Tech Debt Assessment.
+Use the heading `Tech Debt Assessment`. Record symptom, source, consequence and remedy for each item before the table.
 
 After Findings, append a Debt Summary Table:
 

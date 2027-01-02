@@ -101,6 +101,56 @@ class Secur0RemediationTests(unittest.TestCase):
             result = frontend.scaffold_project("../escape", Path(temporary), dry_run=True)
             self.assertIn("error", result)
 
+    def test_frontend_preview_and_existing_files(self):
+        scripts = "skills/senior-frontend/scripts/"
+        frontend = load_module("frontend_preview", scripts + "frontend_scaffolder.py")
+        components = load_module("frontend_components", scripts + "component_generator.py")
+        analyzer = load_module("frontend_analyzer", scripts + "bundle_analyzer.py")
+        previous = Path.cwd()
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary).resolve()
+            project = base / "workspace"
+            project.mkdir()
+            try:
+                os.chdir(project)
+                result = frontend.scaffold_project("demo", project, template="react", dry_run=True)
+                self.assertEqual(result["files_created"], 0)
+                self.assertTrue(result["files"])
+                self.assertFalse((project / "demo").exists())
+                self.assertIn("error", frontend.scaffold_project("demo", base))
+                self.assertIn("error", frontend.scaffold_project("demo", project, features=["auth"]))
+                config = frontend.get_config_templates("demo", "react", [])
+                options = json.loads(config["tsconfig.json"])["compilerOptions"]
+                self.assertEqual(options["paths"]["@/*"], ["./src/*"])
+                self.assertEqual(options["jsx"], "react-jsx")
+                preview = components.generate_component("Panel", project, dry_run=True)
+                self.assertTrue(preview["dry_run"])
+                self.assertFalse((project / "Panel").exists())
+                with self.assertRaises(ValueError):
+                    components.generate_component("Panel", base)
+                with self.assertRaises(ValueError):
+                    components.generate_component("Panel", project, component_type="server", with_test=True)
+                folder = project / "Panel"
+                folder.mkdir()
+                index = folder / "index.ts"
+                index.write_text("existing", encoding="utf-8")
+                with self.assertRaises(FileExistsError):
+                    components.generate_component("Panel", project, with_test=True)
+                self.assertEqual(list(folder.iterdir()), [index])
+                self.assertEqual(index.read_text(encoding="utf-8"), "existing")
+                self.assertFalse(analyzer.analyze_dependencies({
+                    "dependencies": {"@headlessui/react": "1", "vitepress-example": "1"}
+                })["warnings"])
+                if os.name != "nt":
+                    (project / "linked").symlink_to(base, target_is_directory=True)
+                    with self.assertRaises(ValueError):
+                        components.generate_component("Panel", project / "linked")
+                    (base / "outside.json").write_text('{"name":"other"}', encoding="utf-8")
+                    (project / "package.json").symlink_to(base / "outside.json")
+                    self.assertIsNone(analyzer.load_package_json(project))
+            finally:
+                os.chdir(previous)
+
     def test_spreadsheet_cells_are_neutralized(self):
         exporter = load_module("junta_export_security", "skills/junta-leiloeiros/scripts/export.py")
         for value in ("=1+1", "+SUM(1,1)", "\t@A1", " -2+3"):
@@ -130,6 +180,15 @@ class Secur0RemediationTests(unittest.TestCase):
         self.assertNotIn(f">{payload}<", output)
         self.assertNotIn('title: ""; globalThis.metaPwned', output)
         self.assertEqual(module.tsx_href("javascript:alert(1)"), '{"#"}')
+        self.assertEqual(module.safe_href("//external.invalid"), "#")
+        config = {"pricing": {"plans": [{"price": None}, {"price": 0}, {}]}}
+        for render in (module.generate_html, module.generate_tsx):
+            page = render(config)
+            self.assertEqual(page.count("Custom"), 2)
+            self.assertEqual(page.count("$0/mo"), 1)
+            self.assertNotIn("$None", page)
+            with self.assertRaises(ValueError):
+                render({"pricing": {"plans": [{"price": "unverified"}]}})
 
     def test_notebooklm_url_metadata_and_output_boundaries(self):
         module = load_module("notebooklm_input_security", "skills/notebooklm/scripts/input_safety.py")

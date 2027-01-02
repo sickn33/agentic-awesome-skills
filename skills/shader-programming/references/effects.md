@@ -68,7 +68,7 @@ discontinuities in a post-process.
 // Darken pixels by distance from screen center. screen_uv is 0..1 across the view.
 uniform sampler2D screen_tex;
 uniform float strength = 0.6;   // 0 = none, 1 = strong
-uniform float radius = 0.75;    // full darkness at this distance
+uniform float radius = 0.75;    // maximum chosen darkening at this positive distance
 in vec2 screen_uv;
 out vec4 frag;
 void main() {
@@ -140,7 +140,7 @@ lookup texture indexed by the pixel's RGB instead.
   `uniform vec4`; the filter system fills them).
 - **WGSL / WebGPU in browsers.** Support is on by default in current Chrome,
   Edge, Safari, and Firefox on Windows and Apple Silicon Macs, but still patchy on Linux and Android;
-  the per-browser versions are in the SKILL.md Version notes. Keep a WebGL 2 path
+  the per-browser versions are in [the guide’s version notes](guide.md#version-notes). Keep a WebGL 2 path
   for a web game.
 
 ## Performance checklist

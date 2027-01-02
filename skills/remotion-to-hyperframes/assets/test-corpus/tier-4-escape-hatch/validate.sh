@@ -30,7 +30,7 @@ fi
 SCRIPTS_DIR="$SCRIPTS_DIR" \
 THIS_DIR="$THIS_DIR" \
 EXPECTED="$EXPECTED" \
-python3 <<'PY'
+python3 -I -B <<'PY'
 import json
 import os
 import sys
@@ -45,7 +45,12 @@ cases_dir = this_dir / "cases"
 sys.path.insert(0, str(scripts_dir))
 from lint_source import BLOCKER, WARNING, lint_file  # noqa: E402
 
-expected = json.loads(expected_path.read_text())
+# AAS: an empty, duplicated or incomplete manifest cannot prove the eight cases.
+expected = json.loads(expected_path.read_text(encoding="utf-8"))
+names = [case["file"] for case in expected["cases"]]
+if (len(names) != 8 or len(set(names)) != 8 or cases_dir.is_symlink()
+        or set(names) != {p.name for p in cases_dir.glob("*.tsx")}):
+    sys.exit("invalid case inventory")
 
 fails: list[str] = []
 passes: list[str] = []
@@ -85,6 +90,13 @@ for case in expected["cases"]:
         assert_rule(entry, {BLOCKER}, "blocker")
     for entry in case["expected"]["warnings"]:
         assert_rule(entry, {WARNING, BLOCKER}, "warning")
+
+    expected_rules = {item["rule"] for key in ("blockers", "warnings")
+                      for item in case["expected"][key]}
+    unexpected = {f.rule for f in findings if f.severity in {WARNING, BLOCKER}} - expected_rules
+    if not expected_rules or unexpected:
+        fails.append(f"{file_name}: missing expectations or unexpected findings: {sorted(unexpected)}")
+        case_failed = True
 
     # Implied lint exit code: 1 when blockers are expected, 0 otherwise.
     has_blockers = any(f.severity == BLOCKER for f in findings)

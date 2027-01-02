@@ -101,11 +101,11 @@ For the full catalog of frameworks with examples, see [frameworks.md](references
 
 ## Subject Lines
 
-Test a clear three-to-seven-word subject against a truthful personalized version. Read it alongside the first sentence as a single inbox summary. Make the reason for contact clear even if the rest is collapsed. Never imply a prior conversation or a relationship that does not exist.
+Compare two short, truthful subject lines. State the actual purpose in both. Read it alongside the first sentence as a single inbox summary. Make the reason for contact clear even if the rest is collapsed. Never imply a prior conversation or a relationship that does not exist.
 
 Short, clear, truthful and relevant. The subject line's only job is to get the email opened — not to sell.
 
-- 2-4 words, lowercase, no punctuation tricks
+- Try 2–4 words in natural casing, without punctuation tricks
 - Should honestly describe the topic without implying a colleague relationship ("reply rates," "hiring ops," "Q2 forecast")
 - No product pitches, no urgency, no emojis, no prospect's first name
 
@@ -117,7 +117,7 @@ See [subject-lines.md](references/subject-lines.md) for imported historical hypo
 
 Each follow-up should add something new — a different angle, fresh proof, a useful resource. "Just checking in" gives the reader no reason to respond.
 
-- 3-5 total emails, increasing gaps between them
+- Use 3–5 total drafts as an illustrative ceiling only. Stop earlier when eligibility is unclear or no useful follow-up remains.
 - Each email should stand alone (they may not have read the previous ones)
 - The breakup email is your last touch — honor it
 
@@ -160,7 +160,7 @@ The references contain performance data if you need to make informed choices:
 - [follow-up-sequences.md](references/follow-up-sequences.md) — Cadence, angles, breakup emails
 - [frameworks.md](references/frameworks.md) — All copywriting frameworks with examples
 
-Use this data to inform your writing — not as a checklist to satisfy.
+Treat historical figures as unverified. Keep them out of messages unless supported by current, approved evidence. Identify the sender and organization clearly and provide a straightforward way to decline.
 
 ---
 

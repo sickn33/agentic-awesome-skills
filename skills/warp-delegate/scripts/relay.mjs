@@ -9,38 +9,11 @@
  * Warp-specific mechanic lives in here, which keeps the skill
  * orchestrator-agnostic.
  *
- * Trust posture: relay.mjs itself makes no network calls, reads or writes no
- * credentials, and sends no telemetry; it has no dependencies (Node built-ins
- * only). It shells out only to `oz` and `git`, plus the platform
- * process-termination utility when a Windows process-tree kill requires one.
- * The `oz` process it launches does authenticate — exactly as you do at the
- * terminal. Read this file before you run it.
- *
- * Brief delivery: `oz agent run` requires one of --prompt/--saved-prompt/
- * --task-id/--skill, and its -f/--file config path does NOT satisfy that
- * requirement, so the brief rides argv as the --prompt value. Two consequences
- * the other relays in this package do not have: the brief is visible in the
- * host process list while the run is live, and a very large brief can hit the
- * OS argv limit. Keep secrets out of the brief — reference workspace files or
- * environment variables instead — and on a shared machine prefer a short brief
- * that points `oz` at files in the repo. Because the brief rides argv, this
- * relay never launches `oz` through a shell on any platform.
- *
- * Workspace snapshots: `oz agent run` uploads an end-of-run workspace snapshot
- * by default. The relay does not change that default — it is the CLI's own
- * behavior — but --no-snapshot forwards Warp's flag when you do not want the
- * upload. Decide deliberately for private repositories.
- *
- * It deliberately does NOT commit. Committing is always the orchestrator's job
- * — after it reviews the diff and re-runs the project gates.
- *
- * Autonomy: `oz agent run` has NO sandbox, NO permission mode, and NO
- * read-only mode. A headless run reads, writes, edits, and executes commands
- * with the user's own permissions and never prompts. This relay therefore
- * offers no --read-only flag: there is nothing in the CLI to enforce it, and
- * advertising one would be a lie. (`--auto-approve` belongs to the interactive
- * `warp` TUI, not to `oz agent run`.) The diff reported in `touchedFiles` is
- * the record of what changed — inspect it after every run.
+ * The CLI, git and optional lane resolver inherit the environment.
+ * Only run in an isolated host sandbox with scoped credentials. The brief
+ * is visible in process listings. Use a reviewed profile and compatible
+ * version that supports --no-snapshot, --cwd and ndjson. No server-side
+ * privacy is implied. Inspect run output locally before sharing anything.
  *
  * Usage:
  *   node relay.mjs --brief <file> [options]
@@ -55,8 +28,7 @@
  *   --name <name>           Label for the run (Warp's `--name`).
  *   --conversation <id>     Continue an existing Warp conversation; send only the delta brief.
  *   --skill <spec>          Warp skill used as the base prompt (`name`, `repo:name`, `org/repo:name`).
- *   --mcp <spec>            MCP server config path or inline JSON. Repeatable.
- *   --no-snapshot           Forward Warp's --no-snapshot (disable the end-of-run snapshot upload).
+ *   --no-snapshot           Always requested, including when this flag is omitted.
  *   --timeout <dur>         Relay-side watchdog (default: 30m). Durations use h/m/s strings.
  *   --out-dir <dir>         Private directory for run artifacts (default: a fresh dir
  *                           under the system temp dir).
@@ -88,7 +60,6 @@ import {
   mkdtempSync,
   readFileSync,
   renameSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -179,7 +150,7 @@ function applyFleetLane(opts, flagged) {
   const r = spawnSync(
     process.execPath,
     [script, "resolve", "--cwd", opts.cd, "--lane", opts.lane, "--implementer", IMPLEMENTER_KEY],
-    { encoding: "utf8", env: process.env },
+    { encoding: "utf8", env: process.env, timeout: 10_000, killSignal: "SIGKILL" },
   );
   if (r.error) fail(`lane resolve failed: ${r.error.message}`);
   if (r.status !== 0) {
@@ -194,14 +165,8 @@ function applyFleetLane(opts, flagged) {
   }
   opts.laneSource = resolved.source;
   for (const [field, value] of Object.entries(resolved.dials || {})) {
-    if (flagged.has(field)) continue;
-    // Warp exposes no read-only, sandbox, or permission-mode flag on `oz agent
-    // run`, so those dials cannot be honoured here. Dropping one silently would
-    // run a lane the user believes is restricted, so refuse instead.
-    if (["readOnly", "sandbox", "permissionMode", "force", "effort", "variant", "provider"].includes(field)) {
-      fail(`lane "${opts.lane}" sets the ${field} dial, which the Warp Agent CLI has no flag for; remove it from the lane or use a different implementer`);
-    }
-    opts[field] = value;
+    if (!["model", "timeout"].includes(field) || typeof value !== "string") fail("unsupported lane setting");
+    if (!flagged.has(field)) opts[field] = value;
   }
 }
 
@@ -238,8 +203,7 @@ function parseArgs(argv) {
     name: null,
     conversation: null,
     skill: null,
-    mcp: [],
-    noSnapshot: false,
+    noSnapshot: true,
     timeout: DEFAULT_TIMEOUT,
     outDir: null,
   };
@@ -247,7 +211,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     const next = () => {
       const value = argv[i + 1];
-      if (value === undefined) fail(`${arg} requires a value`);
+      if (!value?.trim() || /^\s*-/.test(value) || /[\p{Cc}\p{Cf}]/u.test(value)) fail(`${arg} requires a safe non-option value`);
       i += 1;
       return value;
     };
@@ -265,7 +229,6 @@ function parseArgs(argv) {
       case "--name": opts.name = next(); break;
       case "--conversation": opts.conversation = next(); break;
       case "--skill": opts.skill = next(); break;
-      case "--mcp": opts.mcp.push(next()); break;
       case "--no-snapshot": opts.noSnapshot = true; break;
       case "--timeout": opts.timeout = next(); flagged.add("timeout"); break;
       case "--out-dir": opts.outDir = resolve(next()); break;
@@ -279,16 +242,7 @@ function parseArgs(argv) {
       fail(`--${flag} value contains unsupported characters (allowed: letters, digits, . _ : / -)`);
     }
   }
-  // --skill and --mcp legitimately carry characters the token rule rejects (an
-  // inline MCP JSON blob, a path). Only a leading "-" is dangerous: oz would
-  // read the value as the next option.
-  for (const [flag, values] of [["skill", opts.skill === null ? [] : [opts.skill]], ["mcp", opts.mcp]]) {
-    for (const value of values) {
-      if (value === "" || value.startsWith("-")) {
-        fail(`--${flag} value must be non-empty and must not start with "-"`);
-      }
-    }
-  }
+  if (opts.skill !== null && !/^[a-zA-Z0-9][a-zA-Z0-9_.:/-]*$/.test(opts.skill)) fail("invalid skill identifier");
   if (opts.name !== null && (opts.name === "" || opts.name.startsWith("-"))) {
     fail('--name value must be non-empty and must not start with "-"');
   }
@@ -442,8 +396,7 @@ function buildArgv(opts, brief) {
   if (opts.name) argv.push("--name", opts.name);
   if (opts.conversation) argv.push("--conversation", opts.conversation);
   if (opts.skill) argv.push("--skill", opts.skill);
-  for (const spec of opts.mcp) argv.push("--mcp", spec);
-  if (opts.noSnapshot) argv.push("--no-snapshot");
+  argv.push("--no-snapshot");
   argv.push("--prompt", brief);
   return argv;
 }
@@ -461,35 +414,17 @@ function buildArgv(opts, brief) {
  * (`tool_call`, `tool_result`, `tool_error`) carries no `text` and so needs no
  * exclusion; it stays in events.jsonl.
  *
- * Everything past that stays tolerant rather than pinned to `type === "agent"`,
- * so a renamed or added output event still reports instead of yielding an empty
- * finalMessage; events.jsonl always keeps the raw stream.
+ * Accept text only from known agent events. Other events are private.
  */
 function collectText(event, push) {
-  if (!event || typeof event !== "object") return;
-  if (event.type === "system" || event.type === "agent_reasoning") return;
-  const pushString = (value) => { if (typeof value === "string" && value.trim()) push(value); };
-  if (typeof event.agent_output === "string") { pushString(event.agent_output); return; }
-  if (typeof event.text === "string") { pushString(event.text); return; }
-  if (typeof event.content === "string") { pushString(event.content); return; }
-  if (Array.isArray(event.content)) {
-    for (const part of event.content) if (part && part.type === "text") pushString(part.text);
-    return;
-  }
-  const message = event.message;
-  if (message && typeof message === "object") {
-    if (typeof message.content === "string") { pushString(message.content); return; }
-    if (Array.isArray(message.content)) {
-      for (const part of message.content) if (part && part.type === "text") pushString(part.text);
-    }
-  }
+  if (event?.type === "agent" && typeof event.text === "string" && event.text.trim()) push(event.text);
 }
 
 function prepareRunDir(opts, brief) {
   const startedAt = new Date().toISOString();
   const outDir = opts.outDir || mkdtempSync(join(tmpdir(), "warp-relay-"));
   if (opts.outDir) {
-    mkdirSync(outDir, { recursive: true, mode: 0o700 });
+    try { mkdirSync(outDir, { mode: 0o700 }); } catch { fail("--out-dir requires a fresh private directory"); }
     const info = lstatSync(outDir);
     if (!info.isDirectory() || (process.getuid && (info.uid !== process.getuid() || (info.mode & 0o077) !== 0))) {
       fail("--out-dir must be a private directory owned by the current user");
@@ -536,7 +471,7 @@ function makeResultWriter(opts, version, run) {
     };
     // Atomic write: a polling orchestrator never reads a half-written result.
     const temporary = `${run.resultPath}.${process.pid}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, "utf8");
+    writeFileSync(temporary, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
     renameSync(temporary, run.resultPath);
     return result;
   };
@@ -633,9 +568,9 @@ function dispatchToOz(opts, brief, run, writeResult) {
   const stderrTail = [];
   const scan = makeEventScanner((event) => {
     if (event && typeof event === "object") {
-      if (typeof event.run_id === "string") runId = event.run_id;
-      if (typeof event.run_url === "string") runUrl = event.run_url;
-      if (typeof event.conversation_id === "string") conversationId = event.conversation_id;
+      if (event.type === "system" && typeof event.run_id === "string") runId = event.run_id;
+      if (event.type === "system" && typeof event.run_url === "string") runUrl = event.run_url;
+      if (event.type === "system" && typeof event.conversation_id === "string") conversationId = event.conversation_id;
       if (event.type === "error" || event.event_type === "run_failed") {
         const detail = typeof event.message === "string" ? event.message
           : typeof event.error === "string" ? event.error : null;
@@ -657,7 +592,7 @@ function dispatchToOz(opts, brief, run, writeResult) {
   });
 
   child.stderr.on("data", (chunk) => {
-    process.stderr.write(chunk);
+    // Keep untrusted stderr in the private artifact.
     appendFileSync(run.stderrPath, chunk);
     const text = stderrDecoder.write(chunk);
     for (const line of text.split("\n")) {
@@ -668,7 +603,7 @@ function dispatchToOz(opts, brief, run, writeResult) {
 
   const assembleFinal = () => {
     const message = textChunks.join("\n\n");
-    if (message) writeFileSync(run.finalPath, message, "utf8");
+    if (message && !existsSync(run.finalPath)) writeFileSync(run.finalPath, message, { mode: 0o600, flag: "wx" });
     return message;
   };
 
@@ -773,6 +708,7 @@ function dispatchToOz(opts, brief, run, writeResult) {
     if (watchdogFired) killChild(child, "SIGKILL");
     // A timed-out run is failed even if oz handles SIGTERM by exiting 0 —
     // orchestrators key off status and the relay exit code.
+    if (!textChunks.length && !streamError) streamError = "missing agent report";
     const succeeded = code === 0 && !watchdogFired && !streamError;
     const mapped = code ?? (constants.signals[signal] ? 128 + constants.signals[signal] : 1);
     const exitCode = succeeded ? 0 : mapped === 0 ? 1 : mapped;
@@ -797,6 +733,7 @@ function dispatchToOz(opts, brief, run, writeResult) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const brief = readBrief(opts);
+  if (/^\s*-/.test(brief) || brief.includes("\0")) fail("brief must be text and cannot start with a dash");
   if (!brief.trim()) fail("empty brief (pass --brief <file> or pipe the brief on stdin)");
 
   const timeoutMs = parseDuration(opts.timeout) ?? parseDuration(DEFAULT_TIMEOUT);
@@ -826,8 +763,8 @@ function printSummary(result, resultPath) {
   lines.push(`relay: ${result.status} (exit ${result.exitCode}${result.signal ? `, killed by ${result.signal}` : ""})  ·  oz ${result.ozVersion ?? "?"}`);
   if (result.signal === "SIGKILL" && result.status === "failed") lines.push("hint: the host killed the process (commonly the OOM killer or a supervisor timeout) — this is not an oz error; check host memory and re-dispatch, or split the task into smaller briefs.");
   if (result.signal === "SIGTERM" && result.status === "failed") lines.push("hint: something outside the relay terminated oz (a supervisor, the session ending, or a manual kill) — when the relay itself does the killing it reports status \"timeout\" or \"aborted\" instead; inspect the working tree before re-dispatching.");
-  lines.push("mode: full local tool access — the Warp Agent CLI has no sandbox, permission mode, or read-only run");
-  if (result.snapshotDisabled) lines.push("mode: end-of-run workspace snapshot upload disabled (--no-snapshot)");
+  lines.push("mode: local task with external data transfer and potential shell access");
+  if (result.snapshotDisabled) lines.push("mode: requested --no-snapshot");
   if (result.resumed) lines.push("mode: continued an existing conversation");
   if (result.model) lines.push(`model: ${result.model}`);
   if (result.conversationId) lines.push(`conversation id (continue with: --conversation ${result.conversationId}): ${result.conversationId}`);
@@ -857,7 +794,8 @@ function printSummary(result, resultPath) {
   lines.push("");
   lines.push(`result: ${resultPath}`);
   lines.push("relay does not commit. Review the diff, re-run the project gates yourself, then commit from the orchestrator.");
-  process.stdout.write(`${lines.join("\n")}\n`);
+  const display = lines.join("\n").replace(/[\p{Cc}\p{Cf}]/gu, ch => ch === "\n" ? ch : "?");
+  process.stdout.write(display + "\n");
 }
 
 main();

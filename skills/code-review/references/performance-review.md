@@ -17,7 +17,7 @@ Language- and stack-agnostic. Apply before any technology-specific checklist.
 - **Repeated work** — scans, parsing, serialisation, allocation, initialisation or I/O performed
   again where a single pass, a hoist or a reuse would do.
 - **Growth relationships** — how does resource use scale with input size, with concurrency, and with
-  elapsed time? Superlinear growth in any of the three is the finding; the constant factor is not.
+  elapsed time? Show the cost at a reachable workload. Even a constant cost can exceed a real budget, while a superlinear term may be bounded in practice.
 - **Retention** — queues, buffers, caches and collections that grow without a bound, an eviction
   policy or backpressure. Unbounded retention is a failure with a delay on it.
 - **Copying and conversion** — data copied or converted between representations on a hot path,
@@ -31,8 +31,7 @@ Language- and stack-agnostic. Apply before any technology-specific checklist.
 
 Apply only where the underlying technology exists — do not report the absence of a database concept
 in a program that has no database. For data-backed applications (over-fetching, `SELECT *`, missing
-pagination, index definitions, caching layers), the `static-audit` skill's performance audit holds the detailed
-checklist; use it rather than restating it here.
+pagination, index definitions, caching layers), check expected row count, selected fields, indexes, query frequency and cache invalidation directly against the workload.
 
 ## What makes a performance finding
 

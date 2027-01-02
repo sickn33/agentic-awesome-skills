@@ -53,14 +53,14 @@ From "30 Minutes to President's Club":
 
 The personalization must logically connect to the problem. This creates 5 reusable triggers with the rest of the email constant. A top SDR writes a personalized email in **under 3 minutes**.
 
-## The Four -Graphic Principles (Becc Holland)
+## Four professional signals adapted from Becc Holland
 
-- **Demographic** — Age, profession, background
+- **Professional role** — Relevant responsibilities the recipient has publicly described. Avoid age and unrelated personal attributes.
 - **Technographic** — Tech stack, tools used
 - **Firmographic** — Company size, funding, industry, growth stage
 - **Professional interests** — Use directly relevant public business statements; do not infer sensitive beliefs, health, age or personal vulnerabilities.
 
-Tapping into what prospects are passionate about drives significantly higher response rates.
+Use only professional context directly related to the offer. Avoid personal profiling.
 
 ## Observation-Based Openers (highest performing)
 

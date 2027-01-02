@@ -11,9 +11,11 @@ export function mergeTokensToWords(parakeet) {
   const sentences = Array.isArray(parakeet?.sentences) ? parakeet.sentences : [];
   const words = [];
   for (const s of sentences) {
+    let first = true;
     for (const t of s.tokens ?? []) {
       const raw = typeof t.text === "string" ? t.text : "";
-      const startsWord = raw.startsWith(" ") || words.length === 0;
+      const startsWord = first || /^\s/.test(raw) || words.length === 0;
+      first = false;
       if (startsWord) {
         words.push({ text: raw.trim(), start: t.start, end: t.end });
       } else {

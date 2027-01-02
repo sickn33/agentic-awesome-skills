@@ -70,6 +70,7 @@ export const PlanetPull: React.FC<{
     }
     if (d) lines.push(d);
   };
+  if (!Number.isFinite(step) || step < 0.25 || step > 180) throw new RangeError('PlanetPull step must be 0.25-180 degrees');
   const lat0 = rimLat;
   const n = 48;
   for (let k = -Math.ceil((span * 1.6) / step); k <= 2; k++) {

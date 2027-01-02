@@ -9,12 +9,4 @@ pytest-cov>=4.1.0
 pytest-mock>=3.12.0
 zipp>=3.19.1
 
-# Note: This script requires the Shopify CLI tool
-# Install Shopify CLI:
-#   npm install -g @shopify/cli @shopify/theme
-#   or via Homebrew (macOS):
-#   brew tap shopify/shopify
-#   brew install shopify-cli
-#
-# Authenticate with:
-#   shopify auth login
+# Use the project-approved pinned Shopify CLI for initialization.

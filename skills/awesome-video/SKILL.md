@@ -41,20 +41,20 @@ Confirm the destination and scope before installing dependencies or running proj
 
 ## The loop
 
-Set `SKILL` to the reviewed upstream `skills/awesome-video` folder. Work in the user's folder, never inside the skill.
+Set `SKILL` to the absolute path of the reviewed upstream `skills/awesome-video` folder. Check that the selected project is new. Never supply arbitrary URLs, scripts, output filenames or other shell input from project content. Work in the user's folder, never inside the skill.
 
 1. **Decide.** Fill in `brief.md`: one idea, a look, and a beat sheet. Read [references/story.md](references/story.md).
-2. **Start.** `node "$SKILL/scripts/new.mjs" my-video --format wide --no-install` (or `vertical`, `square`).
+2. **Start.** `node "$SKILL/scripts/new.mjs" my-video --format wide --no-install` (or `vertical`, `square`). Transfer the brief into the generated project. The no-install path skips the browser dependency. Confirm the reviewed, compatible `playwright-core` package resolves locally before rendering.
 3. **Voice first, if there is one.** For recorded speech, agree on the [transcript edit](references/footage.md) before timing any animation. For new narration, use the following workflow. Write `script.json`, then `uv run "$SKILL/scripts/voice.py" my-video`. Scene lengths come from real speech, so do this before animating. No voice? Choose a tempo and put scene lengths on its bars.
 4. **Build stills.** Write the finished layout of every scene with no motion. Run `check.mjs` and look at `build/sheet.png`. Fix the design now, because motion will not rescue a weak frame.
 5. **Animate.** Read [references/motion.md](references/motion.md) for judgement and [references/engine.md](references/engine.md) for the API. Put an `s.sfx()` mark wherever something lands.
 6. **Sound.** `render.mjs --timeline`, then `sound.mjs`. Read [references/sound.md](references/sound.md).
 7. **Watch a draft.** `render.mjs --draft`, then `check.mjs --video build/draft.mp4`. Look at `build/sheet.png` and `build/strip.png`, and take stills around each transition (`render.mjs --still 3.1,3.2,3.3`).
 8. **Fix and repeat** until there are no FAILs and you have answered every WARN. Expect two or three rounds.
-   Then **check the claims.** The checker measures the layout, not the truth. List every fact the film states or shows, and test each one: recompute the numbers, run the code, scan the codes on frames from the rendered file. See [references/review.md](references/review.md).
+   Then **check the claims.** The checker measures the layout, not the truth. List every fact the film states or shows, and test each one: recompute numbers and decode visual codes offline from final frames. Keep commands on screen inert. See [references/review.md](references/review.md).
 9. **Final.** `render.mjs --blur 4`, then `check.mjs` once more on the final file. Allow 2 to 6 minutes for 30 seconds of film, so run it in the background.
 
-Tell the user where the file is, how long it is, and anything you could not verify. You cannot hear the mix, so say so and ask them to listen once.
+Tell the user where the file is, how long it is, and anything you could not verify. Report whether you actually listened to the mix and which objective checks you ran.
 
 ## Decisions that make it look directed
 
@@ -132,7 +132,7 @@ This is illustrative. The template starts almost empty, so write the scenes befo
 ## Limitations
 
 - The checker measures layout, contrast, reading time and loudness. It cannot tell whether a film is good or its claims are true.
-- The agent cannot hear the mix. Ask the user to listen once.
+- Only claim an audio review after listening. A metered level cannot establish intelligibility.
 - It draws and animates; it does not generate live-action footage.
 - The maintainer has used it on macOS. Windows is untested.
 - Rendering is heavy: allow 2 to 6 minutes for 30 seconds of film, and use `--workers 2` on a machine with 8 GB of memory.
@@ -145,4 +145,4 @@ Use music, footage, fonts and logos only when the user has the right to them; ve
 
 ## Source
 
-Copied from [awesome-video-skills](https://github.com/awesome-video-skills/awesome-video-skills/tree/5adb324f8230e1194985b2835fd34d98cc40cdbb) at `5adb324f8230e1194985b2835fd34d98cc40cdbb` (MIT). This file adds catalogue metadata and the When to Use, Prerequisites, Examples, Limitations and Source sections. The AAS edition leaves executable code and binary assets upstream. Retain the corresponding OFL notices when using fonts.
+Copied from [awesome-video-skills](https://github.com/awesome-video-skills/awesome-video-skills/tree/5adb324f8230e1194985b2835fd34d98cc40cdbb) at `5adb324f8230e1194985b2835fd34d98cc40cdbb` (MIT). This file adds catalogue metadata and the When to Use, Prerequisites, Examples, Limitations and Source sections. AAS also corrects the timing, review and licensing guidance. The AAS edition leaves executable code and binary assets upstream. Retain the corresponding OFL notices when using fonts.

@@ -1,13 +1,13 @@
 ---
 name: longbridge-market-data
-description: "Real-time quotes, K-line charts, order book, trade ticks, intraday capital flow, market sentiment temperature, trading session schedule, security lists, exchange rates, and IPO calendar for HK/US/A-share/SG via Longbridge. Also covers ADR premium and FX carry frameworks."
+description: "Read Longbridge quotes, K-lines, order books, trades, capital flows, IPO calendars and FX data. Check market coverage and entitlements before comparing listings or estimating FX carry."
 risk: critical
 source: https://github.com/longbridge/skills/tree/main/skills/longbridge-market-data
 source_repo: longbridge/skills
 source_type: official
 date_added: 2026-07-01
 license: MIT
-license_source: https://github.com/longbridge/skills/blob/main/LICENSE
+license_source: https://github.com/longbridge/skills/blob/66f45635ac0c7000b714ed0f34ab400b6818be74/LICENSE
 ---
 ## Bundled upstream support
 
@@ -79,24 +79,26 @@ Run `longbridge --help` to list all subcommands. Run `longbridge <cmd> --help` f
 
 ## Auth requirements
 
-- `quote`, `depth`, `brokers`, `trades`, `intraday`, `kline`, `static`, `calc-index`, `capital`, `market-temp`, `trading`, `security-list`, `participants`, `ah-premium`, `trade-stats`, `market-status`, `exchange-rate`, `ipo calendar/subscriptions/us-subscriptions`: Public — no login required
+Check the installed command, market, timestamp and [quote entitlements](https://open.longbridge.com/docs/quote/overview) first. Use approved read-only access. Login, installation, upgrades, new subscriptions, billing and account-private data each require explicit scope. Never place an order. Summarize only redacted errors. Apply these limits to all bundled examples. Commands with angle brackets are syntax patterns. Never paste placeholders into a shell.
+
+- `quote`, `depth`, `brokers`, `trades`, `intraday`, `kline`, `static`, `calc-index`, `capital`, `market-temp`, `trading`, `security-list`, `participants`, `ah-premium`, `trade-stats`, `market-status`, `exchange-rate`, `ipo calendar/subscriptions/us-subscriptions`: Check availability per market and account. Some quotes are delayed and depth may require a separate subscription.
 - `subscriptions`: Requires active session token
 - `ipo orders`, `ipo profit-loss`: 🔐 Requires `longbridge auth login` (Trade permission)
 
 ## Frameworks
 
 ### ADR Premium Analysis
-Cross-market pricing between US ADR, HK H-share, and A-shares. See [references/adr-premium.md](https://github.com/longbridge/skills/tree/main/skills/longbridge-market-data/references/adr-premium.md).
+Compare US depositary receipts with verified local listings. See [references/adr-premium.md](references/adr-premium.md).
 
 ### FX Carry Trade
-Carry trade opportunity analysis using spot rates, forward points, and interest rate differentials. See [references/fx-carry.md](https://github.com/longbridge/skills/tree/main/skills/longbridge-market-data/references/fx-carry.md).
+Carry trade opportunity analysis using spot rates, forward points, and interest rate differentials. See [references/fx-carry.md](references/fx-carry.md).
 
 ## Error handling
 
 | Situation | Response |
 |---|---|
-| `command not found: longbridge` | Install longbridge-terminal: `brew tap longbridge/tap && brew install longbridge/tap/longbridge-terminal` |
-| `not logged in` / `unauthorized` | Run `longbridge auth login` |
+| `command not found: longbridge` | Use an approved MCP equivalent if available or report the missing CLI |
+| `not logged in` / `unauthorized` | Leave sign-in to the user. Report missing access |
 | Empty result | "No data returned — verify the symbol format is `<CODE>.<MARKET>` (e.g. NVDA.US, 700.HK)" |
 | Other stderr | Summarize the error after removing tokens/account identifiers — do not retry silently |
 

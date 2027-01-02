@@ -28,7 +28,7 @@ src/{feature}/
 - Handle database errors: unique constraint, not found, foreign key, relation violation.
 - Typed business errors with code + consistent message.
 - Standard HTTP exceptions for common cases.
-- Auto-log errors >=500 with stack trace.
+- Describe existing restricted server-side diagnostics. Omit secrets and personal data and keep stack traces out of responses.
 
 ## Generation Rules
 

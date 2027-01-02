@@ -18,7 +18,7 @@ export function speechSpans(meta, { mergeGap = 0.6, offsets, sequential = false,
     if (offsets) {
       if (lists[i].length === 0) continue;
       const id = voice?.id ?? String(i);
-      if (!(id in offsets)) throw new Error(`--offsets is missing voice "${id}"`);
+      if (!Object.hasOwn(offsets, id)) throw new Error(`--offsets is missing voice "${id}"`);
       offset = Number(offsets[id]) || 0;
     } else if (sequential) {
       offset = cursor;
@@ -40,16 +40,16 @@ export function duckKeyframes(
   const base = finiteOr(baseVolume, 1);
   const ducked = round3(base * finiteOr(duck, 0.25));
   const keyframes = [];
-  for (const span of spans) {
+  for (const [i, span] of spans.entries()) {
     keyframes.push({
       time: round3(Math.max(0, finiteOr(span.start, 0))),
       volume: ducked,
-      duration: round3(finiteOr(attack, 0.15)),
+      duration: round3(Math.min(span.end - span.start, finiteOr(attack, 0.15))),
     });
     keyframes.push({
       time: round3(Math.max(0, finiteOr(span.end, 0))),
       volume: round3(base),
-      duration: round3(finiteOr(release, 0.4)),
+      duration: round3(Math.min((spans[i + 1]?.start ?? Infinity) - span.end, finiteOr(release, 0.4))),
     });
   }
   return keyframes.sort((a, b) => a.time - b.time);
@@ -60,7 +60,7 @@ export function duckLane(keyframes, { clipStart = 0, baseVolume = 1 } = {}) {
   const start = finiteOr(clipStart, 0);
   const points = [{ t: 0, v: round3(finiteOr(baseVolume, 1)) }];
   const push = (t, v) => {
-    if (t > points.at(-1).t) points.push({ t: round3(t), v });
+    if (round3(t) > points.at(-1).t) points.push({ t: round3(t), v });
   };
   for (const kf of keyframes) {
     const t = Math.max(0, kf.time);

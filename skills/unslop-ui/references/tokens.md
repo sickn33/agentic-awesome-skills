@@ -36,7 +36,7 @@ For apps and dashboards use graphite, or a ramp just as grey, for every surface.
 | Hairline | primary text at 8% | primary text at 8% | primary text at 8% |
 | Primary text | #ededed | #efe9de | #eef0f5 |
 | Secondary text | #a1a1a6 | #aaa398 | #a3a9b8 |
-| Muted text and icons | #85858b | #8a847a | #7a8296 |
+| Muted text and icons | #8c8c92 | #948e84 | #828a9e |
 
 ### Light
 
@@ -48,15 +48,15 @@ For apps and dashboards use graphite, or a ramp just as grey, for every surface.
 | Hairline | primary text at 8% | primary text at 8% | primary text at 8% |
 | Primary text | #171717 | #1f1b16 | #111827 |
 | Secondary text | #525252 | #5e554a | #4b5565 |
-| Muted text and icons | #737373 | #7b7266 | #6b7487 |
+| Muted text and icons | #6c6c6c | #6e6559 | #5f687b |
 
-Muted text is for meta and captions only and stays near 4.5 to 1 on its surface. Body text uses primary or secondary.
+Muted text is for meta and captions only and must reach at least 4.5 to 1 on its surface. Body text uses primary or secondary.
 
-Semantic colors, toned to sit inside any ramp: positive #4cc38a on dark and #16a34a on light, negative #e5484d on dark and #dc2626 on light.
+Semantic colors, toned to sit inside any ramp: positive #4cc38a on dark and #137537 on light, negative #fa6065 on dark and #c21e22 on light. Pair each with a text or shape cue. Treat 8% lines as decorative only.
 
 ## Accent
 
-- Keep a real brand color. A violet to blue or any other hue to hue glow gradient is slop, not a brand color, unless the user says otherwise.
+- Keep a real brand color. Keep official marks intact.
 - Without a brand color, take it from the world. Warm worlds suit amber, coral or ember orange. Cool worlds suit cobalt, teal or a clear sky blue. Natural worlds suit moss or sage. Avoid the purple to blue family unless the brand really is purple.
 - Text on the accent reaches 4.5 to 1 contrast. Darken the accent or use dark text when it does not.
 - The accent covers a few percent of the screen, like the primary action, the selection and one key figure.
@@ -118,7 +118,7 @@ lucide, 16 or 18px, stroke 1.5, color of the muted or secondary text role, 8 to 
 
 ## Motion
 
-One easing curve for everything, `cubic-bezier(0.22, 1, 0.36, 1)`.
+For users without reduced motion enabled, start with `cubic-bezier(0.22, 1, 0.36, 1)`.
 
 | Use | Duration |
 | --- | --- |

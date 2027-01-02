@@ -60,7 +60,7 @@ Start here. Match what the user is seeing, then read the matching section for th
 | Pull-to-refresh hijacks scroll | `overscroll-behavior: none` on `html, body` |
 | Content stops at the notch | `viewport-fit=cover` + `env(safe-area-inset-*)` |
 | Long-press selects button text | Add `user-select: none` |
-| Carousel scrolls vertically | `touch-action: pan-y` on the gesture surface |
+| Carousel scrolls vertically | `touch-action: pan-y pinch-zoom` on the gesture surface |
 | Status bar color doesn't match | `theme-color` per color scheme |
 | Right in Chrome, wrong on phone | Test on real hardware |
 
@@ -218,13 +218,13 @@ A horizontal swipe on a carousel is ambiguous to the browser — it doesn't know
 
 ```css
 .carousel {
-  touch-action: pan-y; /* the carousel handles horizontal; the browser keeps vertical */
+  touch-action: pan-y pinch-zoom; /* the carousel handles horizontal; the browser keeps vertical */
 }
 .drag-surface {
-  touch-action: none;  /* a custom gesture (a drag-to-dismiss sheet, a slider) owns every axis */
+  touch-action: pinch-zoom; /* keep zoom available during custom drag handling */
 }
 .vertical-sheet-handle {
-  touch-action: pan-x; /* the sheet handles vertical drags; horizontal stays with the browser */
+  touch-action: pan-x pinch-zoom; /* the sheet handles vertical drags; horizontal stays with the browser */
 }
 ```
 
@@ -248,7 +248,7 @@ Match the value to the color at the very top of your page — the header backgro
 
 Nothing above reproduces in device emulation. Sticky hover, the tap highlight, the URL bar's effect on `vh`, input zoom, the click delay, overscroll, safe areas, the software keyboard — every one is a real-hardware behavior.
 
-- Connect the phone over USB, run the dev server on `0.0.0.0`, open it by the machine's LAN IP.
+- Prefer USB port forwarding to a loopback-only dev server. For authorized LAN tests, bind only to the trusted interface, restrict access to the test device, use synthetic fixtures and stop the server afterward.
 - iOS: Safari → Develop → the device. Android: `chrome://inspect`.
 - Test on a phone that's a few years old, not the newest one on your desk. Test with the keyboard open. Test in landscape once.
 - Test as an installed PWA if that's a target; standalone mode changes viewport, safe areas, and status bar behavior.
@@ -266,13 +266,11 @@ When starting a mobile-facing app, this is the floor. Ship it before the first c
 ```
 
 ```css
-html {
+.card {
   -webkit-tap-highlight-color: transparent;
 }
 .card:active {
   background: var(--gray-4);
-  -webkit-text-size-adjust: 100%; /* no font inflation in landscape */
-  overscroll-behavior: none;
 }
 
 input, textarea, select {
@@ -293,7 +291,7 @@ button, [role="button"] {
 }
 ```
 
-`interactive-widget=resizes-content` makes the software keyboard shrink the layout viewport on Android Chrome, so `100dvh` and bottom-pinned inputs react to it. Drop `overscroll-behavior: none` from `html` if the app is a scrolling document where pull-to-refresh is welcome.
+`interactive-widget=resizes-content` makes the software keyboard shrink the layout viewport on Android Chrome, so `100dvh` and bottom-pinned inputs react to it. Keep default scrolling unless the app needs the behavior in section 6.
 
 ## Never Ship
 

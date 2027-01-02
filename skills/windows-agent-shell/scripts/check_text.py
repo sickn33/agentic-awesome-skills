@@ -17,12 +17,13 @@ Each of these passes a casual look and a clean-looking diff:
     python <skill dir>/scripts/check_text.py --fix-crlf FILE ...  # CRLF -> LF, nothing else
     python <skill dir>/scripts/check_text.py --self-test
 
-Exit 1 when any file has a problem, else 0. Binary files (a NUL byte in the first 8 KB)
+Exit 1 for scan errors or remaining problems and 2 for usage errors. Use a trusted, idle checkout. Fix only individually named UTF-8 files with CRLF as the sole finding. Binary files (a NUL byte in the first 8 KB)
 are skipped. CRLF is accepted in extensions listed by --crlf-ok (default: .bat,.cmd).
 Mojibake is never repaired here: restore the file from the last good commit and redo the
 edit, because the CP1252 range 0x80-0x9F does not round-trip and a reversal loses text.
 """
 import os
+from pathlib import Path
 import stat
 import subprocess
 import sys
@@ -61,11 +62,18 @@ def mojibake(text):
     return hits
 
 
+def check_components(path):
+    candidate = Path(path).absolute()
+    for part in (*reversed(candidate.parents), candidate):
+        entry = os.lstat(part)
+        if stat.S_ISLNK(entry.st_mode) or getattr(entry, "st_file_attributes", 0) & 0x400:
+            raise OSError("refusing a symbolic link or reparse point")
+
+
 def open_text_file(path, writable=False):
-    if os.path.islink(path):
-        raise OSError("refusing to open a symbolic link")
+    check_components(path)
     access = os.O_RDWR if writable else os.O_RDONLY
-    flags = access | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    flags = access | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(path, flags)
     try:
         info = os.fstat(fd)
@@ -103,18 +111,28 @@ def check(path, crlf_ok):
     return problems
 
 
+def raise_walk_error(error):
+    raise error
+
+
 def files_under(paths):
     for p in paths:
+        check_components(p)
         if os.path.isdir(p):
-            for root, dirs, names in os.walk(p):
+            for root, dirs, names in os.walk(p, onerror=raise_walk_error):
                 dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+                for directory in dirs:
+                    check_components(os.path.join(root, directory))
                 for n in names:
                     yield os.path.join(root, n)
         elif os.path.isfile(p):
             yield p
+        else:
+            raise OSError("expected a regular file or directory")
 
 
 def changed_files(repo):
+    check_components(repo)
     out = subprocess.run(["git", "-C", repo, "status", "--porcelain", "-z", "--untracked-files=all"],
                          capture_output=True, check=True).stdout.decode("utf-8", "replace")
     entries = out.split("\0")
@@ -134,8 +152,14 @@ def changed_files(repo):
 def fix_crlf(path):
     with open_text_file(path, writable=True) as handle:
         data = handle.read()
+        if b"\x00" in data or b"\r" in data.replace(b"\r\n", b""):
+            raise OSError("refusing binary data or mixed carriage returns")
+        try:
+            data.decode("utf-8-sig")
+        except UnicodeDecodeError as error:
+            raise OSError("refusing non-UTF-8 data") from error
         if b"\r\n" not in data:
-            return False
+            raise OSError("line endings changed since the scan")
         normalized = data.replace(b"\r\n", b"\n")
         handle.seek(0)
         handle.write(normalized)
@@ -144,7 +168,11 @@ def fix_crlf(path):
 
 
 def self_test():
-    d = tempfile.mkdtemp(prefix="check-text-")
+    with tempfile.TemporaryDirectory(prefix="check-text-") as directory:
+        return test_cases(os.path.realpath(directory))
+
+
+def test_cases(d):
     cases = {
         "clean.md": ("Café, Łódź, Ärger, a § and an em dash — here\n".encode("utf-8"), False),
         "ps51.md": (b"\xef\xbb\xbf" + "Section § and —\n".encode("utf-8").decode("cp1252").encode("utf-8")
@@ -164,6 +192,16 @@ def self_test():
         ok = (got is None) if want_problem is None else (bool(got) == want_problem)
         print(("PASS  " if ok else "FAIL  ") + f"{name}: {got}")
         failures += 0 if ok else 1
+    for invalid in (b"\x00\r\n", b"\xff\r\n", b"\r\r\n"):
+        p = os.path.join(d, "reject.txt")
+        with open(p, "wb") as fh:
+            fh.write(invalid)
+        try:
+            fix_crlf(p)
+            failures += 1
+        except OSError:
+            with open(p, "rb") as fh:
+                failures += fh.read() != invalid
     p = os.path.join(d, "crlf.ts")
     fix_crlf(p)
     ok = not check(p, set())
@@ -179,30 +217,42 @@ def main(argv):
     crlf_ok = {".bat", ".cmd"}
     if "--crlf-ok" in argv:
         i = argv.index("--crlf-ok")
+        if i + 1 == len(argv):
+            return 2
         crlf_ok = {e.strip().lower() for e in argv[i + 1].split(",") if e.strip()}
         del argv[i:i + 2]
     do_fix = "--fix-crlf" in argv
     argv = [a for a in argv if a != "--fix-crlf"]
+    if do_fix and (not argv or any(a.startswith("--") or not os.path.isfile(a) for a in argv)):
+        print("--fix-crlf requires explicit file paths", file=sys.stderr)
+        return 2
     if argv and argv[0] == "--changed":
+        if len(argv) > 2:
+            return 2
         paths = changed_files(argv[1] if len(argv) > 1 else ".")
     else:
         paths = list(files_under(argv))
     if not paths:
+        if argv:
+            print("No files selected.")
+            return 0
         print(__doc__.strip().splitlines()[0])
         print("usage: check_text.py FILE_OR_DIR ... | --changed [REPO] | --fix-crlf FILE ... | --self-test")
-        return 0
+        return 2
     bad = 0
     for p in paths:
         try:
             problems = check(p, crlf_ok)
         except OSError as error:
             problems = [f"not scanned: {error}"]
+        if problems is None and do_fix:
+            problems = ["refusing binary data"]
         if not problems:
             continue
-        if do_fix and any("CRLF" in x for x in problems):
+        if do_fix and len(problems) == 1 and problems[0].endswith(" CRLF line ending(s)"):
             try:
                 if fix_crlf(p):
-                    problems = [x for x in problems if "CRLF" not in x] + ["CRLF fixed"]
+                    problems = check(p, crlf_ok) or ["CRLF fixed"]
             except OSError as error:
                 problems.append(f"CRLF not fixed: {error}")
         bad += 1 if [x for x in problems if x != "CRLF fixed"] else 0
@@ -216,4 +266,8 @@ if __name__ == "__main__":
             stream.reconfigure(encoding="utf-8")
         except (AttributeError, ValueError):
             pass
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"Scan incomplete: {error}", file=sys.stderr)
+        sys.exit(1)

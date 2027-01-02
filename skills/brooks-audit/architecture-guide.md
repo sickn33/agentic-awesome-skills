@@ -190,5 +190,5 @@ transition silently discarded the binding.
 
 ## Output
 
-Use the standard template. Mermaid first, then Iron Law findings citing nodes
+Show Mermaid first, then findings citing nodes
 and edges. Include Step 7 caller impact and regression status when applicable.

@@ -78,8 +78,10 @@ or a full-bleed plate **pulls back** (1.0 -> 0.843, quad-out over ~38 f, then a 
 ```tsx
 const plate = 1 - 0.157 * at(frame, 0, 38, ease.out);
 const phrase = mix(at(frame, 0, 20, ease.out), 0.63, 1) * (1 + 0.0007 * frame);
+<>
 <AbsoluteFill style={{ transform: `scale(${plate * 1.19})` }}><Img src={staticFile('plate.jpg')} /></AbsoluteFill>
-<AbsoluteFill style={{ transform: `scale(${phrase})`, ... }}>{phraseNode}</AbsoluteFill>
+<AbsoluteFill style={{ transform: `scale(${phrase})` }}>{phraseNode}</AbsoluteFill>
+</>
 ```
 
 ---
@@ -109,7 +111,7 @@ feels *caused* by the push.
 frame, 6 px blur) while the anchor drifts so the chosen item, not the frame centre, ends up centred.
 
 ```tsx
-<Camera keys={[{ f: 0, zoom: 1.05 }, { f: 18, zoom: 1.46, x: chosenX - 960, y: chosenY - 540, curve: ease.inOut }]}>
+<Camera keys={[{ f: 0, zoom: 1.05 }, { f: 18, zoom: 1.46, x: chosenX - 960, y: chosenY - 540, curve: ease.inOut }]}>{children}</Camera>
 ```
 
 ### 2.4 Bowed push (yaw + lens)

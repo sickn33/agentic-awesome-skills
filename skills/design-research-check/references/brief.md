@@ -1,4 +1,4 @@
-# Brief recovery (phase 1)
+# Brief recovery (step 2)
 
 Read first, ask later: the request, the conversation, supplied references, brand materials, and the repo (copy, product type, routes, tokens, assets, logo, existing screenshots, README, package.json).
 

@@ -80,8 +80,7 @@ instructions, read [`references/lifecycle-and-coroutines.md`](https://github.com
 - Read [`references/lifecycle-and-coroutines.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/references/lifecycle-and-coroutines.md) when ordering matters across callbacks, or
   for coroutine yield instructions, `CustomYieldInstruction` and the `Awaitable` equivalents
   of coroutine waits.
-- [`scripts/check_unity_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/scripts/check_unity_project.py): run it (step 5); treat it as a black box and use `--help`
-  instead of reading the source.
+- [`scripts/check_unity_project.py`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-csharp-scripting/scripts/check_unity_project.py): review the pinned source and dependencies before use. If unavailable, compare moved assets with their original .meta GUIDs, check script names and inspect the Editor for missing references. Report the automated check as unverified.
 
 ## Related skills
 

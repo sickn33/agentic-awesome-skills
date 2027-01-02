@@ -46,29 +46,19 @@ a:hover {
 - `::placeholder` styles the hint in an empty field.
 - `caret-color` colors the blinking insertion bar. A fully custom caret is hard to build and rarely worth it.
 
-### iOS input zoom
+### Mobile input sizing
 
-**Size up on mobile.** The input renders at `16px` on small screens and drops to the design size from the `sm` breakpoint up.
-
-```tsx
-<input className="text-base sm:text-sm" type="email" />
-```
-
-**Scale the text down.** Keep `font-size` at `16px` so Safari never zooms, then render at the intended size with a transform. Widen the element by the inverse of the scale so it still fills its container once shrunk. Divide `line-height` by the same factor so the intended leading survives. `origin-left` pins the text to the start edge, `origin-right` under RTL. Above the breakpoint, drop the transform and set the real size.
+Keep text and the focus outline visible as users enlarge the page. Test at a narrow viewport and with a large default font. Use a unique label and field ID for each rendered instance.
 
 ```tsx
-// 13px rendered from a 16px font-size: 13 / 16 = 0.8125
-<div className="flex h-10 items-center overflow-hidden rounded-[10px] bg-gray-300 px-2.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:[outline-color:auto]">
-  <input
-    className="h-full w-[calc(100%/0.8125)] shrink-0 origin-left rtl:origin-right scale-[0.8125] bg-transparent text-base leading-[calc(1.125/0.8125)] outline-none sm:w-full sm:scale-100 sm:text-[13px]"
-    type="email"
-  />
-</div>
+<>
+  <label htmlFor="contact-email">Email address</label>
+  <input id="contact-email" name="email" autoComplete="email" type="email"
+    className="w-full min-w-0 text-[length:max(1rem,16px)]" />
+</>
 ```
 
-`shrink-0` preserves the compensated width inside the flex wrapper. The wrapper clips the oversized layout box and draws an unscaled focus outline. How the focus ring looks is `better-accessibility`'s.
-
-The transform shrinks the whole box, not only the glyphs, so let a wrapper draw the field's surface and keep the input transparent. A background, border or ring on the scaled element shrinks with the text and misses the intended hit area.
+Check the generated CSS for `font-size: max(1rem, 16px)`. Use the same rule directly in CSS if the utility is unavailable.
 
 ## Decorative text
 

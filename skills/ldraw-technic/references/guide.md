@@ -22,14 +22,16 @@ Before placing parts, write down the silhouette, main dimensions in studs, where
 
 ## Place parts by their ports
 
-A pin or axle into a hole; `side` is where the rest of it sticks out:
+AAS updated the placement arrays and bevel example on 2027-01-01. Use each array as a step in the plan. For a pin or axle in a hole, `side` specifies where the rest sticks out.
 
 ```json
-{"id": "rail", "ref": "32524.dat", "colour": 71, "at": [0, 0, 0], "orient": {"up": "+X", "x": "+Z"}},
-{"id": "pin", "ref": "2780.dat", "colour": 0, "on": {"to": "rail", "hole": "hole-0", "pin": "grip-0", "side": "+X"}}
+[
+  {"id": "rail", "ref": "32524.dat", "colour": 71, "at": [0, 0, 0], "orient": {"up": "+X", "x": "+Z"}},
+  {"id": "pin", "ref": "2780.dat", "colour": 0, "on": {"to": "rail", "hole": "hole-0", "pin": "grip-0", "side": "+X"}}
+]
 ```
 
-A beam laid on another by matching holes. The tool inserts one pin per pair (`IDENT-pin-0`, …): friction `2780` by default, `"pins": "3673.dat"` for a pivot, `"pins": false` for none:
+To join a beam instead, keep the rail and omit the standalone pin at hole 0 so the inserted pins have free holes. The tool inserts one pin per pair (`IDENT-pin-0`, …): friction `2780` by default, `"pins": "3673.dat"` for a pivot, `"pins": false` for none:
 
 ```json
 {"id": "arm", "ref": "32316.dat", "colour": 72, "join": {"to": "rail", "holes": {"hole-0": "hole-0", "hole-1": "hole-1"}, "side": "+X"}}
@@ -38,9 +40,11 @@ A beam laid on another by matching holes. The tool inserts one pin per pair (`ID
 An axle and the parts on it, each flush against the last:
 
 ```json
-{"id": "axle", "ref": "3706.dat", "colour": 0, "on": {"to": "rail", "hole": "hole-3", "pin": "shaft", "end": "-X", "past": 20}},
-{"id": "bush", "ref": "3713.dat", "colour": 71, "on": {"to": "axle", "hole": "hole-0", "pin": "shaft", "next_to": "rail", "side": "-X"}},
-{"id": "gear", "ref": "3648b.dat", "colour": 7, "on": {"to": "axle", "hole": "hole-2", "pin": "shaft", "next_to": "rail", "side": "+X"}}
+[
+  {"id": "axle", "ref": "3706.dat", "colour": 0, "on": {"to": "rail", "hole": "hole-3", "pin": "shaft", "end": "-X", "past": 20}},
+  {"id": "bush", "ref": "3713.dat", "colour": 71, "on": {"to": "axle", "hole": "hole-0", "pin": "shaft", "next_to": "rail", "side": "-X"}},
+  {"id": "gear", "ref": "3648b.dat", "colour": 7, "on": {"to": "axle", "hole": "hole-2", "pin": "shaft", "next_to": "rail", "side": "+X"}}
+]
 ```
 
 | Field | Effect |
@@ -58,7 +62,7 @@ An axle and the parts on it, each flush against the last:
 - Hole pitch is 20 LDU (one stud). A beam is 20 thick, a thin liftarm 10. An axle N long is 20 × N LDU.
 - Technic bricks have their holes 10 below the top; two plates between bricks put their holes 40 apart.
 - Parallel gears mesh with axes 1.25 × (teeth A + teeth B) LDU apart. On whole studs: 8+8 (1 stud); 8+24, 12+20, 16+16 (2); 8+40, 12+36, 24+24 (3); 24+40 (4); 40+40 (5).
-- Two 12-tooth bevels mesh with each centre 15 LDU from where the axes cross. A worm meshes a gear whose axis passes 10 LDU + its pitch radius from the worm's axis.
+- In the [90° corner example](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/examples/recipes/technic-bevel-corner.mpd), each 12-tooth double bevel (`32270.dat`) sits 20 LDU from the shaft crossing. Its nominal pitch radius is 15 LDU. A worm meshes a gear whose axis passes 10 LDU + its pitch radius from the worm's axis.
 
 ## What the build checks
 

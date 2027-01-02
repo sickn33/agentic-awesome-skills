@@ -19,39 +19,31 @@ package trace
 import (
 	"encoding/json"
 	"os"
+	"fmt"
 	"time"
 )
 
-// AgentTrace captures a complete agent execution session
+// AgentTrace records only approved session metadata. Use opaque IDs and allowlisted labels.
 type AgentTrace struct {
 	SessionID    string          `json:"session_id"`
 	AgentType    string          `json:"agent_type"`
 	StartTime    time.Time       `json:"start_time"`
 	EndTime      time.Time       `json:"end_time"`
-	Prompt       string          `json:"prompt"`
-	SystemPrompt string          `json:"system_prompt,omitempty"`
-	WorkingDir   string          `json:"working_dir"`
 	Messages     []MessageTrace  `json:"messages"`
 	ToolCalls    []ToolTrace     `json:"tool_calls"`
 	TokenUsage   TokenUsage      `json:"token_usage"`
 	Outcome      Outcome         `json:"outcome"`
-	Result       string          `json:"result,omitempty"`
-	Error        string          `json:"error,omitempty"`
-	Metadata     map[string]any  `json:"metadata,omitempty"`
 }
 
 type MessageTrace struct {
 	ID        string    `json:"id,omitempty"`
 	Role      string    `json:"role"`
-	Content   string    `json:"content"`
 	Timestamp time.Time `json:"timestamp"`
 }
 
 type ToolTrace struct {
 	ID        string          `json:"id"`
 	Tool      string          `json:"tool"`
-	Input     json.RawMessage `json:"input"`
-	Output    string          `json:"output"`
 	Duration  time.Duration   `json:"duration"`
 	Timestamp time.Time       `json:"timestamp"`
 	IsError   bool            `json:"is_error"`
@@ -88,7 +80,6 @@ func NewTraceBuilder(sessionID, agentType string) *TraceBuilder {
 			StartTime: time.Now(),
 			Messages:  make([]MessageTrace, 0),
 			ToolCalls: make([]ToolTrace, 0),
-			Metadata:  make(map[string]any),
 		},
 	}
 }
@@ -103,9 +94,8 @@ func (b *TraceBuilder) Build() AgentTrace {
 
 func (t *AgentTrace) Export(path string) error {
 	data, err := json.MarshalIndent(t, "", "  ")
-	if err != nil {
-		return err
-	}
+	if err != nil { return err }
+	if len(data) > 2<<20 { return fmt.Errorf("trace too large") }
 	// Use a trusted private output directory; reject symlinks and refuse overwrites.
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil { return err }
@@ -113,7 +103,11 @@ func (t *AgentTrace) Export(path string) error {
 	return f.Close()
 }
 
+// Pass an approved file in a trusted, private, immutable directory.
 func Load(path string) (*AgentTrace, error) {
+	info, err := os.Lstat(path)
+	if err != nil { return nil, err }
+	if !info.Mode().IsRegular() || info.Size() > 2<<20 { return nil, fmt.Errorf("invalid trace") }
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -209,7 +203,7 @@ func (r *Runner) Run(ctx context.Context, tc TestCase) (*AgentResult, error) {
 
 ## Observability Hook
 
-Hook that records tool calls for analysis and replay.
+Bounded tool metadata for analysis. Pass only approved short tool names and opaque IDs.
 
 ```go
 // hooks/observability/observability.go
@@ -223,8 +217,6 @@ import (
 
 type ToolTrace struct {
 	Tool       string          `json:"tool"`
-	Input      json.RawMessage `json:"input"`
-	Output     string          `json:"output"`
 	IsError    bool            `json:"is_error"`
 	Duration   time.Duration   `json:"duration"`
 	Timestamp  time.Time       `json:"timestamp"`
@@ -246,10 +238,12 @@ func NewTraceRecorder(sessionId string) *TraceRecorder {
 	}
 }
 
-func (r *TraceRecorder) Record(trace ToolTrace)  {
+func (r *TraceRecorder) Record(trace ToolTrace) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if len(r.traces) >= 1000 || len(trace.Tool) > 80 { return false }
 	r.traces = append(r.traces, trace)
+	return true
 }
 
 func (r *TraceRecorder) GetTraces() []ToolTrace {
@@ -302,4 +296,4 @@ type TraceSummary struct {
 
 To wire the observability hook into an existing agent:
 
-The example recorder provides `Record`, `GetTraces`, `Summary` and `ExportJSON`; it does not provide `NewObservabilityHook`, host `AddPostToolUseHook`, or `Summary.Print`. Implement and test an adapter to the actual host interface rather than inventing these calls. Bound record count/bytes and duration; redact before recording, deep-copy mutable payloads and return checked export errors. The self-test runner above deliberately returns an integration error and must never be reported as a successful test run.
+The example recorder provides `Record`, `GetTraces`, `Summary` and `ExportJSON`; it does not provide `NewObservabilityHook`, host `AddPostToolUseHook`, or `Summary.Print`. Implement and test an adapter to the actual host interface rather than inventing these calls. Handle a false Record result as incomplete capture. Bound the builder lifetime, counts and bytes before appending. Redact before recording, deep-copy mutable payloads and return checked export errors. The self-test runner above deliberately returns an integration error and must never be reported as a successful test run.

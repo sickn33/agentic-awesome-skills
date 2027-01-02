@@ -13,7 +13,7 @@ import { useUid } from '../_shared';
 import { DuotoneFilter, PicTile, cropOf, rnd } from './_shared';
 
 export const TilePop: React.FC<{
-  /** Pictures (public paths or URLs); they repeat with new crops when there are fewer than `count`. */
+  /** Pictures (local public paths); they repeat with new crops when there are fewer than `count`. */
   pics: string[];
   at?: number;
   /** How many tiles. */
@@ -36,6 +36,7 @@ export const TilePop: React.FC<{
   const f = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const id = useUid('tilepop');
+  if (!Number.isInteger(count) || count < 1 || count > 512 || !pics.length) throw new RangeError('TilePop needs 1-512 tiles and pictures');
   const g = 1.07;
   // world: tile k has side g^k, sits after the last with 18 % overlap, the ribbon rises `rise` degrees
   const tan = Math.tan((rise * Math.PI) / 180);

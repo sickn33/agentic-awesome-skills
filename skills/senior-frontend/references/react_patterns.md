@@ -22,60 +22,28 @@ Illustrative patterns for building scalable React applications with TypeScript.
 Use compound components when building reusable UI components with multiple related parts.
 
 ```tsx
-// Compound component pattern for a Select
-interface SelectContextType {
-  value: string;
-  onChange: (value: string) => void;
-}
-
-const SelectContext = createContext<SelectContextType | null>(null);
-
-function Select({ children, value, onChange }: {
+// A native select keeps browser keyboard and focus behavior.
+function Select({ label, children, value, onChange }: {
+  label: string;
   children: React.ReactNode;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
-    <SelectContext.Provider value={{ value, onChange }}>
-      <div className="relative">{children}</div>
-    </SelectContext.Provider>
+    <label>
+      {label}
+      <select value={value} onChange={event => onChange(event.target.value)}>
+        {children}
+      </select>
+    </label>
   );
 }
 
-function SelectTrigger({ children }: { children: React.ReactNode }) {
-  const context = useContext(SelectContext);
-  if (!context) throw new Error('SelectTrigger must be used within Select');
+Select.Option = function Option({ value, children }: { value: string; children: string }) {
+  return <option value={value}>{children}</option>;
+};
 
-  return (
-    <button className="flex items-center gap-2 px-4 py-2 border rounded">
-      {children}
-    </button>
-  );
-}
-
-function SelectOption({ value, children }: { value: string; children: React.ReactNode }) {
-  const context = useContext(SelectContext);
-  if (!context) throw new Error('SelectOption must be used within Select');
-
-  return (
-    <div
-      onClick={() => context.onChange(value)}
-      className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
-        context.value === value ? 'bg-blue-50' : ''
-      }`}
-    >
-      {children}
-    </div>
-  );
-}
-
-// Attach sub-components
-Select.Trigger = SelectTrigger;
-Select.Option = SelectOption;
-
-// Usage
-<Select value={selected} onChange={setSelected}>
-  <Select.Trigger>Choose option</Select.Trigger>
+<Select label="Choose option" value={selected} onChange={setSelected}>
   <Select.Option value="a">Option A</Select.Option>
   <Select.Option value="b">Option B</Select.Option>
 </Select>
@@ -115,7 +83,7 @@ function MouseTracker({ render }: { render: (pos: MousePosition) => React.ReactN
 
 ### Higher-Order Components (HOC)
 
-Use HOCs for cross-cutting concerns like authentication or logging.
+Use an HOC for session-aware presentation. Enforce access on the server for every protected read and write.
 
 ```tsx
 function withAuth<P extends object>(WrappedComponent: React.ComponentType<P>) {
@@ -146,42 +114,34 @@ interface AsyncState<T> {
   status: 'idle' | 'loading' | 'success' | 'error';
 }
 
-function useAsync<T>(asyncFn: () => Promise<T>, deps: any[] = []) {
-  const [state, setState] = useState<AsyncState<T>>({
-    data: null,
-    error: null,
-    status: 'idle',
-  });
-
-  const execute = useCallback(async () => {
-    setState({ data: null, error: null, status: 'loading' });
-    try {
-      const data = await asyncFn();
-      setState({ data, error: null, status: 'success' });
-    } catch (error) {
-      setState({ data: null, error: error as Error, status: 'error' });
-    }
-  }, deps);
-
+function useAsync<T>(load: (signal: AbortSignal) => Promise<T>) {
+  const [state, setState] = useState<AsyncState<T> & { source: typeof load }>();
   useEffect(() => {
-    execute();
-  }, [execute]);
-
-  return { ...state, refetch: execute };
+    const controller = new AbortController();
+    const { signal } = controller;
+    setState({ source: load, data: null, error: null, status: 'loading' });
+    async function run() {
+      try {
+        const data = await load(signal);
+        if (!signal.aborted) setState({ source: load, data, error: null, status: 'success' });
+      } catch {
+        if (!signal.aborted) {
+          setState({ source: load, data: null, error: new Error('Unable to load'), status: 'error' });
+        }
+      }
+    }
+    void run();
+    return () => controller.abort();
+  }, [load]);
+  return state?.source === load ? state : undefined;
 }
 
-// Usage
 function UserProfile({ userId }: { userId: string }) {
-  const { data: user, status, error, refetch } = useAsync(
-    () => fetchUser(userId),
-    [userId]
-  );
-
-  if (status === 'loading') return <Spinner />;
-  if (status === 'error') return <Error message={error?.message} />;
-  if (!user) return null;
-
-  return <Profile user={user} />;
+  const load = useCallback((signal: AbortSignal) => fetchUser(userId, { signal }), [userId]);
+  const result = useAsync(load);
+  if (!result || result.status === 'loading') return <Spinner />;
+  if (result.status === 'error') return <p role="alert">Unable to load profile</p>;
+  return result.data ? <Profile user={result.data} /> : null;
 }
 ```
 
@@ -217,34 +177,23 @@ function SearchInput() {
 ### useLocalStorage - Persist state
 
 ```tsx
-function useLocalStorage<T>(key: string, initialValue: T) {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    if (typeof window === 'undefined') return initialValue;
-    try {
-      const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
-    } catch {
-      return initialValue;
-    }
-  });
-
-  const setValue = useCallback((value: T | ((val: T) => T)) => {
-    try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(key, JSON.stringify(valueToStore));
-      }
-    } catch (error) {
-      console.error('Error saving to localStorage:', error);
-    }
-  }, [key, storedValue]);
-
-  return [storedValue, setValue] as const;
+// Use the generated string-preference hook for a non-sensitive setting.
+function ThemeChoice() {
+  const [theme, save, ready] = useLocalStorage('theme', 'light');
+  const [failed, setFailed] = useState(false);
+  if (!ready) return <p>Loading preference…</p>;
+  return (
+    <label>
+      Theme
+      <select value={theme === 'dark' ? 'dark' : 'light'}
+        onChange={event => setFailed(!save(event.target.value))}>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      {failed && <span role="alert">Preference saved in memory only</span>}
+    </label>
+  );
 }
-
-// Usage
-const [theme, setTheme] = useLocalStorage('theme', 'light');
 ```
 
 ### useMediaQuery - Responsive design
@@ -276,7 +225,7 @@ function ResponsiveNav() {
 
 ```tsx
 function usePrevious<T>(value: T): T | undefined {
-  const ref = useRef<T>();
+  const ref = useRef<T | undefined>(undefined);
 
   useEffect(() => {
     ref.current = value;
@@ -400,34 +349,20 @@ function useCart() {
 
 ```tsx
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-
-interface AuthStore {
-  user: User | null;
-  token: string | null;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+// Keep a public display preference in memory. Server sessions govern access.
+interface DisplayStore {
+  compact: boolean;
+  toggle: () => void;
 }
 
-const useAuthStore = create<AuthStore>()(
-  persist(
-    (set) => ({
-      user: null,
-      token: null,
-      login: async (email, password) => {
-        const { user, token } = await authAPI.login(email, password);
-        set({ user, token });
-      },
-      logout: () => set({ user: null, token: null }),
-    }),
-    { name: 'auth-storage', partialize: (state) => ({ user: state.user }) }
-  )
-);
+const useDisplayStore = create<DisplayStore>()(set => ({
+  compact: false,
+  toggle: () => set(state => ({ compact: !state.compact })),
+}));
 
-// Usage
-function Profile() {
-  const { user, logout } = useAuthStore();
-  return user ? <div>{user.name} <button onClick={logout}>Logout</button></div> : null;
+function DensityButton() {
+  const { compact, toggle } = useDisplayStore();
+  return <button type="button" aria-pressed={compact} onClick={toggle}>Compact rows</button>;
 }
 ```
 
@@ -446,9 +381,9 @@ interface ListItemProps {
 const ListItem = React.memo(
   function ListItem({ item, onSelect }: ListItemProps) {
     return (
-      <div onClick={() => onSelect(item.id)}>
+      <button type="button" onClick={() => onSelect(item.id)}>
         {item.name} ({item.count})
-      </div>
+      </button>
     );
   },
   (prevProps, nextProps) => {
@@ -489,9 +424,9 @@ function DataTable({ data, sortColumn, filterText }: {
 
   return (
     <table>
-      {processedData.map(item => (
-        <tr key={item.id}>{/* ... */}</tr>
-      ))}
+      <tbody>{processedData.map(item => (
+        <tr key={item.id}><td>{item.name}</td></tr>
+      ))}</tbody>
     </table>
   );
 }
@@ -591,8 +526,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     this.props.onError?.(error, errorInfo);
-    // Log to error reporting service
-    console.error('Error caught:', error, errorInfo);
+    // Report only a redacted diagnostic if telemetry is authorized.
   }
 
   render() {
@@ -600,7 +534,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
       return this.props.fallback || (
         <div className="p-4 bg-red-50 border border-red-200 rounded">
           <h2 className="text-red-800 font-bold">Something went wrong</h2>
-          <p className="text-red-600">{this.state.error?.message}</p>
+          <p role="alert">Unable to display this section.</p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
             className="mt-2 px-4 py-2 bg-red-600 text-white rounded"
@@ -618,7 +552,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
 // Usage
 <ErrorBoundary
   fallback={<ErrorFallback />}
-  onError={(error) => trackError(error)}
+  onError={() => setLocalFailureFlag(true)}
 >
   <MyComponent />
 </ErrorBoundary>
@@ -654,7 +588,9 @@ const items = [1, 2, 3];
 <Component style={style} items={items} />
 
 // Or with useMemo for dynamic values
-const style = useMemo(() => ({ color: theme.primary }), [theme.primary]);
+function useThemeStyle(theme: { primary: string }) {
+  return useMemo(() => ({ color: theme.primary }), [theme.primary]);
+}
 ```
 
 ### Avoid: Index as Key for Dynamic Lists
@@ -708,7 +644,7 @@ function UserInfo() {
 
 ```tsx
 // BAD - Mutates state directly
-const addItem = (item: Item) => {
+const unsafeAddItem = (item: Item) => {
   items.push(item); // WRONG
   setItems(items);  // Won't trigger re-render
 };
@@ -735,19 +671,15 @@ useEffect(() => {
   setTotal(items.reduce((sum, item) => sum + item.price, 0));
 }, [items]);
 
-// GOOD - Compute during render
-const [items, setItems] = useState<Item[]>([]);
-const total = items.reduce((sum, item) => sum + item.price, 0);
-
-// Or useMemo for expensive calculations
-const total = useMemo(
-  () => items.reduce((sum, item) => sum + item.price, 0),
-  [items]
-);
+// Instead, derive during render. Memoize only if measurement justifies it.
+function CartTotal({ items }: { items: Item[] }) {
+  const total = items.reduce((sum, item) => sum + item.price, 0);
+  return <output>{total}</output>;
+}
 ```
 
 ## Snapshot limitations
 
-Examples are excerpts, not production certification. Scaffolder dependencies target historical Next14/React18/Tailwind3 and require a supported, patched dependency plan before installation. Optional scaffold feature templates are incomplete and now reject generation. Generated React/Vite config needs matching aliases, TS JSX and lint setup; auth requires server enforcement, not a frontend HOC. Components/tests assume application imports/styles and fixtures. Bundle scores and KB tables are advisory heuristics, not measured output or grounds to replace packages automatically.
+These excerpts assume the host application's types, imports, fixtures and server-side authorization. Use isolated synthetic accounts and stub billing, orders and outbound services. Validate any data sent to third parties and obtain separate approval for sharing or telemetry. Keep credentials and user data out of browser storage and error reports.
 
-Client components can be server-prerendered: localStorage initializers may cause hydration mismatch; read after mount with a loading boundary and handle errors/key changes. useAsync/DataFetcher examples need cancellation, stale-response and error handling. Custom select/dialog examples omit full keyboard/focus restoration/inert-background behavior; prefer tested primitives. Persist no bearer tokens in localStorage, clear session data on logout, and enforce authorization in API routes. Never share personalized cached data without user/tenant-scoped keys. Match params, fetch caching, revalidateTag, Image preload and dynamic SSR APIs to the installed Next version.
+Use the local generators only in a private, trusted workspace with no concurrent writers. Generated files need review, dependency resolution, testing and separate lint configuration. Heuristic scores and size examples cannot establish production performance. Confirm APIs against the installed framework and test keyboard, focus, zoom and screen reader behavior.

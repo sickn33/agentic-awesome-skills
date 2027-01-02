@@ -11,9 +11,9 @@ Real-time quote, static info, and valuation indices for Longbridge-supported sec
 | Pattern                        | Market        | Example                                                     |
 | ------------------------------ | ------------- | ----------------------------------------------------------- |
 | Uppercase ticker (US)          | `.US`         | `NVDA.US`, `AAPL.US`                                        |
-| 4-digit numeric                | `.HK`         | `700.HK`, `9988.HK`                                         |
-| 6-digit, starts `60`           | `.SH`         | `600519.SH`                                                 |
-| 6-digit, starts `00`/`30`      | `.SZ`         | `300750.SZ`                                                 |
+| Verified HK code                | `.HK`         | `700.HK`, `9988.HK`                                         |
+| Example Shanghai code           | `.SH`         | `600519.SH`                                                 |
+| Example Shenzhen code      | `.SZ`         | `300750.SZ`                                                 |
 | Singapore ticker               | `.SG`         | `D05.SG`                                                    |
 | Chinese / English company name | verify instrument mapping | 腾讯 → `700.HK`, 特斯拉 → `TSLA.US`, 贵州茅台 → `600519.SH` |
 
@@ -44,7 +44,7 @@ Run `longbridge --help` to see all available subcommands, then `longbridge <subc
 
 ## CLI examples
 
-```bash
+```text
 # Always check available flags first:
 longbridge <subcommand> --help
 
@@ -61,12 +61,12 @@ Run `longbridge <calc-index-subcommand> --help` to see all supported index field
 
 Each subcommand returns a JSON array, one object per requested symbol. Missing per-symbol values appear as `"-"` or `null` (not an error). When merging, key by `symbol` and emit a structure like:
 
-```jsonc
+```json
 {
   "symbol": "NVDA.US",
-  "quote":      { "last": "...", "prev_close": "...", "volume": "...", ... },
-  "static":     { "industry": "...", "eps": "...", "bps": "...", ... },
-  "calc_index": { "pe_ttm": "...", "pb": "...", "total_market_value": "...", ... }
+  "quote":      { "last": "...", "prev_close": "...", "volume": "..." },
+  "static":     { "industry": "...", "eps": "...", "bps": "..." },
+  "calc_index": { "pe_ttm": "...", "pb": "...", "total_market_value": "..." }
 }
 ```
 
@@ -74,7 +74,7 @@ Each subcommand returns a JSON array, one object per requested symbol. Missing p
 
 | Situation                                         | LLM response                                                                                                                                              |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shell `command not found: longbridge`             | Fall back to MCP if configured (see below); otherwise tell the user to install [longbridge-terminal](https://github.com/longportapp/longbridge-terminal). |
+| Shell `command not found: longbridge`             | Fall back to MCP if configured (see below); otherwise tell the user to install the provider CLI from a verified official distribution. |
 | stderr contains `not logged in` / `unauthorized`  | Tell the user to run `longbridge auth login`.                                                                                                             |
 | stderr contains `param_error` or "invalid symbol" | Re-check the `<CODE>.<MARKET>` format with the user.                                                                                                      |
-| Other stderr                                      | Surface verbatim — never silently retry.                                                                                                                  |
+| Other stderr                                      | Summarize after redaction — never silently retry.                                                                                                                  |

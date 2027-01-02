@@ -70,7 +70,10 @@ def read_payload():
         except (AttributeError, ValueError):
             pass
     try:
-        payload = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
+        raw = sys.stdin.buffer.read(1_048_577)
+        if len(raw) > 1_048_576:
+            return None
+        payload = json.loads(raw.decode("utf-8"))
     except Exception:
         return None
     return payload if isinstance(payload, dict) else None
@@ -97,11 +100,13 @@ def offending(command, email):
 def main():
     payload = read_payload()
     if payload is None:
-        return 0
+        sys.stderr.write("Invalid shell hook input. Check the host configuration.\n")
+        return 2
     tool_input = payload.get("tool_input")
     command = (tool_input.get("command") if isinstance(tool_input, dict) else None) or payload.get("command")
-    if not isinstance(command, str) or not command:
-        return 0
+    if not isinstance(command, str) or not command.strip():
+        sys.stderr.write("Missing command. Match shell events only.\n")
+        return 2
     hint = os.environ.get("GIT_IDENTITY_HINT", CONFIG["use_instead"])
     for email in blocked_emails():
         how = offending(command, email)

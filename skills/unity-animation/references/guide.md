@@ -33,8 +33,10 @@ public static class BuildLocomotionController
         if (!AssetDatabase.IsValidFolder("Assets/Animation"))
             AssetDatabase.CreateFolder("Assets", "Animation");
 
-        var controller = AnimatorController.CreateAnimatorControllerAtPath("Assets/Animation/Player.controller");
+        var path = AssetDatabase.GenerateUniqueAssetPath("Assets/Animation/Player.controller");
+        var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
         controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        controller.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
         controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
 
         AnimatorStateMachine sm = controller.layers[0].stateMachine;

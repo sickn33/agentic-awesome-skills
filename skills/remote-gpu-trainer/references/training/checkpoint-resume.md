@@ -2,7 +2,7 @@
 
 Make a training job resume from its last verified checkpoint after interruption — not "reload the weights and
 silently restart the epoch." This layer owns the *mechanics*: what FULL state to save, how to write it
-without corruption, how to load it unconditionally, and the framework-specific knobs (FSDP / DeepSpeed /
+without corruption, how to validate and restore it, and the framework-specific knobs (FSDP / DeepSpeed /
 HF Trainer / Accelerate / Lightning) plus the resume **bugs** that make a job look resumed while it
 quietly lost progress. **verifying-dl-experiments** (**REQUIRED**) owns *is the resumed number correct* —
 e.g. proving step/epoch/loss actually continued instead of resetting is its reproducibility check applied
@@ -16,7 +16,7 @@ To jump: `grep -in '<keyword>' references/training/checkpoint-resume.md` (e.g. `
 
 ## Table of contents
 
-- **The contract** — C1 full-state-list · C2 atomic-write · C3 load-latest-unconditionally · C4 durable-location
+- **The contract** — C1 full-state-list · C2 atomic-write · C3 verify-on-resume · C4 durable-location
 - **Sharded checkpoints (multi-GPU)** — C5 FSDP-FULL_STATE_DICT-rank0-OOM · C6 FSDP-SHARDED_STATE_DICT · C7 DCP-(dcp.save/load) · C8 DeepSpeed-ZeRO-dir+zero_to_fp32
 - **Framework APIs** — C9 HF-Trainer-resume_from_checkpoint+save_total_limit · C10 Accelerate-save_state/load_state · C11 Lightning-ModelCheckpoint+ckpt_path
 - **The resume BUGS** — C12 epoch-restarts · C13 data-reshuffles/order · C14 LR-schedule-resets · C15 scaler-not-restored · C16 EMA-not-saved · C17 save_total_limit-deletes-best · C18 strict-load-key-mismatch
@@ -68,10 +68,14 @@ corrupt file and (if it was the only checkpoint) zero good ones. `torch.save` it
 **Fix**: write to a temp file, force bytes to disk, then atomically rename (POSIX `rename`/`os.replace`
 is atomic on the **same filesystem**):
 ```python
-tmp = ckpt_path + f".{os.getpid()}.tmp"  # serialize writers or use unique files per run/rank
-with open(tmp, "wb") as f:
-    torch.save(state, f); f.flush(); os.fsync(f.fileno())   # bytes hit disk BEFORE the swap
-os.replace(tmp, ckpt_path)                                   # same filesystem
+import tempfile
+# Single writer in a private, trusted directory dedicated to this run.
+with tempfile.NamedTemporaryFile(dir=os.path.dirname(os.path.abspath(ckpt_path)),
+                                 suffix=".tmp", delete=False) as f:
+    torch.save(state, f)
+    f.flush()
+    os.fsync(f.fileno())
+os.replace(f.name, ckpt_path)
 # POSIX durability: fsync the containing directory after replace as supported by the filesystem.
 dfd = os.open(os.path.dirname(os.path.abspath(ckpt_path)), os.O_RDONLY)
 try:
@@ -84,19 +88,17 @@ file). `os.replace` (not `os.rename`) also works on Windows for the local-test p
 rationale: `references/spot-resilience.md` §3. Disk-full *during* the save is a separate failure with the
 same `.tmp` left behind → `references/gotchas_universal.md` U6 (pre-budget + retain verified full-state latest and best, prune redundant periodic files).
 
-### C3 — Load-latest UNCONDITIONALLY on startup → idempotent resume
+### C3 — Verify the run before resuming
 
-**Symptom**: a relaunch starts from scratch because the resume is gated behind a `--resume` flag the
-launch wrapper forgot to pass; or two code paths (fresh vs resume) diverge.
-
-**Root cause**: making resume *opt-in* means a generic relaunch (spot recovery, SSH-drop restart, queue
-retry) re-trains from zero. A divergent "first launch" code path also drifts from the resume path.
-
-**Fix**: one code path that loads the latest verified compatible checkpoint for this exact run/config if it exists, else starts fresh — so the
-**identical launch command** converges to the same end state no matter how many times it runs. This is
-what makes principle #7's "retry the identical config" actually *resume* instead of restart, and it is the
-universal spine (principle #8) under SSH-drop / Slurm-walltime / K8s-reschedule / spot-preemption. Skeleton:
-`references/spot-resilience.md` §3 (`load_latest_if_any`).
+A relaunch that silently starts over can waste the full budget. Set the run
+identity and resume intent outside the worker. Reserve an empty directory for
+a new job. On retry require the latest complete compatible state for that job.
+Check the independently authenticated manifest and file digests, then restore
+in an isolated environment. Stop on missing state, corruption, incompatible
+versions or metadata mismatch. Never load arbitrary pickled data or disable
+restricted loading to make a checkpoint work. Check the step, optimizer and
+sample sequence after restoration. See `references/spot-resilience.md` §5
+(`load_latest_if_any`).
 
 ### C4 — Checkpoint to the platform's DURABLE location, not local scratch
 
@@ -180,9 +182,11 @@ ranks; the on-disk checkpoint is inherently sharded across per-rank files — it
 - **Save/resume training** — `model_engine.save_checkpoint(save_dir, tag)` /
   `model_engine.load_checkpoint(save_dir, tag)`. **All ranks must call both** (they're collective; rank-0
   only deadlocks/corrupts). Round-trips full sharded optimizer+param state.
-- **Export a single fp32 model** — DeepSpeed auto-drops a `zero_to_fp32.py` into the checkpoint dir; run
-  `python zero_to_fp32.py <checkpoint_dir> pytorch_model.bin`, or in-process
-  `from deepspeed.utils.zero_to_fp32 import get_fp32_state_dict_from_zero_checkpoint(dir)` /
+- **Export a single fp32 model** — only for your own authenticated, verified
+  state in an isolated offline environment. Avoid executing files in a checkpoint
+  directory. Use your reviewed DeepSpeed installation. Import
+  `from deepspeed.utils.zero_to_fp32 import get_fp32_state_dict_from_zero_checkpoint`
+  and call `get_fp32_state_dict_from_zero_checkpoint(save_dir)`. Other APIs include
   `convert_zero_checkpoint_to_fp32_state_dict(...)` / `load_state_dict_from_zero_checkpoint(model, dir)`
   (the last returns a model that **can't continue training** without re-init). The consolidated file no
   longer needs DeepSpeed. For ZeRO-3, set
@@ -370,7 +374,6 @@ while debugging a resume so a silent partial load can't masquerade as success; o
   `references/gotchas_universal.md` U6; **silent "synced" line** → U33; **inode exhaustion** → U7.
 - **Sharding a model that won't fit** (FSDP wrap policy, ZeRO stages, offload) is the *fitting* concern →
   `references/training/oom-memory.md` M9/M10; this file owns *checkpointing* the sharded state.
-- **Multi-rank save/load collectives + elastic restart** (torchrun `--max-restarts` restores from the
-  checkpoint) → `references/training/distributed-launch.md`, `references/multinode.md`.
+- **Multi-rank save/load collectives + elastic restart** (torchrun `--max-restarts` relaunches workers, and application code must verify and restore state) → `references/training/distributed-launch.md`, `references/multinode.md`.
 - **Keepable-checkpoint policy + "is the resumed/best number real"** (selection criterion, `save_top_k`,
   proving step/epoch/loss continued) → **verifying-dl-experiments** (**REQUIRED**).

@@ -300,13 +300,13 @@ of the bar. Then the lines drift apart in a slow cross-parallax. `leaveAt` carri
 
 ### HostType
 One statement typed into a product's prompt field at a steady, believable pace, while the product around it changes by
-hard cut every 4-6 frames: the field stays at the same spot on screen and the text carries on across every cut. Each
+hard cut every 12–18 frames at 30 fps: the field stays at the same spot on screen and the text carries on across every cut. Each
 host is a whole page (the product's name, a heading, the field with its mode and send button, chips or a sidebar) on a
 flat ground, pushed in by its own amount.
 ```tsx
 <HostType text="Anyone can build a shop tonight" at={T.type} hosts={myHosts} />
 ```
-- Props: `text`, `at`, `cps` (characters a frame, 0.62), `every` (5), `hosts` (`[{ ground, card, ink, muted, line,
+- Props: `text`, `at`, `cps` (characters a frame, 0.62), `every` (15, minimum 0.4 seconds), `hosts` (`[{ ground, card, ink, muted, line,
   accent, accentInk, app, glyph, title, sub, radius, chips, mode, zoom, side }]`), `w` (1240), `size` (54), `x`, `y`,
   `font`, `seed`.
 - Numbers: characters every 1/cps frames with 0.8-1.2 of unevenness, 1.5x after a space; each host pushes in 0.4 % a
@@ -321,7 +321,7 @@ An exit made by what arrives: the gap between the two halves of a short line pri
 camera creeps in, then a cut in: the object whole in the middle with a small settle, the halves pushed to the frame's
 edges, out of focus, sliding off.
 ```tsx
-<PushApart left="Meet" right="Pico" from={T.line} at={T.push} objSize={420} size={130} node={<AppIcon size={420} ... />} />
+<PushApart left="Meet" right="Pico" from={T.line} at={T.push} objSize={420} size={130} node={<AppIcon {...iconProps} size={420} />} />
 ```
 - Props: `left`, `right`, `from` (the line cuts on), `at` (the push starts), `node` (drawn at `objSize`), `objSize` (420),
   `dur` (16), `size`, `color`, `x`, `y`, `font`, `weight`.
@@ -350,8 +350,10 @@ Sequence).
 A held line taken apart by cut: from `at` it loses whole words from its end, two a frame, the rest re-centring on every
 step, or from its start, one every two frames, the rest staying where it was. The next phrase then cuts on alone.
 ```tsx
+<>
 <CutAway text="Your files sit in six different apps" at={T.out} />
 <CutAway text="Get data from anywhere" at={T.out} from="start" per={2} />
+</>
 ```
 - Props: `text`, `at`, `per` (1), `step` (2 from the end, 1 from the start), `from` (`end`, `start`), `size`, `color`,
   `x`, `y`, `font`, `weight`.
@@ -385,7 +387,7 @@ An object slides across a held line and the letters are cut at its leading edge:
 film shows next. Sideways, the object and the line travel toward each other (the line slides into the icon while the
 icon moves over it); from below, a window rises over a heading and cuts it at its top edge.
 ```tsx
-<ClipExit text="Your team in one view" at={T.out} w={150} h={150} node={<AppIcon size={150} ... />} />
+<ClipExit text="Your team in one view" at={T.out} w={150} h={150} node={<AppIcon {...iconProps} size={150} />} />
 ```
 - Props: `text`, `at`, `dur` (2 frames a word sideways, 6 from below), `from` (`left`, `right`, `below`), `node`, `w`,
   `h`, `meet` (0.5), `rest` (from below: where the object stops), `objectAt`, `size`, `color`, `x`, `y`, `font`,
@@ -404,9 +406,11 @@ of hues walked one a frame (`HUE_PATH`: sand, cyan, sky, blue, deep blue; any pa
 violet and green), or `'heat'`: the word printed in warm light that sweeps in from the right. The
 new word lands with 40 % of its space, which opens (`space="open"`), or lands wide and closes (`"close"`).
 ```tsx
+<>
 <InkLine text="Your plans live in one place" times={[T.a, T.b, T.c, T.d, T.e]} size={104} color={INK} />
 <InkLine text="What if your week planned itself" at={T.q} gap={7} tint={HUE_PATH} />
 <InkLine text="Notes that write themselves" at={T.n} tint="heat" space="close" />
+</>
 ```
 - Props: `text`, `at`, `gap` (9) or `times`, `size` (110), `color`, `accents` (`{ index: colour }`), `tint`, `settle`
   (4), `inkOn` (`age`, `next`), `enter` (`cut`, `smear`, `blur`, `rise`), `space`, `lead` (0), `tau` (2),
@@ -575,8 +579,10 @@ in the accent, a soft glow behind while it scrambles. With `brackets` two corner
 word; `swaps` roll it to the next word inside them (the old word up and out, the new one up from below, both with a
 vertical blur); `closeAt` shrinks the brackets' legs and dims the word.
 ```tsx
+<>
 <ScrambleType text="Draft" at={T.step} brackets swaps={[{ at: T.s2, text: 'Review', size: 132 }]} closeAt={T.end} />
 <ScrambleType text="Routing" at={T.label} step={1} per={1} lockAfter={2} order="left" glow={false} size={40} />
+</>
 ```
 - Props: `text`, `at`, `step` (3), `lockAfter` (8), `per` (3), `order` (`random`, `left`), `grow` (build the string
   from the left, a glyph every n frames), `size` (90), `color`, `accent`, `glow`, `brackets`, `bracketColor`, `swaps`

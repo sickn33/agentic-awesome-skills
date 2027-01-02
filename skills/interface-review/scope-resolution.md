@@ -4,11 +4,11 @@ How a review target becomes a file list, and the traps that fail quietly and lea
 
 ## Default branch
 
-Try `refs/remotes/origin/HEAD`, then `gh repo view --json defaultBranchRef`. If the ref is missing, ask the remote with `git remote set-head origin --auto` rather than guessing. It needs the network and writes only a ref under `.git`, so it is permitted; note it in Verification. With no remote at all, fall back to a local `main` or `master` and state which base you assumed.
+Try `refs/remotes/origin/HEAD`, then `gh repo view --json defaultBranchRef`. If the default branch is unclear and remote access is authorized, check `git ls-remote --symref origin HEAD` and record it in Verification. With no remote at all, fall back to a local `main` or `master` and state which base you assumed.
 
 ## Targets
 
-Accepted targets are `working`, `staged`, `branch`, `pr <n>`, a bare `<ref>` and an explicit `<a>..<b>` or `<a>...<b>` range. Anything else in the invocation is a `<ref>`.
+Accepted targets are `working`, `staged`, `branch`, `pr <n>`, a bare `<ref>` and an explicit `<a>..<b>` or `<a>...<b>` range. Resolve each ref to a commit with `git rev-parse --verify --end-of-options "$REF^{commit}"`. Use only the resulting full IDs as revision arguments. Validate PR numbers as positive decimal integers. Never evaluate user text as shell syntax.
 
 - `working` is every uncommitted change against `HEAD`, staged or not, plus untracked files.
 - `staged` is the index against `HEAD`, from `git diff --cached`. Read its files with `git show :path/to/file`.
@@ -37,19 +37,19 @@ Read files at the head ref with `git show refs/remotes/pr/<n>:path/to/file`. Nev
 
 ## Awkward repository states
 
-Everything but the states below fails loudly at `merge-base`: unrelated histories, a repo with no commits, a moved submodule pointer. Say the base is unresolvable and stop. Never review a range you cannot name.
+If the histories are unrelated or there is no commit, report that the base is unresolvable and stop. A changed submodule pointer can have a valid merge base. Report the pointer change and review the nested range separately when authorized. Never review a range you cannot name.
 
 **Detached HEAD.** Use the merge base against the default branch and name the SHA, not a branch, in the scope block.
 
 **Shallow clone**, the CI default, where `merge-base` returns nothing. Fetch `--deepen=50`, retry, then `--deepen=200`, then report the scope as unresolvable. Deepening writes to `.git` and not to the working tree, so it is permitted; note it in Verification.
 
-**Mid-rebase or mid-merge**, the one that does not fail loudly. `git diff` succeeds and returns something that is not the change, so the review looks fine and is wrong. Detect it with `git rev-parse --git-path` against `rebase-merge`, `rebase-apply`, `MERGE_HEAD` and `CHERRY_PICK_HEAD`. Do not test `.git/` paths directly, because they are not directories inside a linked worktree. Stop and say the tree is mid-operation.
+**Mid-rebase or mid-merge**, the one that does not fail loudly. `git diff` can succeed while displaying an intermediate state. Detect it with `git rev-parse --git-path` against `rebase-merge`, `rebase-apply`, `MERGE_HEAD` and `CHERRY_PICK_HEAD`. Do not test `.git/` paths directly, because they are not directories inside a linked worktree. Stop and say the tree is mid-operation.
 
 ## Nothing to review
 
 The tree is clean and `HEAD` is not ahead of the merge base. Gather the facts before asking, so the offer is accurate rather than a guess. They are the current branch, the count ahead of the base, the last commit's SHA and subject and any open pull request from `gh pr status`.
 
-`gh pr status` succeeds when no pull request is open. It omits `currentBranch`, so an empty result is an answer, not an error. It fails outright without `gh`, without authentication and on a repository with no GitHub remote. Treat any failure as "no pull request found", say so and offer the remaining routes rather than stopping.
+`gh pr status` succeeds when no pull request is open. It omits `currentBranch`, so an empty result is an answer, not an error. It fails outright without `gh`, without authentication and on a repository with no GitHub remote. Report failures as an unverified PR lookup and offer the remaining routes.
 
 ## Renames
 
@@ -84,7 +84,7 @@ Two traps under-exclude silently. `*.lock` catches `yarn.lock` and `Cargo.lock` 
 
 Use the project's own resolver where one exists, otherwise import paths.
 
-`git grep` searches the working tree by default. Pass the reviewed ref after the pattern, or on a pull request you search a different revision and miss importers the change itself added. Results come back as `<rev>:path/to/file`; read them with `git show`, never the working-tree copy. Pass `-e` when the pattern starts with a dash, such as a `--color-*` token, or git parses it as an option.
+`git grep` searches the working tree by default. Use `git grep --cached` for the index. For a committed target pass the reviewed ref after the pattern, or on a pull request you search a different revision and miss importers the change itself added. Results come back as `<rev>:path/to/file`; read them with `git show`, never the working-tree copy. Pass `-e` when the pattern starts with a dash, such as a `--color-*` token, or git parses it as an option.
 
 For a changed token or theme value, search the token name rather than the file, since consumers reference the name and never import it.
 

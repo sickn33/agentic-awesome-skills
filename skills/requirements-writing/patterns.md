@@ -27,7 +27,7 @@
 
 ## Convert-in-place
 **When to use**: cleaning up a legacy specification or review findings.
-**How**: find the implicit trigger and response, name the responsible system, recast into the matching EARS pattern, split any "and".
+**How**: find the implicit trigger and response, name the responsible system, recast into the matching EARS pattern, split independent obligations while keeping joint conditions intact.
 **Trade-offs**: most requirements convert in one pass and get shorter; some turn out not to be behavioural — reclassify those.
 
 ## Pattern-by-trigger selection

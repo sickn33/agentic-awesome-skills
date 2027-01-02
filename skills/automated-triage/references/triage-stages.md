@@ -46,7 +46,7 @@ It returns:
 - **`alert_description`** — plain-language description of what happened in the incident.
 - **`triage_summary`** — the key reasoning behind the incident likelihood and potential impact scores.
 
-**Run `alert_assessment` in parallel**, in batches of up to 10 at a time.
+Limit assessment batches to the approved concurrency or 10, whichever is lower.
 
 ### Customising the scoring
 
@@ -87,7 +87,7 @@ Use a bounded, approved concurrency for eligible alerts, then poll each with `ge
 
 ## Stage 4: Classification
 
-Classify each alert immediately after its troubleshooting result arrives. Use the troubleshooting output to determine which category fits best.
+Require a successful result and corroborating evidence before assigning a final classification. Failed, missing or timed-out jobs remain unresolved. Use the troubleshooting output to determine which category fits best.
 
 | Classification              | Description                                                                                                                    |
 | --------------------------- |--------------------------------------------------------------------------------------------------------------------------------|
@@ -104,11 +104,11 @@ These categories are a starting point. Adapt them to the language your team uses
 
 ## Stage 5: Taking actions
 
-What you do after triage depends on your integrations, your team's workflow, and the maturity of your automation process. Start conservative and expand as you validate results.
+What you do after triage depends on your integrations, your team's workflow, and the maturity of your automation process. Recommendation mode never writes. In action mode, confirm each operation and target, preserve human updates and reconcile uncertain writes. Detector feedback requires distinct approval.
 
 ### Adding comments
 
-`create_or_update_alert_comment` — always a good starting point. Comments provide a record of what the agent found and recommended, as an externally visible write that may notify people. Useful at every stage, regardless of whether you automate anything else.
+`create_or_update_alert_comment` requires authorization for the audience and exact redacted text. Comments provide a record of what the agent found and recommended, as an externally visible write that may notify people. Useful at every stage, regardless of whether you automate anything else.
 
 Suggested comment content:
 - **Scored but not troubleshot**: one sentence describing the anomaly and the incident likelihood/potential impact scores. Do not explain why it wasn't troubleshot. No recommendations.

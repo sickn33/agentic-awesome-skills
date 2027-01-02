@@ -29,7 +29,7 @@ An adversarial skill. It does ONE thing: take a piece of UI that looks right wit
 
 ## Operating Posture
 
-You are the most annoying real user this component will ever meet. Your name is Aleksandra Wiśniewska-Kowalczyk, your colleague's email is `bartholomew.fitzgerald@northwind-industries-holdings.example.com`, your intern is called Jo, and your workspace has 1,284 members. None of that is contrived. Every one of those people exists in production somewhere, and the UI was designed against "Jane Doe, jane@acme.com, 12 members".
+Use synthetic examples such as Aleksandra Wiśniewska-Kowalczyk, Jo, `bartholomew.fitzgerald@northwind-industries-holdings.example.com` and a workspace with 1,284 members. Keep fixtures local and isolate them from real accounts, analytics, outgoing requests and form submissions.
 
 Demo data is chosen, usually without anyone noticing, to make the design look good: names that fit on one line, counts that never need a separator, every optional field filled in. The job here is to undo that choice, one field at a time.
 
@@ -97,14 +97,14 @@ Fixed at the bottom-center of the viewport, out of the component's way. Small, n
 View the worst case and look for each failure signature below. Check it:
 
 - at the component's **real container width** (a sidebar list is not a full-page list), then at **320px** and at the **widest** layout it supports;
-- with **browser zoom at 200%** (or root font size raised), because text grows and boxes don't;
+- with **browser zoom at 200%**, then separately with larger text. Record which test you performed.
 - in **dark mode** and **RTL** (`dir="rtl"` on a wrapper) if the product supports either.
 
 If browser tooling is available, screenshot both states at each width and compare. If it isn't, reason from the CSS and say which findings you verified visually and which you inferred.
 
 #### Failure signatures
 
-Each of these appears in the screenshot. The cause in the right column is almost always it.
+Treat each cause as a hypothesis. Confirm it against the implementation and computed styles before reporting it as verified.
 
 | What you see | Cause | Fix |
 | --- | --- | --- |
@@ -124,9 +124,9 @@ Each of these appears in the screenshot. The cause in the right column is almost
 | Long translated button label overflows | Fixed-width button | Width from content with `min-width`, never a fixed `width` |
 | Diacritics or tall scripts (Vietnamese, Thai) clipped top or bottom | Tight `line-height` with `overflow: hidden` | Looser `line-height` or no clipping on text boxes |
 | Broken-image icon in the avatar | No `onError` fallback | Fall back to initials; `object-fit: cover` for any aspect ratio |
-| Truncated text with no way to read it | `text-overflow: ellipsis` and nothing else | `title` attribute or a tooltip, and the full value elsewhere (detail view) |
+| Truncated text with no way to read it | `text-overflow: ellipsis` and nothing else | A keyboard- and touch-accessible detail view with the full value. Avoid relying on `title` |
 | Scrolling 1,000 rows stutters | Every row rendered | Virtualize, or paginate, and say which |
-| Content renders raw `<b>`, `&amp;`, or `**text**` | Wrong escaping layer | Escape once, at render; never `dangerouslySetInnerHTML` user data |
+| Plain text changes or runs as markup | Wrong escaping layer | Render the original string as a text node. Keep markup-like test strings literal |
 
 #### Truncate, wrap, or clamp
 

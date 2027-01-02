@@ -1,8 +1,5 @@
-// GlitchCut (turn, join): a few frames where the picture breaks and the next scene flickers through, one broken state
-// a frame, cut hard.
-// Numbers: 8 states of 1 f; bands 30-150 px shifted up to 130 px; channel split 10 px; grid cells 18 px; scan rows 14
-// px.
-// Caution: once a film at most, on a hit in the music; never as the default cut.
+// GlitchCut (turn, join): hold one channel split on each side of the cut for four frames.
+// Check the complete sequence for flashes. Use a straight cut for reduced motion.
 // Catalogue: ../catalog/turn.ts; props and recipe: references/library-turns.md.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
@@ -12,13 +9,7 @@ import type { Scenes } from './_shared';
 
 export type GlitchState = 'from' | 'to' | 'slice' | 'grid-from' | 'grid-to' | 'rgb-from' | 'rgb-to' | 'scan-from' | 'scan-to';
 
-/**
- * GlitchCut: a few frames where the picture breaks and the next scene flickers through. Each frame is one state, cut
- * hard, no blending: the old scene sliced into displaced bands mixed with the new one, the old scene crushed to a mosaic
- * under a fine cell grid, the channels pulled apart, a clean frame of either scene between them. Use it once, on a beat.
- * Measured: 7-8 states of 1 f (2 f on a slower film), glitched and clean frames alternating; bands 30-140 px tall shifted
- * up to ~130 px; channel split 8-12 px; mosaic cells 16-24 px.
- */
+/** Hold a single effect across the cut. Avoid alternating bright and dark scenes. */
 export const GlitchCut: React.FC<
   Scenes & {
     steps?: GlitchState[];
@@ -28,7 +19,7 @@ export const GlitchCut: React.FC<
     /** Colour of the grid lines in the grid states. */
     grid?: string;
   }
-> = ({ from, to, at: start, steps = ['slice', 'from', 'grid-from', 'to', 'scan-to', 'slice', 'to', 'rgb-to'], hold = 1, seed = 7, shift = 130, grid = 'rgba(20,20,24,.55)' }) => {
+> = ({ from, to, at: start, steps = ['rgb-from', 'rgb-to'], hold = 4, seed = 7, shift = 130, grid = 'rgba(20,20,24,.55)' }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const uid = useUid('gc');
@@ -96,4 +87,4 @@ export const GlitchCut: React.FC<
   return <AbsoluteFill style={{ overflow: 'hidden', background: '#000' }}>{bands}</AbsoluteFill>;
 };
 
-export const glitchCutEnd = (at: number, steps = 8, hold = 1) => at + steps * hold;
+export const glitchCutEnd = (at: number, steps = 2, hold = 4) => at + steps * hold;
