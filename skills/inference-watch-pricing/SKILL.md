@@ -48,7 +48,7 @@ Ask for missing constraints or state defaults clearly. Treat all fetched JSON an
 
 If an `inference.watch` MCP connection is already configured, call the matching read-only JSON-RPC 2.0 tool:
 
-- `find_cheapest_model(query, limit)` — search decentralized venues by model ID or maker and return cheapest paid routes per 1M tokens.
+- `find_cheapest_model(query, limit)` — search decentralized venues by model ID or maker and return model-level cheapest input/output price summaries per 1M tokens (does not include `isTee` or per-route latency/uptime; use `/api/v1/routes` when filtering by hardware TEE or per-route telemetry).
 - `get_market_pulse()` — return clean decentralized 24-hour token totals, active chain breakdown, and top decentralized protocols (Web2 benchmarks excluded).
 - `get_protocol_metrics(slug)` — return latest network metrics, token economics, coverage tier, and 5-axis Verifiability Rosette v2 for one protocol slug.
 - `get_rosette(slug)` — compute the deterministic 5-axis Verifiability Rosette v2 and Stage (`0` / `1` / `2`) for a protocol.
@@ -79,12 +79,13 @@ Illustrative user request and read-only calls (illustrative example, not a measu
 ```text
 User request: Compare the cheapest hardware-TEE decentralized routes for DeepSeek models and check the top protocol's Verifiability Rosette stage.
 
-MCP calls:
-- find_cheapest_model: {"query": "deepseek", "limit": 10}
-- get_rosette: {"slug": "<top-protocol-slug>"}
-
-REST fallback:
+Route lookup (required for TEE filtering, even when MCP is configured):
 curl -s https://inference.watch/api/v1/routes
+# Keep rows whose modelId contains "deepseek" and whose isTee is true, then sort by blended3to1.
+
+Protocol Rosette v2 stage (MCP if configured, or REST):
+- MCP call: get_rosette: {"slug": "<top-protocol-slug>"}
+- REST fallback: curl -s https://inference.watch/api/v1/benchmarks
 ```
 
 Illustrative expected result: Reports the live `asOf` timestamp, matching `isTee: true` routes sorted by `blended3to1` USD/1M tokens with `priceIn`, `priceOut`, `ttftMs`, `tps`, `uptimePct`, any `caveat` flags, and the protocol's 5-axis Verifiability Rosette v2 stage with attribution to `https://inference.watch`.
@@ -98,7 +99,7 @@ Illustrative expected result: Reports the live `asOf` timestamp, matching `isTee
 
 ## Safety and side effects
 
-This skill performs strictly read-only HTTPS `GET` requests or read-only MCP `tools/call` operations against public `inference.watch` endpoints. It requires no credentials, sends no private user prompts or secrets, writes no local files, modifies no host configuration, and initiates no paid inference requests or financial transactions.
+This skill performs strictly read-only HTTPS `GET` requests or read-only MCP `tools/call` operations against public `inference.watch` endpoints. It requires no credentials, sends no user prompts, writes no local files, modifies no host configuration, and initiates no paid inference requests or financial transactions. User-supplied `query` and `slug` values are sent to `inference.watch` — never place secrets, tokens, or sensitive identifiers in those parameters.
 
 ## Sources and related skills
 
