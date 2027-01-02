@@ -43,24 +43,26 @@ Confirm which pooler runs in production so rules match real behavior:
 | Pooler | Named `Parse` | `DISCARD ALL` / `DEALLOCATE ALL` | Statement size cap | Default effect |
 | :--- | :--- | :--- | :--- | :--- |
 | Supavisor (`:6543`) | Disallowed | Disallowed | Unlimited | Errors / `26000` |
-| PgBouncer (`1.22+`) | Up to `200` | Allowed | Unlimited | Errors above cap |
-| Neon (`-pooler`) | Up to `1000` | Allowed | Unlimited | Errors above cap |
-| Cloudflare Hyperdrive | Unlimited | Disallowed | Unlimited | Errors on session leaks |
+| PgBouncer (`1.22+`) | `0` by default on `1.22`–`1.23`, `200` on `1.24+` | Allowed | Unlimited | LRU cache when nonzero (`pgseam` flags exceeding `--max-prepared`) |
+| Neon (`-pooler`) | Up to `1000` (check deployed setting) | Allowed | Unlimited | LRU cache when nonzero (`pgseam` flags exceeding `--max-prepared`) |
+| Cloudflare Hyperdrive | Supported for `postgres.js` / `node-postgres` (other drivers may not be supported; pass `--max-prepared 0`) | Disallowed | Unlimited | Errors on session leaks |
 | AWS RDS Proxy | Disallowed | Disallowed | `16384B` | Pins session |
+
+For PgBouncer and Neon, pass your deployed `max_prepared_statements` value with `--max-prepared` (`0` when disabled). The cap check is enforced by `pgseam`, not the pooler itself.
 
 ### 2. Reproduce bugs against a local or CI database
 
-Route `DATABASE_URL` through `pgseam` with `--shuffle-backends` so every `ReadyForQuery('I')` swaps the client onto a different upstream backend:
+Route `DATABASE_URL` through `pgseam` using the matching `<profile>` (`supavisor`, `pgbouncer`, `neon`, `hyperdrive`, or `rds-proxy`) with `--shuffle-backends` so every `ReadyForQuery('I')` swaps the client onto a different upstream backend:
 
 ```bash
-pgseam run --profile supavisor --shuffle-backends --pool-size 2 --format json -- <test-command>
+pgseam run --profile <profile> --shuffle-backends --pool-size 2 --format json --redact -- <test-command>
 ```
 
-If the client insists on TLS (`sslmode=require`), add `--tls=mitm` (default `--tls=reject` logs an explicit diagnostic). For incremental adoption on a legacy test suite, write a baseline once and fail only on new findings:
+If the client insists on TLS (`sslmode=require`), add `--tls=mitm` (default `--tls=reject` logs an explicit diagnostic). For incremental adoption on a legacy test suite, write a baseline once and fail only on new findings using the exact same `<profile>`, `--shuffle-backends`, and `--pool-size` flags:
 
 ```bash
-pgseam run --profile supavisor --write-baseline .pgseam-baseline.json --no-fail -- <test-command>
-pgseam run --profile supavisor --baseline .pgseam-baseline.json -- <test-command>
+pgseam run --profile <profile> --shuffle-backends --pool-size 2 --write-baseline .pgseam-baseline.json --no-fail -- <test-command>
+pgseam run --profile <profile> --shuffle-backends --pool-size 2 --baseline .pgseam-baseline.json -- <test-command>
 ```
 
 If `pgseam` is unavailable, inspect driver configuration manually and search for the SQL patterns listed below inside migrations and data-access code.
@@ -69,14 +71,14 @@ If `pgseam` is unavailable, inspect driver configuration manually and search for
 
 | Symptom / rule ID | Fix |
 | :--- | :--- |
-| `named-prepared-stmt` / `SQLSTATE 26000` | Disable named prepared statements (`pgx`: `QueryExecModeExec` or `SimpleProtocol`; `postgres.js`: `{ prepare: false }`; Prisma: `?pgbouncer=true`; `asyncpg`: `statement_cache_size=0`). |
+| `named-prepared-stmt` / `SQLSTATE 26000` | Disable named prepared statements (`pgx`: `QueryExecModeExec` or `QueryExecModeSimpleProtocol`; `postgres.js`: `{ prepare: false }`; Prisma: `?pgbouncer=true`; `asyncpg`: `statement_cache_size=0`). |
 | `cross-tx-bind` | Stop reusing named prepared statements across transactions; use unnamed queries or re-prepare inside the same transaction. |
 | `sql-prepare` | Replace SQL `PREPARE`/`EXECUTE`/`DEALLOCATE` with parameterized driver queries. |
 | `prepare-transaction` | Avoid 2PC (`PREPARE TRANSACTION`) on pooled connections. |
 | `session-set` | Replace `SET` / `RESET` with `SET LOCAL` inside `BEGIN ... COMMIT`. |
 | `set-local-outside-tx` | Wrap `SET LOCAL` and dependent queries inside an explicit transaction block. |
-| `session-set-config` | Use `set_config(k, v, true)` inside a transaction instead of `false` or `NULL`. |
-| `temp-table` | Use `CREATE TEMP TABLE ... ON COMMIT DROP` inside a transaction; avoid temp views/sequences. |
+| `session-set-config` | Use `set_config(k, v, true)` inside a transaction instead of `false` or `NULL`. **AWS RDS Proxy:** `set_config(..., true)` still pins the session; use `SET LOCAL` inside an explicit transaction instead. |
+| `temp-table` | Use `CREATE TEMP TABLE ... ON COMMIT DROP` inside a transaction; avoid temp views/sequences. **AWS RDS Proxy:** temporary tables still pin even with `ON COMMIT DROP`; avoid temp tables altogether. |
 | `session-advisory-lock` | Replace `pg_advisory_lock*` with `pg_advisory_xact_lock*` inside a transaction. |
 | `listen-unlisten` | Route `LISTEN`/`UNLISTEN` to a direct session-mode connection. |
 | `cursor-with-hold` / `cursor-declare` | Paginate with `WHERE`/`LIMIT` (or keep cursors off RDS Proxy). |
@@ -85,7 +87,7 @@ If `pgseam` is unavailable, inspect driver configuration manually and search for
 
 ### 4. Verify the result
 
-Re-run the same test command through `pgseam` with `--shuffle-backends` and confirm exit code `0` and `violations=0` (or only baseline-suppressed legacy items). Confirm no production database DSN was used and that no temporary baseline or report files containing sensitive literals were committed (use `--redact` when sharing reports).
+Re-run the same test command through `pgseam` with `--shuffle-backends` and confirm exit code `0`, `violations=0` (or only baseline-suppressed legacy items), **and nonzero `conns` and `queries` counts** (if the suite bypassed `DATABASE_URL`, `pgseam` reports `0` connections and exits `0` without testing anything). Confirm no production database DSN was used and that no temporary baseline or report files containing sensitive literals were committed.
 
 ## Examples
 
@@ -100,10 +102,10 @@ Expected result: Running `pgseam run --profile supavisor --shuffle-backends --po
 - `pgseam` only observes queries executed by the test command; untested code paths are not covered.
 - Wire-level findings have no source file path (SARIF output uses synthetic URI `pgseam-wire-session`).
 - Pooled chaos mode refuses non-loopback bind addresses by design, so it cannot act as a shared staging proxy.
-- For AWS RDS Proxy, pinning rules are static checks based on documented RDS Proxy behavior rather than AWS's proprietary proxy runtime.
+- For AWS RDS Proxy, pinning rules are static checks based on documented RDS Proxy behavior rather than AWS's proprietary proxy runtime. Notably, `pgseam` does not currently flag `set_config(..., true)` or `CREATE TEMP TABLE ... ON COMMIT DROP`, both of which still pin AWS RDS Proxy sessions.
 
 ## Safety and side effects
 
 - Run only against local or ephemeral CI databases, never production.
-- `pgseam run` passes traffic to the configured upstream database and executes the supplied test command; `--redact` replaces string literals in reports so test data does not leak into CI logs.
+- `pgseam run` passes traffic to the configured upstream database and executes the supplied test command; `--redact` replaces string literals in `pgseam` reports. It does not filter output printed by the test command, so review that output separately before it reaches CI logs.
 - No credentials or telemetry are sent externally.
