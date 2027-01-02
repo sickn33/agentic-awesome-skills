@@ -2336,8 +2336,8 @@
     "reason": "The original UniProt guide and its current catalog entry both state an unknown license. The separate K-Dense repository notice does not establish a grant for this guide."
   },
   "unslop-ui": {
-    "fingerprint": "sha256-8d7fa4f0393e1d87c6ff88b1c1afb74d3e63b4f57526fbf8be204a91a33c5dfe",
-    "reason": "Required snapshot reopening preserves iframes and inline handlers while the story server exposes directory files on the same origin."
+    "fingerprint": "sha256-fc9e1b41d8bcad99e61e3c94b9d1b0529583f5d8d935bd0b1ffc0ff98d0fe5d9",
+    "reason": "Capturing a live origin can still run site scripts and retain sensitive screen pixels. Paid image generation and recording for sharing require explicit permissions and an isolated operator-controlled browser."
   },
   "upi-statement-reconciler": {
     "fingerprint": "sha256-c08a066312ff27707d7f9ded4eaf03f929fbebc0f8639d08ff62463001188582",

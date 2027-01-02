@@ -129,6 +129,40 @@ class HelperConsentTests(unittest.TestCase):
         self.invoke("bash", script)
 
     @unittest.skipUnless(NODE, "Node is required")
+    def test_unslop_rejects_unscoped_capture_and_story_paths_before_launch(self):
+        scripts = SKILLS / "unslop-ui/scripts"
+        page = self.root / "page.html"
+        page.write_text('<meta name="unslop-steps" content="First, Second, Third">', encoding="utf-8")
+        existing = self.root / "existing.mp4"
+        existing.write_bytes(b"keep")
+        self.stub("ffmpeg", 'touch "$HOME/unexpected"\nexit 91\n')
+        for args, expected in (
+            (["file:///page", "new.html"], "approved HTTPS"),
+            (["https://example.invalid/?private=1", "new.html"], "approved HTTPS"),
+            (["https://example.invalid/", "../new.html"], "Invalid file"),
+            (["https://example.invalid/", "page.html"], "already exists"),
+            (["https://example.invalid/", "new.html", "--width=9999"], "Viewport"),
+        ):
+            with self.subTest(args=args):
+                self.assertIn(expected, self.invoke(NODE, scripts / "snapshot.mjs", *args, status=1))
+        for output, expected in (("../out.mp4", "Invalid file"), ("existing.mp4", "already exists")):
+            self.assertIn(expected, self.invoke(NODE, scripts / "story.mjs", page, output, status=1))
+        self.assertEqual(existing.read_bytes(), b"keep")
+        self.assertFalse((self.root / "new.html").exists())
+
+    def test_unslop_inert_preview_and_story_policy(self):
+        scripts = SKILLS / "unslop-ui/scripts"
+        snapshot = (scripts / "snapshot.mjs").read_text(encoding="utf-8")
+        story = (scripts / "story.mjs").read_text(encoding="utf-8")
+        self.assertNotIn(".outerHTML", snapshot)
+        self.assertIn("data:image/png;base64,", snapshot)
+        self.assertIn("maxRedirects: 0", snapshot)
+        self.assertNotIn("createServer", story)
+        self.assertIn("script-src 'none'", story)
+        self.assertIn("textContent = el.dataset.slop", story)
+        self.assertIn("COPYFILE_EXCL", story)
+
+    @unittest.skipUnless(NODE, "Node is required")
     def test_taste_rejects_bad_inputs_before_browser_or_overwrite(self):
         helper = SKILLS / "extract-taste/measure.mjs"
         self.stub("browser", 'touch "$HOME/unexpected"\nexit 91\n')
