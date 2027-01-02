@@ -3,11 +3,12 @@ name: seal-gxp-regulatory
 description: Query 40 zero-auth FDA, EU/UK GMP, QMSR, 510(k), CRL, CDMO dossier, bioprocess, and GxP stack tools via Seal's public Remote MCP server.
 category: mcp
 risk: safe
-source: https://github.com/opvia/seal-gxp-mcp
+source: https://github.com/opvia/seal-gxp-mcp/blob/f0121c8ca838a74493bd9ad2b288af26d8ed5ae9/skills/seal-gxp-regulatory/SKILL.md
 source_repo: opvia/seal-gxp-mcp
 source_type: official
+upstream_commit: f0121c8ca838a74493bd9ad2b288af26d8ed5ae9
 license: MIT
-license_source: https://github.com/opvia/seal-gxp-mcp/blob/2629f0f2e9539dcf40fd058515da1d912e426ad8/LICENSE
+license_source: https://github.com/opvia/seal-gxp-mcp/blob/f0121c8ca838a74493bd9ad2b288af26d8ed5ae9/LICENSE
 date_added: '2027-01-02'
 author: opvia
 tags: [mcp, fda, gxp, pharma, biotech, medtech, qmsr, csa-validation, compliance]
@@ -34,11 +35,12 @@ All regulatory datasets originate from primary public authorities (`fda.gov`, `o
 
 No API key, OAuth flow, or local package installation is required. Configure your MCP client to connect directly to the public Streamable HTTP endpoint:
 
-- **Endpoint URL:** `https://seal.run/api/mcp` (alias: `https://seal.run/mcp`)
+- **Endpoint URL:** `https://seal.run/api/mcp` (JSON manifest alias: `https://seal.run/mcp`)
+- **Developer documentation:** `https://seal.run/developers/mcp`
 - **Discovery manifests:** `https://seal.run/.well-known/mcp/server-card.json` and `https://seal.run/.well-known/mcp.json`
 - **OpenAPI 3.1 spec:** `https://seal.run/openapi.json`
 
-### MCP Client Configuration (`mcp.json`)
+### MCP Client Configuration (JSON)
 
 ```json
 {
@@ -50,7 +52,7 @@ No API key, OAuth flow, or local package installation is required. Configure you
 }
 ```
 
-### OpenAI Codex CLI (`~/.codex/config.toml`)
+### MCP Client Configuration (TOML)
 
 ```toml
 [mcp_servers.seal-gxp]
@@ -74,7 +76,7 @@ Select the narrowest tool for the task:
 | Registered facilities & FEI lookup | `search_fda_establishments` | 339k+ active 21 CFR Part 807 registrations, contract manufacturers & sterilizers |
 | Active API / packaging / excipient DMFs | `search_fda_dmfs` | 22,721 active FDA Drug Master Files (Types II, III, IV, V) |
 | Section 503B sterile outsourcing facilities | `search_fda_503b_facilities` | All 100 active FDA-registered 503B facilities & 483 history |
-| Statutory 15-business-day 483 deadline | `calculate_fda_483_response_deadline` | Exact 5 U.S.C. 6103 federal business day math + FAR/BPDR clocks |
+| Recommended 15-business-day 483 response window | `calculate_fda_483_response_deadline` | 5 U.S.C. 6103 federal business-day math for FDA's recommended 15-business-day Form 483 written response window, distinguished from statutory FAR/BPDR reporting deadlines |
 
 ### 2. Medical Devices, FDA QMSR & EU MDR (6 tools)
 
@@ -122,7 +124,7 @@ MCP Tool Call:
 {
   "tool": "lookup_fda_company_dossier",
   "arguments": {
-    "company": "Catalent"
+    "q": "Catalent"
   }
 }
 ```
@@ -154,16 +156,14 @@ MCP Tool Calls:
 {
   "tool": "search_fda_510k_clearances",
   "arguments": {
-    "panel": "Radiology"
+    "q": "Radiology"
   }
 }
 ```
 ```json
 {
   "tool": "qmsr_clause_crosswalk",
-  "arguments": {
-    "query": "risk management"
-  }
+  "arguments": {}
 }
 ```
 
