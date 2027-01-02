@@ -128,13 +128,13 @@ function requireActiveCatalog(previous, candidate) {
 }
 
 // Edge health may converge before Durable Objects serving new MCP sessions.
+// A runtime-only deploy can change tools/list without changing the catalog.
 // Recheck ownership before running both complete live suites.
-async function waitForCatalog(candidate, changed, current = activeVersion,
+async function waitForWorker(candidate, current = activeVersion,
   wait = ms => new Promise(resolve => setTimeout(resolve, ms))) {
   assert.equal(current(), candidate, "Candidate is not the active Worker version");
-  if (!changed) return;
   await wait(90000);
-  assert.equal(current(), candidate, "Worker changed during catalog propagation");
+  assert.equal(current(), candidate, "Active Worker changed during propagation");
 }
 
 async function main() {
@@ -161,7 +161,7 @@ async function main() {
   assert.match(candidate || "", uuid, "Unknown deploy outcome; inspect the active Worker");
   console.log("Current Version ID: " + candidate);
   try {
-    await waitForCatalog(candidate, previous.catalogDigest !== receipt.catalogDigest);
+    await waitForWorker(candidate);
     await verifyCandidate(enableAt, config);
   } catch (error) {
     if (activeVersion() !== candidate) throw error;
@@ -171,7 +171,7 @@ async function main() {
   }
 }
 
-module.exports = { waitForCatalog, requireActiveCatalog, matchesCandidate, bindLedger, childEnvironment, deploymentPlan };
+module.exports = { waitForWorker, requireActiveCatalog, matchesCandidate, bindLedger, childEnvironment, deploymentPlan };
 
 if (require.main === module) main().catch((error) => {
   console.error(error.message);
