@@ -47,7 +47,7 @@ Adult products, gambling and random chats with strangers are not accepted. If th
 
 ### 3. Ask before sending
 
-A launch creates a public page. Show the user the exact JSON, the tier and the date, and link https://finderlaunch.com/terms. Set `accept_terms` to `true` only after the user agrees to those terms. Send nothing until they approve all of it. A free launch goes live on the first open free day or later. Read that date on https://finderlaunch.com/pricing and show it to the user before they approve.
+A launch creates a public page. Show the user the exact JSON, the tier and the date, and link https://finderlaunch.com/terms. Set `accept_terms` to `true` only after the user agrees to those terms. Send nothing until they approve all of it. A free launch goes live on the first open free day or later. Read that date on https://finderlaunch.com/pricing and show it to the user before they approve. Say as well that if the chosen day is full by the time of booking, the API books the next open day, so the approval covers a later date too. If the user doesn't want that, don't book.
 
 ### 4. Book it
 
