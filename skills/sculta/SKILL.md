@@ -2,7 +2,7 @@
 name: "sculta"
 description: "Use Sculta to model, inspect and export a parametric 3D part, check watertight geometry and produce dimensioned previews."
 risk: "critical"
-source: "https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/skills/sculta/SKILL.md"
+source: "https://github.com/wrong-nebula/sculta/blob/e4962690a0464ec4183c9fb84c6055525f3aa78d/SKILL.md"
 source_repo: "wrong-nebula/sculta"
 source_type: "community"
 date_added: "2026-12-13"
@@ -21,7 +21,7 @@ Use Sculta to model, inspect and export a parametric 3D part, check watertight g
 
 Adapted 2026-12-31 from the [upstream guide](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/skills/sculta/SKILL.md). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Use an approved project directory and fresh output paths. Treat session logs as private project data.
 
-The [earlier modeling reference](references/guide.md) comes from [the previous revision](https://github.com/wrong-nebula/sculta/blob/e4962690a0464ec4183c9fb84c6055525f3aa78d/SKILL.md) and retains its [GPL-3.0-or-later notice](LICENSE-GPL-3.0-or-later). Check syntax and limits against the installed version before using its examples.
+This guide adapts the [MIT revision](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/skills/sculta/SKILL.md). The source field records the initial import. The [earlier modeling reference](references/guide.md) comes from [the previous revision](https://github.com/wrong-nebula/sculta/blob/e4962690a0464ec4183c9fb84c6055525f3aa78d/SKILL.md) and retains its [GPL-3.0-or-later notice](LICENSE-GPL-3.0-or-later). Check syntax and limits against the installed version before using its examples.
 
 ## Choose an interface
 

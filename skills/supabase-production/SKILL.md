@@ -111,6 +111,10 @@ For private uploads, authorize the workspace and object path on the server befor
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 
+## Example
+
+A proposed migration drops `orders.status` while a deployed worker still reads it. Hold the drop. In a disposable development database, test an additive migration that introduces the replacement column and preserves existing reads. Verify both versions against fictional orders, check that client roles still have no direct access under this model, and compare the backfill with the fixture. Schedule removal separately once all readers have moved, the rollback window has closed and the operator has approved that target.
+
 ## How you can tell it worked
 
 Every schema change reached each database through a repository migration. No client key can read a table directly (the catalog test holds deny-all), and every dashboard setting is recorded.

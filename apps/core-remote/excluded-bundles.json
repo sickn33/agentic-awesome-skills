@@ -672,7 +672,7 @@
     "reason": "The matrix covers offensive assessment of remote access appliances."
   },
   "environments": {
-    "fingerprint": "sha256-60b365fd22a86257f63f5aa085603ba5f860a85eee30197154da41ee4da800c6",
+    "fingerprint": "sha256-34f88aff06f03deda36665587f01aae67a22c2920df2aa1b59c20d9d5445838e",
     "reason": "The runbooks guide production DNS changes, secret rotation, public previews and schema migrations. These require control of operator credentials and deployment infrastructure."
   },
   "ethalys-payment-guard": {
@@ -1384,7 +1384,7 @@
     "reason": "The quant command uploads indicator scripts, and the pairs and hedge references model positions, futures and option protection. Keep this trading workflow out of public Core for minors."
   },
   "longbridge-research": {
-    "fingerprint": "sha256-a6bd1899408dc62c6dc8ab99814ada0b77bd03270d47bcb16b78affd47fdb258",
+    "fingerprint": "sha256-4a331eba65ac180ba6d486afe6dc278b0a6b31d07297ce99bef811822257f2a1",
     "reason": "Optional portfolio and position queries expose private financial data, and the guide covers retirement planning, equity screens and DeFi yield comparisons for adults."
   },
   "loopling": {
@@ -2120,7 +2120,7 @@
     "reason": "The song workflow sends unpublished lyrics and reference audio to a paid provider with retained artifacts and a shared wallet credential."
   },
   "supabase-production": {
-    "fingerprint": "sha256-8251047b3341e2374c05a8ff0a640ab0404309507bd197a64e89b47a0b1befc6",
+    "fingerprint": "sha256-92391ccdf231cbeac81edb26a661cc27ec32811e7cba1007c081725b72c9b733",
     "reason": "The migration and recovery procedures alter production database schemas, privileged role grants and credentials. They require a verified project and authorized database operator."
   },
   "supabird-social-posting": {

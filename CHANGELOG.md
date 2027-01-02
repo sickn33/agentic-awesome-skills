@@ -40,7 +40,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [23.10.0] - 2027-01-02 - "From Script to Screen"
 
-Turn a script into a narrated short, plan a bilingual picture book or prepare a series for publication. The catalog now contains 4,098 skills, with 21 additions and 384 updated guides since v23.9.0.
+Turn a script into a narrated short, plan a bilingual picture book or prepare a series for publication. The catalog now contains 4,098 skills, with 21 additions and 384 updated guides since v23.9.0. See [Research and its method](https://aaskills.tech/research/#methods) for how the catalog is counted.
 
 ### New skills
 

@@ -10,7 +10,8 @@ metadata:
   tier: read
 source_repo: longbridge/skills
 source_type: official
-source: https://github.com/longbridge/skills/tree/5c7db3e61072e9e17f7346c092392a4178b01615/skills/longbridge-research
+source: longbridge
+upstream_commit: 5c7db3e61072e9e17f7346c092392a4178b01615
 license_source: https://github.com/longbridge/skills/blob/5c7db3e61072e9e17f7346c092392a4178b01615/LICENSE
 date_added: '2026-09-21'
 risk: critical
@@ -18,6 +19,7 @@ risk: critical
 
 # Longbridge Research
 
+Adapted from the [Longbridge research bundle](https://github.com/longbridge/skills/tree/5c7db3e61072e9e17f7346c092392a4178b01615/skills/longbridge-research). AAS clarified data access, calculation windows and limitations.
 Institutional data, sell-side research, and investment research frameworks via Longbridge.
 
 > **Response language**: match the user's input language — English / Simplified Chinese / Traditional Chinese.

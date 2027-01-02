@@ -2,15 +2,15 @@
 name: devcontainer-setup
 description: "Draft a new devcontainer configuration for Python, Node, Rust or Go projects. Covers editor settings, language features and persistent volumes. The upstream template and setup helpers are not bundled."
 risk: critical
-source: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md
-source_repo: trailofbits/skills
-source_type: community
+source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-03-06
 license: CC-BY-SA-4.0
 license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
-license_attribution: "Adapted for AAS from trailofbits/skills. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md. The guide and support files are from Trail of Bits. AAS revised the setup, version checks and handling of mounts. CC-BY-SA-4.0 for the support files listed in UPSTREAM-NOTICE.md"
+license_attribution: "Adapted for AAS from trailofbits/skills. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md. The legacy Vibeship source label is incorrect. The guide and support files are from Trail of Bits. AAS revised the setup, version checks and handling of mounts. CC-BY-SA-4.0 for the support files listed in UPSTREAM-NOTICE.md"
 ---
 ## Bundled upstream support
+
+This guide adapts [Trail of Bits’ original guide](https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md) under CC-BY-SA-4.0. The historical Vibeship and Apache label in the source field is incorrect. Preserve the Trail of Bits attribution and share-alike terms.
 
 Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](UPSTREAM-NOTICE.md) for their pinned sources, licenses, hashes, and import changes.
 

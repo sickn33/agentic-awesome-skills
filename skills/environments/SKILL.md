@@ -70,6 +70,10 @@ Treat setup sequences as examples. Require explicit authority for the target bef
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 
+## Example
+
+A preview needs a server-only `BILLING_WEBHOOK_SECRET`. The environment map shows the development receiver, but the preview points at the production project. Leave both unchanged and report the mismatch. After the owner confirms the development target, use its separate test secret through the approved secret store. Add the name and validation rule to the project. Verify that a missing value stops the build, a signed test event reaches only the development receiver and the browser output contains no secret. Record the environment, date and result without the value.
+
 ## How you can tell it worked
 
 Every variable the code reads is recorded with where it lives in each environment. Development never reaches production's data, and one rotation would retire a leaked key.
