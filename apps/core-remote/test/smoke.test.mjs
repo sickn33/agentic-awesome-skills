@@ -1980,25 +1980,22 @@ test("search metrics classify only successful pages in the existing private stat
   }
 });
 
-test("new catalogs wait for propagation and recheck the active version", async () => {
-  const { waitForCatalog } = (await import("../deploy.cjs")).default;
+test("every new Worker version waits for propagation, including runtime-only deploys", async () => {
+  const { waitForWorker } = (await import("../deploy.cjs")).default;
   const calls = [];
   const active = () => { calls.push("version"); return "candidate"; };
   const wait = async ms => { calls.push(ms); };
-  await waitForCatalog("candidate", true, active, wait);
+  await waitForWorker("candidate", active, wait);
   assert.deepEqual(calls, ["version", 90000, "version"]);
-  calls.length = 0;
-  await waitForCatalog("candidate", false, active, wait);
-  assert.deepEqual(calls, ["version"]);
 });
 
-test("catalog propagation stops on a concurrent deployment", async () => {
-  const { waitForCatalog } = (await import("../deploy.cjs")).default;
+test("Worker propagation stops on a concurrent deployment", async () => {
+  const { waitForWorker } = (await import("../deploy.cjs")).default;
   let current = "candidate";
   const wait = async () => { current = "another"; };
-  await assert.rejects(waitForCatalog("candidate", true, () => current, wait),
-    /Worker changed during catalog propagation/);
-  await assert.rejects(waitForCatalog("candidate", false, () => current, wait),
+  await assert.rejects(waitForWorker("candidate", () => current, wait),
+    /Active Worker changed during propagation/);
+  await assert.rejects(waitForWorker("candidate", () => current, () => assert.fail("must stop before waiting")),
     /Candidate is not the active Worker/);
 });
 
