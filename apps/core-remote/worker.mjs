@@ -1,4 +1,4 @@
-import { searchCode, toolCode } from "./search-code.mjs";
+import { diagnosticCode, searchCode, toolCode } from "./search-code.mjs";
 import { DurableObject } from "cloudflare:workers";
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -542,7 +542,19 @@ function comparisonReader(env, items, timing) {
   };
 }
 
-async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpiry, complete }) {
+async function dispatch(env, runtime, body, profile, catalog, options) {
+  const response = await runToolRequest(env, runtime, body, profile, catalog, options);
+  // Cover early returns too, including a failed asset read or an audit rejection.
+  // Never rely on a caller-supplied HTTP header for the outer request.
+  if (options.smoke) {
+    const headers = new Headers(response.headers);
+    headers.set("x-smoke", "1");
+    return new Response(response.body, { status: response.status, headers });
+  }
+  return response;
+}
+
+async function runToolRequest(env, runtime, body, profile, catalog, { smoke, auditExpiry, complete }) {
   const product = profile !== "legacy";
   const args = body.params?.arguments;
   if (
@@ -576,6 +588,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
           -32602,
           "Invalid selection handle or startSelection",
         ),
+        200, { "x-outcome": "error", "x-code": "-32602" },
       );
     delete args.startSelection;
     delete args.selectionHandle;
@@ -600,7 +613,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
           reason: expired ? "ttl-expired" : "not-found",
           ...(expired && { expiresAt }),
           nextStep,
-        }), 200, { "x-outcome": "error", "x-code": selectionCode, "x-smoke": smoke ? "1" : "0" });
+        }), 200, { "x-outcome": "error", "x-code": selectionCode });
     }
     if (!response.ok) return response;
     const rpc = await response.json();
@@ -612,7 +625,6 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
       });
     }
     headers.delete("x-expires-at");
-    if (smoke) headers.set("x-smoke", "1");
     if (complete && rpc.result) rpc.result = complete(rpc.result);
     return json(rpc, 200, Object.fromEntries(headers));
   }
@@ -669,6 +681,17 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
   if (result?.result && body.method === "initialize" && profile === "reviewed")
     result.result.instructions += " Search covers every catalog ID. Entries marked as unavailable support discovery only. License notices: https://aas-core.aas-core-remote.workers.dev/notices and the licenses in each bundle.";
   if (result === null) return new Response(null, { status: 202 });
+  // Stateless requests without a handle use a fresh runtime on every call.
+  // Never suggest that a successful standalone inspection enables export.
+  if (product && complete && body.method === "tools/call" && result.result?.structuredContent?.ok &&
+      (body.params.name === "compose_stack" ||
+        (body.params.name === "inspect_stack" && result.result.structuredContent.status === "valid"))) {
+    const inspect = body.params.name === "compose_stack"
+      ? "Pass the unchanged manifest object to inspect_stack. " : "";
+    result.result = withPayload(result.result, {
+      nextStep: inspect + "For evidence export, begin search_skills with startSelection: true. Use the same private selectionHandle for composition, inspection and export.",
+    });
+  }
   if (complete && result.result) result.result = complete(result.result);
   const page = result.result?.structuredContent;
   const search = body.method === "tools/call" && body.params?.name === "search_skills"
@@ -682,9 +705,8 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
           ? "empty"
           : "success",
     "x-code": search ? searchCode(profile, args ?? {}, page) :
-      result.result?.structuredContent?.code ||
+      diagnosticCode(page) ||
       String(result.error?.code || "ok"),
-    "x-smoke": smoke ? "1" : "0",
     ...(auditExpiry && { "x-expires-at": new Date(auditExpiry).toISOString() }),
   });
 }

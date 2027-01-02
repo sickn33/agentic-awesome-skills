@@ -21,6 +21,8 @@ const tokenSchema = {
   description:
     "Private short-lived selection handle from the first audited search. Pass on each subsequent selection call.",
 };
+// Reuse the selected runtime's ID contract. Old overlays lack the pattern.
+const readId = core.TOOL_DEFINITIONS.find(tool => tool.name === "get_skill").inputSchema.properties.id;
 const compare = {
   name: "compare_skills",
   description: durableSessions
@@ -37,7 +39,10 @@ const compare = {
         minItems: 2,
         maxItems: 6,
         uniqueItems: true,
-        items: { type: "string", minLength: 1, maxLength: 256, description: "Copy a readable result id exactly. Skip discovery-only entries." },
+        items: {
+          ...(readId.pattern ? readId : { type: "string", minLength: 1, maxLength: 256 }),
+          description: "Copy a readable result id exactly. Skip discovery-only entries.",
+        },
       },
     },
   },
@@ -463,6 +468,7 @@ export async function productRequest(server, request, catalog, prepareGuides) {
     if (name === "compose_stack" || name === "inspect_stack") {
       response.result = withPayload(response.result, {
         usageGuidance: buildUsageGuidance(catalog, payload.manifest),
+        ...(payload.nextStep && { nextStep: payload.nextStep + " For audited calls, keep using the same private selectionHandle." }),
       });
     }
   }
@@ -481,8 +487,10 @@ export async function productRequest(server, request, catalog, prepareGuides) {
     "AAS_EVIDENCE_MANIFEST_SESSION_MISSING"
   )
     response.result = withPayload(response.result, {
-      nextStep:
-        "Use the same selectionHandle as the first audited search. If unavailable, repeat search, comparison, composition and inspection with a fresh handle.",
+      nextStep: [
+        payload.nextStep,
+        "For audited calls use the original selectionHandle. If it expired, repeat search, comparison, composition and inspection with a fresh handle.",
+      ].filter(Boolean).join(" "),
     });
   return guideRetry(response, catalog, request);
 }

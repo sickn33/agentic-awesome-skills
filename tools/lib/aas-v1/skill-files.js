@@ -14,14 +14,21 @@ function fail(code) {
   throw error;
 }
 
+// Each segment is nonempty and cannot be "." or "..". Publish the same
+// expression in tools/list so clients can reject bad paths before a call.
+// No lookaround. A segment begins with a non-dot, a dot and a non-dot,
+// or two dots and any allowed third character. RE2 also accepts hex escapes.
+const SEGMENT = String.raw`(?:[^./\\\x00-\x1f\x7f:%]|[.][^./\\\x00-\x1f\x7f:%]|[.][.][^/\\\x00-\x1f\x7f:%])[^/\\\x00-\x1f\x7f:%]*`;
+const SKILL_FILE_PATTERN_SOURCE = "^(?:" + SEGMENT + "/)*" + SEGMENT + "$";
+const SKILL_FILE_PATTERN = new RegExp(SKILL_FILE_PATTERN_SOURCE, "u");
+
 function validateSkillFilePath(value) {
   const code = "AAS_SKILL_FILE_PATH_INVALID";
   const nextStep = "Pass an exact relative file path from list_skill_files.";
   if (typeof value !== "string") throw validationError(code, "path", "type", "string", nextStep);
   if (value.length < 1) throw validationError(code, "path", "minLength", 1, nextStep);
   if (value.length > 512) throw validationError(code, "path", "maxLength", 512, nextStep);
-  if (/[\\\u0000-\u001f\u007f:%]/u.test(value)
-    || value.split("/").some((part) => !part || part === "." || part === "..")) {
+  if (!SKILL_FILE_PATTERN.test(value)) {
     throw validationError(code, "path", "pattern", undefined, nextStep);
   }
   return value;
@@ -134,4 +141,4 @@ function readSkillFile(catalog, root, input = {}) {
   return { authority: "untrusted", notice: NOTICE, skillId: skill.id, ...file, text };
 }
 
-module.exports = { MAX_READ_BYTES, validateSkillFilePath, readSkillFileBytes, readInventoryFile, listSkillFiles, readSkillFile };
+module.exports = { SKILL_FILE_PATTERN_SOURCE, MAX_READ_BYTES, validateSkillFilePath, readSkillFileBytes, readInventoryFile, listSkillFiles, readSkillFile };

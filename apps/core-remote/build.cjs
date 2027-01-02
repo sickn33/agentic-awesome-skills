@@ -106,7 +106,7 @@ fs.writeFileSync(path.join(out, "catalog.bin"), packed);
 fs.writeFileSync(path.join(out, "worker-catalog.json"), JSON.stringify(embedded));
 // Manual deployments can overlay this app on an older published Core runtime.
 const topicSearch = typeof catalog.topicIndex === "function";
-const { McpServer } = require(path.join(root, "tools/lib/aas-v1/mcp/server.js"));
+const { McpServer, TOOL_DEFINITIONS } = require(path.join(root, "tools/lib/aas-v1/mcp/server.js"));
 const durableSessions = typeof McpServer.prototype.exportState === "function"
   && typeof McpServer.prototype.restoreState === "function";
 const topics = topicSearch ? packTopics(catalog.topicIndex()) : { bytes: Buffer.from([0]), directory: null };
@@ -129,6 +129,7 @@ fs.writeFileSync(
     assets: assetCount,
     topicSearch,
     durableSessions,
+    strictReadIds: Boolean(TOOL_DEFINITIONS.find(tool => tool.name === "get_skill").inputSchema.properties.id.pattern),
   }),
 );
 const Ajv = require("ajv/dist/2020"),

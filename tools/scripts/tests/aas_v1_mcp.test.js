@@ -526,6 +526,7 @@ test("search, get, resource read, explicit composition, inspection, and unavaila
   });
   assert.equal(diff.result.isError, true);
   assert.equal(diff.result.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
+  assert.match(diff.result.structuredContent.nextStep, /verified catalog/);
 });
 
 test("diff_stack checks the resolved source identity and selection, preserving real removals", async () => {
@@ -558,6 +559,7 @@ test("diff_stack checks the resolved source identity and selection, preserving r
       const result = await diff({ ...manifest, ...changes }, destination);
       assert.equal(result.isError, true, code);
       assert.equal(result.structuredContent.code, code);
+      if (code === "AAS_STACK_CATALOG_MISMATCH") assert.match(result.structuredContent.nextStep, /Recompose/);
     }
   }
 });
@@ -678,6 +680,14 @@ test("MCP exports server-owned selection trace and structurally inspects its can
     params: { name: "export_selection_evidence", arguments: { manifestDigest, project, dimensions, capabilities } },
   });
   assert.deepEqual(evidence, originalExport.result.structuredContent.evidence);
+  const exportProject = project => server.handle({
+    jsonrpc: "2.0", id: 211, method: "tools/call",
+    params: { name: "export_selection_evidence", arguments: { manifestDigest, project, dimensions, capabilities } },
+  });
+  assert.deepEqual((await exportProject(projectDescriptor)).result.structuredContent.evidence, evidence);
+  const mismatch = (await exportProject({ ...project, fingerprint: core.sha256("wrong") })).result.structuredContent;
+  assert.equal(mismatch.code, "AAS_SELECTION_EVIDENCE_INVALID");
+  assert.match(mismatch.nextStep, /details.issues/);
 
   await restored.handle({
     jsonrpc: "2.0", id: 210, method: "tools/call",
@@ -1266,4 +1276,79 @@ test("topic guidance covers the key budget without dropping filters or alternati
   const wrongMode = await call({ relatedTopics });
   assert.equal(wrongMode.code, "AAS_INPUT_SEARCH_FILTER_INVALID");
   assert.match(wrongMode.nextStep, /matchMode.*topic/);
+});
+
+test("replaying an identical composition preserves inspection only for that session and digest", async () => {
+  const server = await initializedServer();
+  const call = async (target, name, args) => (await target.handle({
+    jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args },
+  })).result.structuredContent;
+  const args = { profile: { goals: ["retry"] }, skillIds: [bundledCatalog.skills[0].id] };
+  const { manifest, manifestDigest } = await call(server, "compose_stack", args);
+  assert.equal((await call(server, "inspect_stack", { manifest })).status, "valid");
+  const restored = createServer();
+  restored.restoreState(server.exportState());
+  const retry = await call(restored, "compose_stack", args);
+  assert.equal(retry.manifestDigest, manifestDigest);
+  assert.match(retry.nextStep, /Already inspected/);
+  assert.equal(restored.manifestSessions.get(manifestDigest).inspected, true);
+  const changed = await call(restored, "compose_stack", { ...args, name: "different" });
+  for (const [target, digest] of [[restored, changed.manifestDigest], [await initializedServer(), manifestDigest]]) {
+    const failure = await call(target, "export_selection_evidence", { manifestDigest: digest });
+    assert.equal(failure.code, "AAS_EVIDENCE_MANIFEST_SESSION_MISSING");
+    assert.match(failure.nextStep, /inspect_stack/);
+    assert.equal(failure.nextStep.includes("compose_stack"), target !== restored);
+  }
+});
+
+test("tools/list agrees with the runtime on exact skill IDs and bundle paths", async () => {
+  const ajv = new (require("ajv/dist/2020"))();
+  const server = await initializedServer();
+  const { result } = await server.handle({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+  const fields = name => result.tools.find(tool => tool.name === name).inputSchema.properties;
+  const ids = ["get_skill", "list_skill_files", "read_skill_file"].map(name => fields(name).id);
+  ids.push(fields("compose_stack").skillIds.items);
+  const matches = ids.map(schema => ajv.compile(schema));
+  for (const id of ["a", "foo_2", "a".repeat(128), "python-pro", "A", "a-", "_a", "a/b", "a.b", "", 4, "a".repeat(129)]) {
+    const expected = typeof id === "string" && ["a", "foo_2", "a".repeat(128), "python-pro"].includes(id);
+    for (const check of matches) assert.equal(check(id), expected, String(id));
+    const { result } = await server.handle({
+      jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_skill", arguments: { id } },
+    });
+    assert.equal(result.structuredContent.code !== "AAS_INPUT_SKILL_ID_INVALID", expected);
+  }
+  // Client regex engines such as Go regexp reject lookaround and JS Unicode escapes.
+  assert.doesNotMatch(fields("read_skill_file").path.pattern, /\(\?[!=<]|\\u/);
+  for (const name of ["compose_stack", "list_skill_files", "read_skill_file"]) {
+    const args = name === "compose_stack" ? { profile: { goals: ["test"] }, skillIds: ["a/b"] }
+      : { id: "a/b", ...(name === "read_skill_file" && { path: "SKILL.md" }) };
+    const response = await server.handle({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: args } });
+    assert.equal(response.result.structuredContent.code, "AAS_INPUT_SKILL_ID_INVALID");
+  }
+  const check = ajv.compile(fields("read_skill_file").path);
+  const { validateSkillFilePath } = require("../../lib/aas-v1/skill-files");
+  for (const path of ["SKILL.md", ".config/file", "a/.../è.md", "x".repeat(512)]) {
+    assert.equal(check(path), true);
+    assert.equal(validateSkillFilePath(path), path);
+  }
+  for (const path of ["", ".", "..", "./a", "a/..", "a/./b", "a/../b", "/a", "a//b", "a/", "a:b", "a%b", "a\\b", "a\0", "x".repeat(513)]) {
+    assert.equal(check(path), false, path);
+    assert.throws(() => validateSkillFilePath(path), { code: "AAS_SKILL_FILE_PATH_INVALID" });
+  }
+});
+
+test("every bundled file can be addressed using the advertised read schema", async () => {
+  const { result } = await (await initializedServer()).handle({
+    jsonrpc: "2.0", id: 1, method: "tools/list", params: {},
+  });
+  const schema = result.tools.find(tool => tool.name === "read_skill_file").inputSchema;
+  const validate = new (require("ajv/dist/2020"))().compile(schema);
+  const { validateSkillFilePath } = require("../../lib/aas-v1/skill-files");
+  for (const { id, untrustedFiles } of bundledCatalog.skills) {
+    for (const file of untrustedFiles || []) {
+      if (file.type !== "file") continue;
+      assert.equal(validate({ id, path: file.path }), true, id);
+      assert.equal(validateSkillFilePath(file.path), file.path);
+    }
+  }
 });

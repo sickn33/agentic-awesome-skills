@@ -37,3 +37,32 @@ export function searchCode(profile, args, page) {
   }
   return ["AAS", "S1", scope, shape, mode, chars, detail].join("_");
 }
+
+// One bounded private suffix per failed operation. Use only the first
+// sanitized issue and never copy any input, property name or issue text.
+const sections = new Map([
+  ["project", "PROJECT"], ["dimensions", "DIMENSIONS"], ["capabilities", "CAPABILITIES"],
+  ["catalog", "CATALOG"], ["profile", "PROFILE"], ["targets", "TARGETS"],
+  ["skills", "SKILLS"], ["selectedSkillIds", "SKILLS"], ["schemaVersion", "VERSION"],
+  ["name", "NAME"], ["processTrace", "TRACE"], ["runtimeObservations", "TRACE"],
+  ["manifest", "MANIFEST"], ["manifestDigest", "MANIFEST"], ["digest", "DIGEST"],
+]);
+const reasons = new Map([
+  ["type", "TYPE"], ["pattern", "FORMAT"], ["required", "REQUIRED"],
+  ["additionalProperties", "EXTRA"], ["const", "MISMATCH"], ["enum", "VALUE"],
+  ["uniqueItems", "DUPLICATE"], ["minItems", "COUNT"], ["maxItems", "COUNT"],
+  ["minLength", "LENGTH"], ["maxLength", "LENGTH"],
+]);
+
+export function diagnosticCode(payload) {
+  const code = payload?.code;
+  if (code !== "AAS_STACK_MANIFEST_INVALID" && code !== "AAS_SELECTION_EVIDENCE_INVALID" &&
+      code !== "AAS_INPUT_SKILL_ID_INVALID" && code !== "AAS_SKILL_FILE_PATH_INVALID") return code;
+  const issue = payload.details?.issues?.[0];
+  const reason = reasons.get(issue?.keyword) ?? "OTHER";
+  if (code === "AAS_INPUT_SKILL_ID_INVALID" || code === "AAS_SKILL_FILE_PATH_INVALID")
+    return code + "__" + reason;
+  const field = typeof issue?.field === "string" ? issue.field : "";
+  const section = field.replace(/^payload\./, "").split(/[.\[]/, 1)[0];
+  return code + "__" + (sections.get(section) ?? "INPUT") + "_" + reason;
+}
